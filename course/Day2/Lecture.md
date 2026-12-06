@@ -8,7 +8,7 @@
 
 ## Update 2026-12-04 — what the first recorded run changes for Day 2
 
-Day 1's Production install ran once on the target pin (Local deploy, macOS arm64): [DRY-RUN-GA-2026-12-04](../../research/dry-runs/DRY-RUN-GA-2026-12-04.md). **No Day 2 lab was run; every lab here stays UNTESTED.** What the run adds:
+Day 1's Production install ran once on the target pin (Local deploy, macOS arm64): DRY-RUN-GA-2026-12-04. **No Day 2 lab was run; every lab here stays UNTESTED.** What the run adds:
 
 - **The Platform these labs run on now exists** as [`course/platform/`](../platform/README.md): Substrate, two CloudNativePG databases, kagent with the WorkerPool `kagent-default` and the Harnesses `kagent-default`, `codex-default`, `claude-default`, and the gateway. Namespaces: `kagent`, `ate-system`, `podcertificate-controller-system`.
 - **The Agent conditions, as seen** on a test Agent: `Accepted`, `EgressPoliciesApplied`, `ResolvedRefs`, `Compatible`, `Ready`, with the Ready message "ActorTemplate golden snapshot is ready" (19 s on a warm cluster). Use these names in L2.1.

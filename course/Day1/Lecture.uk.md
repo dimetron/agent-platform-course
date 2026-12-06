@@ -9,7 +9,7 @@
 
 ## Оновлення 2026-12-06 — ідентичність, Gitea і одна адреса для кожного UI
 
-**Статус тепер: ЧАСТКОВО ПЕРЕВІРЕНО, лише Local deploy (macOS arm64).** Другий прогін з нуля встановив Platform з Gitea, Keycloak і SSO: 44 checkpoints пройдено, жоден не впав, один пропущено (виклик моделі, ключа немає). Запис: [DRY-RUN-GA-2026-12-06](../../research/dry-runs/DRY-RUN-GA-2026-12-06.uk.md). Інструменти, які треба встановити до заняття: [PREREQUISITES](PREREQUISITES.uk.md).
+**Статус тепер: ЧАСТКОВО ПЕРЕВІРЕНО, лише Local deploy (macOS arm64).** Другий прогін з нуля встановив Platform з Gitea, Keycloak і SSO: 44 checkpoints пройдено, жоден не впав, один пропущено (виклик моделі, ключа немає). Запис: DRY-RUN-GA-2026-12-06. Інструменти, які треба встановити до заняття: [PREREQUISITES](PREREQUISITES.uk.md).
 
 | Нижче було `[UNVERIFIED]` або «не побудовано» | Тепер |
 |---|---|
@@ -28,7 +28,7 @@
 
 ## Оновлення 2026-12-04 — перший записаний прогін
 
-**Статус тепер: ЧАСТКОВО ПЕРЕВІРЕНО, лише Local deploy (macOS arm64).** Один прогін встановив ядро Platform через ArgoCD на цільовому pin і довів тестовий Agent до Ready: 33 checkpoints пройдено, жоден не впав, один пропущено (виклик моделі: ключ не було задано). Запис: [DRY-RUN-GA-2026-12-04](../../research/dry-runs/DRY-RUN-GA-2026-12-04.uk.md). Де текст нижче суперечить цьому блоку або [лабі L1.1](labs/L1.1-kind-cluster/README.uk.md), правильні цей блок і лаба.
+**Статус тепер: ЧАСТКОВО ПЕРЕВІРЕНО, лише Local deploy (macOS arm64).** Один прогін встановив ядро Platform через ArgoCD на цільовому pin і довів тестовий Agent до Ready: 33 checkpoints пройдено, жоден не впав, один пропущено (виклик моделі: ключ не було задано). Запис: DRY-RUN-GA-2026-12-04. Де текст нижче суперечить цьому блоку або [лабі L1.1](labs/L1.1-kind-cluster/README.uk.md), правильні цей блок і лаба.
 
 | Нижче було `[UNVERIFIED]` або «не побудовано» | Тепер |
 |---|---|
@@ -374,12 +374,12 @@ YAML `Agent` покриває типовий випадок. Код потріб
 
 Репозиторій:
 - `docs/adr/0001` – `0018` (ADR перекривають усе інше); `GLOSSARY.md`
-- [`research/notes/BOOK-EXAMPLES-DEEP-DIVE-2026-11-27.md`](../../research/notes/BOOK-EXAMPLES-DEEP-DIVE-2026-11-27.md), розділи 4.1–4.4 (порядок встановлення, chart-и, CA pools, `proxy_arp`)
-- [`research/notes/LEVAN-HARD-WAY-DEEP-DIVE-2026-11-27.md`](../../research/notes/LEVAN-HARD-WAY-DEEP-DIVE-2026-11-27.md), розділи 3.8–3.10 (Kubernetes 1.37, що має відтворити ArgoCD + CNPG); репозиторії Levan без ліцензії: лише цитуємо, ніколи не копіюємо
-- [`research/notes/GA-STACK-FACTS-2026-11-15.md`](../../research/notes/GA-STACK-FACTS-2026-11-15.md)
-- [`research/notes/INSTALL-SETUP-kind-2026-10-24.md`](../../research/notes/INSTALL-SETUP-kind-2026-10-24.md), [`...-kagent-...`](../../research/notes/INSTALL-SETUP-kagent-2026-10-24.md), [`...-agentgateway-...`](../../research/notes/INSTALL-SETUP-agentgateway-2026-10-24.md)
-- [`course/PLAN.md`](../PLAN.md) (ADR перекривають його там, де вони розходяться), [`COURSE_INFO_V2.md`](../../COURSE_INFO_V2.md)
-- [`research/internals-daily/00-COMPONENT-MAP.md`](../../research/internals-daily/00-COMPONENT-MAP.md)
+- `research/notes/BOOK-EXAMPLES-DEEP-DIVE-2026-11-27.md`, розділи 4.1–4.4 (порядок встановлення, chart-и, CA pools, `proxy_arp`)
+- `research/notes/LEVAN-HARD-WAY-DEEP-DIVE-2026-11-27.md`, розділи 3.8–3.10 (Kubernetes 1.37, що має відтворити ArgoCD + CNPG); репозиторії Levan без ліцензії: лише цитуємо, ніколи не копіюємо
+- `research/notes/GA-STACK-FACTS-2026-11-15.md`
+- `research/notes/INSTALL-SETUP-kind-2026-10-24.md`, `...-kagent-...`, `...-agentgateway-...`
+- [`course/PLAN.md`](../PLAN.md) (ADR перекривають його там, де вони розходяться), `COURSE_INFO_V2.md`
+- `research/internals-daily/00-COMPONENT-MAP.md`
 
 Upstream (прочитано за тегами, 2026-11-15 і 2026-11-27):
 - [kagent v1.0.1](https://github.com/kagent-dev/kagent/tree/v1.0.1): `docs/architecture/{installation,configuration-and-compilation,runtime-and-lifecycle,a2a-gateway}.md`

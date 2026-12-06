@@ -9,7 +9,7 @@
 
 ## Оновлення 2026-12-04 — що перший записаний прогін змінює для Дня 3
 
-Production install Дня 1 один раз виконано на цільовому pin (Local deploy, macOS arm64): [DRY-RUN-GA-2026-12-04](../../research/dry-runs/DRY-RUN-GA-2026-12-04.uk.md). **Жодну лабу Дня 3 не запускали; усі лаби тут лишаються UNTESTED.** Що додає прогін:
+Production install Дня 1 один раз виконано на цільовому pin (Local deploy, macOS arm64): DRY-RUN-GA-2026-12-04. **Жодну лабу Дня 3 не запускали; усі лаби тут лишаються UNTESTED.** Що додає прогін:
 
 - **«День 3 нічого не встановлює» поки що неправда.** Platform repo ([`course/platform/`](../platform/README.uk.md)) встановлює agentgateway, але **не Keycloak**. L3.3 і кожному кроку з SSO нема чого налаштовувати, доки Keycloak не додано до Platform repo (ADR-0004).
 - **Об'єкти gateway існують і прийняті** (`observed`): Gateway `agentgateway-proxy` (Programmed), `AgentgatewayBackend` `openai` з `policies.auth.secretRef` (Accepted), HTTPRoute `openai` для `/v1/chat/completions` і `/v1/responses`, усі в `agentgateway-system`. Жодного запиту через них не надсилали: у прогоні не було ключа провайдера.
@@ -19,7 +19,7 @@ Production install Дня 1 один раз виконано на цільово
 
 ## Стек (pin: ADR-0008, прийнято 2026-11-27)
 
-Pin: kagent `v1.0.1`, fork `kagent-dev/substrate v1.0.0`, agentgateway `v1.7.0`, kind `v0.33.0` з node `v1.37.0` (ADR-0008 з поправкою). `AGENTS.md` усе ще називає alpha14, а `PROPOSAL-2026-11-27-ga-pin.md` ще не існує; ADR каже, що ця пропозиція має нести докази й виправити `AGENTS.md`. Джерело фактів про версії: [GA-STACK-FACTS-2026-11-15](../../research/notes/GA-STACK-FACTS-2026-11-15.md).
+Pin: kagent `v1.0.1`, fork `kagent-dev/substrate v1.0.0`, agentgateway `v1.7.0`, kind `v0.33.0` з node `v1.37.0` (ADR-0008 з поправкою). `AGENTS.md` усе ще називає alpha14, а `PROPOSAL-2026-11-27-ga-pin.md` ще не існує; ADR каже, що ця пропозиція має нести докази й виправити `AGENTS.md`. Джерело фактів про версії: GA-STACK-FACTS-2026-11-15.
 
 **Day 3 нічого не встановлює (ADR-0001).** Усе нижче, зокрема Keycloak і agentgateway, працює з Day 1 зі вашого Platform repo через ArgoCD. Day 3 це налаштовує.
 

@@ -7,7 +7,7 @@
 
 ## 1. Підсумок дослідження
 
-Факти й докази: [`research/notes/GA-STACK-FACTS-2026-11-15.md`](../research/notes/GA-STACK-FACTS-2026-11-15.md) (shallow-клони kagent `v1.0.1`, agentgateway `v1.7.0`, форку `v1.0.0`).
+Факти й докази: `research/notes/GA-STACK-FACTS-2026-11-15.md` (shallow-клони kagent `v1.0.1`, agentgateway `v1.7.0`, форку `v1.0.0`).
 
 | Питання | Відповідь | Доказ |
 |---|---|---|

@@ -9,7 +9,7 @@
 
 ## Оновлення 2026-12-04 — що перший записаний прогін змінює для Дня 2
 
-Production install Дня 1 один раз виконано на цільовому pin (Local deploy, macOS arm64): [DRY-RUN-GA-2026-12-04](../../../research/dry-runs/DRY-RUN-GA-2026-12-04.uk.md). **Жодну лабу Дня 2 не запускали; усі лаби тут лишаються UNTESTED.** Що додає прогін:
+Production install Дня 1 один раз виконано на цільовому pin (Local deploy, macOS arm64): DRY-RUN-GA-2026-12-04. **Жодну лабу Дня 2 не запускали; усі лаби тут лишаються UNTESTED.** Що додає прогін:
 
 - **Platform, на якій працюють ці лаби, тепер існує** як [`course/platform/`](../../platform/README.uk.md): Substrate, дві бази CloudNativePG, kagent із WorkerPool `kagent-default` і Harness `kagent-default`, `codex-default`, `claude-default`, а також gateway. Namespaces: `kagent`, `ate-system`, `podcertificate-controller-system`.
 - **Умови Agent, як їх бачили** на тестовому Agent: `Accepted`, `EgressPoliciesApplied`, `ResolvedRefs`, `Compatible`, `Ready`, з повідомленням Ready "ActorTemplate golden snapshot is ready" (19 с на прогрітому кластері). Використовуйте ці назви в L2.1.

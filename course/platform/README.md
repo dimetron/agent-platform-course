@@ -1,7 +1,7 @@
 # Platform repo (seed of the course template)
 
 **Status: PARTLY TESTED 2026-12-06, Local deploy only (macOS arm64).** One recorded run from scratch installed everything in the table below, signed the `learner` in to ArgoCD, the kagent UI and the agentgateway UI through Keycloak, and brought a test Agent to Ready: 44 checkpoints passed, none failed, one skipped. Not tested: the Codespace, a GitHub-hosted Platform repo. Five Platform components are not in this repo yet: cert-manager, the OTel Collector, Langfuse, agentevals and the CI runner.
-Ukrainian: [README.uk.md](README.uk.md). Decisions: [ADR-0002](../../docs/adr/0002-argocd-production-install-from-day-1.md), [ADR-0003](../../docs/adr/0003-learner-environments-local-and-codespace.md), [ADR-0004](../../docs/adr/0004-keycloak-operator-and-config-cli.md), [ADR-0005](../../docs/adr/0005-cloudnativepg-for-all-postgres.md), [ADR-0008](../../docs/adr/0008-ga-stack-pin.md), [ADR-0009](../../docs/adr/0009-substrate-bootstrap-under-argocd.md). Recorded runs: [DRY-RUN-GA-2026-12-06](../../research/dry-runs/DRY-RUN-GA-2026-12-06.md) (current), [DRY-RUN-GA-2026-12-04](../../research/dry-runs/DRY-RUN-GA-2026-12-04.md).
+Ukrainian: [README.uk.md](README.uk.md). Decisions: ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0008, ADR-0009. Recorded runs: DRY-RUN-GA-2026-12-06 (current), DRY-RUN-GA-2026-12-04.
 
 This folder is what a learner's **Platform repo** contains. ArgoCD installs the Platform from it (the **Production install**). It becomes the course template repository once every Platform component is in it; until then it lives here.
 

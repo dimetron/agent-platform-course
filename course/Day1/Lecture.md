@@ -7,7 +7,7 @@ Evidence labels used throughout: `documented`, `observed`, `inferred`, `[UNVERIF
 
 ## Update 2026-12-06 — identity, Gitea and one address for every UI
 
-**Status now: PARTLY TESTED, Local deploy only (macOS arm64).** A second run from scratch installed the Platform with Gitea, Keycloak and SSO: 44 checkpoints passed, none failed, one was skipped (the model call, no key). Record: [DRY-RUN-GA-2026-12-06](../../research/dry-runs/DRY-RUN-GA-2026-12-06.md). Tools to install before the session: [PREREQUISITES](PREREQUISITES.md).
+**Status now: PARTLY TESTED, Local deploy only (macOS arm64).** A second run from scratch installed the Platform with Gitea, Keycloak and SSO: 44 checkpoints passed, none failed, one was skipped (the model call, no key). Record: DRY-RUN-GA-2026-12-06. Tools to install before the session: [PREREQUISITES](PREREQUISITES.md).
 
 | Was `[UNVERIFIED]` or "not built" below | Now |
 |---|---|
@@ -26,7 +26,7 @@ Still not built: cert-manager, the OTel Collector, Langfuse, agentevals, the CI 
 
 ## Update 2026-12-04 — the first recorded run
 
-**Status now: PARTLY TESTED, Local deploy only (macOS arm64).** One run installed the core of the Platform through ArgoCD on the target pin and brought a test Agent to Ready: 33 checkpoints passed, none failed, one was skipped (the model call: no key was set). Record: [DRY-RUN-GA-2026-12-04](../../research/dry-runs/DRY-RUN-GA-2026-12-04.md). Where the text below disagrees with this block or with [lab L1.1](labs/L1.1-kind-cluster/README.md), this block and the lab are right.
+**Status now: PARTLY TESTED, Local deploy only (macOS arm64).** One run installed the core of the Platform through ArgoCD on the target pin and brought a test Agent to Ready: 33 checkpoints passed, none failed, one was skipped (the model call: no key was set). Record: DRY-RUN-GA-2026-12-04. Where the text below disagrees with this block or with [lab L1.1](labs/L1.1-kind-cluster/README.md), this block and the lab are right.
 
 | Was `[UNVERIFIED]` or "not built" below | Now |
 |---|---|
@@ -372,12 +372,12 @@ Finish L1.0 to L1.5 (L1.6 optional). Bring: the hello `Agent` manifest committed
 
 Repo:
 - `docs/adr/0001` to `0018` (ADRs override everything else); `GLOSSARY.md`
-- [`research/notes/BOOK-EXAMPLES-DEEP-DIVE-2026-11-27.md`](../../research/notes/BOOK-EXAMPLES-DEEP-DIVE-2026-11-27.md) sections 4.1 to 4.4 (install order, charts, CA pools, `proxy_arp`)
-- [`research/notes/LEVAN-HARD-WAY-DEEP-DIVE-2026-11-27.md`](../../research/notes/LEVAN-HARD-WAY-DEEP-DIVE-2026-11-27.md) sections 3.8 to 3.10 (Kubernetes 1.37, what ArgoCD + CNPG must recreate); Levan's repos have no licence: cited, never copied
-- [`research/notes/GA-STACK-FACTS-2026-11-15.md`](../../research/notes/GA-STACK-FACTS-2026-11-15.md)
-- [`research/notes/INSTALL-SETUP-kind-2026-10-24.md`](../../research/notes/INSTALL-SETUP-kind-2026-10-24.md), [`...-kagent-...`](../../research/notes/INSTALL-SETUP-kagent-2026-10-24.md), [`...-agentgateway-...`](../../research/notes/INSTALL-SETUP-agentgateway-2026-10-24.md)
-- [`course/PLAN.md`](../PLAN.md) (overridden by the ADRs where they differ), [`COURSE_INFO_V2.md`](../../COURSE_INFO_V2.md)
-- [`research/internals-daily/00-COMPONENT-MAP.md`](../../research/internals-daily/00-COMPONENT-MAP.md)
+- `research/notes/BOOK-EXAMPLES-DEEP-DIVE-2026-11-27.md` sections 4.1 to 4.4 (install order, charts, CA pools, `proxy_arp`)
+- `research/notes/LEVAN-HARD-WAY-DEEP-DIVE-2026-11-27.md` sections 3.8 to 3.10 (Kubernetes 1.37, what ArgoCD + CNPG must recreate); Levan's repos have no licence: cited, never copied
+- `research/notes/GA-STACK-FACTS-2026-11-15.md`
+- `research/notes/INSTALL-SETUP-kind-2026-10-24.md`, `...-kagent-...`, `...-agentgateway-...`
+- [`course/PLAN.md`](../PLAN.md) (overridden by the ADRs where they differ), `COURSE_INFO_V2.md`
+- `research/internals-daily/00-COMPONENT-MAP.md`
 
 Upstream (read at tags, 2026-11-15 and 2026-11-27):
 - [kagent v1.0.1](https://github.com/kagent-dev/kagent/tree/v1.0.1): `docs/architecture/{installation,configuration-and-compilation,runtime-and-lifecycle,a2a-gateway}.md`

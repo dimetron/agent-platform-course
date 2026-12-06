@@ -7,7 +7,7 @@ This plan organizes the existing course materials into one draft per Day: `Lectu
 
 ## 1. Research summary
 
-Facts and evidence: [`research/notes/GA-STACK-FACTS-2026-11-15.md`](../research/notes/GA-STACK-FACTS-2026-11-15.md) (shallow clones of kagent `v1.0.1`, agentgateway `v1.7.0`, fork `v1.0.0`).
+Facts and evidence: `research/notes/GA-STACK-FACTS-2026-11-15.md` (shallow clones of kagent `v1.0.1`, agentgateway `v1.7.0`, fork `v1.0.0`).
 
 | Question | Answer | Evidence |
 |---|---|---|

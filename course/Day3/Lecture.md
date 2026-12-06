@@ -7,7 +7,7 @@ Ukrainian twin: [Lecture.uk.md](Lecture.uk.md). Deck: [slides.html](slides.html)
 
 ## Update 2026-12-04 — what the first recorded run changes for Day 3
 
-Day 1's Production install ran once on the target pin (Local deploy, macOS arm64): [DRY-RUN-GA-2026-12-04](../../research/dry-runs/DRY-RUN-GA-2026-12-04.md). **No Day 3 lab was run; every lab here stays UNTESTED.** What the run adds:
+Day 1's Production install ran once on the target pin (Local deploy, macOS arm64): DRY-RUN-GA-2026-12-04. **No Day 3 lab was run; every lab here stays UNTESTED.** What the run adds:
 
 - **"Day 3 installs nothing" is not true yet.** The Platform repo ([`course/platform/`](../platform/README.md)) installs agentgateway but **not Keycloak**. L3.3 and every SSO step have nothing to configure until Keycloak is added to the Platform repo (ADR-0004).
 - **The gateway objects exist and are accepted** (`observed`): Gateway `agentgateway-proxy` (Programmed), `AgentgatewayBackend` `openai` with `policies.auth.secretRef` (Accepted), HTTPRoute `openai` for `/v1/chat/completions` and `/v1/responses`, all in `agentgateway-system`. No request was sent through them: no provider key was set in the run.
@@ -17,7 +17,7 @@ Day 1's Production install ran once on the target pin (Local deploy, macOS arm64
 
 ## Stack (pin: ADR-0008, accepted 2026-11-27)
 
-The pin is kagent `v1.0.1`, fork `kagent-dev/substrate v1.0.0`, agentgateway `v1.7.0`, kind `v0.33.0` with node `v1.37.0` (ADR-0008 as amended). `AGENTS.md` still names alpha14 and `PROPOSAL-2026-11-27-ga-pin.md` does not exist yet; the ADR says that proposal must carry the evidence and fix `AGENTS.md`. Source of the version facts: [GA-STACK-FACTS-2026-11-15](../../research/notes/GA-STACK-FACTS-2026-11-15.md).
+The pin is kagent `v1.0.1`, fork `kagent-dev/substrate v1.0.0`, agentgateway `v1.7.0`, kind `v0.33.0` with node `v1.37.0` (ADR-0008 as amended). `AGENTS.md` still names alpha14 and `PROPOSAL-2026-11-27-ga-pin.md` does not exist yet; the ADR says that proposal must carry the evidence and fix `AGENTS.md`. Source of the version facts: GA-STACK-FACTS-2026-11-15.
 
 **Day 3 installs nothing (ADR-0001).** Everything below, Keycloak and agentgateway included, has been running since Day 1 from your Platform repo through ArgoCD. Day 3 configures it.
 

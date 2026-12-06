@@ -8,7 +8,7 @@
 
 ## Оновлення 2026-12-04 — що перший записаний прогін змінює для Дня 3
 
-Production install Дня 1 один раз виконано на цільовому pin (Local deploy, macOS arm64): [DRY-RUN-GA-2026-12-04](../../../research/dry-runs/DRY-RUN-GA-2026-12-04.uk.md). **Жодну лабу Дня 3 не запускали; усі лаби тут лишаються UNTESTED.** Що додає прогін:
+Production install Дня 1 один раз виконано на цільовому pin (Local deploy, macOS arm64): DRY-RUN-GA-2026-12-04. **Жодну лабу Дня 3 не запускали; усі лаби тут лишаються UNTESTED.** Що додає прогін:
 
 - **«День 3 нічого не встановлює» поки що неправда.** Platform repo ([`course/platform/`](../../platform/README.uk.md)) встановлює agentgateway, але **не Keycloak**. L3.3 і кожному кроку з SSO нема чого налаштовувати, доки Keycloak не додано до Platform repo (ADR-0004).
 - **Об'єкти gateway існують і прийняті** (`observed`): Gateway `agentgateway-proxy` (Programmed), `AgentgatewayBackend` `openai` з `policies.auth.secretRef` (Accepted), HTTPRoute `openai` для `/v1/chat/completions` і `/v1/responses`, усі в `agentgateway-system`. Жодного запиту через них не надсилали: у прогоні не було ключа провайдера.

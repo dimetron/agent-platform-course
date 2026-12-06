@@ -8,7 +8,7 @@
 
 ## Update 2026-12-04 — what the first recorded run changes for Day 4
 
-Day 1's Production install ran once on the target pin (Local deploy, macOS arm64): [DRY-RUN-GA-2026-12-04](../../../research/dry-runs/DRY-RUN-GA-2026-12-04.md). **No Day 4 lab was run; every lab here stays UNTESTED.** What the run adds:
+Day 1's Production install ran once on the target pin (Local deploy, macOS arm64): DRY-RUN-GA-2026-12-04. **No Day 4 lab was run; every lab here stays UNTESTED.** What the run adds:
 
 - **"Nothing is installed on Day 4" is not true yet.** The Platform repo ([`course/platform/`](../../platform/README.md)) has **no OTel Collector, Langfuse, agentevals or CI runner**. L4.1 and L4.2 have nothing to read or gate on until those are added to the Platform repo (ADR-0006, 0011, 0015).
 - **The lock file exists:** `course/platform/platform-lock.json` holds the chart versions and chart digests that ArgoCD installs. The upgrade drill (L4.4) is a change to that file and a sync. No bump was run. Image digests are not in it yet.

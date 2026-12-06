@@ -9,7 +9,7 @@ English: [README.md](README.md). Лекція: [../Lecture.uk.md](../Lecture.uk.
 
 ## Оновлення 2026-12-06 — Gitea, Keycloak, SSO і одна адреса для кожного UI
 
-**Статус тепер: L1.1 — ЧАСТКОВО ПЕРЕВІРЕНО (Local deploy, macOS arm64), разом з ідентичністю. Усі інші лаби — UNTESTED.** Запис: [DRY-RUN-GA-2026-12-06](../../../research/dry-runs/DRY-RUN-GA-2026-12-06.uk.md). Цей блок замінює для Keycloak рядок «Не побудовано» з блоку 2026-12-04 нижче.
+**Статус тепер: L1.1 — ЧАСТКОВО ПЕРЕВІРЕНО (Local deploy, macOS arm64), разом з ідентичністю. Усі інші лаби — UNTESTED.** Запис: DRY-RUN-GA-2026-12-06. Цей блок замінює для Keycloak рядок «Не побудовано» з блоку 2026-12-04 нижче.
 
 - **Нове в Platform:** Gitea (Platform repo, який ArgoCD читає на Day 1), Keycloak через свій оператор із realm `platform`, SSO для ArgoCD (через Dex), UI kagent і UI agentgateway (через oauth2-proxy) та Gateway `platform-ingress`.
 - **Один шаблон адрес:** `http://<name>.localhost:8080` для `argocd`, `kagent`, `agentgateway`, `keycloak`, `gitea`. Без port-forward. Один користувач, `learner`; пароль у кластері (`task password`).
@@ -22,7 +22,7 @@ English: [README.md](README.md). Лекція: [../Lecture.uk.md](../Lecture.uk.
 
 ## Оновлення 2026-12-04 — що тепер існує і що довів прогін
 
-**Статус тепер: L1.1 — ЧАСТКОВО ПЕРЕВІРЕНО (Local deploy, macOS arm64). Усі інші лаби — UNTESTED.** Запис: [DRY-RUN-GA-2026-12-04](../../../research/dry-runs/DRY-RUN-GA-2026-12-04.uk.md).
+**Статус тепер: L1.1 — ЧАСТКОВО ПЕРЕВІРЕНО (Local deploy, macOS arm64). Усі інші лаби — UNTESTED.** Запис: DRY-RUN-GA-2026-12-04.
 
 - **Існує:** основа Platform repo [`course/platform/`](../../platform/README.uk.md) (lock-файл, конфігурація kind, bootstrap, app-of-apps) і тест встановлення [`e2e/test-day1-install.sh`](e2e/test-day1-install.sh). `L1.0-tools/check-tools.sh` оновлено під Production install.
 - **Доведено одним прогоном:** кластер на Kubernetes 1.37 без feature gates, ArgoCD, 16 Applications Synced і Healthy, Substrate, дві бази CloudNativePG, kagent, об'єкти gateway, тестовий Agent у стані Ready і створена Session.

@@ -2,7 +2,7 @@
 
 > Переклад з `README.md` (англійською). Версії, команди та код ідентичні.
 
-**Статус: ЧАСТКОВО ПЕРЕВІРЕНО 2026-12-06 (Local deploy, macOS arm64); Codespace — UNTESTED.** Pins: kagent `v1.0.1` / fork `v1.0.0` / agentgateway `v1.7.0`; kind `v0.33.0` + вузол `v1.37.0`. English: [README.md](README.md). Записаний прогін: [DRY-RUN-GA-2026-12-06](../../../../research/dry-runs/DRY-RUN-GA-2026-12-06.uk.md). Перш ніж почати: [PREREQUISITES](../../PREREQUISITES.uk.md).
+**Статус: ЧАСТКОВО ПЕРЕВІРЕНО 2026-12-06 (Local deploy, macOS arm64); Codespace — UNTESTED.** Pins: kagent `v1.0.1` / fork `v1.0.0` / agentgateway `v1.7.0`; kind `v0.33.0` + вузол `v1.37.0`. English: [README.md](README.md). Записаний прогін: DRY-RUN-GA-2026-12-06. Перш ніж почати: [PREREQUISITES](../../PREREQUISITES.uk.md).
 
 > **Що довів записаний прогін:** частини A–D нижче, разом із трьома входами через SSO. **Чого не довів:** виклик моделі (його зроблено окремо, на запущеному кластері), частину E як checkpoint, Langfuse, agentevals і CI runner. cert-manager, OTel Collector, Langfuse, agentevals і runner **ще не входять до Platform repo**, тож ця лаба не може їх встановити.
 >

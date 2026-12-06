@@ -15,9 +15,9 @@ Learner materials for the FWDays Academy crash course **«AI-агенти на A
 
 Make your own repository from this one, do the work there, and add the mentor (`dimetron`) as a collaborator. Put each homework in `homework/hwN/` with a `README.md` and the evidence the task names. Never commit keys or passwords; `.env` is ignored by Git. Deadline: 25 December 2026.
 
-## Links that lead nowhere
+## Names of records that are not published here
 
-These materials are a copy of the `course/` folder of the mentor's working repository. Links to `docs/adr/`, `research/`, `GLOSSARY.md` and `.claude/` point at files that are not published here.
+These materials are a copy of the `course/` folder of the mentor's working repository. Names such as `ADR-0008`, `DRY-RUN-GA-2026-12-06`, `research/notes/...`, `GLOSSARY.md` and `.claude/...` refer to decisions, recorded runs and notes kept in that repository. They are written as plain text, not links, because the files are not published here.
 
 ---
 
@@ -38,6 +38,6 @@ These materials are a copy of the `course/` folder of the mentor's working repos
 
 Зробіть власний репозиторій із цього, працюйте в ньому і додайте ментора (`dimetron`) у collaborators. Кожне завдання — у теці `homework/hwN/` з файлом `README.md` і доказами, названими в завданні. Не комітьте ключі та паролі; `.env` Git ігнорує. Дедлайн: 25 грудня 2026.
 
-## Посилання, що нікуди не ведуть
+## Назви записів, яких тут немає
 
-Ці матеріали — копія теки `course/` з робочого репозиторію ментора. Посилання на `docs/adr/`, `research/`, `GLOSSARY.md` і `.claude/` ведуть на файли, яких тут немає.
+Ці матеріали — копія теки `course/` з робочого репозиторію ментора. Назви на кшталт `ADR-0008`, `DRY-RUN-GA-2026-12-06`, `research/notes/...`, `GLOSSARY.md` і `.claude/...` позначають рішення, записані запуски й нотатки з того репозиторію. Вони подані звичайним текстом, а не посиланнями, бо цих файлів тут немає.

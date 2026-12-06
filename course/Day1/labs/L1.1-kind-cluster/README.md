@@ -1,6 +1,6 @@
 # L1.1 — Cluster, ArgoCD and the Production install
 
-**Status: PARTLY TESTED 2026-12-06 (Local deploy, macOS arm64); the Codespace is UNTESTED.** Pins: kagent `v1.0.1` / fork `v1.0.0` / agentgateway `v1.7.0`; kind `v0.33.0` + node `v1.37.0`. Ukrainian: [README.uk.md](README.uk.md). Recorded run: [DRY-RUN-GA-2026-12-06](../../../../research/dry-runs/DRY-RUN-GA-2026-12-06.md). Before you start: [PREREQUISITES](../../PREREQUISITES.md).
+**Status: PARTLY TESTED 2026-12-06 (Local deploy, macOS arm64); the Codespace is UNTESTED.** Pins: kagent `v1.0.1` / fork `v1.0.0` / agentgateway `v1.7.0`; kind `v0.33.0` + node `v1.37.0`. Ukrainian: [README.uk.md](README.uk.md). Recorded run: DRY-RUN-GA-2026-12-06. Before you start: [PREREQUISITES](../../PREREQUISITES.md).
 
 > **What the recorded run proved:** Parts A to D below, including the three SSO logins. **What it did not prove:** a model call (done separately, on the running cluster), Part E as a checkpoint, Langfuse, agentevals and the CI runner. cert-manager, the OTel Collector, Langfuse, agentevals and the runner are **not in the Platform repo yet**, so this lab cannot install them.
 >

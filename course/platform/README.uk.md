@@ -3,7 +3,7 @@
 > Переклад з `README.md` (англійською). Команди, шляхи та назви ресурсів ідентичні.
 
 **Статус: ЧАСТКОВО ПЕРЕВІРЕНО 2026-12-06, лише Local deploy (macOS arm64).** Один записаний прогін з нуля встановив усе з таблиці нижче, увів `learner` в ArgoCD, UI kagent і UI agentgateway через Keycloak і довів тестовий Agent до Ready: 44 checkpoints пройдено, жоден не впав, один пропущено. Не перевірено: Codespace, Platform repo на GitHub. П'яти компонентів Platform у цьому репозиторії ще немає: cert-manager, OTel Collector, Langfuse, agentevals і CI runner.
-English: [README.md](README.md). Рішення: [ADR-0002](../../docs/adr/0002-argocd-production-install-from-day-1.md), [ADR-0003](../../docs/adr/0003-learner-environments-local-and-codespace.md), [ADR-0004](../../docs/adr/0004-keycloak-operator-and-config-cli.md), [ADR-0005](../../docs/adr/0005-cloudnativepg-for-all-postgres.md), [ADR-0008](../../docs/adr/0008-ga-stack-pin.md), [ADR-0009](../../docs/adr/0009-substrate-bootstrap-under-argocd.md). Записані прогони: [DRY-RUN-GA-2026-12-06](../../research/dry-runs/DRY-RUN-GA-2026-12-06.uk.md) (поточний), [DRY-RUN-GA-2026-12-04](../../research/dry-runs/DRY-RUN-GA-2026-12-04.uk.md).
+English: [README.md](README.md). Рішення: ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0008, ADR-0009. Записані прогони: DRY-RUN-GA-2026-12-06 (поточний), DRY-RUN-GA-2026-12-04.
 
 Ця тека — вміст **Platform repo** слухача. ArgoCD встановлює з неї Platform (**Production install**). Вона стане шаблонним репозиторієм курсу, коли в ній будуть усі компоненти Platform; доти вона живе тут.
 

@@ -7,7 +7,7 @@ Ukrainian: [README.uk.md](README.uk.md). Lecture: [../Lecture.md](../Lecture.md)
 
 ## Update 2026-12-06 — Gitea, Keycloak, SSO and one address for every UI
 
-**Status now: L1.1 is PARTLY TESTED (Local deploy, macOS arm64), with identity included. Every other lab is UNTESTED.** Record: [DRY-RUN-GA-2026-12-06](../../../research/dry-runs/DRY-RUN-GA-2026-12-06.md). This block replaces the "Not built" line of the 2026-12-04 block below for Keycloak.
+**Status now: L1.1 is PARTLY TESTED (Local deploy, macOS arm64), with identity included. Every other lab is UNTESTED.** Record: DRY-RUN-GA-2026-12-06. This block replaces the "Not built" line of the 2026-12-04 block below for Keycloak.
 
 - **New in the Platform:** Gitea (the Platform repo ArgoCD reads on Day 1), Keycloak through its operator with the realm `platform`, SSO for ArgoCD (through Dex), the kagent UI and the agentgateway UI (through oauth2-proxy), and the Gateway `platform-ingress`.
 - **One address pattern:** `http://<name>.localhost:8080` for `argocd`, `kagent`, `agentgateway`, `keycloak`, `gitea`. No port-forward. One user, `learner`; the password is in the cluster (`task password`).
@@ -20,7 +20,7 @@ Ukrainian: [README.uk.md](README.uk.md). Lecture: [../Lecture.md](../Lecture.md)
 
 ## Update 2026-12-04 — what now exists and what a run proved
 
-**Status now: L1.1 is PARTLY TESTED (Local deploy, macOS arm64). Every other lab is UNTESTED.** Record: [DRY-RUN-GA-2026-12-04](../../../research/dry-runs/DRY-RUN-GA-2026-12-04.md).
+**Status now: L1.1 is PARTLY TESTED (Local deploy, macOS arm64). Every other lab is UNTESTED.** Record: DRY-RUN-GA-2026-12-04.
 
 - **Exists:** the Platform repo seed [`course/platform/`](../../platform/README.md) (lock file, kind config, bootstrap, app-of-apps) and the install test [`e2e/test-day1-install.sh`](e2e/test-day1-install.sh). `L1.0-tools/check-tools.sh` is updated for the Production install.
 - **Proved by one run:** cluster on Kubernetes 1.37 without feature gates, ArgoCD, 16 Applications Synced and Healthy, Substrate, two CloudNativePG databases, kagent, the gateway objects, a test Agent Ready and a Session created.

@@ -6,7 +6,7 @@ No `platform.sh`, `versions.env`, checker scripts or CI exist, and the course ad
 
 ## Update 2026-12-04 — what the first recorded run changes for Day 3
 
-Day 1's Production install ran once on the target pin (Local deploy, macOS arm64): [DRY-RUN-GA-2026-12-04](../../../research/dry-runs/DRY-RUN-GA-2026-12-04.md). **No Day 3 lab was run; every lab here stays UNTESTED.** What the run adds:
+Day 1's Production install ran once on the target pin (Local deploy, macOS arm64): DRY-RUN-GA-2026-12-04. **No Day 3 lab was run; every lab here stays UNTESTED.** What the run adds:
 
 - **"Day 3 installs nothing" is not true yet.** The Platform repo ([`course/platform/`](../../platform/README.md)) installs agentgateway but **not Keycloak**. L3.3 and every SSO step have nothing to configure until Keycloak is added to the Platform repo (ADR-0004).
 - **The gateway objects exist and are accepted** (`observed`): Gateway `agentgateway-proxy` (Programmed), `AgentgatewayBackend` `openai` with `policies.auth.secretRef` (Accepted), HTTPRoute `openai` for `/v1/chat/completions` and `/v1/responses`, all in `agentgateway-system`. No request was sent through them: no provider key was set in the run.

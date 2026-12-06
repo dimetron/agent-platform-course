@@ -4,7 +4,7 @@
 
 ## Оновлення 2026-12-04 — що перший записаний прогін змінює для Дня 4
 
-Production install Дня 1 один раз виконано на цільовому pin (Local deploy, macOS arm64): [DRY-RUN-GA-2026-12-04](../../research/dry-runs/DRY-RUN-GA-2026-12-04.uk.md). **Жодну лабу Дня 4 не запускали; усі лаби тут лишаються UNTESTED.** Що додає прогін:
+Production install Дня 1 один раз виконано на цільовому pin (Local deploy, macOS arm64): DRY-RUN-GA-2026-12-04. **Жодну лабу Дня 4 не запускали; усі лаби тут лишаються UNTESTED.** Що додає прогін:
 
 - **«На День 4 нічого не встановлюється» поки що неправда.** У Platform repo ([`course/platform/`](../platform/README.uk.md)) **немає OTel Collector, Langfuse, agentevals і CI runner**. L4.1 і L4.2 нема чого читати і нема на чому ставити gate, доки їх не додано до Platform repo (ADR-0006, 0011, 0015).
 - **Lock-файл існує:** `course/platform/platform-lock.json` містить версії та digests чартів, які встановлює ArgoCD. Тренування оновлення (L4.4) — це зміна цього файлу і sync. Жодного підняття версії не запускали. Digests образів у ньому ще немає.
