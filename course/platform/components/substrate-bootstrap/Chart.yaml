@@ -1,0 +1,4 @@
+apiVersion: v2
+name: substrate-bootstrap
+description: Creates Agent Substrate's CA pools, JWT pool and API authentication config once (ADR-0009).
+version: 0.1.0

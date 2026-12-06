@@ -1,0 +1,388 @@
+/*
+ * Depth theme for course decks: a neon gradient page, raised glass surfaces, 3D Layer slabs.
+ * Opt-in: <div class="deck depth"> plus <link rel="stylesheet" href="../assets/depth.css"> after deck.css.
+ * Colours are tokens (tokens.css, "Depth theme"). Motion is scoped to body.js-motion and
+ * switched off for print and prefers-reduced-motion, like deck.css.
+ * Approach follows the frontend-slides skill's enhancement mode: gradient mesh, grid pattern,
+ * glow, scale and blur entrances, 3D tilt; the 1280x720 stage and the content stay as they are.
+ */
+
+/* 1. The page: a lit neon gradient with a perspective grid floor */
+.depth .slide {
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 60% 55% at 88% 0%, var(--neon-violet), transparent 68%),
+    radial-gradient(ellipse 55% 50% at 0% 100%, var(--neon-blue), transparent 66%),
+    radial-gradient(ellipse 34% 30% at 100% 100%, var(--neon-gold), transparent 70%),
+    radial-gradient(ellipse 48% 42% at 92% 96%, var(--neon-orange), transparent 72%),
+    radial-gradient(ellipse 40% 35% at 12% 0%, var(--neon-mint), transparent 72%),
+    linear-gradient(135deg, var(--neon-a) 0%, var(--neon-base) 42%, var(--neon-b) 72%, var(--neon-c) 100%);
+}
+.depth .slide::after {
+  /* The floor: a light-cycle grid on a long plane, tilted about its near edge so it runs to a
+     vanishing line at --horizon (perspective x cot(angle) = 345px x cot(72deg) = 112px). Major
+     lines every fourth cell, one warm trail down the middle. */
+  content: ""; position: absolute; left: -160%; right: -160%; bottom: 0; height: 3200px; z-index: -1;
+  background-image:
+    linear-gradient(90deg, transparent calc(50% - 2px), var(--tron-trail) calc(50% - 2px), var(--tron-trail) calc(50% + 2px), transparent calc(50% + 2px)),
+    linear-gradient(var(--tron-line) 3px, transparent 3px),
+    linear-gradient(90deg, var(--tron-line) 3px, transparent 3px),
+    linear-gradient(var(--tron-line-soft) 1.5px, transparent 1.5px),
+    linear-gradient(90deg, var(--tron-line-soft) 1.5px, transparent 1.5px);
+  background-size: 100% 100%, 200px 200px, 200px 200px, 50px 50px, 50px 50px;
+  background-position: 0 100%, 50% 100%, 50% 100%, 50% 100%, 50% 100%;
+  transform: perspective(345px) rotateX(72deg); transform-origin: 50% 100%;
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 12%, rgba(0,0,0,.55) 40%, transparent 88%);
+  mask-image: linear-gradient(to top, #000 0%, #000 12%, rgba(0,0,0,.55) 40%, transparent 88%);
+  pointer-events: none;
+}
+.depth .slide.lead, .depth .slide.divider {
+  background:
+    radial-gradient(ellipse 55% 60% at 50% -5%, rgba(90, 210, 255, 0.75), transparent 65%),
+    radial-gradient(ellipse 50% 50% at 0% 100%, var(--neon-blue), transparent 66%),
+    radial-gradient(ellipse 36% 32% at 100% 100%, var(--neon-gold), transparent 70%),
+    radial-gradient(ellipse 50% 44% at 92% 96%, var(--neon-orange), transparent 72%),
+    linear-gradient(135deg, var(--neon-a) 0%, var(--neon-base) 42%, var(--neon-b) 72%, var(--neon-c) 100%);
+}
+.depth .slide.divider {
+  background:
+    radial-gradient(ellipse 50% 70% at 0% 50%, rgba(90, 210, 255, 0.70), transparent 68%),
+    radial-gradient(ellipse 50% 50% at 100% 0%, var(--neon-blue), transparent 66%),
+    radial-gradient(ellipse 36% 32% at 100% 100%, var(--neon-gold), transparent 70%),
+    radial-gradient(ellipse 50% 44% at 92% 96%, var(--neon-orange), transparent 72%),
+    linear-gradient(135deg, var(--neon-a) 0%, var(--neon-base) 42%, var(--neon-b) 72%, var(--neon-c) 100%);
+}
+.depth .slide.lab { background:
+    radial-gradient(ellipse 60% 50% at 90% 0%, rgba(52, 211, 153, 0.38), transparent 68%),
+    radial-gradient(ellipse 55% 50% at 0% 100%, var(--neon-blue), transparent 66%),
+    linear-gradient(135deg, #0f4a5c 0%, var(--neon-base) 45%, var(--neon-b) 100%); }
+.depth .slide.caveat { background:
+    radial-gradient(ellipse 60% 50% at 90% 0%, rgba(251, 191, 36, 0.30), transparent 68%),
+    radial-gradient(ellipse 55% 50% at 0% 100%, var(--neon-violet), transparent 66%),
+    linear-gradient(135deg, #6a3d14 0%, var(--neon-base) 45%, var(--neon-c) 100%); }
+
+/* 2. Type that sits above the page */
+.depth .slide h1, .depth .slide h2 { text-shadow: 0 2px 28px rgba(90, 210, 255, 0.55), 0 1px 0 rgba(0, 0, 0, 0.35); }
+.depth .slide.lead h1, .depth .slide.divider h1 {
+  background: linear-gradient(100deg, #ffffff 20%, var(--tron-cyan) 70%, var(--ingress) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  text-shadow: none; filter: drop-shadow(0 6px 26px rgba(0, 150, 255, 0.65));
+}
+.depth .slide { color: #eef8ff; }
+.depth .muted, .depth .slide .caption { color: #bcd8ee; }
+.depth .slide footer { color: #9cc2de; }
+
+/* 3. Raised glass surfaces */
+.depth .card, .depth .slide pre, .depth .flow .box, .depth .slide table {
+  background: linear-gradient(180deg, var(--glass-hi), transparent 46%), var(--glass);
+  border: 1px solid rgba(140, 225, 255, 0.26);
+  box-shadow:
+    inset 0 1px 0 var(--edge-hi),
+    0 2px 0 var(--slab-side),
+    0 22px 44px -14px var(--shadow-deep),
+    0 0 0 1px rgba(0, 150, 255, 0.10),
+    0 10px 40px -10px rgba(0, 150, 255, 0.35);
+  -webkit-backdrop-filter: blur(10px) saturate(1.3); backdrop-filter: blur(10px) saturate(1.3);
+}
+.depth .card { transform-style: preserve-3d; transition: transform .25s var(--ease), box-shadow .25s var(--ease); will-change: transform; }
+.depth .card.hero {
+  border-color: rgba(140, 225, 255, 0.75);
+  background: linear-gradient(180deg, rgba(90, 210, 255, 0.34), transparent 60%), var(--glass);
+  box-shadow: inset 0 1px 0 var(--edge-hi), 0 2px 0 var(--slab-side), 0 26px 50px -14px var(--shadow-deep), 0 0 46px -4px rgba(0, 190, 255, 0.75);
+}
+.depth .slide pre { background: linear-gradient(180deg, var(--glass-hi), transparent 30%), rgba(3, 10, 26, 0.82); }
+.depth .slide.lab pre { background: linear-gradient(180deg, var(--glass-hi), transparent 30%), rgba(6, 12, 18, 0.84); }
+.depth .slide pre .hl { background: linear-gradient(90deg, rgba(90, 210, 255, 0.38), rgba(124, 196, 250, 0.10)); box-shadow: inset 3px 0 var(--tron-cyan), 0 0 22px -4px rgba(90, 210, 255, 0.6); }
+.depth .slide code { background: rgba(140, 225, 255, 0.16); }
+.depth .slide table { border-collapse: separate; border-spacing: 0; border-radius: var(--radius); overflow: hidden; }
+.depth .slide th, .depth .slide td { border-bottom: 1px solid rgba(140, 225, 255, 0.16); }
+.depth .slide tr:last-child td { border-bottom: 0; }
+.depth .slide th { color: var(--tron-cyan); background: rgba(0, 150, 255, 0.20); }
+.depth .tag { box-shadow: 0 0 18px -4px currentColor; }
+.depth .slide li::marker { color: var(--tron-cyan); }
+
+/* 4. The Layer stack as 3D slabs: each layer is a plate with a visible edge, tilted into the page */
+.depth .stack { perspective: 1400px; perspective-origin: 50% 0%; gap: 14px; padding: 8px 24px 0; }
+.depth .stack .layer {
+  --c: var(--violet);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 30%, transparent), transparent 70%), var(--glass);
+  border: 1px solid color-mix(in srgb, var(--c) 70%, transparent);
+  border-radius: 10px; padding: 12px 22px;
+  transform: rotateX(4deg); transform-origin: 50% 100%;
+  box-shadow:
+    inset 0 1px 0 var(--edge-hi),
+    0 3px 0 -1px color-mix(in srgb, var(--c) 30%, var(--slab-side)),
+    0 16px 26px -12px var(--shadow-deep),
+    0 0 26px -10px color-mix(in srgb, var(--c) 60%, transparent);
+}
+.depth .stack .layer span { color: color-mix(in srgb, var(--c) 60%, #ffffff); }
+.depth .stack .layer.l-observe { --c: var(--ok); }
+.depth .stack .layer.l-govern { --c: var(--ingress); }
+.depth .stack .layer.l-run { --c: var(--violet); }
+.depth .stack .layer.l-state { --c: var(--warn); }
+.depth .stack .layer.l-foundation { --c: #a3a3c2; }
+
+/* 5. A diagram is a floating screen above the page */
+.depth .slide.diagram { padding: 0; }
+.depth .slide.diagram iframe {
+  inset: auto; left: 40px; top: 22px; width: 1200px; height: 675px;
+  border: 1px solid rgba(170, 235, 255, 0.55); border-radius: 18px; background: transparent;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 36px 70px -18px var(--shadow-deep), 0 0 80px -10px rgba(0, 190, 255, 0.65);
+}
+
+/* 6. Motion with depth */
+body.js-motion .depth .slide.active { animation: slide-in-depth .55s var(--ease) both; }
+@keyframes slide-in-depth {
+  from { opacity: 0; transform: var(--fit) perspective(1400px) rotateX(5deg) translateY(22px) scale(.975); }
+  to { opacity: 1; transform: var(--fit); }
+}
+body.js-motion .depth .step { opacity: 0; transform: translateY(18px) scale(.96); filter: blur(6px); transition: opacity .45s ease, transform .45s var(--ease), filter .45s ease; }
+body.js-motion .depth .step.shown { opacity: 1; transform: none; filter: none; }
+body.js-motion .depth .stack .layer.step { transform: rotateX(4deg) translateY(26px) translateZ(-60px); }
+body.js-motion .depth .stack .layer.step.shown { transform: rotateX(4deg); }
+body.js-motion .depth .slide.diagram.active iframe { animation: screen-in .7s var(--ease) both; }
+@keyframes screen-in {
+  from { opacity: 0; transform: perspective(1400px) rotateX(9deg) translateY(30px) scale(.93); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.js-motion .depth .slide.active, body.js-motion .depth .slide.diagram.active iframe { animation: none !important; }
+  body.js-motion .depth .step { filter: none; transform: none; }
+  body.js-motion .depth .stack .layer.step, body.js-motion .depth .stack .layer.step.shown { transform: rotateX(4deg); }
+}
+@media print {
+  .depth .slide, .depth .slide.diagram iframe { animation: none !important; }
+  .depth .step { filter: none !important; }
+  .depth .stack .layer { transform: rotateX(4deg) !important; }
+  .depth .card { transform: none !important; }
+}
+
+/* 7. Ukrainian accent, kept small: a blue-over-yellow hairline on title slides, a warm corner glow
+      (above), a warm end on the title gradient and on the progress bar. Decoration only. */
+.depth .slide.lead .kicker::after, .depth .slide.divider h1::before {
+  content: ""; display: block; width: 72px; height: 6px; border-radius: 3px;
+  background: linear-gradient(180deg, var(--ua-blue) 50%, var(--ua-yellow) 50%);
+  box-shadow: 0 0 18px -2px rgba(255, 213, 0, 0.55);
+}
+.depth .slide.lead .kicker::after { margin-top: 14px; }
+.depth .slide.divider h1::before { margin-bottom: 22px; }
+.depth .slide.lead h1, .depth .slide.divider h1 {
+  background: linear-gradient(100deg, #ffffff 20%, var(--tron-cyan) 62%, var(--ingress) 84%, #ffcf6b 100%);
+  -webkit-background-clip: text; background-clip: text;
+}
+.depth ~ #progress, body:has(.deck.depth) #progress { background: linear-gradient(90deg, var(--ua-blue), var(--ingress) 55%, var(--ua-yellow)); height: 3px; }
+.depth .slide li::marker { color: #ffd76a; }
+/* The top navigation hint: a small glass pill with the accent hairline, in a warm tone. */
+body:has(.deck.depth) #help {
+  top: 3px; right: 12px; padding: 1px 10px 2px; border-radius: var(--pill); font-size: 10.5px; line-height: 1.5;
+  color: #ffe08a; background: rgba(5, 16, 42, 0.60); border: 1px solid rgba(255, 213, 0, 0.30);
+  box-shadow: inset 0 -2px 0 -1px var(--ua-yellow), inset 0 2px 0 -1px var(--ua-blue);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  transition: opacity .5s ease;
+}
+/* It sits in the top edge, above the slide's content area, and fades out while the pointer rests. */
+body.nav-idle #help { opacity: 0; }
+
+/* 8. Fill the stage: content slides were top-heavy, with the lower half empty. Cards and columns
+      get more room and larger type; a short slide centres its body in the space under the title. */
+.depth .slide:not(.lead):not(.divider):not(.diagram) > h2 { margin-bottom: 0.7em; }
+.depth .cols, .depth .cols-3 { gap: 28px; margin-top: 6px; }
+.depth .card { padding: 24px 28px 26px; }
+.depth .card h3 { font-size: 27px; margin-bottom: .45em; }
+.depth .cols-3 .card { min-height: 170px; }
+.depth .cols .card { min-height: 190px; }
+.depth .slide > ul:only-of-type, .depth .slide > ul { font-size: 25px; }
+.depth .slide > ul li { margin: .42em 0; }
+.depth .slide table { font-size: 19px; }
+.depth .slide th, .depth .slide td { padding: 9px 16px; }
+/* A slightly larger type scale, so a speaker-led slide fills more of the stage. */
+.depth .slide { font-size: 24px; }
+.depth .slide h2 { font-size: 40px; }
+.depth .slide pre { font-size: 18px; }
+.depth .small { font-size: 18px; }
+.depth .stack .layer { font-size: 23px; }
+
+/* 9. Tron touches: a lit horizon where the floor meets the page, and the floor moving towards the
+      viewer on title and divider slides only (content slides keep a still floor). */
+.depth .slide { --horizon: 112px; }
+.depth .slide:not(.diagram) {
+  background-image:
+    linear-gradient(to top, transparent calc(var(--horizon) - 1px), var(--tron-horizon) var(--horizon), transparent calc(var(--horizon) + 2px)),
+    radial-gradient(ellipse 60% 26px at 50% calc(100% - var(--horizon)), rgba(150, 225, 250, 0.30), transparent 100%),
+    radial-gradient(ellipse 60% 55% at 88% 0%, var(--neon-violet), transparent 68%),
+    radial-gradient(ellipse 55% 50% at 0% 100%, var(--neon-blue), transparent 66%),
+    radial-gradient(ellipse 34% 30% at 100% 100%, var(--neon-gold), transparent 70%),
+    radial-gradient(ellipse 40% 35% at 12% 0%, var(--neon-mint), transparent 72%),
+    linear-gradient(135deg, var(--neon-a) 0%, var(--neon-base) 42%, var(--neon-b) 72%, var(--neon-c) 100%);
+}
+.depth .slide.lead, .depth .slide.divider {
+  background-image:
+    linear-gradient(to top, transparent calc(var(--horizon) - 1px), var(--tron-horizon) var(--horizon), transparent calc(var(--horizon) + 2px)),
+    radial-gradient(ellipse 70% 34px at 50% calc(100% - var(--horizon)), rgba(150, 225, 250, 0.40), transparent 100%),
+    radial-gradient(ellipse 55% 60% at 50% -5%, rgba(90, 210, 255, 0.75), transparent 65%),
+    radial-gradient(ellipse 50% 50% at 0% 100%, var(--neon-blue), transparent 66%),
+    radial-gradient(ellipse 36% 32% at 100% 100%, var(--neon-gold), transparent 70%),
+    linear-gradient(135deg, var(--neon-a) 0%, var(--neon-base) 42%, var(--neon-b) 72%, var(--neon-c) 100%);
+}
+body.js-motion .depth .slide.lead.active::after, body.js-motion .depth .slide.divider.active::after { animation: floor-run 3.2s linear infinite; }
+@keyframes floor-run {
+  from { background-position: 0 100%, 50% 100%, 50% 100%, 50% 100%, 50% 100%; }
+  to   { background-position: 0 100%, 50% calc(100% + 200px), 50% 100%, 50% calc(100% + 200px), 50% 100%; }
+}
+@media (prefers-reduced-motion: reduce) { body.js-motion .depth .slide::after { animation: none !important; } }
+@media print { .depth .slide::after { animation: none !important; } }
+
+/* 10. Tron geometry on the surfaces: a thin light line under each slide title, and HUD corner
+       brackets on cards. High-contrast lines, few of them. */
+.depth .slide pre code { background: none; }
+.depth .slide:not(.lead):not(.divider):not(.diagram) > h2::after {
+  content: ""; display: block; height: 3px; width: 170px; margin-top: 14px; border-radius: 3px;
+  background: linear-gradient(90deg, var(--tron-orange), var(--tron-orange) 60%, rgba(255, 138, 31, 0) 100%);
+  box-shadow: 0 0 14px var(--tron-orange), 0 0 3px #ffd9a8;
+}
+.depth .card { position: relative; }
+.depth .card::before, .depth .card::after {
+  content: ""; position: absolute; width: 18px; height: 18px; pointer-events: none;
+  border: 2.5px solid var(--tron-orange); filter: drop-shadow(0 0 6px var(--tron-orange));
+}
+.depth .card::before { left: -1px; top: -1px; border-right: 0; border-bottom: 0; border-top-left-radius: var(--radius); }
+.depth .card::after { right: -1px; bottom: -1px; border-left: 0; border-top: 0; border-bottom-right-radius: var(--radius); }
+.depth .card.hero::before, .depth .card.hero::after { border-color: #ffd9a8; filter: drop-shadow(0 0 9px var(--tron-orange)); width: 30px; height: 30px; }
+
+/* 11. Tron colour gamma: cyan is the light, orange the one warm accent; violet is left to the product
+       colour inside diagrams and the Layer map. */
+.depth .slide .kicker, .depth .eyebrow { color: var(--tron-cyan); text-shadow: 0 0 14px rgba(111, 232, 255, 0.6); }
+.depth .slide a, .depth .info { color: var(--tron-cyan); }
+.depth .slide em.g, .depth .slide .grad { background: linear-gradient(90deg, var(--tron-cyan), #ffffff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.depth .slide strong { color: #ffffff; }
+.depth .dots i.on { background: var(--tron-cyan); }
+.depth .slide pre .c { color: var(--syn-com); }
+.depth .slide.lab { box-shadow: inset 0 3px 0 var(--ok); }
+
+/* 12. Reference look (dark steel-blue space, cool rim light, orange light lines). The page gets two
+       faint hexagonal panel outlines, like the architecture behind the figure; cards get a cool rim;
+       the diagram screen is edged in orange light. */
+.depth .slide:not(.diagram) {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 520'%3E%3Cpath d='M150 10h300l140 250-140 250H150L10 260z' fill='none' stroke='%238fe6ff' stroke-opacity='.22' stroke-width='5'/%3E%3Cpath d='M190 80h220l100 180-100 180H190L90 260z' fill='none' stroke='%238fe6ff' stroke-opacity='.10' stroke-width='3'/%3E%3C/svg%3E"),
+    linear-gradient(to top, transparent calc(var(--horizon) - 1px), var(--tron-horizon) var(--horizon), transparent calc(var(--horizon) + 2px)),
+    radial-gradient(ellipse 60% 26px at 50% calc(100% - var(--horizon)), rgba(150, 225, 250, 0.30), transparent 100%),
+    radial-gradient(ellipse 46% 40% at 92% -6%, rgba(190, 235, 255, 0.42), transparent 70%),
+    radial-gradient(ellipse 55% 50% at 0% 100%, var(--neon-blue), transparent 66%),
+    radial-gradient(ellipse 30% 26% at 100% 100%, var(--neon-gold), transparent 70%),
+    linear-gradient(135deg, var(--neon-a) 0%, var(--neon-base) 45%, var(--neon-b) 75%, var(--neon-c) 100%);
+  background-repeat: no-repeat;
+  background-position: calc(100% + 150px) -130px, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
+  background-size: 640px 555px, auto, auto, auto, auto, auto, auto;
+}
+.depth .card, .depth .slide pre, .depth .slide table, .depth .flow .box {
+  border-color: rgba(143, 230, 255, 0.34);
+  box-shadow: inset 0 1px 0 rgba(190, 240, 255, 0.28), 0 2px 0 var(--slab-side), 0 22px 44px -14px var(--shadow-deep), 0 0 34px -12px rgba(120, 220, 250, 0.45);
+}
+.depth .card.hero { border-color: rgba(255, 170, 80, 0.85); background: linear-gradient(180deg, rgba(255, 138, 31, 0.22), transparent 60%), var(--glass);
+  box-shadow: inset 0 1px 0 rgba(255, 220, 170, 0.40), 0 2px 0 var(--slab-side), 0 26px 50px -14px var(--shadow-deep), 0 0 44px -6px rgba(255, 138, 31, 0.70); }
+.depth .slide.diagram iframe { border-color: rgba(255, 170, 80, 0.75);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 36px 70px -18px var(--shadow-deep), 0 0 26px -2px rgba(255, 138, 31, 0.75), 0 0 90px -20px rgba(120, 220, 250, 0.55); }
+.depth .slide.diagram { background: linear-gradient(135deg, var(--neon-a), var(--neon-base) 50%, var(--neon-c)); }
+.depth .slide h1, .depth .slide h2 { text-shadow: 0 0 26px rgba(143, 230, 255, 0.40), 0 1px 0 rgba(0, 0, 0, 0.5); }
+.depth .slide.lead h1, .depth .slide.divider h1 {
+  background: linear-gradient(100deg, #ffffff 30%, var(--tron-cyan) 78%, #ffc27a 100%); -webkit-background-clip: text; background-clip: text;
+  filter: drop-shadow(0 4px 22px rgba(120, 220, 250, 0.45));
+}
+.depth .slide pre .hl { background: linear-gradient(90deg, rgba(255, 138, 31, 0.30), rgba(255, 138, 31, 0.04)); box-shadow: inset 3px 0 var(--tron-orange), 0 0 22px -6px rgba(255, 138, 31, 0.7); }
+.depth .slide li::marker { color: var(--tron-orange); }
+.depth .slide th { color: var(--tron-cyan); background: rgba(120, 220, 250, 0.10); }
+.depth .slide.lead, .depth .slide.divider {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 520'%3E%3Cpath d='M150 10h300l140 250-140 250H150L10 260z' fill='none' stroke='%238fe6ff' stroke-opacity='.30' stroke-width='5'/%3E%3Cpath d='M190 80h220l100 180-100 180H190L90 260z' fill='none' stroke='%23ff8a1f' stroke-opacity='.55' stroke-width='3'/%3E%3C/svg%3E"),
+    linear-gradient(to top, transparent calc(var(--horizon) - 1px), var(--tron-horizon) var(--horizon), transparent calc(var(--horizon) + 2px)),
+    radial-gradient(ellipse 70% 34px at 50% calc(100% - var(--horizon)), rgba(150, 225, 250, 0.40), transparent 100%),
+    radial-gradient(ellipse 50% 46% at 90% -8%, rgba(200, 240, 255, 0.55), transparent 70%),
+    radial-gradient(ellipse 55% 50% at 0% 100%, var(--neon-blue), transparent 66%),
+    radial-gradient(ellipse 34% 30% at 100% 100%, var(--neon-gold), transparent 70%),
+    linear-gradient(135deg, var(--neon-a) 0%, var(--neon-base) 45%, var(--neon-b) 75%, var(--neon-c) 100%);
+  background-repeat: no-repeat;
+  background-position: calc(100% + 60px) 50%, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
+  background-size: 620px 538px, auto, auto, auto, auto, auto, auto;
+}
+
+/* 13. Riders: two small figures on bikes cross the floor on title and divider slides, each pulling a
+       light trail. Small and low-contrast on purpose: background, never content. */
+.depth .riders { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.depth .rider { position: absolute; left: 0; display: block; line-height: 0; }
+.depth .rider svg { display: block; filter: drop-shadow(0 0 5px currentColor); }
+.depth .rider::before { content: ""; position: absolute; right: 60px; bottom: 7px; width: 300px; height: 3px; border-radius: 3px;
+  background: linear-gradient(90deg, transparent, currentColor); box-shadow: 0 0 10px currentColor; opacity: .85; }
+.depth .rider.warm { color: var(--tron-orange); bottom: 44px; opacity: .80; transform: translateX(760px) scale(.62); transform-origin: 0 100%; }
+.depth .rider.cool { color: var(--tron-cyan); bottom: 82px; opacity: .50; transform: translateX(300px) scale(.36); transform-origin: 0 100%; }
+body.js-motion .depth .slide.active .rider.warm { animation: ride-warm 11s linear infinite; }
+body.js-motion .depth .slide.active .rider.cool { animation: ride-cool 17s linear infinite; }
+@keyframes ride-warm { from { transform: translateX(-420px) scale(.62); } to { transform: translateX(1400px) scale(.62); } }
+@keyframes ride-cool { from { transform: translateX(1500px) scale(-.36, .36); } to { transform: translateX(-300px) scale(-.36, .36); } }
+@media (prefers-reduced-motion: reduce) { body.js-motion .depth .slide.active .rider { animation: none !important; } }
+@media print { .depth .riders { display: none; } }
+
+/* 14. Source notes sit at the foot of the slide. A .caption (or a small muted line) that closes a slide,
+       such as "ADR-0008 (accepted 2026-11-27) · ...", is pushed down to just above the footer, so it reads
+       as a reference and not as content. A caption that is followed by more content (a file name under a
+       code block, then a sentence) stays where it is. */
+.depth .slide > .caption:has(+ aside.notes),
+.depth .slide > p.small.muted:has(+ aside.notes),
+.depth .slide > p.muted.small:has(+ aside.notes) {
+  margin-top: auto; margin-bottom: 6px; padding-top: 10px;
+  font-family: var(--mono); font-size: 13.5px; letter-spacing: .01em; color: #8fb4cc;
+  border-top: 1px solid rgba(143, 230, 255, 0.16);
+}
+.depth .slide.lead > p.small.muted:has(+ aside.notes), .depth .slide.lead > p.muted.small:has(+ aside.notes) { margin-top: 0.3em; border-top: 0; padding-top: 0; font-family: var(--sans); font-size: 18px; color: #bcd8ee; }
+
+/* 15. A diagram is a glass screen: the slide's space shows through it. The page inside the iframe is
+       transparent in the ?depth variant (course/diagrams/template.html), so the tint and blur here are
+       all that separates the diagram from the floor and the hexagon. */
+.depth .slide.diagram {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 520'%3E%3Cpath d='M150 10h300l140 250-140 250H150L10 260z' fill='none' stroke='%238fe6ff' stroke-opacity='.16' stroke-width='5'/%3E%3C/svg%3E"),
+    linear-gradient(to top, transparent calc(var(--horizon) - 1px), var(--tron-horizon) var(--horizon), transparent calc(var(--horizon) + 2px)),
+    radial-gradient(ellipse 46% 40% at 92% -6%, rgba(190, 235, 255, 0.36), transparent 70%),
+    radial-gradient(ellipse 55% 50% at 0% 100%, var(--neon-blue), transparent 66%),
+    radial-gradient(ellipse 30% 26% at 100% 100%, var(--neon-gold), transparent 70%),
+    linear-gradient(135deg, var(--neon-a) 0%, var(--neon-base) 45%, var(--neon-b) 75%, var(--neon-c) 100%);
+  background-repeat: no-repeat;
+  background-position: calc(100% + 150px) -130px, 0 0, 0 0, 0 0, 0 0, 0 0;
+  background-size: 640px 555px, auto, auto, auto, auto, auto;
+}
+.depth .slide.diagram iframe {
+  background: linear-gradient(180deg, rgba(10, 30, 48, 0.46), rgba(4, 12, 22, 0.62));
+  -webkit-backdrop-filter: blur(7px) saturate(1.2); backdrop-filter: blur(7px) saturate(1.2);
+  border-color: rgba(143, 230, 255, 0.45);
+  box-shadow: inset 0 1px 0 rgba(190, 240, 255, 0.30), 0 0 0 1px rgba(0, 0, 0, 0.5), 0 36px 70px -18px var(--shadow-deep),
+              0 0 22px -4px rgba(255, 138, 31, 0.55), 0 0 90px -20px rgba(120, 220, 250, 0.50);
+}
+
+/* 16. Alive: the surfaces carry current while a slide is on screen. Light runs along the title's
+       line, the corner brackets of each card breathe one after another, the Layer slabs pulse from
+       the foundation up, and a tag glows. Small and slow: it must never pull the eye off the text.
+       Diagrams have their own live clock (course/diagrams/player.js). */
+body.js-motion .depth .slide.active:not(.lead):not(.divider):not(.diagram) > h2::after {
+  background: linear-gradient(90deg, var(--tron-orange) 0%, var(--tron-orange) 38%, #fff3df 50%, var(--tron-orange) 62%, rgba(255, 138, 31, 0) 100%);
+  background-size: 300% 100%; animation: line-current 3.6s linear infinite;
+}
+@keyframes line-current { from { background-position: 100% 0; } to { background-position: 0 0; } }
+body.js-motion .depth .slide.active .card::before, body.js-motion .depth .slide.active .card::after { animation: bracket-pulse 4.2s ease-in-out infinite; }
+body.js-motion .depth .slide.active .card:nth-child(2n)::before, body.js-motion .depth .slide.active .card:nth-child(2n)::after { animation-delay: -1.4s; }
+body.js-motion .depth .slide.active .card:nth-child(3n)::before, body.js-motion .depth .slide.active .card:nth-child(3n)::after { animation-delay: -2.8s; }
+@keyframes bracket-pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+body.js-motion .depth .slide.active .stack .layer { animation: slab-pulse 5s ease-in-out infinite; }
+body.js-motion .depth .slide.active .stack .layer:nth-last-child(2) { animation-delay: .5s; }
+body.js-motion .depth .slide.active .stack .layer:nth-last-child(3) { animation-delay: 1s; }
+body.js-motion .depth .slide.active .stack .layer:nth-last-child(4) { animation-delay: 1.5s; }
+body.js-motion .depth .slide.active .stack .layer:nth-last-child(5) { animation-delay: 2s; }
+@keyframes slab-pulse { 0%, 70%, 100% { filter: brightness(1); } 82% { filter: brightness(1.28); } }
+body.js-motion .depth .slide.active .tag { animation: tag-glow 3.4s ease-in-out infinite; }
+@keyframes tag-glow { 0%, 100% { box-shadow: 0 0 14px -6px currentColor; } 50% { box-shadow: 0 0 22px -2px currentColor; } }
+@media (prefers-reduced-motion: reduce) {
+  body.js-motion .depth .slide.active > h2::after, body.js-motion .depth .slide.active .card::before, body.js-motion .depth .slide.active .card::after,
+  body.js-motion .depth .slide.active .stack .layer, body.js-motion .depth .slide.active .tag { animation: none !important; }
+}
+@media print {
+  .depth .slide > h2::after, .depth .card::before, .depth .card::after, .depth .stack .layer, .depth .tag { animation: none !important; }
+}

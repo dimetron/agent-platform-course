@@ -1,0 +1,4 @@
+apiVersion: v2
+name: ingress
+description: The one way in from the learner's machine - a Gateway on a fixed NodePort and one route per UI.
+version: 0.1.0

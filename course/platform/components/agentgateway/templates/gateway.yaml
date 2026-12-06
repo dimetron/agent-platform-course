@@ -1,0 +1,61 @@
+# One Gateway, one backend (Ollama Cloud), one route. The provider key lives only in the Secret ollama-secret
+# (key "Authorization"), which the bootstrap creates from your shell. It is never in Git.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: agentgateway-proxy
+  namespace: agentgateway-system
+spec:
+  gatewayClassName: agentgateway
+  infrastructure:
+    parametersRef:
+      group: agentgateway.dev
+      kind: AgentgatewayParameters
+      name: agentgateway-proxy
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: Same
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: ollama-cloud
+  namespace: agentgateway-system
+spec:
+  ai:
+    provider:
+      # Ollama Cloud speaks the OpenAI API, so the provider type is "openai" with another host.
+      openai: {}
+      host: {{ .Values.model.host }}
+      port: 443
+  policies:
+    auth:
+      secretRef:
+        name: {{ .Values.model.secretName }}
+    tls:
+      sni: {{ .Values.model.host }}
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: model
+  namespace: agentgateway-system
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: agentgateway-proxy
+      namespace: agentgateway-system
+  rules:
+    - matches:
+        - path: { type: PathPrefix, value: /v1/chat/completions }
+        - path: { type: PathPrefix, value: /v1/responses }
+      backendRefs:
+        - group: agentgateway.dev
+          kind: AgentgatewayBackend
+          name: ollama-cloud
+          namespace: agentgateway-system

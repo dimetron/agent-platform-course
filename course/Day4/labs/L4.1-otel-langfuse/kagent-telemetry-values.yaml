@@ -1,0 +1,20 @@
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# kagent chart values: controller telemetry (config.telemetry) and agent runtime defaults
+# (config.runtimeDefaults.telemetry). Keys: docs/architecture/telemetry.md at v1.0.1 (documented).
+# Signals are separate; an absent signal is off. HTTP endpoints would need the signal path; gRPC does not.
+# Keep SDK sampling parent-based AlwaysOn and sample in the collector (documented).
+config:
+  telemetry:                                   # controller process
+    traces:
+      endpoint: http://kagent-otel-opentelemetry-collector.observability.svc.cluster.local:4317
+      protocol: grpc
+  runtimeDefaults:
+    telemetry:                                 # managed agent runtimes (Actors)
+      traces:
+        endpoint: http://kagent-otel-opentelemetry-collector.observability.svc.cluster.local:4317
+        protocol: grpc
+      captureContent: false                    # L4.2 and the content demo set true; prompts and tool args are sensitive
+      maxCaptureBytes: 16384                   # default 16 KiB, max 64 KiB
+      # logs:                                  # agentevals live mode wants logs too (L4.2 optional path)
+      #   endpoint: http://kagent-otel-opentelemetry-collector.observability.svc.cluster.local:4317
+      #   protocol: grpc

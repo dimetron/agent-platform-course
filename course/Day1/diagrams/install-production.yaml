@@ -1,0 +1,66 @@
+# Day 1 · L1.1 — the Production install: you push Git, ArgoCD builds the Platform wave by wave.
+# TARGET DESIGN, UNTESTED, 2026-11-27 — the template repo, the dev container and the hook Job are not built; nothing was run.
+# Pins: kagent v1.0.1 / fork v1.0.0 / agentgateway v1.7.0 (ADR-0008).
+# Sources (decisions and files read):
+#  docs/adr/0002 (ArgoCD Production install from the learner's Platform repo; kagent install = fallback)
+#  docs/adr/0009 (Substrate bootstrap: pools by a hook Job, then substrate-crds, -podcert, -atelet, substrate)
+#  docs/adr/0005 (CNPG, one Cluster per consumer), 0010 (one S3 store), 0011 (agentevals, OTel Collector), 0003 (two Learner environments)
+#  docs/adr/0019 (the fallback replaces only kagent, Substrate and its database)
+#  github/substrate-book-src scripts/setup-kind.sh:43-103 — the order of pools and charts (observed in source)
+# The wave numbers are illustrative; the order is the claim.
+title: {text: "Day 1 install: you push Git, ArgoCD builds the Platform.", highlight: ["ArgoCD", "builds"], at: 0, size: 40}
+punchline: {text: "Git is the installer. After Day 1, nothing else is installed.", underline: "nothing else is installed.", at: 13.4, size: 36}
+hold: 3
+nodes:
+  - {id: you, label: "you", x: 110, y: 140, w: 300, h: 74, role: ink, at: 0.9}
+  - {id: repo, label: "Platform repo", small: ["your copy of the course template"], x: 110, y: 272, w: 300, h: 96, role: product, tint: 0.1, at: 1.2}
+  - {id: argo, label: "ArgoCD", small: ["app-of-apps · sync waves"], x: 110, y: 428, w: 300, h: 96, role: ingress, tint: 0.1, at: 1.5}
+  - {id: cluster, label: "kind cluster · Local deploy or Codespace", labelPos: top, labelTop: 12, x: 880, y: 140, w: 610, h: 452, style: soft, role: muted, size: 19, at: 1.9}
+  - {id: w1, label: "1 · CRDs and operators", x: 905, y: 190, w: 560, h: 54, role: ink, size: 20, tint: 0.06, at: 4.9}
+  - {id: w2, label: "2 · CA and JWT pools (hook Job)", x: 905, y: 256, w: 560, h: 54, role: amber, size: 20, tint: 0.08, at: 5.9}
+  - {id: w3, label: "3 · PostgreSQL ×5 (CNPG) · S3 store", x: 905, y: 322, w: 560, h: 54, role: amber, size: 20, tint: 0.08, at: 6.9}
+  - {id: w4, label: "4 · Substrate: podcert → atelet → substrate", x: 905, y: 388, w: 560, h: 54, role: product, size: 20, tint: 0.1, at: 7.9}
+  - {id: w5, label: "5 · kagent", x: 905, y: 454, w: 560, h: 54, role: product, size: 20, tint: 0.1, at: 8.9}
+  - {id: w6, label: "6 · gateway · Keycloak · Langfuse · evals", x: 905, y: 520, w: 560, h: 54, role: success, size: 20, tint: 0.1, at: 9.9}
+edges:
+  - {id: push, from: you, to: repo, fromSide: b, toSide: t, role: product, label: "git push", labelX: 276, labelY: 249, labelAnchor: start, at: 2.5, dur: 0.4}
+  - {id: watch, from: repo, to: argo, fromSide: b, toSide: t, role: ingress, label: "watches", labelX: 276, labelY: 405, labelAnchor: start, at: 3.3, dur: 0.4}
+  - {id: f1, from: argo, to: w1, fromSide: r, toSide: l, fromOffset: -30, role: ink, at: 4.2, dur: 0.6}
+  - {id: f2, from: argo, to: w2, fromSide: r, toSide: l, fromOffset: -18, role: amber, at: 5.2, dur: 0.6}
+  - {id: f3, from: argo, to: w3, fromSide: r, toSide: l, fromOffset: -6, role: amber, at: 6.2, dur: 0.6}
+  - {id: f4, from: argo, to: w4, fromSide: r, toSide: l, fromOffset: 6, role: product, at: 7.2, dur: 0.6}
+  - {id: f5, from: argo, to: w5, fromSide: r, toSide: l, fromOffset: 18, role: product, at: 8.2, dur: 0.6}
+  - {id: f6, from: argo, to: w6, fromSide: r, toSide: l, fromOffset: 30, role: success, at: 9.2, dur: 0.6}
+pills:
+  - {text: "commit", edge: push, role: product, at: 2.6, dur: 0.6, rest: hide}
+  - {text: "wave 1", edge: f1, role: ink, at: 4.3, dur: 0.6, rest: hide}
+  - {text: "wave 2", edge: f2, role: amber, at: 5.3, dur: 0.6, rest: hide}
+  - {text: "wave 3", edge: f3, role: amber, at: 6.3, dur: 0.6, rest: hide}
+  - {text: "wave 4", edge: f4, role: product, at: 7.3, dur: 0.6, rest: hide}
+  - {text: "wave 5", edge: f5, role: product, at: 8.3, dur: 0.6, rest: hide}
+  - {text: "wave 6", edge: f6, role: success, at: 9.3, dur: 0.6, rest: hide}
+notes:
+  - {text: "each wave waits for the one before to be Healthy", x: 645, y: 200, anchor: middle, role: muted, size: 18, at: 4.6}
+  - {text: "✓ Synced · Healthy", x: 1185, y: 618, anchor: middle, role: success, at: 10.8}
+  - {text: "target design", x: 110, y: 560, anchor: start, role: amber, size: 17, at: 2.0}
+columns:
+  - x: 110
+    y: 660
+    w: 640
+    role: ingress
+    heading: "What you do"
+    at: 2.2
+    steps:
+      - {text: "copy the template into your own repo", at: 2.9}
+      - {text: "create the cluster, point ArgoCD at the repo", at: 3.7}
+      - {text: "watch the sync, then log in with SSO", at: 11.2}
+  - x: 860
+    y: 660
+    w: 640
+    role: success
+    heading: "What ArgoCD does"
+    at: 4.0
+    steps:
+      - {text: "applies the waves in order", at: 5.4}
+      - {text: "pools first: Substrate needs them", at: 6.4}
+      - {text: "sync fails? kagent install replaces the core", at: 12.0}

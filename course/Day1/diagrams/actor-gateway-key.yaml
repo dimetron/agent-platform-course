@@ -1,0 +1,50 @@
+# Day 1 · L1.3/L1.4 — the actor calls the gateway; the gateway holds the provider key.
+# UNTESTED draft 2026-11-15, revised 2026-11-27 — kagent v1.0.1 / agentgateway v1.7.0 / fork v1.0.0 (ADR-0008)
+# 2026-11-27: Layer colours (run = product, govern = ingress, observe = success, outside the cluster = egress);
+#  the trace path to Langfuse (ADR-0006, ADR-0011: one Collector sends every trace to the Platform's Langfuse);
+#  the default egress rules (ADR-0013).
+# Sources (documented in course/Day1/Lecture.md §5; actor-to-gateway reachability is [UNVERIFIED] there and in the slide notes,
+# so no claim about the egress allowlist is drawn here):
+#  course/Day1/Lecture.md §5 "Hello agent through the gateway" — ModelConfig points at the in-cluster gateway Service,
+#    the gateway holds the OpenAI key, the agent holds none
+#  research/notes/GA-STACK-FACTS-2026-11-15.md — agentgateway v1.7.0 (AgentgatewayBackend ai.provider.openai, policies.auth.key);
+#    "Defaults created by kagent install" (default-model-config, gpt-5-mini via responses)
+title: {text: "The Actor calls the gateway; the gateway holds the key", highlight: ["gateway", "key"], at: 0, size: 42}
+punchline: {text: "The agent never sees the provider key. Rotate it in one place.", underline: "Rotate it in one place.", at: 11.2, size: 34}
+hold: 3
+nodes:
+  - {id: mc, label: "ModelConfig · baseUrl = in-cluster gateway Service", x: 400, y: 150, w: 800, h: 56, style: bar, role: product, at: 0.9}
+  - {id: act, icon: box, label: "Actor", small: ["gVisor · no key"], x: 110, y: 290, w: 300, h: 110, style: dashed, role: product, at: 1.2}
+  - {id: gw, icon: gateway, label: "agentgateway", small: ["v1.7.0 · holds the key"], x: 650, y: 290, w: 300, h: 110, role: ingress, tint: 0.1, at: 1.5}
+  - {id: oai, icon: model, label: "Model provider", small: ["outside the cluster"], x: 1190, y: 290, w: 300, h: 110, role: egress, at: 1.8}
+  - {id: lf, icon: trace, label: "Langfuse", x: 650, y: 452, w: 300, h: 60, role: success, tint: 0.1, at: 9.0}
+edges:
+  - {id: in, from: act, to: gw, role: ingress, at: 2.8}
+  - {id: out, from: gw, to: oai, role: egress, at: 5.6}
+  - {id: tr, from: gw, to: lf, fromSide: b, toSide: t, role: success, label: "spans, through the Collector", labelX: 818, labelY: 432, labelAnchor: start, labelSize: 17, at: 9.2, dur: 0.4}
+pills:
+  - {text: "request", edge: in, role: ingress, at: 3.0, dur: 0.9, rest: hide}
+  - {text: "+ key", edge: out, role: egress, at: 5.9, dur: 0.9, rest: hide}
+notes:
+  - {text: "no * egress · metadata address blocked", x: 1340, y: 440, anchor: middle, role: amber, size: 17, at: 8.9}
+columns:
+  - x: 110
+    y: 590
+    w: 640
+    role: product
+    heading: "Actor → gateway"
+    at: 3.4
+    steps:
+      - {text: "plain HTTP /v1/chat/completions", at: 3.9}
+      - {text: "no provider key in the Actor", at: 4.6}
+      - {text: "every call leaves a trace in Langfuse", at: 9.8}
+  - x: 860
+    y: 590
+    w: 640
+    role: egress
+    heading: "Gateway → provider"
+    at: 6.2
+    steps:
+      - {text: "HTTPS to the provider", at: 6.8}
+      - {text: "the gateway adds the provider key", at: 7.6}
+      - {text: "the key never enters the sandbox", at: 8.5}

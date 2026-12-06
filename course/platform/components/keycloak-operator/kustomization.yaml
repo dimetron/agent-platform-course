@@ -1,0 +1,7 @@
+# Keycloak Operator from the upstream kustomize manifests, pinned with ?ref (ADR-0004). The version here is
+# keycloak.version in platform-lock.json; kustomize cannot read the lock file, so change both together.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: keycloak
+resources:
+  - https://github.com/keycloak/keycloak-k8s-resources/kubernetes?ref=26.8.2

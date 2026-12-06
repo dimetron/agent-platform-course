@@ -1,0 +1,158 @@
+/*
+ * Deck theme for course/DayN/slides.html, in the kagent.dev look.
+ * Tokens: tokens.css. Rules and examples: ../design-system/README.md.
+ * 16:9, 1280x720 canvas. Geist / Geist Mono load from Google Fonts when online
+ * and fall back to system fonts offline.
+ */
+@import url("tokens.css");
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+
+.deck { position: fixed; inset: 0; display: grid; place-items: center; }
+
+.slide {
+  position: absolute;
+  width: 1280px;
+  height: 720px;
+  padding: 64px 88px 56px;
+  background: var(--page);
+  color: var(--fg-1);
+  font-family: var(--sans);
+  font-size: 22px;
+  line-height: 1.5;
+  /* Inactive slides are laid out but invisible (not display:none), so diagram
+     iframes measure their text correctly before their slide is shown. */
+  display: flex;
+  visibility: hidden;
+  flex-direction: column;
+  transform-origin: center center;
+  overflow: hidden;
+}
+.slide.active { visibility: visible; }
+
+.slide h1, .slide h2, .slide h3 { font-family: var(--head); color: var(--fg-0); margin: 0 0 0.45em; line-height: 1.08; letter-spacing: -0.02em; }
+.slide h1 { font-size: 48px; font-weight: 600; }
+.slide h2 { font-size: 36px; font-weight: 600; }
+.slide h3 { font-size: 23px; font-weight: 500; color: var(--fg-0); letter-spacing: -0.01em; }
+.slide p { margin: 0.3em 0; }
+.slide ul, .slide ol { margin: 0.3em 0 0; padding-left: 1.1em; }
+.slide li { margin: 0.28em 0; }
+.slide li::marker { color: var(--violet); }
+.slide strong { color: var(--fg-0); font-weight: 600; }
+/* Dictionary words, wrapped by deck.js: glossary terms and component names stand out a little in body text. */
+.slide .term { font-weight: 600; color: var(--term); }
+.slide .term.name { color: var(--term-name); }
+.slide strong .term, .slide .term strong { color: inherit; }
+.slide a { color: var(--violet); text-decoration: none; }
+.slide em.g, .slide .grad { font-style: normal; background: linear-gradient(90deg, var(--violet), var(--violet-soft)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.slide pre, .slide code, .slide kbd, .slide samp, .slide tt {
+  font-family: var(--code); font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0, "zero" 1;
+  font-variant-numeric: tabular-nums slashed-zero; tab-size: 2; -moz-tab-size: 2; letter-spacing: 0; font-kerning: none;
+}
+.slide pre { white-space: pre; }
+.slide code { font-size: 0.84em; background: rgba(255,255,255,.07); color: var(--fg-0); border-radius: 3px; padding: .06em .32em; }
+.slide pre { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 22px; font-size: 17px; line-height: 1.6; margin: 0.4em 0; overflow: hidden; }
+.slide pre code { background: none; padding: 0; font-size: inherit; color: var(--fg-1); }
+.slide pre .hl { color: var(--fg-0); background: rgba(167,139,250,.16); box-shadow: inset 2px 0 var(--violet); display: inline-block; width: 100%; }
+.slide pre .c { color: var(--fg-3); }
+/* Syntax highlighting: deck.js wraps tokens in these spans. Without JS the code is plain. */
+.slide pre .tk-key { color: var(--syn-key); }
+.slide pre .tk-str { color: var(--syn-str); }
+.slide pre .tk-num { color: var(--syn-num); }
+.slide pre .tk-kw { color: var(--syn-kw); }
+.slide pre .tk-fn { color: var(--syn-fn); }
+.slide pre .tk-var { color: var(--syn-var); }
+.slide pre .tk-punct { color: var(--syn-punct); }
+.slide pre .tk-com, .slide pre .c { color: var(--syn-com); font-style: italic; }
+.slide .caption { font-family: var(--mono); font-size: 14px; color: var(--fg-2); margin-top: -2px; }
+.slide table { border-collapse: collapse; font-size: 18px; margin-top: .4em; }
+.slide th, .slide td { border-bottom: 1px solid var(--line); padding: 7px 14px; text-align: left; vertical-align: top; }
+.slide th { color: var(--fg-2); font-family: var(--mono); font-weight: 400; font-size: 14px; text-transform: uppercase; letter-spacing: .08em; }
+
+/* Eyebrow: the small letter-spaced mono label above a heading ("POWERED BY") */
+.slide .kicker, .eyebrow { font-family: var(--mono); color: var(--violet); text-transform: uppercase; letter-spacing: .22em; font-size: 14px; margin-bottom: 14px; }
+
+/* Layout helpers */
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: start; }
+.cols-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 22px; }
+.card.hero { border-color: rgba(167,139,250,.45); background: linear-gradient(180deg, rgba(124,58,237,.14), var(--card) 70%); }
+.card h3 { margin-bottom: .3em; }
+.muted { color: var(--fg-2); }
+.small { font-size: 17px; }
+.big { font-size: 30px; color: var(--fg-0); letter-spacing: -0.01em; }
+.ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); } .info { color: var(--violet); }
+.tag { display: inline-block; font-family: var(--mono); font-size: 13px; letter-spacing: .02em; padding: 2px 9px; border-radius: 3px; border: 1px solid currentColor; background: color-mix(in srgb, currentColor 10%, transparent); }
+.pill { display: inline-block; font-size: 15px; padding: 6px 14px; border-radius: var(--pill); border: 1px solid var(--line-2); color: var(--fg-1); }
+.pill.solid { background: #fff; color: #0a0a0a; border-color: #fff; font-weight: 500; }
+.spacer { flex: 1; }
+
+/* Flow diagrams in HTML: boxes joined by labelled arrows (kagent.dev overview card look) */
+.flow { display: flex; align-items: center; gap: 0; margin: .8em 0; flex-wrap: nowrap; }
+.flow .box { background: var(--page); border: 1px solid var(--line-2); border-radius: 8px; padding: 12px 16px; color: var(--fg-0); font-family: var(--mono); font-size: 17px; text-align: left; min-width: 120px; }
+.flow .box small { display: block; color: var(--fg-2); font-size: 13px; font-family: var(--sans); }
+.flow .arrow { flex: 1; min-width: 56px; text-align: center; font-family: var(--mono); font-size: 12px; color: var(--violet); position: relative; padding-bottom: 10px; }
+.flow .arrow::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: 2px; border-bottom: 1.5px solid var(--violet); }
+.flow .arrow::before { content: ""; position: absolute; right: 2px; bottom: -3px; border: 6px solid transparent; border-left-color: var(--violet); }
+.stack { display: flex; flex-direction: column; gap: 8px; }
+.stack .layer { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 18px; color: var(--fg-0); display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+.stack .layer span { color: var(--fg-2); font-family: var(--mono); font-size: 15px; }
+
+/* Slide types */
+.slide.lead { background: radial-gradient(ellipse 70% 55% at 50% 0%, var(--violet-glow), transparent 70%), var(--page); justify-content: center; }
+.slide.lead h1 { font-size: 60px; }
+.slide.divider { justify-content: center; background: radial-gradient(ellipse 60% 60% at 15% 50%, rgba(124,58,237,.22), transparent 70%), var(--page); }
+.slide.divider h1 { font-size: 56px; }
+.slide.lab { background: linear-gradient(180deg, #121212, var(--page)); box-shadow: inset 0 3px 0 var(--ok); }
+.slide.lab::before { content: "LAB"; position: absolute; top: 22px; right: 88px; font-family: var(--mono); font-size: 13px; letter-spacing: .22em; color: var(--ok); }
+.slide.lab pre { background: #0d0d0d; }
+.slide.caveat { box-shadow: inset 0 3px 0 var(--warn); }
+
+/* Diagram slide: a full-bleed animated sketch diagram (see design-system/README.md#diagrams) */
+.slide.diagram { padding: 0; }
+.slide.diagram iframe { position: absolute; inset: 0; width: 1280px; height: 720px; border: 0; background: var(--page); }
+.slide.diagram .replay { position: absolute; right: 18px; top: 14px; font-family: var(--mono); font-size: 12px; color: var(--fg-3); }
+
+.slide footer { position: absolute; left: 88px; right: 88px; bottom: 20px; display: flex; justify-content: space-between; font-family: var(--mono); font-size: 12px; color: var(--fg-3); }
+.slide.diagram footer { display: none; }
+
+/* Poster slide: one full-bleed image (the FWDays Academy cooperation slide) */
+.slide.poster { padding: 0; }
+.slide.poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.slide.poster footer { display: none; }
+
+/* Motion. Hiding is scoped to body.js-motion, which deck.js sets, so without
+   JS (or in print) every element is visible. */
+body.js-motion .slide.active { animation: slide-in .32s ease both; }
+@keyframes slide-in { from { opacity: 0; transform: var(--fit) translateY(8px); } to { opacity: 1; transform: var(--fit); } }
+body.js-motion .rise { opacity: 0; }
+body.js-motion .slide.active .rise { animation: rise var(--t-med) var(--ease) both; animation-delay: var(--d, 0s); }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+body.js-motion .step { opacity: .0; transition: opacity .3s ease, transform .3s var(--ease); transform: translateY(6px); }
+body.js-motion .step.shown { opacity: 1; transform: none; }
+.dots { display: inline-flex; gap: 5px; vertical-align: middle; margin-left: 10px; }
+.dots i { width: 6px; height: 6px; border-radius: var(--pill); background: var(--line-2); display: block; }
+.dots i.on { background: var(--violet); }
+@media (prefers-reduced-motion: reduce) {
+  body.js-motion .slide.active, body.js-motion .slide.active .rise { animation: none !important; }
+  body.js-motion .rise { opacity: 1; }
+}
+
+/* Speaker notes: hidden on the slide, shown in the notes panel (key N) */
+.slide aside.notes { display: none; }
+#notes-panel { position: fixed; left: 0; right: 0; bottom: 0; max-height: 34vh; overflow: auto; background: rgba(10,10,10,.96); color: var(--fg-1); font-family: var(--sans); font-size: 16px; line-height: 1.5; padding: 14px 28px; border-top: 1px solid var(--violet); display: none; z-index: 10; }
+#notes-panel.open { display: block; }
+#progress { position: fixed; left: 0; bottom: 0; height: 2px; background: var(--violet); z-index: 11; transition: width .2s; }
+#help { position: fixed; top: 10px; right: 14px; font-family: var(--mono); font-size: 12px; color: #525252; z-index: 11; }
+
+/* Print: one slide per page, every step and diagram fully built */
+@media print {
+  @page { size: 1280px 720px; margin: 0; }
+  html, body { overflow: visible; height: auto; background: var(--page); }
+  .deck { position: static; display: block; }
+  .slide { display: flex !important; visibility: visible !important; position: relative; transform: none !important; page-break-after: always; break-after: page; animation: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .slide * { animation: none !important; }
+  .rise, .step { opacity: 1 !important; transform: none !important; }
+  #notes-panel, #progress, #help, .replay { display: none !important; }
+}

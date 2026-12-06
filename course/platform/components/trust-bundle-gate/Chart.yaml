@@ -1,0 +1,4 @@
+apiVersion: v2
+name: trust-bundle-gate
+description: Holds the sync until the pod-certificate controller has published its three trust bundles.
+version: 0.1.0

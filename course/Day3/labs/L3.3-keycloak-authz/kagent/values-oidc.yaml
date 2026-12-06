@@ -1,0 +1,31 @@
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# L3.3 part 2: SSO for the kagent UI with oauth2-proxy + Keycloak. Values taken from kagent v1.0.1
+# docs/architecture/oidc-proxy-authentication.md and helm/kagent/values.yaml (observed). Lab overrides are marked.
+# Create the Secret first (client-id, client-secret, cookie-secret): see ./create-oidc-secret.sh
+# Apply with the kagent chart: run `kagent install --dry-run --output-dir kagent-install` to see the Helm commands, then add
+# `-f values-oidc.yaml` to the kagent chart command. [UNVERIFIED] the CLI-config route `install.kagent.valuesFiles`.
+config:
+  server:
+    auth:
+      mode: trusted-proxy        # the controller TRUSTS decoded JWT claims: see the NetworkPolicy note in the README
+      userIdClaim: email
+controller:
+  service:
+    type: ClusterIP
+ui:
+  service:
+    type: ClusterIP
+oauth2-proxy:
+  enabled: true
+  config:
+    existingSecret: kagent-oidc
+  extraEnv:
+    - {name: OIDC_ISSUER_URL,   value: "http://keycloak.keycloak.svc.cluster.local:8080/realms/course"}
+    - {name: OIDC_REDIRECT_URL, value: "http://localhost:4180/oauth2/callback"}   # LAB: plain http via port-forward
+    - {name: UPSTREAM_URL,      value: "http://kagent-ui:8080"}
+  extraArgs:
+    # LAB overrides. The chart default scope includes `groups`, which this realm does not define; the role claim comes from a mapper.
+    scope: "openid profile email"
+    cookie-secure: false           # LAB ONLY: http on localhost. Keep the chart default (true) behind TLS.
+    insecure-oidc-allow-unverified-email: true
+    provider-display-name: "Keycloak (course realm)"

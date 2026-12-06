@@ -1,0 +1,26 @@
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# L3.3: re-point the kagent registration from the server (L3.2) to the gateway. The Secret now carries the agent's own
+# Keycloak access token (service client agent-svc, role mcp-user), as a full header value "Bearer <jwt>".
+#   TOKEN=$(../get-token.sh agent-svc)
+#   kubectl -n kagent create secret generic gateway-mcp-auth --from-literal=Authorization="Bearer $TOKEN" --dry-run=client -o yaml | kubectl apply -f -
+# Substrate's egress gateway injects it by destination; the agent runtime never holds it. Caveats (all documented):
+#   - a static token expires: the realm sets a 3600 s lifespan for agent-svc; refresh the Secret before it ends (credential cache: up to ~5 min).
+#   - two different credentials for the same origin + header are rejected, so this URL must not share an origin with course-tools.
+#   - production: prefer `actorJwt` (Substrate mints and refreshes a token per Actor; the gateway validates Substrate's issuer)
+#     over a static client token. Not exercised in this lab: [UNVERIFIED].
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata:
+  name: course-tools-gw
+  namespace: kagent
+spec:
+  description: Day 3 course tools behind agentgateway (JWT + per-tool authorization)
+  protocol: STREAMABLE_HTTP
+  url: http://agentgateway-proxy.agentgateway-system.svc.cluster.local:80/mcp
+  timeout: 30s
+  headersFrom:
+    - name: Authorization
+      valueFrom:
+        type: Secret
+        name: gateway-mcp-auth
+        key: Authorization

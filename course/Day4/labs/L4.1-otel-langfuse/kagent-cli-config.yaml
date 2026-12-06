@@ -1,0 +1,7 @@
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# kagent CLI config (docs/architecture/process-configuration.md at v1.0.1): install.kagent.valuesFiles layers
+# your values on the chart. Validate: `kagent --config kagent-cli-config.yaml config validate`.
+install:
+  defaultModelProvider: OpenAI
+  kagent:
+    valuesFiles: [kagent-telemetry-values.yaml]

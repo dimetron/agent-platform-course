@@ -1,0 +1,13 @@
+# Where ArgoCD reads this Platform repo from. The bootstrap sets both.
+repoURL: ""
+targetRevision: HEAD
+# Versions come from ../platform-lock.json (the root Application lists it as a values file).
+# True when bootstrap.sh installed Gitea in the cluster; adds the route gitea.localhost.
+localGitea: false
+# The model every agent calls through the gateway: Ollama Cloud, over its OpenAI-compatible API.
+# The key comes from OLLAMA_API_KEY in your shell (bootstrap.sh writes the Secret); it is never in Git.
+model:
+  host: ollama.com
+  name: gpt-oss:120b
+  apiFormat: chatCompletions
+  secretName: ollama-secret

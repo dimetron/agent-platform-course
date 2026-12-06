@@ -1,0 +1,35 @@
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# Standalone agentgateway config: traces to the collector, an LLM route and an A2A pass-through route.
+# Keys observed in schema/config.md and examples/llm-telemetry at v1.7.0: config.tracing.{otlpEndpoint,otlpProtocol,
+# randomSampling,clientSampling,fields}. clientSampling defaults to true: a request that arrives with a sampled
+# traceparent is traced as a CHILD, so the client trace and the gateway span form one trace (documented in the schema).
+# [UNVERIFIED] how this file is mounted in your Day 1/Day 3 gateway (ConfigMap `agentgateway-config` assumed).
+# [UNVERIFIED] the /agents path prefix and the controller host:port; the A2A URL shape /agents/{namespace}/{name}
+#   is from kagent docs/architecture/a2a-gateway.md, the port 8083 from the course's earlier notes.
+config:
+  tracing:
+    otlpEndpoint: http://kagent-otel-opentelemetry-collector.observability.svc.cluster.local:4317
+    otlpProtocol: grpc
+    randomSampling: true                      # start a trace when the caller sends none; sample in the collector later
+    clientSampling: true
+    fields:
+      add: {}                                 # defaults follow the OTel GenAI conventions
+binds:
+  - port: 3000
+    listeners:
+      - routes:
+          - name: llm
+            matches:
+              - path: { pathPrefix: /v1 }
+            backends:
+              - ai:
+                  name: openai
+                  provider:
+                    openAI: { model: gpt-4.1-mini }
+            policies:
+              backendAuth: { key: $OPENAI_API_KEY }     # injected from a Secret into the gateway env, never in the file
+          - name: a2a
+            matches:
+              - path: { pathPrefix: /agents }
+            backends:
+              - host: kagent-controller.kagent.svc.cluster.local:8083

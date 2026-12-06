@@ -1,0 +1,4 @@
+apiVersion: v2
+name: platform-postgres
+description: One CloudNativePG Cluster per consumer, plus the upstream setup SQL and connection Secrets (ADR-0005).
+version: 0.1.0

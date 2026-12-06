@@ -1,0 +1,121 @@
+{{- range $db := .Values.databases }}
+{{- $p := $db.prefix }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $db.name }}-setup-sql
+  namespace: {{ $db.namespace }}
+data:
+  # Upstream file, unmodified: kagent go/core/pkg/postgressetup/setup.sql at v1.0.1,
+  # Substrate pkg/postgressetup/setup.sql at kagent-dev/substrate v1.0.0 (both Apache-2.0).
+  setup.sql: |
+{{ $.Files.Get $db.sqlFile | indent 4 }}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ $db.name }}-setup
+  namespace: {{ $db.namespace }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ $db.name }}-setup
+  namespace: {{ $db.namespace }}
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get", "create", "update", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ $db.name }}-setup
+  namespace: {{ $db.namespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ $db.name }}-setup
+subjects:
+  - kind: ServiceAccount
+    name: {{ $db.name }}-setup
+    namespace: {{ $db.namespace }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ $db.name }}-setup
+  namespace: {{ $db.namespace }}
+  annotations:
+    # Runs after the Cluster object is applied; waits for the database itself.
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 6
+  template:
+    spec:
+      serviceAccountName: {{ $db.name }}-setup
+      restartPolicy: Never
+      volumes:
+        - name: work
+          emptyDir: { medium: Memory }
+        - name: sql
+          configMap: { name: {{ $db.name }}-setup-sql }
+      initContainers:
+        # Reuses the passwords of an earlier run, or makes new ones, and writes the two connection Secrets
+        # the consumer's chart reads. Passwords never reach Git.
+        - name: secrets
+          image: {{ required "toolsImage is required" $.Values.toolsImage | quote }}
+          command:
+            - /bin/sh
+            - -c
+            - |
+              set -eu
+              host="{{ $db.name }}-rw.{{ $db.namespace }}.svc"
+              for kind in owner readwrite; do
+                if [ "$kind" = owner ]; then key=ownerConnectionString; else key=readWriteConnectionString; fi
+                secret="{{ $p }}-postgres-$kind"
+                pw="$(kubectl get secret "$secret" -o json 2>/dev/null | jq -r --arg k "$key" '.data[$k] // empty' |
+                  base64 -d 2>/dev/null | sed -n 's#^postgresql://[^:]*:\([^@]*\)@.*#\1#p')"
+                [ -n "$pw" ] || pw="$(head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n')"
+                printf '%s' "$pw" > "/work/$kind"
+                dsn="postgresql://{{ $p }}_${kind}_user:${pw}@${host}:5432/{{ $db.database }}?sslmode=require"
+                kubectl create secret generic "$secret" --from-literal="$key=$dsn" --dry-run=client -o yaml |
+                  kubectl apply -f - >/dev/null
+                echo "secret $secret ready"
+              done
+          volumeMounts:
+            - { name: work, mountPath: /work }
+      containers:
+        - name: psql
+          image: {{ $.Values.postgresImage | quote }}
+          env:
+            - { name: PGHOST, value: "{{ $db.name }}-rw.{{ $db.namespace }}.svc" }
+            - { name: PGDATABASE, value: {{ $db.database | quote }} }
+            - { name: PGUSER, value: postgres }
+            - { name: PGSSLMODE, value: require }
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef: { name: {{ $db.name }}-superuser, key: password }
+          command:
+            - /bin/bash
+            - -c
+            - |
+              set -euo pipefail
+              until pg_isready -q; do echo "waiting for $PGHOST"; sleep 3; done
+              export OWNER_PW="$(cat /work/owner)" RW_PW="$(cat /work/readwrite)"
+              psql --no-psqlrc --set=ON_ERROR_STOP=1 --single-transaction \
+                --set={{ $p }}_schema={{ $db.schema }} \
+                --set={{ $p }}_owner_role={{ $p }}_owner \
+                --set={{ $p }}_owner_user={{ $p }}_owner_user \
+                --set={{ $p }}_readwrite_role={{ $p }}_readwrite \
+                --set={{ $p }}_readwrite_user={{ $p }}_readwrite_user \
+                --command='\getenv {{ $p }}_owner_password OWNER_PW' \
+                --command='\getenv {{ $p }}_readwrite_password RW_PW' \
+                --file=/sql/setup.sql
+              echo "{{ $db.database }}: roles and schema {{ $db.schema }} ready"
+          volumeMounts:
+            - { name: work, mountPath: /work }
+            - { name: sql, mountPath: /sql }
+{{- end }}

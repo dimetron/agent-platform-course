@@ -1,0 +1,17 @@
+# Test Agent for test-day1-install.sh. It uses only what the Production install created:
+# the Harness kagent-default and default-model-config, which calls the Platform's gateway.
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: e2e-hello
+  namespace: kagent
+spec:
+  template:
+    inline:
+      description: Day 1 install test agent
+      modelConfig:
+        name: default-model-config
+      systemPrompt: |
+        You are the Day 1 install test agent. Answer in one short sentence.
+  harnessRef:
+    name: kagent-default

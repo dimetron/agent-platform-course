@@ -1,0 +1,95 @@
+{
+  "_comment": "kagent.dev look for sketch diagrams. Merged under every course spec by course/diagrams/build.py; a spec key wins. Same hex values as course/assets/tokens.css.",
+  "tokens": {
+    "bg": "#0a0a0a",
+    "grid": "#1f1f1f",
+    "ink": "#e5e5e5",
+    "product": "#a78bfa",
+    "ingress": "#7cc4fa",
+    "egress": "#d97757",
+    "success": "#34d399",
+    "muted": "#8f8f8f",
+    "mono": "#c4b5fd",
+    "pod": "#525252",
+    "white": "#0a0a0a",
+    "danger": "#f87171",
+    "amber": "#fbbf24"
+  },
+  "fonts": {
+    "hand": "Geist",
+    "mono": "JetBrains Mono"
+  },
+  "fontScale": 0.92,
+  "nodeFill": "#141414",
+  "depth": {
+    "_comment": "Applied when a built diagram page is opened with ?depth (decks on assets/depth.css). The page becomes a transparent, glowing overlay on the slide: no page fill, glass boxes, faint cyan dot grid, each stroke with a soft glow in its own colour. Role colours do not change.",
+    "tokens": {
+      "bg": "rgba(7,22,36,0)",
+      "grid": "rgba(120,220,250,0.16)",
+      "muted": "#a9cadf",
+      "pod": "#6fa3c4",
+      "ink": "#f2faff"
+    },
+    "nodeFill": "rgba(8,24,40,0.58)",
+    "glow": 2.4
+  },
+  "states": [
+    {
+      "_comment": "kind: state. First row whose `match` (a regular expression, lower case) is found in the state's name wins. shape: panel = a state it rests in, hex = a state it passes through. period is seconds per cycle and is a visual language, not a measured duration. level = energy cells lit, 0 to 5.",
+      "match": "^$",
+      "shape": "panel",
+      "motion": "steady",
+      "period": 2,
+      "level": 3
+    },
+    {
+      "match": "crash|fail|error|degraded|oom",
+      "shape": "panel",
+      "motion": "glitch",
+      "period": 0.5,
+      "level": 0
+    },
+    {
+      "match": "revert|rollback|rolling back",
+      "shape": "hex",
+      "motion": "rewind",
+      "period": 1.8,
+      "level": 2
+    },
+    {
+      "match": "delet|terminat|removing",
+      "shape": "hex",
+      "motion": "dissolve",
+      "period": 3.2,
+      "level": 1
+    },
+    {
+      "match": "suspending|stopping|draining|pausing|scaling down",
+      "shape": "hex",
+      "motion": "drain",
+      "period": 2.4,
+      "level": 3
+    },
+    {
+      "match": "resuming|starting|creating|pending|provisioning|restoring|progressing|syncing",
+      "shape": "hex",
+      "motion": "charge",
+      "period": 1.4,
+      "level": 3
+    },
+    {
+      "match": "suspended|paused|idle|stopped|waiting|sleeping",
+      "shape": "panel",
+      "motion": "breathe",
+      "period": 4.8,
+      "level": 1
+    },
+    {
+      "match": "running|active|ready|healthy|synced|serving",
+      "shape": "panel",
+      "motion": "run",
+      "period": 1.1,
+      "level": 5
+    }
+  ]
+}

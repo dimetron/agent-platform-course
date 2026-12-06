@@ -1,0 +1,48 @@
+# Day 1 · L1.5 — suspend at the task boundary, resume on the next message.
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / fork v1.0.0 (GA candidate, pending approval)
+# Sources (observed in source, not run):
+#  research/notes/GA-STACK-FACTS-2026-11-15.md — "Corrections found while drafting Day 1" (suspend at turn end,
+#    Session stays READY, sessions.idleTtl 7 days deletes abandoned sessions)
+#  research/notes/GA-STACK-FACTS-2026-11-15.md — "Found while drafting Day 2" (VOLUMES snapshot: /data survives, processes do not;
+#    WorkerPool kagent-default, snapshot location s3://ate-snapshots/kagent/)
+title: {text: "Idle is a task boundary, not a timer.", highlight: ["task", "boundary,"], at: 0}
+punchline: {text: "Turn ends → the Actor is suspended. Next message → it resumes. The Session stays READY.", underline: "The Session stays READY.", at: 11.2, size: 34}
+hold: 3
+nodes:
+  - {id: store, label: "snapshot store · s3://ate-snapshots/kagent/", x: 470, y: 150, w: 660, h: 56, style: bar, role: product, at: 0.9}
+  - {id: sess, label: "Session", small: ["status READY"], x: 110, y: 290, w: 220, h: 110, role: success, at: 1.2}
+  - {id: w1, sub: "worker · kagent-default", x: 440, y: 270, w: 330, h: 150, style: soft, at: 1.5}
+  - {id: a1, label: "Actor", x: 465, y: 320, w: 280, h: 75, style: dashed, role: product, at: 1.7}
+  - {id: w2, sub: "worker · kagent-default", x: 1160, y: 270, w: 330, h: 150, style: soft, at: 2.0}
+  - {id: a2, label: "Actor · RUNNING", x: 1185, y: 320, w: 280, h: 75, style: dashed, role: success, at: 7.4}
+edges:
+  - {id: msg, from: sess, to: w1, role: ingress, label: "turn", at: 2.8}
+  - {id: up, from: w1, to: store, role: product, fromSide: t, toSide: b, toOffset: -195, label: "VOLUMES snapshot", labelX: 555, labelY: 246, labelAnchor: end, at: 4.3}
+  - {id: down, from: store, to: w2, role: success, toSide: t, label: "restore", at: 6.6}
+pills:
+  - {text: "task", edge: msg, role: ingress, at: 3.0, dur: 0.7, rest: hide}
+  - {text: "/data", edge: up, role: product, at: 4.6, dur: 0.8, rest: hide}
+  - {text: "/data", edge: down, role: success, at: 6.9, dur: 0.8, rest: hide}
+notes:
+  - {text: "✓ suspended · worker freed", x: 605, y: 460, anchor: middle, role: success, at: 5.0}
+columns:
+  - x: 110
+    y: 600
+    w: 640
+    role: ingress
+    heading: "Turn ends → suspend"
+    at: 3.4
+    steps:
+      - {text: "the task finishes, not a clock", at: 3.9}
+      - {text: "/data survives; processes do not", at: 4.9}
+      - {text: "Session stays READY", at: 5.5}
+  - x: 860
+    y: 600
+    w: 640
+    role: success
+    heading: "Next message → resume"
+    at: 6.2
+    steps:
+      - {text: "ingress wakes the Actor", at: 7.0}
+      - {text: "restored from the snapshot", at: 7.7}
+      - {text: "idleTtl (7 d) deletes sessions — not this", at: 8.6}

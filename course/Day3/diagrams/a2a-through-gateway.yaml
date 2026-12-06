@@ -1,0 +1,47 @@
+# Day 3 · L3.5 — clients reach agents over A2A through the gateway, with their own token.
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / fork v1.0.0 / agentgateway v1.7.0 (ADR-0008 pin)
+# Sources (observed in source, not run):
+#  research/notes/GA-STACK-FACTS-2026-11-15.md — "Found while drafting Day 3" (kagent CLI has no bearer-token flag; a2a-go/v2 v2.7.0)
+#  course/Day3/Lecture.md §5 (clients use the gateway with their own token; never a control-plane credential, an Actor or agent port;
+#    card path /agents/{ns}/{name}/.well-known/agent-card.json; contextId = Session id; A2A-Version: 1.0)
+#  docs/adr/0004 (each Client app has its own public OIDC client: PKCE, no secret, same realm)
+# Design shown here; the gateway route for kagent A2A is not yet exercised (course lab L3.5 records it).
+title: {text: "Clients reach agents over A2A, through the gateway", highlight: ["through", "the", "gateway"], at: 0, size: 38}
+punchline: {text: "One front door. The client's own token. Never a port on the Actor.", underline: "Never a port on the Actor.", at: 12.0, size: 34}
+hold: 3
+nodes:
+  - {id: cl, icon: user, label: "Client", small: ["web / CLI / mobile", "own token"], x: 110, y: 270, w: 250, h: 130, at: 0.9}
+  - {id: gw, icon: gateway, label: "agentgateway", small: ["verify JWT"], x: 560, y: 270, w: 280, h: 130, role: product, at: 1.3}
+  - {id: a2a, label: "kagent A2A", small: ["controller"], x: 1010, y: 270, w: 220, h: 130, role: ingress, at: 1.7}
+  - {id: act, icon: box, label: "Actor", small: ["sandbox"], x: 1340, y: 270, w: 160, h: 130, style: dashed, at: 2.1}
+edges:
+  - {id: e1, from: cl, to: gw, role: ingress, label: "POST /agents/ns/name", labelX: 460, labelY: 308, labelSize: 17, at: 3.0}
+  - {id: e2, from: gw, to: a2a, role: ingress, label: "A2A + token", labelX: 925, labelY: 308, labelSize: 17, at: 4.4}
+  - {id: e3, from: a2a, to: act, role: ingress, label: "private", labelX: 1285, labelY: 308, labelSize: 17, at: 5.6}
+  - {id: nope, from: cl, to: act, role: danger, fromSide: b, toSide: b, via: [[235, 500], [1420, 500]], label: "✗ direct to Actor or agent port", labelX: 840, labelY: 485, labelSize: 20, labelRole: danger, at: 8.0}
+pills:
+  - {text: "own token", edge: e1, role: ingress, at: 3.2, dur: 0.7, rest: hide}
+  - {text: "A2A", edge: e2, role: ingress, at: 4.6, dur: 0.6, rest: hide}
+  - {text: "✗ blocked", edge: nope, role: danger, at: 8.4, dur: 1.0, from: 0.1, to: 0.45, rest: hide}
+notes:
+  - {text: "own PKCE client · no secret", x: 110, y: 245, anchor: start, role: muted, size: 18, at: 3.6}
+columns:
+  - x: 110
+    y: 590
+    w: 640
+    role: ingress
+    heading: "The call"
+    at: 3.4
+    steps:
+      - {text: "card: /agents/{ns}/{name}/.well-known/agent-card.json", at: 3.9}
+      - {text: "header A2A-Version: 1.0", at: 5.0}
+      - {text: "contextId = Session id", at: 5.8}
+  - x: 860
+    y: 590
+    w: 640
+    role: danger
+    heading: "Never"
+    at: 7.8
+    steps:
+      - {text: "a control-plane credential", at: 8.4}
+      - {text: "an Actor or agent port", at: 9.2}

@@ -1,0 +1,12 @@
+# Set by the app-of-apps from platform-lock.json.
+image: ""
+kubectlAte:
+  version: ""
+  sha256:
+    linux-amd64: ""
+    linux-arm64: ""
+rustfs:
+  secretName: rustfs-credentials
+  # Lab credentials: the substrate chart's own RustFS defaults (values rustfs.accessKey / secretKey).
+  accessKey: rustfsadmin
+  secretKey: rustfsadmin

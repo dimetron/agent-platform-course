@@ -1,0 +1,56 @@
+# Day 2 · slides 10 and 11 — many Actors on few Workers, and what happens when the Worker is full (book Ch 4).
+# UNTESTED draft 2026-11-27 — kagent v1.0.1 / fork v1.0.0 (ADR-0008). Nothing here was run; book numbers are the book lab's, not ours.
+# Sources:
+#  course/Day2/Lecture.md §3.3 (agents idle most of the time; WorkerPool = pre-started worker pods of one sandbox class; capacity is
+#    Workers x limits, not Actors; request parking holds requests while an Actor resumes)
+#  course/Day2/Lecture.md §3.1 Ch 4 (book verifier: Worker capacity 960 Mi, one 512 MiB Actor fills it; a direct resume of a second Actor
+#    fails ResourceExhausted; the router returns 503 after the parking budget, 5 s in the book lab; suspending the first Actor frees capacity)
+#  GLOSSARY.md — Actor, Worker, WorkerPool, Suspend
+# Left off on purpose: density and latency figures (10x, <500 ms resume) — project claims, not measured, [UNVERIFIED].
+title: {text: "Many Actors, few Workers: full means 503.", highlight: ["full", "means", "503."], at: 0}
+punchline: {text: "A full Worker parks the request, then answers 503. Suspend frees it.", underline: "Suspend frees it.", at: 12.6, size: 36}
+hold: 3
+nodes:
+  - {id: a, icon: box, label: "Actor A", small: ["suspended"], x: 110, y: 150, w: 250, h: 90, role: muted, style: dashed, size: 24, at: 0.9}
+  - {id: b, icon: box, label: "Actor B", small: ["suspended"], x: 110, y: 270, w: 250, h: 90, role: muted, style: dashed, size: 24, at: 1.1}
+  - {id: c, icon: box, label: "more Actors", small: ["all asleep"], x: 110, y: 390, w: 250, h: 90, role: muted, style: dashed, size: 24, at: 1.3}
+  - {id: rt, label: "atenet router", small: ["parks requests"], x: 520, y: 270, w: 250, h: 90, role: ingress, at: 2.0}
+  - {id: pool, sub: "WorkerPool", x: 960, y: 150, w: 530, h: 330, style: soft, at: 2.6}
+  - {id: wk, label: "Worker", small: ["book lab: 960 Mi"], labelPos: top, labelTop: 14, x: 1000, y: 210, w: 450, h: 240, role: muted, tint: 0.04, at: 2.9}
+  - {id: ar, icon: box, label: "Actor A · 512 MiB", x: 1030, y: 330, w: 310, h: 70, style: dashed, role: product, size: 22, at: 5.2}
+edges:
+  - {id: m1, from: a, to: rt, fromSide: r, toSide: l, toOffset: -25, role: ingress, at: 3.6, dur: 0.5}
+  - {id: r1, from: rt, to: wk, fromSide: r, toSide: l, fromOffset: -25, toOffset: -25, role: ingress, at: 4.4, dur: 0.5}
+  - {id: m2, from: b, to: rt, fromSide: r, toSide: l, toOffset: 25, role: egress, at: 7.0, dur: 0.5}
+  - {id: r2, from: rt, to: wk, fromSide: r, toSide: l, fromOffset: 25, toOffset: 25, role: egress, at: 7.8, dur: 0.5}
+pills:
+  - {text: "message", edge: m1, role: ingress, at: 3.7, dur: 0.6, rest: hide}
+  - {text: "resume", edge: r1, role: ingress, at: 4.5, dur: 0.6, rest: hide}
+  - {text: "message", edge: m2, role: egress, at: 7.1, dur: 0.6, rest: hide}
+  - {text: "no room", edge: r2, role: egress, at: 7.9, dur: 0.6, rest: hide}
+  - {text: "503", edge: m2, role: danger, at: 10.0, dur: 0.8, from: 0.9, to: 0.1, rest: stay}
+notes:
+  - {text: "✓ fits: 512 of 960 Mi", x: 1225, y: 428, anchor: middle, role: success, at: 5.9, size: 20}
+  - {text: "ResourceExhausted", x: 865, y: 400, anchor: middle, role: danger, at: 8.8, size: 18}
+  - {text: "book lab values: 960 Mi, 512 MiB, 5 s", x: 1490, y: 560, anchor: end, role: amber, at: 11.0, size: 18}
+columns:
+  - x: 110
+    y: 630
+    w: 620
+    role: ingress
+    heading: "Many Actors, few Workers"
+    at: 2.0
+    steps:
+      - {text: "most Actors sleep and hold no Worker", at: 2.4}
+      - {text: "a message resumes one on a Worker", at: 5.6}
+      - {text: "capacity is Workers × limits", at: 6.2}
+  - x: 860
+    y: 630
+    w: 620
+    role: egress
+    heading: "When the Worker is full"
+    at: 7.0
+    steps:
+      - {text: "a second resume: ResourceExhausted", at: 8.9}
+      - {text: "the router parks the request, then 503", at: 10.0}
+      - {text: "suspending Actor A frees capacity", at: 11.0}

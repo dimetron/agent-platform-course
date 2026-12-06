@@ -1,0 +1,48 @@
+# Day 3 · §2 — Headroom compresses tool results and history before the request reaches agentgateway.
+# UNTESTED draft 2026-11-15 — agentgateway v1.7.0 (GA candidate, pending approval); Headroom v0.44.0 is not a course component.
+# Sources (documented, not run):
+#  research/notes/AGENTGATEWAY-HEADROOM-2026-11-15.md §1-§4
+#  reference/maniak-io/2026-06-22-headroom-agentgateway-mcp-token-stacking.md (single run, n=5 per cell, Enterprise agentgateway, gpt-5.5)
+#  headroomlabs-ai/headroom @ 5023c84 README (proxy mode; OPENAI_TARGET_API_URL upstream)
+# Off the diagram ([UNVERIFIED]): kagent ModelConfig.baseUrl -> Headroom; Anthropic-format traffic through Headroom -> agentgateway.
+title: {text: "Headroom: compress before the gateway", highlight: ["compress"], at: 0, size: 40}
+punchline: {text: "Compression is a trade-off, not a default. Measure it on your own traffic.", underline: "Measure it on your own traffic.", at: 12.0, size: 32}
+hold: 3
+nodes:
+  - {id: har, label: "Agent harness", small: ["tool results + history"], x: 110, y: 290, w: 250, h: 120, at: 0.9}
+  - {id: hr, label: "Headroom proxy", small: ["compress"], x: 470, y: 290, w: 260, h: 120, role: ingress, at: 1.3}
+  - {id: agw, icon: gateway, label: "agentgateway", small: ["key · routing · metrics"], x: 840, y: 290, w: 280, h: 120, role: product, at: 1.7}
+  - {id: llm, icon: model, label: "LLM provider", small: ["prefix cache"], x: 1240, y: 290, w: 260, h: 120, at: 2.1}
+edges:
+  - {id: e1, from: har, to: hr, role: ingress, label: "prompt", labelX: 415, labelY: 330, labelSize: 17, at: 3.0}
+  - {id: e2, from: hr, to: agw, role: ingress, label: "OPENAI_TARGET_API_URL", labelX: 785, labelY: 270, labelSize: 16, at: 4.4}
+  - {id: e3, from: agw, to: llm, role: product, label: "provider key", labelX: 1180, labelY: 330, labelSize: 17, at: 5.8}
+pills:
+  - {text: "big JSON", edge: e1, role: ingress, at: 3.2, dur: 0.7, rest: hide}
+  - {text: "fewer tokens", edge: e2, role: ingress, at: 4.6, dur: 0.8, rest: hide}
+  - {text: "key", edge: e3, role: product, at: 6.0, dur: 0.6, rest: hide}
+notes:
+  - {text: "✓ the provider key stays in the gateway", x: 980, y: 460, anchor: middle, role: success, at: 6.6, size: 20}
+  - {text: "✗ prompt rewritten every turn → cache miss", x: 1370, y: 255, anchor: middle, role: egress, at: 8.6, size: 18}
+  - {text: "one third-party run, 5 questions per cell, Enterprise agentgateway · maniak.io 2026-06-22", x: 800, y: 860, anchor: middle, role: muted, italic: true, at: 10.8, size: 16}
+columns:
+  - x: 110
+    y: 590
+    w: 640
+    role: ingress
+    heading: "Big payloads"
+    at: 3.6
+    steps:
+      - {text: "large repo, Code mode: 63% cheaper", at: 4.0}
+      - {text: "Headroom points its upstream at the gateway", at: 5.2}
+      - {text: "gateway metrics now count compressed tokens", at: 7.0}
+  - x: 860
+    y: 590
+    w: 640
+    role: egress
+    heading: "Small payloads"
+    at: 8.0
+    steps:
+      - {text: "small repo, Standard mode: 49% more expensive", at: 8.4}
+      - {text: "the provider's prefix cache stops hitting", at: 9.2}
+      - {text: "commit SHAs mangled in answers", at: 10.0}

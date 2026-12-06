@@ -1,0 +1,35 @@
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# Overlay for kagent's reference collector (examples/observability/collector-values.yaml at v1.0.1, chart
+# opentelemetry-collector 0.175.1, image otel/opentelemetry-collector-contrib:0.162.0).
+# Use it as the SECOND -f file instead of the repo's collector-local.yaml (which prints to `debug`).
+#
+# Why: Langfuse accepts OTLP over HTTP only (no gRPC), Basic auth, header x-langfuse-ingestion-version: 4 (documented).
+# The base file's exporter `otlp/backend` cannot be removed by a values file; it is parked on localhost and unused.
+# Helm replaces lists, so the exporter lists below are complete. The base processors (k8sattributes, de-duplication
+# transforms, content backstop `transform/genai_content`) are kept: content capture is OFF in this overlay.
+extraEnvs:                                   # replaces the base list, so repeat the base entries
+  - { name: OTLP_ENDPOINT, value: "" }
+  - name: OTLP_AUTHORIZATION
+    value: unused
+  - name: LANGFUSE_AUTH
+    valueFrom: { secretKeyRef: { name: otlp-langfuse, key: authorization } }
+config:
+  exporters:
+    otlp/backend:
+      endpoint: localhost:4317
+    otlphttp/langfuse:
+      endpoint: http://langfuse-web.langfuse.svc.cluster.local:3000/api/public/otel
+      headers:
+        authorization: ${env:LANGFUSE_AUTH}
+        x-langfuse-ingestion-version: "4"
+      compression: gzip
+    debug:
+      verbosity: basic
+  service:
+    pipelines:
+      traces:
+        exporters: [signaltometrics, otlphttp/langfuse, debug]
+      metrics:
+        exporters: [debug]                   # Langfuse takes traces only; metrics stay in the collector log
+      logs:
+        exporters: [debug]

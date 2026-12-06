@@ -1,0 +1,59 @@
+# Day 4 · capstone — your always-on agent team: a ScheduledRun wakes an Agent; connectors sit behind an EgressPolicy; Client apps reach the result; an eval gate guards it.
+# TARGET DESIGN, UNTESTED, 2026-11-27 — the capstone brief, the template repo and the Tailscale Add-on are not run. Nothing here was run.
+# Sources (decisions and files read, not a run):
+#  docs/adr/0018 (capstone: agents with scheduled routines, connectors as RemoteMCPServer behind EgressPolicy, Client apps over the Tailscale Add-on,
+#    an eval gate in the Platform repo)
+#  docs/adr/0019 (always-on defaults: sleep is automatic, wake is external; every ScheduledRun occurrence is a fresh Session; UTC schedules)
+#  docs/adr/0003 (Tailscale is an Add-on; the Platform is on localhost otherwise), 0013 (egress default deny), 0007 (Client apps: pi-bot, kagent-mobile)
+#  GLOSSARY.md — Actor ("a kagent Session runs as one Actor"), Client app, Add-on, Platform repo
+#  course/Day4/Lecture.md sections 2, 6 and 7 — ScheduledRun API, Client app traces and pi-bot feedback scores in the same Langfuse, always-on defaults
+# Left off on purpose [UNVERIFIED]: where a schedule is declared (Helm chart or Platform repo), the connector choices, Service names, the Tailscale Add-on wiring.
+title: {text: "Capstone: your always-on agent team.", highlight: ["always-on", "agent", "team."], at: 0, size: 40}
+punchline: {text: "Sleep is automatic. Wake is external: a schedule, a message or a push.", underline: "Wake is external", at: 12.8, size: 34}
+hold: 3
+nodes:
+  - {id: repo, icon: git, label: "your Platform repo · routines, connectors, eval gate in Git", x: 110, y: 150, w: 1380, h: 56, style: bar, role: product, at: 0.9}
+  - {id: sched, label: "ScheduledRun", small: ["UTC cron"], x: 110, y: 290, w: 200, h: 100, role: product, tint: 0.1, size: 24, at: 1.2}
+  - {id: sess, label: "fresh Session", x: 390, y: 290, w: 180, h: 100, role: product, tint: 0.1, size: 24, at: 3.6}
+  - {id: actor, icon: box, label: "Actor · gVisor", x: 650, y: 290, w: 220, h: 100, style: dashed, role: product, size: 20, at: 4.4}
+  - {id: pol, label: "EgressPolicy", small: ["default deny"], x: 950, y: 290, w: 230, h: 100, role: egress, tint: 0.1, size: 24, at: 5.6}
+  - {id: mcp, icon: mcp, label: "RemoteMCPServer", small: ["your connectors"], x: 1240, y: 290, w: 250, h: 100, role: egress, tint: 0.1, size: 19, at: 6.4}
+  - {id: ts, label: "Tailscale", small: ["Add-on"], x: 650, y: 470, w: 220, h: 100, role: ink, size: 24, at: 8.0}
+  - {id: app, icon: user, label: "Client apps", small: ["pi-bot · kagent-mobile"], x: 950, y: 470, w: 230, h: 100, role: ingress, tint: 0.1, size: 24, at: 9.0}
+  - {id: gate, label: "eval gate", small: ["agentevals"], x: 1300, y: 470, w: 190, h: 100, role: success, tint: 0.1, size: 24, at: 10.0}
+edges:
+  - {id: e1, from: sched, to: sess, role: product, label: "cron", labelDy: -16, labelSize: 18, at: 2.8, dur: 0.5}
+  - {id: e2, from: sess, to: actor, role: product, label: "runs as", labelDy: -16, labelSize: 18, at: 3.9, dur: 0.5}
+  - {id: e3, from: actor, to: pol, role: egress, label: "calls", labelDy: -16, labelSize: 18, at: 4.9, dur: 0.5}
+  - {id: e4, from: pol, to: mcp, role: egress, label: "allowed", labelDy: -16, labelSize: 18, at: 5.8, dur: 0.5}
+  - {id: e5, from: actor, to: ts, fromSide: b, toSide: t, role: ingress, label: "result", labelX: 776, labelY: 440, labelAnchor: start, at: 7.4, dur: 0.5}
+  - {id: e6, from: ts, to: app, role: ingress, at: 8.4, dur: 0.5}
+  - {id: e7, from: app, to: gate, role: success, label: "traces", labelDy: -16, labelSize: 18, at: 9.4, dur: 0.5}
+pills:
+  - {text: "cron", edge: e1, role: product, at: 2.9, dur: 0.5, rest: hide}
+  - {text: "wake", edge: e2, role: product, at: 4.0, dur: 0.5, rest: hide}
+  - {text: "call", edge: e3, role: egress, at: 5.0, dur: 0.5, rest: hide}
+  - {text: "result", edge: e5, role: ingress, at: 7.5, dur: 0.6, rest: hide}
+  - {text: "chat", edge: e6, role: ingress, at: 8.5, dur: 0.5, rest: hide}
+notes:
+  - {text: "target design", x: 110, y: 600, anchor: start, role: amber, size: 17, at: 2.0}
+columns:
+  - x: 110
+    y: 640
+    w: 640
+    role: product
+    heading: "Always-on: the routine"
+    at: 2.6
+    steps:
+      - {text: "cron in UTC, local time in a comment", at: 3.2}
+      - {text: "every run is a fresh Session", at: 4.6}
+      - {text: "connectors reach only allowed hosts", at: 6.4}
+  - x: 860
+    y: 640
+    w: 640
+    role: ingress
+    heading: "Reach it, then gate it"
+    at: 7.2
+    steps:
+      - {text: "Client apps connect over the Tailscale Add-on", at: 8.8}
+      - {text: "the eval gate guards every change", at: 10.4}

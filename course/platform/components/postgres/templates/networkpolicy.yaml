@@ -1,0 +1,27 @@
+{{- range $db := .Values.databases }}
+---
+# The substrate chart puts a default-deny ingress policy on ate-system, and its own allow rule only names
+# the bundled postgres (label app=postgres). A CNPG Cluster needs its own rule: clients in the same
+# namespace on 5432, and the CNPG operator on the instance manager's status port.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $db.name }}
+  namespace: {{ $db.namespace }}
+spec:
+  podSelector:
+    matchLabels:
+      cnpg.io/cluster: {{ $db.name }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {}
+      ports:
+        - { protocol: TCP, port: 5432 }
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: cnpg-system
+      ports:
+        - { protocol: TCP, port: 8000 }
+{{- end }}

@@ -1,0 +1,108 @@
+/*
+ * Course design tokens. Source of truth: course/design-system/README.md.
+ * Look follows https://kagent.dev/ (captured 2026-11-15): near-black page,
+ * #141414/#1c1c1c cards, white/8% hairlines, violet accent, Geist + Geist Mono.
+ * Diagram colours live in course/design-system/diagram-theme.json and use the
+ * same hex values, so slides and animated diagrams read as one system.
+ */
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=JetBrains+Mono:wght@400;500;700&display=swap");
+
+:root {
+  /* surfaces */
+  --page: #0a0a0a;        /* kagent.dev bg-ks-bg */
+  --panel: #111111;
+  --card: #141414;        /* bg-ks-card */
+  --card-2: #1c1c1c;      /* bg-ks-card2 */
+  --line: rgba(255, 255, 255, 0.08);   /* bg-ks-line #ffffff14 */
+  --line-2: rgba(255, 255, 255, 0.14);
+
+  /* text */
+  --fg-0: #fafafa;
+  --fg-1: #d4d4d4;
+  --fg-2: #a3a3a3;
+  --fg-3: #737373;
+
+  /* brand */
+  --violet: #a78bfa;      /* violet-400, bg-ks-accent */
+  --violet-strong: #7c3aed; /* --primary hsl(262.1 83.3% 57.8%) */
+  --violet-soft: #c4b5fd; /* violet-300, gradient end */
+  --violet-glow: rgba(124, 58, 237, 0.28);
+
+  /* semantic (one meaning each; same as diagram roles) */
+  --ingress: #7cc4fa;     /* path in, happy path */
+  --egress: #d97757;      /* path out, conflict */
+  --ok: #34d399;          /* emerald-400: Ready, done, pass */
+  --warn: #fbbf24;        /* amber-400: caveat, pending */
+  --bad: #f87171;         /* red-400: error, deny */
+  --mono-ink: #c4b5fd;    /* code accents */
+
+  /* type */
+  --sans: Geist, "Helvetica Neue", Arial, sans-serif;
+  --head: Geist, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Geist Mono", "SF Mono", Menlo, Consolas, monospace;
+  /* Code: every snippet (a block, an inline name, a key) is set in one programming font, fixed width,
+     with ligatures off so != and -> show the characters you type. --mono stays for labels and captions. */
+  --code: "JetBrains Mono", "Geist Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* shape and motion */
+  --radius: 12px;         /* --radius .75rem */
+  --radius-sm: 6px;
+  --pill: 999px;
+  --ease: cubic-bezier(.2, .7, .3, 1);
+  --t-fast: .2s;
+  --t-med: .45s;
+}
+
+/* Depth theme (assets/depth.css, opt-in with <div class="deck depth">): neon gradient page, raised surfaces. */
+:root {
+  --neon-base: #071726;                         /* page under the glows: lit indigo, much lighter than --page */
+  --neon-violet: rgba(90, 200, 240, 0.34);   /* name kept; the glow is cyan since the Tron palette */
+  --neon-blue: rgba(36, 110, 175, 0.50);
+  --neon-pink: rgba(255, 110, 20, 0.26);
+  --neon-mint: rgba(120, 205, 235, 0.14);
+  --grid-line: rgba(130, 215, 245, 0.26);
+  --glass: rgba(6, 16, 28, 0.80);              /* raised surface over the neon page */
+  --glass-hi: rgba(255, 255, 255, 0.09);
+  --edge-hi: rgba(255, 255, 255, 0.22);
+  --shadow-deep: rgba(0, 4, 12, 0.80);
+  --slab-side: #030a14;
+  /* Ukrainian accent: decoration only (a glow, a hairline, the progress bar). Never a meaning:
+     caveats stay --warn, and no text is set in these colours. */
+  --ua-blue: #0057b7;
+  --ua-yellow: #ffd500;
+  --neon-gold: rgba(255, 150, 30, 0.34);
+  --neon-orange: rgba(255, 96, 10, 0.26);
+  /* Tron palette (reference: dark steel-blue space, a cool rim light, hot orange light lines):
+     a dark navy page, cyan edge light, orange as the glowing line (which is also the warm half of
+     the Ukrainian accent). Violet stays the product colour in diagrams and the Layer map. */
+  --tron-cyan: #8fe6ff;
+  --tron-orange: #ff8a1f;
+  /* Tron-style floor: bright major lines, faint minor lines, a lit horizon. */
+  --tron-line: rgba(120, 220, 250, 0.80);
+  --tron-line-soft: rgba(120, 220, 250, 0.20);
+  --tron-horizon: rgba(170, 235, 255, 0.75);
+  --tron-trail: rgba(255, 138, 31, 0.98);
+  --neon-a: #0c2640;  /* gradient stops of the lit page */
+  --neon-b: #0d3050;
+  --neon-c: #08192c;
+}
+
+/* Syntax colours for code on slides (deck.js highlighter). Syntax only: these never carry a course meaning.
+   Kept inside the palette: cyan for names, warm for values, violet for language words. */
+:root {
+  --syn-key: #8fe6ff;      /* YAML key, Go field, flag name */
+  --syn-str: #ffcf8a;      /* strings */
+  --syn-num: #ff9e57;      /* numbers, digests, versions */
+  --syn-kw: #c4b5fd;       /* keywords, true/false/null, kind names */
+  --syn-fn: #7cc4fa;       /* commands and function names */
+  --syn-var: #6ee7b7;      /* $VARIABLES, placeholders */
+  --syn-punct: #8aa4b8;    /* brackets, operators */
+  --syn-com: #7f9db3;      /* comments */
+}
+
+/* Emphasis for dictionary words in running text (deck.js + assets/terms.js). Light on purpose:
+   a glossary term is a shade cooler and semi-bold; a component or object name is just semi-bold white. */
+:root {
+  --term: #bfeaff;
+  --term-name: #ffffff;
+}

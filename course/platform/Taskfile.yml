@@ -1,0 +1,71 @@
+# Short names for the scripts in this folder (https://taskfile.dev). Task is a convenience, not a second
+# install path: every task runs one script or one kubectl command that you can also run by hand.
+# Install: go install github.com/go-task/task/v3/cmd/task@v3.54.0     List: task --list
+version: '3'
+
+vars:
+  CLUSTER: '{{.CLUSTER | default "platform"}}'
+  CTX: 'kind-{{.CLUSTER}}'
+  PORT:
+    sh: jq -r .access.hostPort platform-lock.json
+
+tasks:
+  default:
+    desc: List the tasks
+    cmds: [task --list]
+    silent: true
+
+  tools:
+    desc: Check that every required tool is installed (installs nothing)
+    cmds: [../Day1/labs/L1.0-tools/check-tools.sh]
+
+  kubectl-ate:
+    desc: Install the pinned kubectl-ate into ~/.local/bin (checksum from the lock file)
+    cmds: [./bootstrap/install-kubectl-ate.sh]
+
+  up:
+    desc: Create the kind cluster and start the Production install (OLLAMA_API_KEY from your shell)
+    cmds: ['CLUSTER={{.CLUSTER}} ./bootstrap/bootstrap.sh']
+
+  status:
+    desc: Show every ArgoCD Application with its sync and health status
+    cmds: ['kubectl --context {{.CTX}} get applications -n argocd']
+
+  watch:
+    desc: Watch the Applications until you press Ctrl-C
+    cmds: ['kubectl --context {{.CTX}} get applications -n argocd -w']
+
+  push:
+    desc: Push the working tree to the Gitea in the cluster; ArgoCD then syncs the change
+    cmds: ['CLUSTER={{.CLUSTER}} ./bootstrap/push-to-gitea.sh']
+
+  urls:
+    desc: Print the UI addresses and the learner login
+    silent: true
+    cmds:
+      - |
+        echo "ArgoCD        http://argocd.localhost:{{.PORT}}        (Log in via Keycloak)"
+        echo "kagent        http://kagent.localhost:{{.PORT}}"
+        echo "agentgateway  http://agentgateway.localhost:{{.PORT}}"
+        echo "Keycloak      http://keycloak.localhost:{{.PORT}}"
+        echo "Gitea         http://gitea.localhost:{{.PORT}}         (user platform)"
+        echo "user: learner   password: task password"
+
+  password:
+    desc: Print the learner's password (it exists only in the cluster)
+    silent: true
+    cmds:
+      - kubectl --context {{.CTX}} get secret platform-realm-secrets -n keycloak -o jsonpath='{.data.LEARNER_PASSWORD}' | base64 -d; echo
+
+  test:
+    desc: Run the Day 1 install test against this cluster
+    cmds: ['CLUSTER={{.CLUSTER}} REUSE=1 ../Day1/labs/e2e/test-day1-install.sh']
+
+  test-fresh:
+    desc: Run the Day 1 install test on a new cluster that is deleted at the end (needs the host port free)
+    cmds: [../Day1/labs/e2e/test-day1-install.sh]
+
+  down:
+    desc: Delete the cluster and everything in it, including the databases
+    prompt: Delete the kind cluster "{{.CLUSTER}}" with all its data?
+    cmds: ['kind delete cluster --name {{.CLUSTER}}']

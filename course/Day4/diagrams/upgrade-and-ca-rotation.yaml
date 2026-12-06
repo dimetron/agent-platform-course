@@ -1,0 +1,65 @@
+# Day 4 · L4.4 — upgrade by pull request: a lock-file patch bump, ArgoCD rolls it in order; then rotate the CA pools before they expire.
+# TARGET DESIGN, UNTESTED, 2026-11-27 — the template repo, the lock file and the hook Job are not built; nobody has run the rotation. Nothing was run.
+# Sources (decisions and files read, not a run):
+#  docs/adr/0002 (Production install: change Git, ArgoCD syncs; rollback is Git), 0008 amendment (one lock file pins every component,
+#    ArgoCD enforces image digests through kustomize images:), 0019 (the upgrade demo is a real patch bump through a PR; CA rotation is its second half)
+#  docs/adr/0009 (CA and JWT pools made by a PreSync hook Job; Substrate charts in order crds, podcert, atelet, substrate; pools expire after
+#    one year; rotation recreates 6 of the 7 secrets), 0005 (back up CNPG first)
+#  course/Day4/Lecture.md section 3 — patch bump as PR, "move pieces together", rollback is Git, CA pool rotation before expiry
+#  course/Day1/diagrams/install-production.yaml — the fill pattern and the wave order (illustrative; the order is the claim)
+# Left off on purpose [UNVERIFIED]: which component and version is bumped (no version on a slide), the rotation procedure and where it sits in the waves,
+#  the effect of a rotation on running Actors, whether a database schema change can be reverted by Git.
+title: {text: "Day 4 upgrade: a PR bumps the lock file, ArgoCD rolls it.", highlight: ["PR", "bumps", "ArgoCD"], at: 0, size: 40}
+punchline: {text: "Rollback is Git. Rotate the CA pools before one year ends.", underline: "Rotate the CA pools before one year ends.", at: 14.2, size: 36}
+hold: 3
+nodes:
+  - {id: you, icon: user, label: "you", small: ["pull request"], x: 110, y: 140, w: 300, h: 74, role: ink, at: 0.9}
+  - {id: lock, icon: git, label: "lock file", small: ["Platform repo · patch bump"], x: 110, y: 272, w: 300, h: 96, role: product, tint: 0.1, at: 1.2}
+  - {id: argo, label: "ArgoCD", small: ["syncs from Git"], x: 110, y: 428, w: 300, h: 96, role: ingress, tint: 0.1, at: 1.5}
+  - {id: cluster, label: "your cluster", labelPos: top, labelTop: 12, x: 880, y: 140, w: 610, h: 452, style: soft, role: muted, size: 19, at: 1.9}
+  - {id: r1, label: "1 · Substrate CRDs", x: 905, y: 190, w: 560, h: 54, role: product, size: 20, tint: 0.1, at: 4.9}
+  - {id: r2, label: "2 · podcert · atelet · substrate", x: 905, y: 256, w: 560, h: 54, role: product, size: 20, tint: 0.1, at: 5.9}
+  - {id: r3, label: "3 · kagent controller and runtime", x: 905, y: 322, w: 560, h: 54, role: product, size: 20, tint: 0.1, at: 6.9}
+  - {id: r4, label: "CA pools · expire after one year", x: 905, y: 424, w: 560, h: 54, role: amber, size: 20, tint: 0.08, at: 9.9}
+  - {id: r5, label: "rotate: recreate 6 of 7 secrets", x: 905, y: 490, w: 560, h: 54, role: amber, size: 20, tint: 0.08, at: 10.9}
+edges:
+  - {id: pr, from: you, to: lock, fromSide: b, toSide: t, role: product, label: "bump + digest", labelX: 276, labelY: 249, labelAnchor: start, at: 2.5, dur: 0.4}
+  - {id: merge, from: lock, to: argo, fromSide: b, toSide: t, role: ingress, label: "merge · sync", labelX: 276, labelY: 405, labelAnchor: start, at: 3.3, dur: 0.4}
+  - {id: f1, from: argo, to: r1, fromSide: r, toSide: l, fromOffset: -24, role: product, at: 4.2, dur: 0.6}
+  - {id: f2, from: argo, to: r2, fromSide: r, toSide: l, fromOffset: -12, role: product, at: 5.2, dur: 0.6}
+  - {id: f3, from: argo, to: r3, fromSide: r, toSide: l, fromOffset: 0, role: product, at: 6.2, dur: 0.6}
+  - {id: f4, from: argo, to: r4, fromSide: r, toSide: l, fromOffset: 12, role: amber, at: 9.2, dur: 0.6}
+  - {id: f5, from: argo, to: r5, fromSide: r, toSide: l, fromOffset: 24, role: amber, at: 10.2, dur: 0.6}
+pills:
+  - {text: "PR", edge: pr, role: product, at: 2.6, dur: 0.6, rest: hide}
+  - {text: "sync", edge: merge, role: ingress, at: 3.4, dur: 0.6, rest: hide}
+  - {text: "wave 1", edge: f1, role: product, at: 4.3, dur: 0.6, rest: hide}
+  - {text: "wave 2", edge: f2, role: product, at: 5.3, dur: 0.6, rest: hide}
+  - {text: "wave 3", edge: f3, role: product, at: 6.3, dur: 0.6, rest: hide}
+  - {text: "expiry", edge: f4, role: amber, at: 9.3, dur: 0.6, rest: hide}
+  - {text: "rotate", edge: f5, role: amber, at: 10.3, dur: 0.6, rest: hide}
+notes:
+  - {text: "✓ Synced · Healthy", x: 1185, y: 404, anchor: middle, role: success, size: 20, at: 7.8}
+  - {text: "✓ rotated before expiry, not after", x: 1185, y: 570, anchor: middle, role: success, size: 20, at: 11.8}
+  - {text: "TARGET DESIGN", x: 110, y: 562, anchor: start, role: amber, size: 20, at: 2.0}
+columns:
+  - x: 110
+    y: 660
+    w: 640
+    role: ingress
+    heading: "What you do"
+    at: 2.2
+    steps:
+      - {text: "open a patch-bump PR on the lock file", at: 2.9}
+      - {text: "read the diff and release notes, merge", at: 3.7}
+      - {text: "rollback: revert the PR, ArgoCD syncs back", at: 8.2}
+  - x: 860
+    y: 660
+    w: 640
+    role: amber
+    heading: "What ArgoCD does"
+    at: 4.0
+    steps:
+      - {text: "rolls components in order, each Healthy", at: 5.4}
+      - {text: "second half: the CA pools expire yearly", at: 9.4}
+      - {text: "rotate before they expire, not after", at: 11.9}

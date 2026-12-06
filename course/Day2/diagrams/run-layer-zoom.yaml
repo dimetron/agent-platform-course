@@ -1,0 +1,76 @@
+# Day 2 · opening — zoom into Day 1's "3 · run" Layer: kagent above Agent Substrate, state below.
+# UNTESTED draft 2026-11-27 — kagent v1.0.1 / fork v1.0.0 (ADR-0008). Nothing here was run.
+# Sources (decisions and files read, not a run):
+#  course/Day1/diagrams/platform-layers.yaml — Layer colours: 3 · run = product, 2 · state = amber
+#  GLOSSARY.md — Actor (a kagent Session runs as one Actor), ActorTemplate, Golden Tag, WorkerPool, Worker, Suspend
+#  course/Day2/Lecture.md §2 (Agent = template + harnessRef; ActorTemplate in ate-api, not a CRD; golden snapshot),
+#    §3.3 (ate-api state in PostgreSQL: Actors, ActorTemplates, Tags, Workers; Harness points at a pool by substrate.workerPoolRef),
+#    §3.2 (a kagent Session runs as one Actor), §5 (a Session is PostgreSQL state)
+#  docs/adr/0010 (one S3 store, bucket ate-snapshots holds snapshots), 0005 (CNPG PostgreSQL)
+# Left off on purpose: the Pause command at v1.0.0 [UNVERIFIED].
+title: {text: "Zoom into Layer 3: kagent decides, Substrate runs.", highlight: ["Layer", "3:"], at: 0, size: 40}
+punchline: {text: "A Session is one Actor, restored from a Golden Tag onto a Worker.", underline: "one Actor, restored from a Golden Tag", at: 12.6, size: 34}
+hold: 3
+zones:
+  - {label: "2 · state",                x: 110, y: 440, w: 1380, h: 120, role: amber,   at: 0.9, alpha: 0.06, size: 16}
+  - {label: "3 · run", x: 110, y: 290, w: 1380, h: 120, role: product, at: 2.2, alpha: 0.08, size: 16}
+  - {label: "3 · run",          x: 110, y: 140, w: 1380, h: 120, role: product, at: 3.8, alpha: 0.08, size: 16}
+nodes:
+  # 2 · state
+  - {id: pg, icon: db, label: "PostgreSQL", small: ["CNPG"], x: 115, y: 490, w: 240, h: 60, role: amber, size: 22, at: 1.1}
+  - {id: s3, icon: db, label: "S3 store", small: ["ate-snapshots"], x: 410, y: 490, w: 190, h: 60, role: amber, size: 22, at: 1.3}
+  # 3 · run
+  - {id: at, label: "ActorTemplate", x: 140, y: 340, w: 190, h: 60, role: product, size: 22, at: 2.4}
+  - {id: gt, label: "Golden Tag", x: 410, y: 340, w: 190, h: 60, role: product, size: 22, at: 2.6}
+  - {id: wk, icon: server, label: "Worker", x: 950, y: 340, w: 190, h: 60, role: product, size: 22, at: 3.0}
+  - {id: wp, label: "WorkerPool", x: 1220, y: 340, w: 190, h: 60, role: product, size: 22, at: 3.2}
+  # 3 · run
+  - {id: ag, label: "Agent", small: ["template + harnessRef"], x: 140, y: 190, w: 190, h: 60, role: product, size: 22, at: 4.0}
+  - {id: tp, label: "AgentTemplate", small: ["author"], x: 410, y: 190, w: 190, h: 60, role: product, size: 22, at: 4.2}
+  - {id: hn, label: "Harness", small: ["platform team"], x: 1220, y: 190, w: 190, h: 60, role: product, size: 22, at: 4.4}
+  # revealed by the overlay
+  - {id: ss, label: "Session", x: 680, y: 190, w: 190, h: 60, role: product, size: 22, at: 9.9}
+  - {id: ac, icon: box, label: "Actor · gVisor", x: 650, y: 340, w: 250, h: 60, style: dashed, role: product, size: 22, at: 9.8}
+edges:
+  - {id: e1, from: ag, to: at, fromSide: b, toSide: t, role: product, at: 6.6, dur: 0.5}
+  - {id: e2, from: at, to: gt, role: product, at: 7.4, dur: 0.4}
+  - {id: e3, from: gt, to: s3, fromSide: b, toSide: t, role: amber, at: 8.2, dur: 0.4}
+  - {id: e4, from: gt, to: ac, role: product, at: 9.2, dur: 0.4}
+  - {id: e5, from: ss, to: ac, fromSide: b, toSide: t, role: product, at: 10.4, dur: 0.4}
+  - {id: e6, from: ac, to: wk, role: product, at: 11.1, dur: 0.4}
+  - {id: e7, from: wp, to: wk, role: product, at: 11.7, dur: 0.4}
+  - {id: e8, from: hn, to: wp, fromSide: b, toSide: t, role: product, label: "workerPoolRef", labelX: 1310, labelY: 282, labelAnchor: end, labelSize: 17, at: 5.2, dur: 0.4}
+  - {id: e9, from: at, to: pg, fromSide: b, toSide: t, role: amber, at: 8.0, dur: 0.4}
+pills:
+  - {text: "compile", edge: e1, role: product, at: 6.7, dur: 0.6, rest: hide}
+  - {text: "boot", edge: e2, role: product, at: 7.5, dur: 0.5, rest: hide}
+  - {text: "snapshot", edge: e3, role: amber, at: 8.3, dur: 0.6, rest: hide}
+  - {text: "restore", edge: e4, role: product, at: 9.3, dur: 0.5, rest: hide}
+  - {text: "Session", edge: e5, role: product, at: 10.5, dur: 0.6, rest: hide}
+notes:
+  - {text: "Actors, Templates, Tags, Workers: PostgreSQL", x: 680, y: 505, anchor: start, role: amber, at: 8.1, size: 20}
+  - {text: "Golden Tag and snapshots: S3 store", x: 680, y: 540, anchor: start, role: amber, at: 8.4, size: 20}
+  - {text: "under every Layer", x: 1470, y: 468, anchor: end, role: amber, at: 1.6, size: 18}
+  - {text: "the runtime side", x: 1470, y: 318, anchor: end, role: product, at: 3.4, size: 18}
+  - {text: "the author's side", x: 1470, y: 168, anchor: end, role: product, at: 4.6, size: 18}
+columns:
+  - x: 110
+    y: 650
+    w: 640
+    role: muted
+    heading: "Read it by band"
+    at: 1.6
+    steps:
+      - {text: "kagent holds what authors write", at: 4.8}
+      - {text: "Substrate holds where Actors run", at: 3.4}
+      - {text: "PostgreSQL and S3 hold the state", at: 1.8}
+  - x: 860
+    y: 650
+    w: 640
+    role: product
+    heading: "Follow one Session"
+    at: 6.0
+    steps:
+      - {text: "an Agent compiles to an ActorTemplate", at: 6.8}
+      - {text: "its Golden Tag is stored in S3", at: 8.4}
+      - {text: "a Session runs as one Actor on a Worker", at: 11.3}

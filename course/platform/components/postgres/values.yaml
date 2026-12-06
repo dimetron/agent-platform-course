@@ -1,0 +1,25 @@
+# Set by the app-of-apps from platform-lock.json.
+toolsImage: ""
+postgresImage: ""
+storage: 1Gi
+# One entry per consumer. "prefix" is the psql variable prefix of the consumer's setup.sql and the prefix of the
+# two connection Secrets its chart reads (<prefix>-postgres-owner, <prefix>-postgres-readwrite).
+databases:
+  - name: kagent-pg
+    namespace: kagent
+    database: kagent
+    prefix: kagent
+    schema: kagent
+    sqlFile: files/kagent-setup.sql
+  - name: substrate-pg
+    namespace: ate-system
+    database: atepg
+    prefix: substrate
+    schema: substrate
+    sqlFile: files/substrate-setup.sql
+# Consumers that only need a database and its owner. They read the Secret <name>-app that CloudNativePG writes
+# (keys username, password), so there is no setup Job and no connection Secret.
+plainDatabases:
+  - name: keycloak-pg
+    namespace: keycloak
+    database: keycloak

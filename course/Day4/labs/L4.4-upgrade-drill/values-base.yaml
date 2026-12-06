@@ -1,0 +1,6 @@
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# Baseline values for the drill. Keep it tiny: the export contains only what you set (chart defaults are not included).
+config:
+  runtimeDefaults:
+    telemetry:
+      captureContent: false

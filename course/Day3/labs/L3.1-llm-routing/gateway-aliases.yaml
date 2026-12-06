@@ -1,0 +1,30 @@
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# L3.1 part A (standalone, simple form): one endpoint, model aliases.
+# Shape copied from agentgateway v1.7.0 examples/llm-basic/config.yaml (observed). Run it with the agentgateway binary:
+#   export OPENAI_API_KEY=...   ANTHROPIC_API_KEY=...        (env only; never put keys in this file)
+#   agentgateway -f gateway-aliases.yaml
+# The alias `smart` is what kagent's ModelConfig will name. Re-pointing `smart` to another provider needs no kagent change.
+config:
+  readinessAddr: 127.0.0.1:19001
+  statsAddr: 127.0.0.1:19002
+
+frontendPolicies:
+  http:
+    maxBufferSize: 20971520
+
+llm:
+  port: 4000
+  models:
+    # explicit alias -> explicit upstream model
+    - name: smart
+      provider: openAI
+      params:
+        model: gpt-5-mini
+        apiKey: $OPENAI_API_KEY
+    # `anthropic/<model>` -> `<model>` at Anthropic (the prefix is stripped by a CEL expression)
+    - name: anthropic/*
+      provider: anthropic
+      params:
+        apiKey: $ANTHROPIC_API_KEY
+      transformation:
+        model: llmRequest.model.stripPrefix("anthropic/")

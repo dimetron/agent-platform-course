@@ -1,0 +1,54 @@
+# Day 3 · §4 — Agent deployment shape (2/2): who grants the token, and which signals flow back.
+# UNTESTED draft 2026-11-15. Source: Dmytro Rashko's own "Agent deployment shape" diagram (2026-11-15); labels kept as drawn.
+# Standards: OIDC; ID-JAG = draft-ietf-oauth-identity-assertion-authz-grant-06 (research/identity/2026-11-15-cross-app-access-id-jag.md);
+#  EMA = MCP extension io.modelcontextprotocol/enterprise-managed-authorization; RFC 7523 JWT bearer grant; UMA 2.0 grant + permission ticket (Kantara);
+#  AuthZEN (OpenID Foundation, PEP -> PDP API); SSF / CAEP (OpenID Shared Signals); SCIM (RFC 7643/7644); OTel.
+# Resource owner "policy · approval" edge has no settled standard on the original (dashed); shown as small text in the AS box.
+title: {text: "Who grants the token, and which signals flow back", highlight: ["grants"], at: 0, size: 38}
+punchline: {text: "Grants flow out from the IdP. Signals flow back to every gate.", underline: "Signals flow back to every gate.", at: 12.0, size: 32}
+hold: 3
+nodes:
+  - {id: idp, icon: key, label: "Workforce IdP", small: ["the requester's org"], x: 110, y: 150, w: 280, h: 100, role: ingress, at: 0.9}
+  - {id: rt, icon: box, label: "Agent runtime", x: 640, y: 150, w: 280, h: 100, at: 1.1}
+  - {id: egw, icon: gateway, label: "Egress gateway", x: 640, y: 300, w: 280, h: 80, at: 1.3}
+  - {id: as, label: "Authorization server", size: 23, small: ["policy · terms · grants", "owner approves (no standard)"], x: 110, y: 330, w: 280, h: 130, role: success, at: 1.5}
+  - {id: pep, label: "Ingress gateway / PEP", size: 23, small: ["embedded STS · RFC 8693"], x: 640, y: 450, w: 280, h: 100, role: product, at: 1.7}
+  - {id: pdp, icon: shield, label: "Policy / PDP", x: 1180, y: 450, w: 300, h: 100, at: 1.9}
+  - {id: tel, label: "Telemetry and detection · OTel collector, SIEM", x: 110, y: 598, w: 1370, h: 46, style: bar, role: egress, at: 2.1}
+edges:
+  - {id: e1, from: idp, to: rt, role: ingress, label: "OIDC · ID-JAG", labelX: 515, labelY: 182, labelSize: 17, at: 3.0}
+  - {id: e2, from: idp, to: as, role: ingress, fromSide: b, toSide: t, label: "EMA trust", labelX: 262, labelY: 296, labelAnchor: start, labelSize: 17, at: 4.0}
+  - {id: er, from: rt, to: egw, role: ink, fromSide: b, toSide: t, at: 4.6}
+  - {id: e3, from: egw, to: as, role: success, label: "7523 · UMA grant", labelX: 515, labelY: 318, labelSize: 17, at: 5.0}
+  - {id: e4, from: as, to: pep, role: success, label: "UMA ticket", labelX: 515, labelY: 488, labelSize: 17, at: 6.0}
+  - {id: e5, from: pep, to: pdp, role: product, label: "AuthZEN", labelX: 1050, labelY: 482, labelSize: 17, at: 7.0}
+  - {id: s1, from: tel, to: as, role: egress, fromSide: t, toSide: b, fromOffset: -545, toOffset: 0, label: "SSF · CAEP", labelX: 262, labelY: 530, labelAnchor: start, labelSize: 17, at: 8.4}
+  - {id: s2, from: tel, to: pep, role: egress, fromSide: t, toSide: b, fromOffset: -15, toOffset: 0, label: "SSF · CAEP", labelX: 792, labelY: 578, labelAnchor: start, labelSize: 16, at: 9.0}
+  - {id: s3, from: pdp, to: tel, role: muted, fromSide: b, toSide: t, fromOffset: 0, toOffset: 535, label: "OTel · all nodes", labelX: 1342, labelY: 578, labelAnchor: start, labelSize: 16, at: 9.6}
+pills:
+  - {text: "ID-JAG", edge: e1, role: ingress, at: 3.2, dur: 0.6, rest: hide}
+  - {text: "grant", edge: e3, role: success, at: 5.2, dur: 0.6, rest: hide}
+  - {text: "ticket", edge: e4, role: success, at: 6.2, dur: 0.6, rest: hide}
+  - {text: "allow?", edge: e5, role: product, at: 7.2, dur: 0.6, rest: hide}
+  - {text: "signal", edge: s1, role: egress, at: 8.6, dur: 0.5, rest: hide}
+columns:
+  - x: 110
+    y: 712
+    w: 640
+    role: ingress
+    heading: "Grants"
+    at: 3.4
+    steps:
+      - {text: "IdP issues ID-JAG; the AS trusts it (EMA)", at: 4.3}
+      - {text: "AS grants via RFC 7523 / UMA ticket", at: 6.4}
+      - {text: "PEP asks the PDP (AuthZEN)", at: 7.4}
+  - x: 860
+    y: 712
+    w: 640
+    role: egress
+    heading: "Signals back"
+    at: 8.2
+    steps:
+      - {text: "SSF · CAEP to IdP, AS and PEP", at: 8.8}
+      - {text: "OTel from every node", at: 9.8}
+      - {text: "SCIM provisions from governance", at: 10.4}

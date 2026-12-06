@@ -1,0 +1,4 @@
+apiVersion: v2
+name: agentgateway-routes
+description: The model gateway (Gateway, OpenAI backend, route) and its admin UI behind Keycloak SSO.
+version: 0.1.0

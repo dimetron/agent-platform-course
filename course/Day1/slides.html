@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 1 — Platform foundations and the first sandboxed agent</title>
+<!-- UNTESTED draft 2026-11-15, revised 2026-11-27 to docs/adr/ — kagent v1.0.1 / agentgateway v1.7.0 / fork v1.0.0 (ADR-0008); depth theme -->
+<link rel="stylesheet" href="../assets/deck.css">
+<link rel="stylesheet" href="../assets/depth.css">
+</head>
+<body>
+<div class="deck depth">
+<section class="slide lead">
+<div class="kicker rise">FWDays Academy · Day 1 of 4</div>
+<h1 class="rise" style="--d:.1s">Crash Course: Enterprise Agent Platform on Kubernetes and Agent Substrate</h1>
+<p class="big rise" style="--d:.2s">Day 1: platform foundations and the first sandboxed agent</p>
+<p class="muted rise" style="--d:.3s">Dmytro Rashko, Platform Architect</p>
+<p class="muted small">kagent v1.0.1 · agentgateway v1.7.0 · Substrate fork v1.0.0</p>
+<aside class="notes">Вітаю на першому дні курсу. Сьогодні: чому агентам потрібен новий substrate, стек, встановлення на kind, перший агент у sandbox і ADK Go. Одразу скажіть: усе UNTESTED, стек — GA-кандидат, очікує затвердження.</aside>
+</section>
+
+<section class="slide">
+<h2>By the end of today you run the whole Platform and an agent in a sandbox</h2><ul><li class="step">Draw the five Layers and the path of one chat</li><li class="step">Install the Platform from your own Platform repo with ArgoCD</li><li class="step">Log in with Keycloak SSO and find a trace in Langfuse</li><li class="step">Tell Agent, AgentTemplate, Harness, ModelConfig apart</li><li class="step">Run a hello Agent as an Actor in gVisor, through the gateway</li><li class="step">Say what survives Suspend and resume</li></ul>
+<aside class="notes">Результати дня. Головна зміна: Day 1 ставить усю Platform (ADR-0001), а Day 2, 3 і 4 нічого не встановлюють. Той самий агент на ADK Go (L1.6) — необов’язковий. Усе UNTESTED: Production install ще ніхто не запускав.</aside>
+</section>
+
+<section class="slide">
+<h2>Three hours: the install starts in minute one</h2><table><tr><th>Min</th><th>Block</th></tr><tr><td>0:00</td><td>Outcomes; <strong>start the install</strong> (L1.0, L1.1)</td></tr><tr><td>0:10</td><td>Why a new substrate; the five Layers; read the sync (demo 1)</td></tr><tr><td>0:50</td><td>Break · the sync should be Healthy</td></tr><tr><td>1:00</td><td>UI tour and SSO login (demo 2); the four objects; hello Agent and its trace (demo 3)</td></tr><tr><td>1:55</td><td>Break</td></tr><tr><td>2:05</td><td>Suspend and resume (demo 4); Simple install; ADK Go</td></tr><tr><td>2:43</td><td>Caveats, labs, Q&amp;A</td></tr></table>
+<aside class="notes">Тайминг із Lecture.md. Install запускаємо в першу хвилину, sync іде у фоні, поки триває лекція. Час sync із prebuild ніхто не міряв — [UNVERIFIED]; якщо довше, лекційні блоки це поглинають. Якщо sync падає — fallback на Simple install замінює лише ядро (ADR-0019).</aside>
+</section>
+
+<section class="slide divider">
+<h1>Why agents need a new substrate</h1><p class="muted">Isolation, state, idle cost, governance</p>
+<aside class="notes">Розділ 1, 20 хвилин.</aside>
+</section>
+
+<section class="slide">
+<h2>An agent is a long-running loop, not a request</h2><div class="cols-3"><div class="card step"><h3>Isolation</h3><p>The model picks what code runs.</p></div><div class="card step"><h3>State</h3><p>Conversation and files must outlive restarts.</p></div><div class="card step"><h3>Idle cost</h3><p>Agents wait most of the time.</p></div></div><p class="muted">A fourth problem, governance, belongs to the gateway (layer 4).</p>
+<aside class="notes">Chat completion — один HTTP-виклик. Агент — цикл з tools, файлами і очікуванням людини. Три проблеми вирішує Substrate, четверта (governance) — gateway.</aside>
+</section>
+
+<section class="slide">
+<h2>A container shares a kernel; a gVisor sandbox does not</h2><div class="cols"><div class="card"><h3>Container</h3><ul><li>Shares the host kernel</li><li>Escape = kernel bug</li><li>Fast, familiar</li></ul></div><div class="card"><h3>gVisor sandbox</h3><ul><li>User-space kernel per sandbox</li><li>Narrow host syscall surface</li><li>Used by Substrate actors</li></ul></div></div><p class="caption">gVisor as the kind default: <span class="warn">[UNVERIFIED]</span> on your laptop</p>
+<aside class="notes">Порівняння рівнів ізоляції. Не заглиблюйтесь у gVisor internals — це Day 2. Нагадайте: чи є gVisor у вузлі kind — [UNVERIFIED].</aside>
+</section>
+
+<section class="slide diagram">
+<iframe src="diagrams/idle-cost.html?depth" title="Idle agents should cost almost nothing: the turn ends, state goes to a snapshot and PostgreSQL, the agent is suspended with no CPU, and the next message resumes it; without suspend a pod waits for every agent"></iframe>
+<aside class="notes">Ідея: коли хід завершився, актор призупиняється зі snapshot, а наступне повідомлення його відновлює. Деталі — слайди 26–28.</aside>
+</section>
+
+<section class="slide divider">
+<h1>The Platform, Layer by Layer</h1><p class="muted">foundation → state → run → govern → observe</p>
+<aside class="notes">Розділ 2, 20 хвилин. Sync тим часом іде у фоні.</aside>
+</section>
+
+<section class="slide diagram">
+<iframe src="diagrams/platform-layers.html?depth" title="One Platform, five Layers, drawn north to south from outside to most internal: outside (you and a Client app, model providers and MCP servers), govern (Keycloak, agentgateway), run (kagent, Agent Substrate, Actor in gVisor), state (PostgreSQL on CNPG, S3 store), foundation (Platform repo, ArgoCD, kind). Observe (OTel Collector, Langfuse, agentevals) stands on the east side, beside every Layer. Day 1 installs all of them; Days 2 to 4 go deeper into a Layer that already runs. One chat comes in from the north on the west side: login, Session, Actor. It leaves north on the east side through agentgateway to the model, and its spans go east to the collector."></iframe>
+<aside class="notes">Головна карта курсу. Компас однаковий на всіх діаграмах: північ - зовні (ви, Client app, моделі та MCP), кожна смуга південніше - глибше всередині: govern на межі, далі run, state, foundation. Observe стоїть на сході, поруч із кожним Layer. Знизу вгору - порядок встановлення: Platform repo і ArgoCD ставлять кожен Layer. Стрілки - шлях одного чату: вхід із півночі західним боком (SSO-логін у Keycloak, Session у kagent, Actor у gVisor на Substrate), вихід на північ східним боком (виклик моделі через agentgateway без ключа в агента), spans ідуть на схід у collector і Langfuse. Day 1 ставить усе; Day 2, 3 і 4 нічого не встановлюють, а заглиблюються у свій Layer (ADR-0001). Target design, UNTESTED: Production install ще ніхто не запускав.</aside>
+</section>
+
+<section class="slide">
+<h2>Five Layers, each owns one job</h2><div class="stack"><div class="layer step l-observe">5 · observe: OTel Collector, Langfuse, agentevals <span>beside every Layer: every trace, every eval · Day 4</span></div><div class="layer step l-govern">4 · govern: agentgateway, Keycloak <span>model and tool traffic, SSO · Day 3</span></div><div class="layer step l-run">3 · run: kagent, Agent Substrate <span>Agents, Sessions, Actors in gVisor · Day 2</span></div><div class="layer step l-state">2 · state: PostgreSQL on CNPG, S3 store <span>databases, snapshots</span></div><div class="layer step l-foundation">1 · foundation: kind, ArgoCD, Platform repo <span>Git installs everything · today</span></div></div>
+<aside class="notes">Те саме, що на діаграмі, але як список: читаємо знизу вгору. На діаграмі observe стоїть збоку (на сході), бо бачить кожен Layer; тут він перший у списку лише за номером. Усі п’ять Layer уже працюють після Day 1. Кожен наступний день заглиблюється в один Layer і нічого не встановлює. cert-manager теж є в Platform — він потрібен ClickHouse-оператору Langfuse, а не Substrate.</aside>
+</section>
+
+<section class="slide">
+<h2>kagent defines agents; Substrate runs them</h2><div class="cols"><div class="card"><h3>kagent</h3><ul><li>Agent, Harness, ModelConfig</li><li>Sessions, A2A gateway, UI</li><li>PostgreSQL on CNPG (its own Cluster)</li></ul></div><div class="card"><h3>Substrate</h3><ul><li>WorkerPool, Actor, ActorTemplate</li><li>Snapshots, suspend, resume</li><li>Egress allowlist per actor</li></ul></div></div>
+<aside class="notes">Ключове розрізнення: kagent — control plane агентів, Substrate — середовище виконання. У Production install база kagent — окремий CNPG Cluster (ADR-0005); bundled PostgreSQL буває лише в Simple install.</aside>
+</section>
+
+<section class="slide">
+<h2>Two gateways: do not confuse them</h2><div class="cols"><div class="card"><h3>Substrate dataplane</h3><p>Embedded agentgateway-based build in <code>ate-system</code>. Installed by Substrate. Not yours to configure today.</p></div><div class="card"><h3>Your agentgateway</h3><p>Deployed in L1.3 for <strong>model</strong> traffic. Holds the provider key. Version v1.7.0.</p></div></div>
+<aside class="notes">Типова плутанина студентів. Substrate має свій вбудований dataplane (старіший pre-release build). Наш gateway — окремий, для трафіку до LLM.</aside>
+</section>
+
+<section class="slide divider">
+<h1>The Production install</h1><p class="muted">L1.0 and L1.1 · Simple install (L1.2) is the fallback</p>
+<aside class="notes">Розділ 3. Install уже запущено на початку; тут пояснюємо, що саме відбувається, і читаємо sync у демо 1.</aside>
+</section>
+
+<section class="slide">
+<h2>The cluster: kind, pinned, with one extra node setting</h2><pre><code># target (ADR-0008)
+kind v0.33.0 · kindest/node:v1.37.0
+<span class="hl">sysctl net.ipv4.conf.all.proxy_arp=1   # on every node</span>
+
+# fallback, as the book validated it
+kind v0.31.0 · kindest/node:v1.35.0
+featureGates: ClusterTrustBundle, ClusterTrustBundleProjection,
+              PodCertificateRequest</code></pre><div class="caption">labs/L1.1-kind-cluster · proxy_arp from the book's setup-kind.sh:38</div><p class="muted small">gVisor pods on one node reach each other through proxy ARP. Whether 1.37 still needs the gates is <span class="warn">[UNVERIFIED]</span>.</p>
+<aside class="notes">Pin з ADR-0008: ціль kind v0.33.0 з node v1.37.0, запасний варіант — комбінація, яку перевірила книга (kind v0.31.0, node v1.35.0 і три feature gates). proxy_arp ставиться на кожному вузлі, як у setup-kind.sh книги. kagent v1.0.1 з fork v1.0.0 на 1.37 ще ніхто не запускав — це перший dry run.</aside>
+</section>
+
+<section class="slide diagram">
+<iframe src="diagrams/learner-environments.html?depth" title="Two Learner environments, one Platform repo: a Local deploy runs kind on your own machine, a Codespace runs kind in a dev container with docker-in-docker. Both sync the same Platform repo and are reached on localhost only. The Local deploy is the one you keep for daily use; a Codespace stops when idle. Tailscale is an Add-on, not Day 1."></iframe>
+<aside class="notes">Два Learner environment (ADR-0003): Local deploy — kind на вашій машині, Codespace — kind у dev container. Той самий Platform repo, ті самі хвилі й checkpoints. Обидва доступні лише через localhost: port-forward локально, forwarded port у Codespace. Codespace однаковий для всіх і має prebuild з уже завантаженими образами, але зупиняється в простої — для щоденної роботи лишається Local deploy. Tailscale — це Add-on, не Day 1. Target design, UNTESTED: dev container ще не збудований, розмір Codespace визначить перший dry run.</aside>
+</section>
+
+<section class="slide diagram">
+<iframe src="diagrams/install-production.html?depth" title="Day 1 install: you push Git, ArgoCD builds the Platform. You copy the course template into your own Platform repo; ArgoCD watches it and applies six waves into the kind cluster of your Local deploy or Codespace: CRDs and operators, CA and JWT pools by a hook Job, PostgreSQL on CNPG and the S3 store, Substrate, kagent, then gateway, Keycloak, Langfuse and evals. Git is the installer; after Day 1 nothing else is installed."></iframe>
+<aside class="notes">Production install (ADR-0002). Що робите ви: копіюєте template у власний Platform repo, створюєте кластер, спрямовуєте ArgoCD на repo і дивитесь sync. Що робить ArgoCD: застосовує хвилі по порядку, кожна чекає Healthy попередньої. Пули CA і JWT ідуть раніше за Substrate, бо без них він не стартує (ADR-0009; порядок observed у setup-kind.sh книги). Номери хвиль ілюстративні, важливий порядок. Якщо sync падає наживо — kagent install замінює лише ядро (kagent, Substrate, його база), решту далі синхронізує ArgoCD (ADR-0019). Усе це target design, UNTESTED: template repo і hook Job ще не збудовані.</aside>
+</section>
+
+<section class="slide lab">
+<h2>Demo 1: read the sync</h2><ul><li>Open the ArgoCD UI: the root app and its Applications</li><li>Follow the waves in order: pools before Substrate, databases before kagent</li><li>Every Application ends <span class="ok">Synced · Healthy</span></li></ul><pre><code>kubectl get ns kagent ate-system
+kubectl get harnesses,modelconfigs -n kagent</code></pre><p><strong>Timebox:</strong> 5 min · <strong>Fallback:</strong> screenshot of a finished sync</p>
+<aside class="notes">Демо 1: читаємо sync в ArgoCD UI замість «що створив інсталятор». Потім ті самі дві команди kubectl показують namespace і об’єкти kagent. Назви Application і точний вигляд UI — [UNVERIFIED], template repo ще не збудований; fallback — скріншот.</aside>
+</section>
+
+<section class="slide">
+<h2>Demo 2: the UI shows what the Platform repo created</h2><div class="cols-3"><div class="card step"><h3>Agents</h3><p>Ready means golden snapshot exists</p></div><div class="card step"><h3>Models</h3><p><code>default-model-config</code>: gpt-5-mini via <code>responses</code></p></div><div class="card step"><h3>Sessions</h3><p>One conversation, one pinned revision</p></div></div><p class="caption">kagent dashboard</p>
+<aside class="notes">Огляд UI: Agents, Models, Sessions. Зверніть увагу: chart default — gpt-4.1-mini, а kagent install ставить gpt-5-mini з apiFormat responses.</aside>
+</section>
+
+<section class="slide">
+<h2>You log in through Keycloak; the Actor gets its own identity</h2><div class="cols"><div class="card"><h3>Human identity</h3><ul><li>Keycloak SSO for the kagent UI</li><li>One realm, created by Git</li><li>Roles decide tool access on Day 3</li></ul></div><div class="card"><h3>Workload identity</h3><ul><li>Substrate gives each Actor an Actor JWT</li><li>Services and the egress gateway verify it</li><li>No human password ever enters a sandbox</li></ul></div></div>
+<aside class="notes">Демо 2: логін у kagent UI через Keycloak. Дві різні ідентичності: людина (Keycloak, ADR-0004) і workload (Actor JWT від Substrate). Day 3 показує обидві на практиці. Як саме kagent UI підключено до Keycloak у Production install — [UNVERIFIED], це покаже перший dry run.</aside>
+</section>
+
+<section class="slide divider">
+<h1>Agent, AgentTemplate, Harness, ModelConfig</h1><p class="muted">Four objects, four questions</p>
+<aside class="notes">Розділ 4, 20 хвилин.</aside>
+</section>
+
+<section class="slide">
+<h2>Each object answers one question</h2><table><tr><th>Object</th><th>Answers</th></tr><tr class="step"><td><code>ModelConfig</code></td><td>which model, endpoint, credentials</td></tr><tr class="step"><td><code>AgentTemplate</code></td><td>what the agent is made of</td></tr><tr class="step"><td><code>Harness</code></td><td>where and how it runs</td></tr><tr class="step"><td><code>Agent</code></td><td>a deployable agent = template + harness</td></tr></table>
+<aside class="notes">Чотири об’єкти, чотири питання. AgentTemplate — повторно використовуваний набір prompt/tools/skills, Agent може посилатись на нього через template.ref.</aside>
+</section>
+
+<section class="slide">
+<h2>The Harness is never embedded in the Agent</h2><div class="cols"><div class="card"><h3>Platform team owns</h3><ul><li>Harness: kagent, codex, claude, byo</li><li>WorkerPool, snapshot location</li></ul></div><div class="card"><h3>App team owns</h3><ul><li>Agent: prompt, tools, model</li><li><code>harnessRef</code> picks the runtime</li></ul></div></div>
+<aside class="notes">Розділення відповідальності: платформна команда володіє Harness, прикладна — Agent. Один і той самий prompt може працювати на різних runtime.</aside>
+</section>
+
+<section class="slide">
+<h2>The smallest Agent is nine lines</h2><pre><code>apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata: {name: assistant, namespace: kagent}
+spec:
+  template:
+    inline:
+      modelConfig: {name: default-model-config}
+      systemPrompt: You are a helpful assistant.
+<span class="hl">  harnessRef: {name: kagent-default}</span></code></pre><div class="caption">observed: kagent v1.0.1 configuration-and-compilation.md</div><p class="small muted">All kagent CRDs are v1alpha3, even at v1.0.1.</p>
+<aside class="notes">Найменший Agent: template.inline і harnessRef. Рядок harnessRef підсвічено — це зв’язок із Harness, який створив kagent install.</aside>
+</section>
+
+<section class="slide diagram">
+<iframe src="diagrams/agent-compile-pipeline.html?depth" title="Applying an Agent compiles it into a golden snapshot: Agent, immutable Revision, ActorTemplate, golden snapshot; Ready proves only that the snapshot exists"></iframe>
+<aside class="notes">Конвеєр компіляції. Session прив’язується до revision. Ready означає лише наявність golden snapshot. Компілятор обирається через harnessRef; Session лишається прив’язаною до своєї revision, а Ready не доводить, що A2A працює.</aside>
+</section>
+
+<section class="slide">
+<h2>ModelConfig points at the gateway, not at OpenAI</h2><pre><code>kind: ModelConfig
+metadata: {name: gateway-openai, namespace: kagent}
+spec:
+  provider: OpenAI
+  model: gpt-4.1-mini
+  openAI:
+<span class="hl">    baseUrl: http://agentgateway-proxy.agentgateway-system.svc.cluster.local/v1</span>
+    apiFormat: chatCompletions
+  # no apiKeySecret: the gateway holds the key</code></pre><div class="caption">labs/L1.4-hello-agent/hello.yaml</div>
+<aside class="notes">ModelConfig з baseUrl на gateway. Ключа немає. baseUrl має закінчуватись на /v1, бо клієнт додає /chat/completions. DNS-ім’я, не IP.</aside>
+</section>
+
+<section class="slide diagram">
+<iframe src="diagrams/actor-gateway-key.html?depth" title="The actor calls the gateway; the gateway holds the key: the Actor sends a plain request without a key, agentgateway adds the provider key towards OpenAI"></iframe>
+<aside class="notes">Потік трафіку. Підпишіть стрілки вголос: протокол і напрям. Ризик: egress актора — allowlist із хоста baseUrl; чи проходить cluster-local ім’я — не перевірено. Діаграма не стверджує нічого про egress allowlist: ключ ніколи не потрапляє в sandbox.</aside>
+</section>
+
+<section class="slide lab">
+<h2>Demo 3: chat with the hello Agent, then find its trace in Langfuse</h2><pre><code>kubectl apply -f hello.yaml
+./chat.sh   # session create + agent invoke --stream</code></pre><div class="caption">expected (inferred): Ready, two-sentence answer, gateway log line</div><p><strong>Timebox:</strong> 10 min · <strong>Fallback:</strong> use <code>default-model-config</code> (direct to OpenAI)</p>
+<aside class="notes">Демо 2. Застосувати маніфест, чекати Ready, чат через CLI. Fallback: переключити на default-model-config і пояснити, що втрачаємо — контроль ключів.</aside>
+</section>
+
+<section class="slide divider">
+<h1>Idle suspend and resume</h1><p class="muted">What survives, what does not</p>
+<aside class="notes">Розділ 5, 20 хвилин.</aside>
+</section>
+
+<section class="slide diagram">
+<iframe src="diagrams/suspend-at-turn-end.html?depth" title="Idle is a task boundary, not a timer: turn ends, the Actor suspends to a VOLUMES snapshot, the next message resumes it; the Session stays READY"></iframe>
+<aside class="notes">Згідно з docs v1.0.1: idle settlement призупиняє Actor, Session лишається READY, Substrate ingress відновлює. idleTtl — це видалення покинутих сесій, а не таймер suspend.</aside>
+</section>
+
+<section class="slide">
+<h2>Data survives; process memory does not</h2><div class="cols"><div class="card"><h3 class="ok">Survives</h3><ul><li>Conversation (PostgreSQL)</li><li>Durable directories (snapshot)</li><li>Session ID, pinned revision</li></ul></div><div class="card"><h3 class="bad">Lost</h3><ul><li>Variables and caches</li><li>Open connections</li><li>Child processes</li></ul></div></div><p class="small muted">“Memory does not survive”: inferred, <span class="warn">[UNVERIFIED]</span> by experiment.</p>
+<aside class="notes">Що виживає: розмова і durable-дані. Що ні: пам’ять процесу. Це inferred із fidelity snapshot — саме тому L1.5 — експеримент, а не доказ.</aside>
+</section>
+
+<section class="slide lab">
+<h2>Demo 4: ask again after the Suspend</h2><pre><code>kagent agent invoke --session $SID \
+  --task "What word did I ask you to remember?" --stream</code></pre><div class="caption">expected (inferred): "pelican", first token slower</div><p><strong>Timebox:</strong> 8 min · <strong>Fallback:</strong> a forgotten word is a finding about persistence, not a failed demo</p>
+<aside class="notes">Демо 3: після ходу «remember pelican» зачекати хвилину і спитати знову. Затримку першого токена не обіцяйте числом — воно [UNVERIFIED].</aside>
+</section>
+
+<section class="slide">
+<h2>The Simple install is the fallback, not the course path</h2><div class="cols"><div class="card"><h3><code>kagent install</code></h3><ul><li>One command: CRDs, pools, Substrate, kagent</li><li>Brings a bundled PostgreSQL</li><li>No Keycloak, Langfuse, evals or runner</li></ul></div><div class="card hero"><h3>When the sync fails live</h3><ul><li>It replaces only kagent, Substrate and its database</li><li>ArgoCD keeps syncing everything else</li><li>Rebuild the Production install before Day 3</li></ul></div></div>
+<aside class="notes">П’ять хвилин, не більше. Simple install — це одна команда kagent install; вона корисна, щоб побачити, що саме робить інсталятор, і як запасний варіант, коли sync падає наживо (ADR-0002, ADR-0019). Для щоденної роботи не годиться: bundled PostgreSQL не для production. Якщо бракує часу — цей слайд і ADK Go скорочуємо першими.</aside>
+</section>
+
+<section class="slide">
+<h2>The same agent in ADK Go: a model, a prompt, one tool</h2><pre><code>m, _ := openaimodel.NewModel(ctx, modelName,
+<span class="hl">    &amp;openaimodel.ClientConfig{BaseURL: baseURL,</span>
+        API: openaimodel.APIChatCompletions})
+a, _ := llmagent.New(llmagent.Config{
+    Name: "day1_hello", Model: m,
+    Tools: []tool.Tool{clusterTool}})</code></pre><div class="caption">labs/L1.6-adk-go-hello/main.go (error handling omitted)</div><p class="small">The sample compiles on ADK Go v2.5.0 and was never run; the lock file pins v2.6.0.</p>
+<aside class="notes">Спрощений уривок main.go (без обробки помилок). BaseURL вказує на gateway, ключа в процесі немає. Компіляція пройшла 2026-11-15, запуску не було. Зверніть увагу: kagent v1.0.1 лінкує v2.6.0.</aside>
+</section>
+
+<section class="slide">
+<h2>Aside: AX is an Add-on, not part of the Platform</h2><ul><li>Google AX runs tasks on the same Substrate</li><li>Pinned to <code>v0.4.0-rc.2</code>, with its own WorkerPool</li><li>No Day depends on it; needs Kubernetes 1.36+ <span class="warn">[UNVERIFIED]</span> on our cluster</li></ul>
+<aside class="notes">Один слайд про AX. Це Add-on (ADR-0014): той самий Substrate, окремий WorkerPool, щоб не забирати workers у kagent. Жоден день від нього не залежить. Чи працює на нашому кластері — покаже dry run.</aside>
+</section>
+
+<section class="slide caveat">
+<h2>What is not proven</h2><ul><li>The Production install has never been run</li><li>Not built yet: the template repo, the dev container, the lock file, the pool hook Job</li><li>kagent v1.0.1 + fork v1.0.0 on Kubernetes 1.37: <span class="warn">[UNVERIFIED]</span> (fallback: 1.35)</li><li>kagent with an external CNPG database; Keycloak wiring: <span class="warn">[UNVERIFIED]</span></li><li>Sync time from prebuilds; Codespace size: not measured</li><li>CRDs are v1alpha3: fields may change</li></ul>
+<aside class="notes">Єдиний caveat-слайд. Скажіть чесно: нічого не запускалось, а Production install — це target design. Якщо щось не спрацює у вас — це цінна знахідка для курсу. ADK Go: lock-файл фіксує v2.6.0, приклади на диску ще на v2.5.0.</aside>
+</section>
+
+<section class="slide lab">
+<h2>Labs L1.0 to L1.6: one Platform, kept for four Days</h2><table><tr><th>Lab</th><th>Goal</th></tr><tr><td>L1.0</td><td>check your Learner environment and tools</td></tr><tr><td>L1.1</td><td>Production install: cluster, ArgoCD, Platform repo, SSO</td></tr><tr><td>L1.2</td><td>Simple install: the fallback only</td></tr><tr><td>L1.3</td><td>agentgateway in the Platform</td></tr><tr><td>L1.4-L1.5</td><td>hello Agent and its trace; Suspend and resume</td></tr><tr><td>L1.6</td><td>same agent in ADK Go (optional)</td></tr></table><p class="small">On the fallback? ArgoCD still syncs the rest; rebuild the Production install before Day 3.</p>
+<aside class="notes">Огляд лабораторних із новими ролями. L1.1 — головна: після неї Platform працює всі чотири дні. L1.2 — лише fallback: замінює kagent, Substrate і його базу, решту синхронізує ArgoCD (ADR-0019); до Day 3 треба перебудувати Production install. Усі лаби UNTESTED.</aside>
+</section>
+
+<section class="slide poster">
+<img src="../assets/fwdays-academy.png" alt="FWDays Academy: an education project made by IT specialists for IT specialists. 3500+ participants since 2023, 50+ mentors. Cooperation: academy@fwdays.com">
+<aside class="notes">Слайд-співпраця FWDays Academy (на прохання організаторів, Tech Sync). Одне речення: FWDays Academy шукає менторів і партнерів, контакт на слайді — academy@fwdays.com. Далі — підсумок дня і Q&amp;A.</aside>
+</section>
+<section class="slide lead">
+<div class="kicker">Day 1 wrap</div>
+<h1>Next: Day 2 — Substrate internals, your own harness, workflows</h1>
+<p class="big">Finish L1.0 to L1.5 and bring a running hello Agent</p><ul><li class="step"><strong>Next action:</strong> run <code>labs/L1.1</code> tonight</li><li class="step"><strong>Homework:</strong> L1.0-L1.5 done, L1.6 optional</li><li class="step"><strong>Bring:</strong> hello Agent running; screenshot of <code>verify.sh</code></li><li class="step"><strong>Think:</strong> what goes in a durable dir, what stays in memory?</li><li class="step"><strong>Day 2:</strong> Substrate internals, own harness, workflows</li></ul><p class="muted small">Lab pack: course/Day1/labs/ · Q&amp;A now</p>
+<aside class="notes">Закриття: наступна дія, домашнє завдання і що принести на Day 2. Відкрийте Q&A.</aside>
+</section>
+</div>
+<script src="../assets/terms.js"></script>
+<script src="../assets/deck.js"></script>
+</body>
+</html>

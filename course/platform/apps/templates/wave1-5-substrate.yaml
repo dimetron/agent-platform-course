@@ -1,0 +1,110 @@
+# Agent Substrate, in the order its own installer uses (ADR-0009):
+# wave 1 CA pools -> wave 2 pod-certificate controller and databases -> wave 3 trust-bundle gate
+# -> wave 4 atelet -> wave 5 substrate.
+{{- $owners := list "spiffe://cluster.local/ns/kagent/sa/kagent-controller" "system:serviceaccount:ate-system:ate-client" }}
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+{{ include "platform.meta" (dict "name" "substrate-bootstrap" "wave" 1) }}
+spec:
+  project: default
+  destination: { server: https://kubernetes.default.svc, namespace: ate-system }
+  source:
+    {{- include "platform.path" (dict "root" . "path" "components/substrate-bootstrap") | nindent 4 }}
+    helm:
+      valuesObject:
+        image: {{ .Values.images.tools }}
+        kubectlAte:
+          {{- toYaml .Values.kubectlAte | nindent 10 }}
+  # prune stays off: the Job's output (the CA pools) is not in Git and must never be removed by a sync.
+  {{- include "platform.sync" (dict "prune" false) | nindent 2 }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+{{ include "platform.meta" (dict "name" "substrate-podcert" "wave" 2) }}
+spec:
+  project: default
+  destination: { server: https://kubernetes.default.svc, namespace: podcertificate-controller-system }
+  source:
+    {{- include "platform.chart" .Values.charts.substratePodcert | nindent 4 }}
+    helm:
+      releaseName: substrate-podcert
+  {{- include "platform.sync" (dict "prune" true) | nindent 2 }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+{{ include "platform.meta" (dict "name" "postgres" "wave" 2) }}
+spec:
+  project: default
+  destination: { server: https://kubernetes.default.svc }
+  source:
+    {{- include "platform.path" (dict "root" . "path" "components/postgres") | nindent 4 }}
+    helm:
+      valuesObject:
+        toolsImage: {{ .Values.images.tools }}
+        postgresImage: {{ .Values.images.postgres }}
+  # prune stays off: a pruned Cluster takes its data with it.
+  {{- include "platform.sync" (dict "prune" false) | nindent 2 }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+{{ include "platform.meta" (dict "name" "trust-bundle-gate" "wave" 3) }}
+spec:
+  project: default
+  destination: { server: https://kubernetes.default.svc, namespace: podcertificate-controller-system }
+  source:
+    {{- include "platform.path" (dict "root" . "path" "components/trust-bundle-gate") | nindent 4 }}
+    helm:
+      valuesObject:
+        image: {{ .Values.images.tools }}
+  {{- include "platform.sync" (dict "prune" true) | nindent 2 }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+{{ include "platform.meta" (dict "name" "substrate-atelet" "wave" 4) }}
+spec:
+  project: default
+  destination: { server: https://kubernetes.default.svc, namespace: ate-system }
+  source:
+    {{- include "platform.chart" .Values.charts.substrateAtelet | nindent 4 }}
+    helm:
+      releaseName: substrate-atelet
+      valuesObject:
+        preview: [PerTemplateSnapshotLocation, GoldenEgressPolicy]
+        objectStore:
+          backend: s3
+          endpoint: http://rustfs.ate-system.svc:9000
+          region: us-east-1
+          pathStyle: true
+          credentialsSecret: rustfs-credentials
+  {{- include "platform.sync" (dict "prune" true) | nindent 2 }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+{{ include "platform.meta" (dict "name" "substrate" "wave" 5) }}
+spec:
+  project: default
+  destination: { server: https://kubernetes.default.svc, namespace: ate-system }
+  source:
+    {{- include "platform.chart" .Values.charts.substrate | nindent 4 }}
+    helm:
+      releaseName: substrate
+      valuesObject:
+        preview: [PerTemplateSnapshotLocation, GoldenEgressPolicy]
+        atelet:
+          enabled: false
+        # PostgreSQL is the CNPG Cluster substrate-pg; the connection Secrets come from the postgres Application.
+        postgres:
+          clientCertificates:
+            enabled: false
+        ateApi:
+          authorization:
+            bootstrapOwners:
+              {{- toYaml $owners | nindent 14 }}
+        atenetRouter:
+          ingressAllowedSPIFFEIDs:
+            - spiffe://cluster.local/ns/kagent/sa/kagent-controller
+        credentialProvider:
+          namespacePolicies:
+            - atespace: kagent
+              allowedNamespaces: [kagent]
+  {{- include "platform.sync" (dict "prune" true) | nindent 2 }}

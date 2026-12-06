@@ -1,0 +1,15 @@
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+#
+# A reusable AgentTemplate: behaviour without a runtime. Two Agents reference it (agents.yaml).
+# observed: AgentTemplate has no status; the Agent owns readiness and revisions.
+apiVersion: api.kagent.dev/v1alpha3
+kind: AgentTemplate
+metadata:
+  name: support-persona
+  namespace: kagent
+spec:
+  modelConfig:
+    name: default-model-config
+  description: Shared support persona
+  systemPrompt: |
+    You are a support assistant. Reply in at most two sentences and end every reply with "[v1]".

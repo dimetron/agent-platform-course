@@ -1,0 +1,51 @@
+# Day 3 · L3.1 — the traffic path, every arrow labelled with its credential.
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / fork v1.0.0 / agentgateway v1.7.0 (GA candidate, pending approval)
+# Sources (observed in source, not run):
+#  research/notes/GA-STACK-FACTS-2026-11-15.md — "Found while drafting Day 3" (headersFrom credentials are injected by Substrate's egress path;
+#    agentgateway adds its own upstream token via backendAuth)
+#  course/Day3/Lecture.md §1-§3 (two gateways; runtime holds only a placeholder; actor JWT; provider key and server token seen only by agentgateway)
+#  course/Day3/slides.html slide 6 (the three-row text version of this path)
+title: {text: "The traffic path: label every arrow with its credential", highlight: ["credential"], at: 0, size: 38}
+punchline: {text: "Each hop has its own credential. The real keys live at the gateways.", underline: "The real keys live at the gateways.", at: 12.2, size: 34}
+hold: 3
+nodes:
+  - {id: cl, icon: user, label: "Client", small: ["web / CLI / mobile"], x: 110, y: 190, w: 250, h: 110, at: 0.9}
+  - {id: a2a, label: "kagent A2A", small: ["controller :8083"], x: 600, y: 190, w: 280, h: 110, role: product, at: 1.2}
+  - {id: act, icon: box, label: "Actor", small: ["sandbox runtime"], x: 1180, y: 190, w: 280, h: 110, style: dashed, role: product, at: 1.5}
+  - {id: egw, icon: gateway, label: "Egress GW", small: ["allowlist + inject"], x: 1180, y: 470, w: 280, h: 110, role: egress, at: 1.8}
+  - {id: agw, icon: gateway, label: "agentgateway", small: ["LLM + MCP"], x: 600, y: 470, w: 280, h: 110, role: product, at: 2.1}
+  - {id: mdl, icon: model, label: "Model API", x: 110, y: 400, w: 250, h: 80, at: 2.4}
+  - {id: mcp, label: "Go MCP server", small: ["/mcp"], x: 110, y: 540, w: 250, h: 100, at: 2.7}
+edges:
+  - {id: e1, from: cl, to: a2a, role: ingress, label: "HTTPS · client token", labelX: 480, labelY: 220, labelSize: 18, at: 3.0}
+  - {id: e2, from: a2a, to: act, role: ingress, label: "private · actor JWT", labelX: 1030, labelY: 220, labelSize: 18, at: 4.3}
+  - {id: e3, from: act, to: egw, role: egress, fromSide: b, toSide: t, label: "placeholder", labelX: 1340, labelY: 392, labelAnchor: start, labelSize: 19, at: 5.6}
+  - {id: e4, from: egw, to: agw, role: egress, label: "headersFrom · Secret value", labelX: 1030, labelY: 500, labelSize: 18, at: 6.9}
+  - {id: e5, from: agw, to: mdl, role: product, toSide: r, toOffset: 0, label: "provider key", labelSize: 19, labelAnchor: end, labelX: 560, labelY: 455, at: 8.2}
+  - {id: e6, from: agw, to: mcp, role: product, toSide: r, toOffset: 0, label: "server token", labelSize: 19, labelAnchor: end, labelX: 560, labelY: 585, at: 9.2}
+pills:
+  - {text: "client token", edge: e1, role: ingress, at: 3.2, dur: 0.7, rest: hide}
+  - {text: "actor JWT", edge: e2, role: ingress, at: 4.5, dur: 0.7, rest: hide}
+  - {text: "placeholder", edge: e3, role: egress, at: 5.8, dur: 0.7, rest: hide}
+  - {text: "Secret value", edge: e4, role: egress, at: 7.1, dur: 0.7, rest: hide}
+notes:
+  - {text: "✓ agent holds only a placeholder", x: 1290, y: 345, anchor: end, role: success, at: 6.5, size: 20}
+columns:
+  - x: 110
+    y: 700
+    w: 640
+    role: ingress
+    heading: "Client side"
+    at: 3.4
+    steps:
+      - {text: "the client holds only its own token", at: 3.9}
+      - {text: "the Actor holds a placeholder", at: 6.0}
+  - x: 860
+    y: 700
+    w: 640
+    role: egress
+    heading: "Inside the platform"
+    at: 7.2
+    steps:
+      - {text: "Substrate egress injects the Secret value", at: 7.7}
+      - {text: "agentgateway adds provider key / server token", at: 9.6}

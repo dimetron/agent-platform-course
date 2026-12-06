@@ -1,0 +1,50 @@
+# Day 3 · §4 — Cross-App Access (XAA / ID-JAG): the IdP mints a per-app grant; agentgateway runs both exchanges.
+# UNTESTED draft 2026-11-15 — agentgateway v1.7.0 / Keycloak 26.8.2 (GA candidate, pending approval)
+# Sources (documented, not run):
+#  research/identity/2026-11-15-cross-app-access-id-jag.md §1-§5
+#  https://oauth.net/cross-app-access/ ; draft-ietf-oauth-identity-assertion-authz-grant-06 (RFC 8693 exchange, RFC 7523 jwt-bearer grant)
+#  agentgateway v1.7.0 controller/api/v1alpha1/agentgateway/agentgateway_policy_types.go L1586-1635 (backend.auth.crossAppAccess)
+#  https://www.keycloak.org/securing-apps/identity-assertion-jwt-authorization-grant (Receiver only, feature identity-assertion-jwt, experimental)
+#  https://github.com/keycloak/keycloak/issues/48818 (issuer side, open)
+# Off the diagram ([UNVERIFIED]): whether the caller's ID token reaches the gateway through kagent.
+title: {text: "Cross-App Access: the IdP mints a per-app grant", highlight: ["per-app", "grant"], at: 0, size: 38}
+punchline: {text: "The enterprise IdP mediates app-to-app access. No second consent screen.", underline: "No second consent screen.", at: 12.0, size: 32}
+hold: 3
+nodes:
+  - {id: idp, icon: key, label: "Enterprise IdP", small: ["Okta · Ping · Entra …"], x: 440, y: 150, w: 420, h: 100, role: ingress, at: 0.9}
+  - {id: usr, icon: user, label: "User", small: ["SSO login"], x: 110, y: 360, w: 180, h: 110, at: 1.2}
+  - {id: agw, icon: gateway, label: "agentgateway", small: ["crossAppAccess"], x: 440, y: 360, w: 280, h: 110, role: product, at: 1.5}
+  - {id: ras, label: "Resource AS", small: ["target app"], x: 900, y: 360, w: 250, h: 110, role: success, at: 1.8}
+  - {id: mcp, label: "MCP server", small: ["SaaS API"], x: 1300, y: 360, w: 200, h: 110, at: 2.1}
+edges:
+  - {id: e0, from: usr, to: agw, role: ink, label: "ID token", labelX: 365, labelY: 392, labelSize: 17, at: 3.0}
+  - {id: e1, from: agw, to: idp, role: ingress, fromSide: t, toSide: b, fromOffset: -80, toOffset: -150, label: "① RFC 8693 exchange", labelX: 488, labelY: 312, labelAnchor: end, labelSize: 18, at: 3.8}
+  - {id: e2, from: idp, to: agw, role: ingress, fromSide: b, toSide: t, fromOffset: -20, toOffset: 50, label: "② ID-JAG", labelX: 640, labelY: 312, labelAnchor: start, labelSize: 18, at: 4.7}
+  - {id: e3, from: agw, to: ras, role: success, label: "③ jwt-bearer", labelX: 810, labelY: 392, labelSize: 17, at: 5.8}
+  - {id: e4, from: agw, to: mcp, role: success, fromSide: b, toSide: b, via: [[580, 550], [1400, 550]], label: "④ Bearer access token (issued by the target app)", labelX: 990, labelY: 535, labelSize: 18, labelRole: success, at: 7.0}
+pills:
+  - {text: "ID token", edge: e1, role: ingress, at: 4.0, dur: 0.6, rest: hide}
+  - {text: "ID-JAG", edge: e2, role: ingress, at: 4.9, dur: 0.6, rest: hide}
+  - {text: "ID-JAG", edge: e3, role: success, at: 6.0, dur: 0.6, rest: hide}
+  - {text: "token", edge: e4, role: success, at: 7.3, dur: 1.0, rest: hide}
+columns:
+  - x: 110
+    y: 650
+    w: 640
+    role: ingress
+    heading: "How it works"
+    at: 3.4
+    steps:
+      - {text: "IdP swaps the ID token for an ID-JAG (one audience)", at: 4.3}
+      - {text: "the target app's AS issues its own token", at: 6.2}
+      - {text: "agentgateway v1.7.0 runs both legs", at: 7.6}
+  - x: 860
+    y: 650
+    w: 640
+    role: egress
+    heading: "Why not a lab yet"
+    at: 8.4
+    steps:
+      - {text: "Keycloak 26.8.2 only accepts ID-JAG (experimental)", at: 8.9}
+      - {text: "issuing: keycloak#48818, still open", at: 9.6}
+      - {text: "draft-06: an Internet-Draft, not an RFC", at: 10.3}

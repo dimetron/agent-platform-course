@@ -1,0 +1,34 @@
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# L3.2: least privilege at the agent. The server offers three tools; the AgentTemplate exposes two.
+# AgentTemplate.spec.tools[].mcp{server{kind,name}, tools[]} and Agent.spec{template.ref, harnessRef} observed in kagent v1.0.1.
+# `tools` omitted or empty would expose EVERY server tool. purge-cache is deliberately left out.
+# The Harness `kagent-default` and ModelConfig `default-model-config` are created by `kagent install` (GA facts note).
+apiVersion: api.kagent.dev/v1alpha3
+kind: AgentTemplate
+metadata:
+  name: tools-demo
+  namespace: kagent
+spec:
+  description: Day 3 agent that may use two of the three course tools
+  modelConfig:
+    name: default-model-config
+  systemPrompt: |
+    You can call the tools echo and get-sum. Use get-sum only to add two numbers.
+  tools:
+    - mcp:
+        server:
+          kind: RemoteMCPServer
+          name: course-tools
+        tools: [echo, get-sum]
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: tools-demo
+  namespace: kagent
+spec:
+  template:
+    ref:
+      name: tools-demo
+  harnessRef:
+    name: kagent-default

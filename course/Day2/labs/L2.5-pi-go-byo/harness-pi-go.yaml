@@ -1,0 +1,44 @@
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+#
+# SKETCH, [UNVERIFIED]: pi-go v0.4.0 as a byo Harness on kagent v1.0.1. Nothing here was built or run.
+# Shape follows the byo contract observed in kagent v1.0.1 (same as L2.3); the pi-go specifics come from
+# modules/custom-harness-pi-go/ (written against alpha14/rc1), so every pi-go detail below needs re-checking:
+#   - command ["pi","a2a"] and the image come from pi-go's specs/kagent/ (Dockerfile, image-digests.sh)
+#   - pi-go's own TaskStore client targets older kagent auth; v1.0.1 uses actor JWTs injected by Substrate
+#     egress. Released pi-go images that still send x-kagent-insecure-runtime-identity are expected to fail
+#     TaskStore calls (modules/custom-harness-pi-go/pi-go-taskstore-actor-jwt.patch). The v0.4.0 image may or
+#     may not include the fix: check its release notes before you build anything.
+# Replace the image with the digest of YOUR build of pi-go v0.4.0. A tag is rejected by the CRD pattern.
+apiVersion: api.kagent.dev/v1alpha3
+kind: Harness
+metadata:
+  name: pi-go
+  namespace: kagent
+spec:
+  byo: {}
+  workload:
+    image: REPLACE_REGISTRY/pi-go@sha256:REPLACE_WITH_64_HEX_DIGEST
+    command: ["pi", "a2a"]          # [UNVERIFIED] for v0.4.0
+  env:
+    - name: HOME
+      value: /home/pi
+    - name: PI_SESSIONS_DIR          # keep sessions on the DurableDir so they survive suspend
+      value: /data/sessions
+  substrate:
+    workerPoolRef:
+      name: kagent-default
+    snapshotPolicy:
+      location: s3://ate-snapshots/kagent/
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: pi-go
+  namespace: kagent
+spec:
+  template:
+    inline:
+      description: pi-go coding agent as a byo harness (sketch)
+      systemPrompt: You are pi, a concise coding assistant.
+  harnessRef:
+    name: pi-go

@@ -1,0 +1,45 @@
+{{- range $db := .Values.databases }}
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: {{ $db.name }}
+  namespace: {{ $db.namespace }}
+spec:
+  instances: 1
+  imageName: {{ required "postgresImage is required" $.Values.postgresImage | quote }}
+  # The setup Job connects as postgres to create the consumer's roles and schema.
+  enableSuperuserAccess: true
+  bootstrap:
+    initdb:
+      database: {{ $db.database }}
+      owner: {{ $db.database }}_admin
+  storage:
+    size: {{ $.Values.storage }}
+  resources:
+    requests:
+      cpu: 50m
+      memory: 192Mi
+{{- end }}
+
+{{- range $db := .Values.plainDatabases }}
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: {{ $db.name }}
+  namespace: {{ $db.namespace }}
+spec:
+  instances: 1
+  imageName: {{ required "postgresImage is required" $.Values.postgresImage | quote }}
+  bootstrap:
+    initdb:
+      database: {{ $db.database }}
+      owner: {{ $db.database }}
+  storage:
+    size: {{ $.Values.storage }}
+  resources:
+    requests:
+      cpu: 50m
+      memory: 192Mi
+{{- end }}

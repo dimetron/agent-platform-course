@@ -1,0 +1,43 @@
+# Day 1 · intro teaser — idle agents cost almost nothing: suspend at turn end, resume on the next message.
+# UNTESTED draft 2026-11-15, revised 2026-11-27 (glossary: Suspend, Actor; ADR-0010: snapshots in the shared S3 store) — kagent v1.0.1 / fork v1.0.0 (ADR-0008)
+# Sources (observed in source, not run):
+#  research/notes/GA-STACK-FACTS-2026-11-15.md — "Corrections found while drafting Day 1" (suspend at turn end; Session stays READY)
+#  course/Day1/slides.html slide 7 text ("State lives in a snapshot and in PostgreSQL, not in a waiting pod")
+# The full mechanism (VOLUMES snapshot, worker restore) is diagrams/suspend-at-turn-end.yaml later in the deck.
+title: {text: "Idle agents should cost almost nothing", highlight: ["almost", "nothing"], at: 0, size: 40}
+punchline: {text: "A suspended Actor holds no CPU. State lives in a snapshot, not in a waiting pod.", underline: "not in a waiting pod.", at: 11.0, size: 34}
+hold: 3
+nodes:
+  - {id: store, label: "state · snapshot in the S3 store + PostgreSQL", x: 110, y: 150, w: 930, h: 56, style: bar, role: product, at: 0.9}
+  - {id: run, label: "Running", small: ["agent turn"], x: 110, y: 300, w: 260, h: 110, role: success, at: 1.2}
+  - {id: susp, label: "Suspended", small: ["no CPU"], x: 640, y: 300, w: 260, h: 110, style: dashed, role: ingress, at: 1.5}
+  - {id: pod, label: "Waiting pod", small: ["one per idle agent"], x: 1190, y: 300, w: 290, h: 110, role: egress, at: 7.8}
+edges:
+  - {id: e1, from: run, to: susp, role: ingress, label: "turn ends · snapshot", labelX: 505, labelY: 332, labelSize: 17, at: 3.0}
+  - {id: e2, from: susp, to: store, role: product, fromSide: t, toSide: b, toOffset: 195, label: "state", labelX: 785, labelY: 258, labelAnchor: start, labelSize: 17, at: 4.0}
+  - {id: e3, from: susp, to: run, role: success, fromSide: b, toSide: b, via: [[770, 500], [240, 500]], label: "next message · resume", labelX: 505, labelY: 485, labelSize: 18, labelRole: success, at: 5.4}
+pills:
+  - {text: "snapshot", edge: e1, role: ingress, at: 3.2, dur: 0.7, rest: hide}
+  - {text: "message", edge: e3, role: success, at: 5.7, dur: 0.9, rest: hide}
+notes:
+  - {text: "✗ CPU and memory held while idle", x: 1335, y: 460, anchor: middle, role: egress, at: 8.4, size: 19}
+columns:
+  - x: 110
+    y: 600
+    w: 640
+    role: ingress
+    heading: "With suspend"
+    at: 3.4
+    steps:
+      - {text: "turn ends → snapshot", at: 3.8}
+      - {text: "suspended: no CPU", at: 4.6}
+      - {text: "next message → running again", at: 6.2}
+  - x: 860
+    y: 600
+    w: 640
+    role: egress
+    heading: "Without"
+    at: 8.0
+    steps:
+      - {text: "a pod waits for every agent", at: 8.6}
+      - {text: "you pay for the idle time", at: 9.3}

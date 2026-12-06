@@ -1,0 +1,58 @@
+# Day 3 · §5b / L3.4 — the Platform's two default egress rules (ADR-0013), and why the fork needs them.
+# UNTESTED draft 2026-11-27 — kagent v1.0.1 / fork kagent-dev/substrate v1.0.0 / upstream substrate v1.0.1 (ADR-0008). Nothing here was run.
+# Sources:
+#  docs/adr/0013 (no EgressPolicy in the Platform repo may allow `*`; a NetworkPolicy blocks 169.254.169.254/32 from every agent namespace;
+#    evidence 2026-11-27: upstream substrate #3881, merged 2026-11-18, cherry-picked as #3969, refuses loopback, link-local and metadata addresses
+#    through `resolved_address_filter` in atenet-egress.yaml; NOT in fork v1.0.0 (commit 563df06, 2026-11-06) nor on fork main of 2026-11-23;
+#    no fork PR carries it — observed in github/kagent.dev/substrate/)
+#  course/Day3/Lecture.md §5b (Platform egress rules; the 403 text; the fork result is `inferred`, reach of the metadata server not reproduced on a cluster)
+#  course/Day3/diagrams/traffic-path.yaml — the Actor to egress gateway hop; Lecture §5b — pypi.org origin example (L3.4)
+# Off the canvas ([UNVERIFIED]): whether the NetworkPolicy also stops a dial that starts at the egress gateway, not in the agent namespace.
+title: {text: "Default egress: no *, and no metadata address", highlight: ["no", "metadata", "address"], at: 0, size: 40}
+punchline: {text: "The Platform adds the two rules the fork lacks. Upstream v1.0.1 has one built in.", underline: "the two rules the fork lacks.", at: 12.4, size: 32}
+hold: 3
+nodes:
+  - {id: rule, icon: shield, label: "Platform repo rule · no EgressPolicy allows *", x: 110, y: 150, w: 1380, h: 56, style: bar, role: product, at: 0.9}
+  - {id: ns, label: "agent namespace", labelPos: top, labelTop: 12, x: 110, y: 270, w: 330, h: 180, style: soft, role: muted, size: 19, at: 1.3}
+  - {id: act, icon: box, label: "Actor", x: 140, y: 330, w: 270, h: 90, style: dashed, role: product, at: 1.5}
+  - {id: egw, icon: gateway, label: "Substrate egress gateway", x: 500, y: 300, w: 420, h: 100, role: egress, size: 25, at: 1.8}
+  - {id: pypi, label: "pypi.org", small: ["on the allowlist"], x: 1200, y: 232, w: 290, h: 90, role: egress, at: 2.1}
+  - {id: meta, label: "169.254.169.254", small: ["cloud metadata"], x: 1200, y: 360, w: 290, h: 90, style: dashed, role: danger, at: 2.4}
+  - {id: up, label: "upstream v1.0.1", small: ["refuses it · #3881"], x: 500, y: 450, w: 240, h: 90, role: success, tint: 0.08, at: 6.6}
+  - {id: fork, label: "fork v1.0.0", small: ["no address filter"], x: 760, y: 450, w: 240, h: 90, role: egress, tint: 0.08, at: 7.8}
+edges:
+  - {id: e1, from: act, to: egw, role: ingress, at: 2.9, dur: 0.5}
+  - {id: e2, from: egw, to: pypi, role: egress, at: 3.9, dur: 0.5}
+  - {id: np, from: act, to: meta, fromSide: b, toSide: b, via: [[275, 585], [1345, 585]], role: danger, label: "✗ NetworkPolicy blocks /32", labelX: 810, labelY: 572, labelRole: danger, labelSize: 20, at: 5.0, dur: 1.0}
+  - {id: eu, from: egw, to: up, fromSide: b, toSide: t, fromOffset: -110, role: success, at: 6.9, dur: 0.4}
+  - {id: ef, from: egw, to: fork, fromSide: b, toSide: t, fromOffset: 150, role: egress, at: 8.1, dur: 0.4}
+pills:
+  - {text: "request", edge: e1, role: ingress, at: 3.0, dur: 0.6, rest: hide}
+  - {text: "allowed", edge: e2, role: egress, at: 4.0, dur: 0.7, rest: hide}
+  - {text: "✗ blocked", edge: np, role: danger, at: 5.2, dur: 1.2, from: 0.5, to: 0.8, rest: hide}
+  - {text: "403", edge: eu, role: success, at: 7.0, dur: 0.4, rest: stay}
+  - {text: "?", edge: ef, role: egress, at: 8.2, dur: 0.4, rest: stay}
+notes:
+  - {text: "403 on loopback, metadata", x: 1030, y: 482, anchor: start, role: success, at: 7.3, size: 18}
+  - {text: "fork: not refused · inferred", x: 1030, y: 512, anchor: start, role: egress, at: 8.6, size: 18}
+  - {text: "fork result inferred, not run on a cluster · fork gap observed 2026-11-27", x: 800, y: 868, anchor: middle, role: amber, size: 17, at: 9.0}
+columns:
+  - x: 110
+    y: 640
+    w: 640
+    role: ingress
+    heading: "Platform default (ADR-0013)"
+    at: 3.4
+    steps:
+      - {text: "no * origin in any EgressPolicy", at: 4.2}
+      - {text: "NetworkPolicy blocks 169.254.169.254/32", at: 5.6}
+  - x: 860
+    y: 640
+    w: 640
+    role: egress
+    heading: "Why: upstream vs the fork"
+    at: 6.4
+    steps:
+      - {text: "upstream v1.0.1 refuses loopback and metadata", at: 7.4}
+      - {text: "fork v1.0.0 lacks that filter (observed)", at: 8.8}
+      - {text: "so the Platform closes the gap itself", at: 10.0}

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course Design System</title>
+<link rel="stylesheet" href="../assets/deck.css">
+<style>
+  /* Gallery page only: undo the deck's full-screen canvas and lay slides out as thumbnails. */
+  html, body { overflow: auto; height: auto; background: var(--page); color: var(--fg-1); font-family: var(--sans); }
+  main { max-width: 1180px; margin: 0 auto; padding: 56px 16px 96px; }
+  h1 { font-size: 44px; font-weight: 600; letter-spacing: -.02em; color: var(--fg-0); margin: 0 0 8px; }
+  h2 { font-size: 26px; font-weight: 600; letter-spacing: -.01em; color: var(--fg-0); margin: 56px 0 6px; }
+  p.lede { color: var(--fg-2); max-width: 720px; }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 16px; }
+  .sw { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .sw i { display: block; height: 64px; }
+  .sw div { padding: 10px 12px; font-family: var(--mono); font-size: 12px; color: var(--fg-2); }
+  .sw b { display: block; color: var(--fg-0); font-weight: 500; }
+  .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 560px), 1fr)); gap: 20px; margin-top: 16px; }
+  .thumb { position: relative; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; container-type: inline-size; }
+  .thumb .slide { display: flex; position: absolute; left: 0; top: 0; transform-origin: 0 0; transform: scale(calc(100cqw / 1280px)); }
+  .thumb .slide .rise, .thumb .slide .step { opacity: 1 !important; transform: none !important; }
+  .thumb .slide footer { display: flex; }
+  .live { aspect-ratio: 16 / 9; width: 100%; border: 1px solid var(--line); border-radius: var(--radius); margin-top: 16px; background: var(--page); }
+  .label { font-family: var(--mono); font-size: 12px; color: var(--fg-3); margin-top: 6px; }
+  code { font-family: var(--mono); font-size: .9em; background: rgba(255,255,255,.07); border-radius: 3px; padding: .05em .3em; color: var(--fg-0); }
+</style>
+<script>
+  // transform: scale() cannot divide lengths in every browser; size thumbnails in JS instead.
+  addEventListener("DOMContentLoaded", () => {
+    const fit = () => document.querySelectorAll(".thumb").forEach((t) => {
+      t.firstElementChild.style.transform = `scale(${t.clientWidth / 1280})`;
+    });
+    fit(); addEventListener("resize", fit);
+  });
+</script>
+</head>
+<body>
+<main>
+  <div class="eyebrow">FWDays Academy · kagent + Agent Substrate</div>
+  <h1>Course <span class="grad" style="background:linear-gradient(90deg,var(--violet),var(--violet-soft));-webkit-background-clip:text;background-clip:text;color:transparent">design system</span></h1>
+  <p class="lede">Tokens, slide types, components and motion for <code>course/DayN/slides.html</code>, in the kagent.dev look. Rules and rationale: <a href="README.md" style="color:var(--violet)">README.md</a>.</p>
+
+  <h2>Colour</h2>
+  <div class="swatches">
+    <div class="sw"><i style="background:var(--page);border-bottom:1px solid var(--line)"></i><div><b>--page</b>#0a0a0a</div></div>
+    <div class="sw"><i style="background:var(--card)"></i><div><b>--card</b>#141414</div></div>
+    <div class="sw"><i style="background:var(--card-2)"></i><div><b>--card-2</b>#1c1c1c</div></div>
+    <div class="sw"><i style="background:var(--fg-0)"></i><div><b>--fg-0</b>#fafafa</div></div>
+    <div class="sw"><i style="background:var(--fg-2)"></i><div><b>--fg-2</b>#a3a3a3</div></div>
+    <div class="sw"><i style="background:var(--violet)"></i><div><b>--violet</b>#a78bfa · product</div></div>
+    <div class="sw"><i style="background:var(--violet-strong)"></i><div><b>--violet-strong</b>#7c3aed</div></div>
+    <div class="sw"><i style="background:var(--ingress)"></i><div><b>--ingress</b>#7cc4fa · path in</div></div>
+    <div class="sw"><i style="background:var(--egress)"></i><div><b>--egress</b>#d97757 · path out</div></div>
+    <div class="sw"><i style="background:var(--ok)"></i><div><b>--ok</b>#34d399 · success</div></div>
+    <div class="sw"><i style="background:var(--warn)"></i><div><b>--warn</b>#fbbf24 · amber</div></div>
+    <div class="sw"><i style="background:var(--bad)"></i><div><b>--bad</b>#f87171 · danger</div></div>
+  </div>
+
+  <h2>Slide types</h2>
+  <div class="thumbs">
+    <div class="thumb"><section class="slide lead">
+      <div class="kicker">FWDays Academy · Day 1 of 4</div>
+      <h1>Build and run agents on <span class="grad">Agent Substrate</span></h1>
+      <p class="big">Platform foundations and the first sandboxed agent</p>
+      <p><span class="pill solid">Start lab L1.1</span> <span class="pill">Lecture notes</span></p>
+    </section></div>
+    <div class="thumb"><section class="slide">
+      <div class="kicker">Concept</div>
+      <h2>An Agent is a template plus a harness</h2>
+      <div class="flow">
+        <div class="box">AgentTemplate<small>model, prompt, tools</small></div>
+        <div class="arrow">+</div>
+        <div class="box">Harness<small>runtime, image, worker pool</small></div>
+        <div class="arrow">compiles to</div>
+        <div class="box">Session<small>runs as an Actor</small></div>
+      </div>
+      <ul><li>Steps reveal on → <span class="dots"><i class="on"></i><i class="on"></i><i></i></span></li><li>Mono box titles, sans captions</li></ul>
+    </section></div>
+    <div class="thumb"><section class="slide lab">
+      <h2>L1.5 Suspend and resume</h2>
+      <pre><code><span class="c"># watch the Actor go to sleep after the turn</span>
+kagent agent invoke --session s1 --task "hi"
+<span class="hl">kubectl get actors -n kagent -w</span></code></pre>
+      <p class="small muted">Checkpoint: Session stays <code>READY</code>.</p>
+    </section></div>
+    <div class="thumb"><section class="slide caveat">
+      <div class="kicker" style="color:var(--warn)">Caveat</div>
+      <h2>What this deck does not claim</h2>
+      <ul><li><span class="tag warn">UNTESTED</span> every lab until a recorded run</li><li><span class="tag info">GA candidate</span> stack pending approval</li><li><span class="tag ok">observed</span> <span class="tag bad">[UNVERIFIED]</span> evidence labels</li></ul>
+    </section></div>
+    <div class="thumb"><section class="slide">
+      <h2>Cards</h2>
+      <div class="cols-3">
+        <div class="card"><h3>Sub-second resume</h3><p class="small muted">Restore onto a warm worker.</p></div>
+        <div class="card"><h3>Isolated sandbox</h3><p class="small muted">Egress starts closed.</p></div>
+        <div class="card hero"><h3>Size your agents</h3><p class="small muted">The highlighted card.</p></div>
+      </div>
+      <div class="stack" style="margin-top:22px">
+        <div class="layer">kagent <span>Agent, Harness, Session</span></div>
+        <div class="layer">Agent Substrate <span>actors, snapshots</span></div>
+      </div>
+    </section></div>
+    <div class="thumb"><section class="slide divider">
+      <div class="kicker">Part 2</div>
+      <h1>Governed traffic</h1>
+      <p class="big muted">agentgateway, Keycloak, egress</p>
+    </section></div>
+  </div>
+
+  <h2>Animated diagram</h2>
+  <p class="lede">A <code>slide diagram</code> plays once when opened and holds its last frame; <b>R</b> replays. This preview loops.</p>
+  <iframe class="live" src="../Day1/diagrams/suspend-at-turn-end.html?loop" title="Animated diagram example: suspend at turn end, resume on the next message"></iframe>
+  <div class="label">Day1/diagrams/suspend-at-turn-end.yaml → built by course/diagrams/build.sh</div>
+</main>
+</body>
+</html>

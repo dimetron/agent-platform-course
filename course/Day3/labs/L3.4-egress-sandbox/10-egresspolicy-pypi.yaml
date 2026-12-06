@@ -1,0 +1,14 @@
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# L3.4: grant HTTPS access to two origins. Shape observed in kagent v1.0.1 docs/architecture/egress-policies.md and
+# go/api/v1alpha3/egresspolicy_types.go: spec.destinations[].origin (scheme + DNS name + optional port; no path, no IP).
+# A wildcard replaces exactly ONE leftmost label: https://*.example.com matches api.example.com, not example.com.
+# References are additive: they never restrict the access kagent infers from models and MCP servers.
+apiVersion: api.kagent.dev/v1alpha3
+kind: EgressPolicy
+metadata:
+  name: pypi
+  namespace: kagent
+spec:
+  destinations:
+    - origin: https://pypi.org
+    - origin: https://files.pythonhosted.org

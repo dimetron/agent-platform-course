@@ -1,0 +1,85 @@
+# Day 1 — prerequisites: what to install before the first session
+
+**Status: checked on one machine, 2026-12-06 (macOS arm64, Local deploy). Linux, Windows with WSL2 and the Codespace are UNTESTED.** Pins: kagent `v1.0.1` / fork `kagent-dev/substrate v1.0.0` / agentgateway `v1.7.0`; kind `v0.33.0` + node `v1.37.0`. Ukrainian: [PREREQUISITES.uk.md](PREREQUISITES.uk.md). The check script: [`labs/L1.0-tools/check-tools.sh`](labs/L1.0-tools/check-tools.sh).
+
+Do this **before** Day 1. The session starts with the install of the Platform, not with installing tools. Plan 30 to 60 minutes, most of it downloads.
+
+## 1. Your machine
+
+| What | Needed | Why |
+|---|---|---|
+| Operating system | macOS (arm64 or amd64) or Linux. Windows: WSL2, `[UNVERIFIED]` | kind runs the cluster as a Docker container |
+| Memory for Docker | 8 GiB at least, 12 GiB or more is better | the recorded run used about 4.3 GiB with the components that exist today; Langfuse is not in yet and will add to it |
+| Free disk for Docker | 20 GiB | node image, about 40 container images, three databases |
+| Port `8080` on `127.0.0.1` | free | every UI of the Platform is at `http://<name>.localhost:8080` |
+| Internet | ghcr.io, quay.io, docker.io, github.com, cr.agentgateway.dev, docker.gitea.com, ollama.com | images, charts and two CLI downloads; nothing is pulled from a course server |
+| Browser | Chrome, Edge or Firefox. Safari: `[UNVERIFIED]` | the browser must open `*.localhost` names; these three resolve them to your machine without any setup |
+
+Docker Desktop: set the memory under **Settings → Resources**. Check with `docker info --format '{{.MemTotal}}'`.
+
+## 2. Tools
+
+Versions are pinned. Never use an installer's `latest` shortcut.
+
+| Tool | Version | Install | Used for |
+|---|---|---|---|
+| Docker | current Docker Desktop or Engine | [docs.docker.com/get-docker](https://docs.docker.com/get-docker/) | runs the cluster |
+| Go | `>= 1.26.6` | [go.dev/dl](https://go.dev/dl/) | the agents of this course are written in Go with ADK; it also installs kind and Task below |
+| kind | `v0.33.0` | `go install sigs.k8s.io/kind@v0.33.0` | the cluster |
+| kubectl | `v1.37.x` | [kubernetes.io/docs/tasks/tools](https://kubernetes.io/docs/tasks/tools/) (choose `v1.37`) | everything |
+| git, jq, curl | any recent | your package manager (`brew install jq`, `apt install jq`) | the bootstrap script |
+| `kubectl-ate` | `v1.0.0` | `course/platform/bootstrap/install-kubectl-ate.sh` (checks the SHA-256 from the lock file, installs to `~/.local/bin`) | the Agent Substrate CLI: `kubectl ate get actors` |
+| kagent CLI | `v1.0.1` exactly | the `get-kagent` script of the kagent release, **with `--version v1.0.1`** | chat and sessions from the terminal (L1.4, L1.5) |
+| Task | `v3.54.0` (optional) | `go install github.com/go-task/task/v3/cmd/task@v3.54.0` | short names for the scripts: `task up`, `task status`, `task urls` |
+| helm | any 3.x or 4.x (optional) | [helm.sh](https://helm.sh/docs/intro/install/) | only for the Simple install (L1.2) and for reading charts |
+
+`go install` puts binaries into `$(go env GOPATH)/bin`; that folder and `~/.local/bin` must be on your `PATH`.
+
+An older kagent CLI on your `PATH` is the most common problem: the `0.7.x` CLI cannot talk to this Platform. `check-tools.sh` reports it as `WRONG VERSION`.
+
+## 3. Accounts and keys
+
+| What | Needed on Day 1 | Note |
+|---|---|---|
+| Ollama Cloud API key ([ollama.com](https://ollama.com), **Settings → Keys**) | yes | export it as `OLLAMA_API_KEY` in the shell where you run the bootstrap. It goes into one Kubernetes Secret; never into a file in Git |
+| GitHub account | no | Day 1 reads the Platform repo from a Gitea inside your cluster. GitHub is needed later, for your own Platform repo and the Day 4 CI lab |
+| Any other account | no | Keycloak, ArgoCD, Gitea and kagent run in your cluster; their passwords are made there |
+
+## 4. Check
+
+```bash
+git clone <the course repository>            # the address comes with your invitation
+cd <repository>/course/Day1/labs/L1.0-tools
+./check-tools.sh
+```
+
+Expected: no `MISSING` and no `WRONG VERSION` line, and `port 8080 on 127.0.0.1 is free`. The script installs nothing. Its exit code is `0` only when every required tool is there.
+
+## 5. Optional: download the images ahead
+
+The first install pulls several gigabytes. To spend that time before the session instead of in it, run the install once at home and delete it:
+
+```bash
+cd course/platform
+export OLLAMA_API_KEY=...
+./bootstrap/bootstrap.sh          # or: task up
+kubectl --context kind-platform get applications -n argocd -w    # wait until every line is Synced / Healthy
+kind delete cluster --name platform                             # the images stay in Docker's cache only partly: see below
+```
+
+Deleting the cluster deletes the images that were pulled **inside** the node. What stays cached on your machine is the node image `kindest/node:v1.37.0`, which is the largest single download. If you can, simply keep the cluster and stop Docker; that path (stop and start with the cluster kept) is `[UNVERIFIED]`.
+
+## What you do **not** need to install
+
+ArgoCD, Keycloak, Gitea, CloudNativePG, Agent Substrate, kagent and agentgateway are installed **by the Platform** on Day 1. Do not install any of them by hand.
+
+## Evidence
+
+| Item | Status |
+|---|---|
+| Tool list and versions | observed on 2026-12-06, macOS arm64: the bootstrap and the install test ran with exactly these tools |
+| `go install sigs.k8s.io/kind@v0.33.0`, `go install …/task@v3.54.0` | `[UNVERIFIED]`: the host already had both binaries; the install commands were not run |
+| `kubectl-ate` installer | observed 2026-12-06 (darwin-arm64); the other three platforms have a checksum in the lock file but were not run |
+| 8 GiB minimum | inferred from 4.3 GiB measured node memory; not tested on an 8 GiB machine |
+| `*.localhost` in the browser | observed with curl and Chrome on macOS; Firefox, Edge and Safari not run |
+| Linux, WSL2, Codespace | not run: UNTESTED |

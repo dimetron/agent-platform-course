@@ -1,0 +1,72 @@
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# ModelConfigs that route through the L4.3 gateway with a fault header, and one Agent you re-point at each of them.
+# Fields: ModelConfig.spec.{provider,model,openAI.baseUrl,defaultHeaders,apiKeySecret,apiKeySecretKey} observed in
+# go/api/v1alpha3/modelconfig_types.go at v1.0.1. Gateway Service name and namespace are assumptions from Day 1/3.
+# The API key reaches the gateway through its own env ($OPENAI_API_KEY in the gateway config); apiKeySecret here only
+# satisfies kagent. The Secret `gateway-dummy-key` must exist: create it with 03-inject.sh (value "unused").
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata: { name: chaos-503, namespace: kagent }
+spec:
+  provider: OpenAI
+  model: gpt-4.1-mini
+  apiKeySecret: gateway-dummy-key
+  apiKeySecretKey: OPENAI_API_KEY
+  defaultHeaders: { x-chaos: "503" }
+  openAI: { baseUrl: "http://agentgateway.agentgateway-system.svc.cluster.local:3000/v1" }
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata: { name: chaos-401, namespace: kagent }
+spec:
+  provider: OpenAI
+  model: gpt-4.1-mini
+  apiKeySecret: gateway-dummy-key
+  apiKeySecretKey: OPENAI_API_KEY
+  defaultHeaders: { x-chaos: "401" }
+  openAI: { baseUrl: "http://agentgateway.agentgateway-system.svc.cluster.local:3000/v1" }
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata: { name: chaos-429, namespace: kagent }
+spec:
+  provider: OpenAI
+  model: gpt-4.1-mini
+  apiKeySecret: gateway-dummy-key
+  apiKeySecretKey: OPENAI_API_KEY
+  defaultHeaders: { x-chaos: "429" }
+  openAI: { baseUrl: "http://agentgateway.agentgateway-system.svc.cluster.local:3000/v1" }
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata: { name: chaos-delay, namespace: kagent }
+spec:
+  provider: OpenAI
+  model: gpt-4.1-mini
+  apiKeySecret: gateway-dummy-key
+  apiKeySecretKey: OPENAI_API_KEY
+  defaultHeaders: { x-chaos: "delay" }
+  openAI: { baseUrl: "http://agentgateway.agentgateway-system.svc.cluster.local:3000/v1" }
+---
+# Reference failure: the Secret named here does not exist. Expect a reference failure with reason
+# APIKeySecretNotFound (observed in go/core/internal/translator/modelconfig.go); where it surfaces
+# (ModelConfig and/or Agent conditions) is [UNVERIFIED] until run.
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata: { name: missing-key, namespace: kagent }
+spec:
+  provider: OpenAI
+  model: gpt-4.1-mini
+  apiKeySecret: this-secret-does-not-exist
+  apiKeySecretKey: OPENAI_API_KEY
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata: { name: chaos-agent, namespace: kagent }
+spec:
+  template:
+    inline:
+      description: Day 4 failure-injection target. Switch modelConfig.name to inject a fault.
+      modelConfig: { name: chaos-503 }
+      systemPrompt: You are a helpful assistant. Answer in one sentence.
+  harnessRef: { name: kagent-default }

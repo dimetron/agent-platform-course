@@ -1,0 +1,33 @@
+# The kagent namespace calls the Substrate API, so it carries ate.dev/api-access (the substrate chart's
+# NetworkPolicy selects on it).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kagent
+  labels:
+    ate.dev/api-access: "true"
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ate-system
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: podcertificate-controller-system
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cnpg-system
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: agentgateway-system
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: keycloak

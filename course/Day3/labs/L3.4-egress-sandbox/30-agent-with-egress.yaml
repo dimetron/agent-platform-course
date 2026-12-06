@@ -1,0 +1,16 @@
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# L3.4: egress for an AGENT is chosen on the Agent, not on the AgentTemplate or Harness (egress-policies.md):
+# two Agents can reuse one template and get different network access. Reuses AgentTemplate `tools-demo` from L3.2.
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: tools-demo-pypi
+  namespace: kagent
+spec:
+  template:
+    ref:
+      name: tools-demo
+  harnessRef:
+    name: kagent-default
+  egressPolicyRefs:
+    - name: pypi

@@ -1,0 +1,24 @@
+# Platform cluster for the Local deploy and the Codespace (ADR-0003, ADR-0008).
+# Node image comes from platform-lock.json (kindest/node:v1.37.0). On Kubernetes 1.37 the Pod Certificate
+# APIs are served from certificates.k8s.io/v1 by default, so no feature gates are set here.
+# The fallback (kind v0.31.0, node v1.35.0) needs kind-config-1.35.yaml instead.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: platform
+networking:
+  apiServerAddress: "127.0.0.1"
+  ipFamily: ipv4
+nodes:
+  - role: control-plane
+    # The one way in from your machine: http://<name>.localhost:8080 (ADR-0003: localhost only).
+    # Port 30080 is the NodePort of the Gateway platform-ingress.
+    extraPortMappings:
+      - containerPort: 30080
+        hostPort: 8080
+        listenAddress: "127.0.0.1"
+        protocol: TCP
+kubeadmConfigPatches:
+  - |
+    kind: KubeletConfiguration
+    serializeImagePulls: false
+    maxParallelImagePulls: 4

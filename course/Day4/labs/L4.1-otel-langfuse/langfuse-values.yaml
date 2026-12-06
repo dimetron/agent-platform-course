@@ -1,0 +1,35 @@
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# Helm values for the Langfuse chart (oci://ghcr.io/langfuse/langfuse-k8s/charts/langfuse), course sizing for kind.
+#
+# Versions:
+#   chart 2.2.4 (newest tag at 2026-11-15, `git ls-remote`); its appVersion is 4.77.0 (observed in Chart.yaml),
+#   so the image tag is overridden to the course version 4.80.0. ghcr.io/langfuse/langfuse:4.80.0 and
+#   ghcr.io/langfuse/langfuse-worker:4.80.0 exist (no "v" prefix; manifest check 2026-11-15).
+#   [UNVERIFIED] the chart's default registry docker.langfuse.com serves 4.80.0; fallback in README.
+# Sizing keys exist in chart values.yaml (observed). Smaller sizes than the chart defaults (100Gi/20Gi/50Gi PVCs):
+#   whether ClickHouse starts with these on a laptop is [UNVERIFIED]. Disk headroom is the main risk of Day 4.
+# Credentials: the chart generates database passwords and app secrets on first install (`lookup`).
+#   Keep the release name "langfuse" so the Service is `langfuse-web`.
+langfuse:
+  image:
+    tag: "4.80.0"
+    pullPolicy: IfNotPresent        # chart default is Always: slow on kind
+  additionalEnv:
+    - { name: LANGFUSE_INIT_ORG_ID,               valueFrom: { secretKeyRef: { name: langfuse-init, key: org-id } } }
+    - { name: LANGFUSE_INIT_PROJECT_ID,           valueFrom: { secretKeyRef: { name: langfuse-init, key: project-id } } }
+    - { name: LANGFUSE_INIT_PROJECT_PUBLIC_KEY,   valueFrom: { secretKeyRef: { name: langfuse-init, key: public-key } } }
+    - { name: LANGFUSE_INIT_PROJECT_SECRET_KEY,   valueFrom: { secretKeyRef: { name: langfuse-init, key: secret-key } } }
+    - { name: LANGFUSE_INIT_USER_EMAIL,           valueFrom: { secretKeyRef: { name: langfuse-init, key: user-email } } }
+    - { name: LANGFUSE_INIT_USER_PASSWORD,        valueFrom: { secretKeyRef: { name: langfuse-init, key: user-password } } }
+clickhouse:
+  cluster:
+    storage: { size: 10Gi }
+    resources:
+      requests: { cpu: 500m, memory: 2Gi }
+      limits: { memory: 4Gi }
+  keeper:
+    replicas: 1                      # chart default 3; 1 is [UNVERIFIED] as supported by the operator CR
+    storage: { size: 2Gi }
+s3:
+  allInOne:
+    data: { size: 5Gi }

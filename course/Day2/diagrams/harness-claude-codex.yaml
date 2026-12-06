@@ -1,0 +1,68 @@
+# Day 2 · section 3 — the claude and codex harnesses: a native runtime behind the same A2A front, shown before the byo contract.
+# UNTESTED draft 2026-11-27 — kagent v1.0.1 / fork v1.0.0 (ADR-0008). Nothing here was run; every fact below is documented, none observed.
+# Sources (kagent v1.0.1 docs/architecture, read 2026-11-27 from the tag):
+#  configuration-and-compilation.md "Runtime configuration" — Codex: native App Server configuration, OpenAI or Bedrock model,
+#    Streamable HTTP MCP servers, Shared agents, skills, approvals disabled by policy. Claude: Anthropic, Bedrock or Vertex model,
+#    HTTP/SSE MCP servers, Shared agents, skills. "Codex requires the Responses API".
+#  configuration-and-compilation.md bootstrap — Go ADK, Python ADK, Codex, Claude and BYO images use one bootstrap contract; the bundle
+#    is saved under /data; skills land in /data/codex/skills and /data/generated/claude/.claude/skills.
+#  runtime-and-lifecycle.md — port 8083 serves A2A; Actor A2A gRPC is private on port 80; readiness is /readyz on 8081;
+#    TaskStore writes use durable task boundaries.
+#  a2a-subagents.md — a Shared subagent is compiled into the parent's runtime, in-process; cross-Session delegation is not implemented.
+#  human-in-the-loop.md — "Native Claude and Codex harnesses ... manage their own tools".
+#  course/Day3/Lecture.md §1 — the way out: Substrate egress gateway, then agentgateway (drawn as one box here; Day 3 opens it).
+# Off the canvas ([UNVERIFIED]): how each harness image bridges A2A to its runtime internally; nothing here shows a wire format.
+# Compass (course-slide-diagrams): the caller on the west, what is called on the east.
+title: {text: "Claude and Codex: a native runtime behind the same A2A front", highlight: ["same", "A2A", "front"], at: 0, size: 38}
+punchline: {text: "Same A2A front, same TaskStore. Only the runtime inside differs.", underline: "Only the runtime inside differs.", at: 11.6, size: 36}
+hold: 3
+nodes:
+  - {id: ctl, label: "kagent controller", small: ["A2A on :8083", "private TaskStore"], x: 110, y: 150, w: 230, h: 390, role: product, size: 22, icon: none, at: 0.9}
+  - {id: ca, label: "Actor · claude harness", labelPos: top, labelTop: 12, x: 400, y: 150, w: 560, h: 180, style: dashed, role: product, size: 19, at: 1.3}
+  - {id: cx, label: "Actor · codex harness", labelPos: top, labelTop: 12, x: 400, y: 360, w: 560, h: 180, style: dashed, role: product, size: 19, at: 1.5}
+  - {id: a1, label: "A2A server", small: [":80 · /readyz :8081"], x: 425, y: 215, w: 210, h: 84, role: ingress, size: 23, icon: none, at: 1.7}
+  - {id: a2, label: "A2A server", small: [":80 · /readyz :8081"], x: 425, y: 425, w: 210, h: 84, role: ingress, size: 23, icon: none, at: 1.9}
+  - {id: r1, label: "Claude runtime", small: ["Anthropic · Bedrock · Vertex"], x: 700, y: 215, w: 235, h: 84, role: product, tint: 0.12, size: 23, at: 2.3}
+  - {id: r2, label: "Codex App Server", small: ["OpenAI · Bedrock · Responses API"], x: 700, y: 425, w: 235, h: 84, role: product, tint: 0.12, size: 22, at: 2.5}
+  - {id: gw, label: "the way out", small: ["Substrate egress gateway", "then agentgateway", "Day 3"], x: 1020, y: 150, w: 220, h: 390, role: egress, size: 22, icon: gateway, at: 3.0}
+  - {id: mdl, label: "model", x: 1300, y: 215, w: 190, h: 84, role: egress, size: 23, at: 3.2}
+  - {id: mcp, label: "MCP servers", x: 1300, y: 425, w: 190, h: 84, role: egress, size: 22, at: 3.4}
+edges:
+  - {id: t1, from: ctl, to: a1, role: ingress, bidir: true, at: 4.4, dur: 0.4}
+  - {id: t2, from: ctl, to: a2, role: ingress, bidir: true, at: 4.7, dur: 0.4}
+  - {id: u1, from: a1, to: r1, role: product, at: 6.8, dur: 0.4}
+  - {id: u2, from: a2, to: r2, role: product, at: 7.0, dur: 0.4}
+  - {id: o1, from: r1, to: gw, role: egress, at: 8.0, dur: 0.4}
+  - {id: o2, from: r2, to: gw, role: egress, at: 8.3, dur: 0.4}
+  - {id: m1, from: gw, to: mdl, role: egress, at: 8.9, dur: 0.4}
+  - {id: m2, from: gw, to: mcp, role: egress, at: 9.3, dur: 0.4}
+pills:
+  - {text: "task", edge: t1, role: ingress, at: 4.5, dur: 0.5, rest: hide}
+  - {text: "task", edge: t2, role: ingress, at: 4.8, dur: 0.5, rest: hide}
+  - {text: "turn", edge: u1, role: product, at: 6.9, dur: 0.4, rest: hide}
+  - {text: "turn", edge: u2, role: product, at: 7.1, dur: 0.4, rest: hide}
+  - {text: "no key", edge: o1, role: egress, at: 8.1, dur: 0.4, rest: hide}
+  - {text: "tool call", edge: o2, role: egress, at: 8.4, dur: 0.4, rest: hide}
+notes:
+  - {text: "documented at kagent v1.0.1", x: 1490, y: 580, anchor: end, role: amber, at: 3.8, size: 17}
+columns:
+  - x: 110
+    y: 620
+    w: 640
+    role: ingress
+    heading: "The same front on every harness"
+    at: 4.0
+    steps:
+      - {text: "private A2A on :80, readiness on :8081", at: 5.0}
+      - {text: "tasks persist through the private TaskStore", at: 5.8}
+      - {text: "the bundle and the skills live on /data", at: 6.4}
+  - x: 860
+    y: 620
+    w: 640
+    role: egress
+    heading: "The runtime owns the loop and the tools"
+    at: 7.4
+    steps:
+      - {text: "tools are MCP servers the runtime calls", at: 8.6}
+      - {text: "Shared subagents run in-process, not over A2A", at: 9.8}
+      - {text: "Codex needs the Responses API; approvals off", at: 10.4}

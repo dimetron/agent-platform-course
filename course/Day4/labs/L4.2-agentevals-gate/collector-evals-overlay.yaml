@@ -1,0 +1,24 @@
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# Fourth -f file for the L4.1 collector: a SECOND traces branch that writes OTLP JSON lines to the collector's
+# queue volume, so a run can be copied out and scored by `agentevals run`. Pattern: agentevals docs/opentelemetry-pipeline.md
+# (backend branch without content, evaluation branch with content). The Langfuse branch keeps the content backstop.
+# Contrib `file` exporter output (one export document per line) is a documented otlp-json input of agentevals v0.13.0.
+# Needs config.runtimeDefaults.telemetry.captureContent: true in kagent for response_match; tool trajectory
+# also needs tool arguments (the Go ADK writes gcp.vertex.agent.tool_call_args regardless, until adk-go#1634).
+# Use only with synthetic prompts: the file contains captured content.
+config:
+  processors:
+    filter/kagent_taskstore:                 # from agentevals docs: drop per-chunk TaskStore RPC spans (10 000-span cap)
+      error_mode: ignore
+      traces:
+        span:
+          - IsMatch(span.attributes["rpc.method"], "^kagent\\.api\\.v1alpha1\\.TaskStoreService/")
+  exporters:
+    file/evals:
+      path: /var/lib/otelcol/queue/evals-traces.jsonl      # lives on the 1Gi StatefulSet volume
+  service:
+    pipelines:
+      traces/evals:
+        receivers: [otlp]
+        processors: [memory_limiter, filter/kagent_taskstore]
+        exporters: [file/evals]

@@ -1,0 +1,4 @@
+apiVersion: v2
+name: platform-apps
+description: App-of-apps root of the Platform. One ArgoCD Application per component, ordered by sync wave.
+version: 0.1.0

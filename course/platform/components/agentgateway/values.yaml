@@ -1,0 +1,9 @@
+# Set by the app-of-apps from platform-lock.json.
+oauth2ProxyImage: ""
+realm: platform
+keycloakPublicUrl: http://keycloak.localhost:8080
+keycloakServiceUrl: http://keycloak-service.keycloak.svc:8080
+publicUrl: http://agentgateway.localhost:8080
+model:
+  host: ollama.com
+  secretName: ollama-secret

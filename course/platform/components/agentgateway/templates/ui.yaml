@@ -1,0 +1,106 @@
+{{- $pub := printf "%s/realms/%s" .Values.keycloakPublicUrl .Values.realm }}
+{{- $svc := printf "%s/realms/%s" .Values.keycloakServiceUrl .Values.realm }}
+# agentgateway's admin UI (port 15000: the config it runs with, listeners, backends, a playground).
+# It has no login of its own and listens on localhost by default. Here it listens on the pod address,
+# a NetworkPolicy lets only oauth2-proxy reach it, and oauth2-proxy asks Keycloak who you are.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayParameters
+metadata:
+  name: agentgateway-proxy
+  namespace: agentgateway-system
+spec:
+  rawConfig:
+    config:
+      adminAddr: "0.0.0.0:15000"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agentgateway-admin
+  namespace: agentgateway-system
+spec:
+  selector:
+    gateway.networking.k8s.io/gateway-name: agentgateway-proxy
+  ports:
+    - { name: admin, port: 15000, targetPort: 15000 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: agentgateway-proxy
+  namespace: agentgateway-system
+spec:
+  podSelector:
+    matchLabels:
+      gateway.networking.k8s.io/gateway-name: agentgateway-proxy
+  policyTypes: [Ingress]
+  ingress:
+    # Model traffic: any pod in the cluster.
+    - ports:
+        - { protocol: TCP, port: 80 }
+    # The admin UI: only oauth2-proxy.
+    - from:
+        - podSelector:
+            matchLabels: { app: agentgateway-ui-oauth2-proxy }
+      ports:
+        - { protocol: TCP, port: 15000 }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agentgateway-ui-oauth2-proxy
+  namespace: agentgateway-system
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: agentgateway-ui-oauth2-proxy }
+  template:
+    metadata:
+      labels: { app: agentgateway-ui-oauth2-proxy }
+    spec:
+      containers:
+        - name: oauth2-proxy
+          image: {{ required "oauth2ProxyImage is required" .Values.oauth2ProxyImage | quote }}
+          args:
+            - --http-address=0.0.0.0:4180
+            - --reverse-proxy=true
+            - --upstream=http://agentgateway-admin.agentgateway-system.svc:15000
+            - --provider=oidc
+            # The browser goes to the public URL; this pod talks to Keycloak's Service. Discovery is off
+            # so that each endpoint is named here, and the issuer in the token is still checked.
+            - --skip-oidc-discovery=true
+            - --oidc-issuer-url={{ $pub }}
+            - --login-url={{ $pub }}/protocol/openid-connect/auth
+            - --redeem-url={{ $svc }}/protocol/openid-connect/token
+            - --oidc-jwks-url={{ $svc }}/protocol/openid-connect/certs
+            - --redirect-url={{ .Values.publicUrl }}/oauth2/callback
+            - --scope=openid profile email
+            - --email-domain=*
+            - --skip-provider-button=true
+            # http on localhost only; with TLS in front, set this back to true.
+            - --cookie-secure=false
+            - --cookie-samesite=lax
+          env:
+            - name: OAUTH2_PROXY_CLIENT_ID
+              valueFrom: { secretKeyRef: { name: agentgateway-ui-oauth2-proxy, key: client-id } }
+            - name: OAUTH2_PROXY_CLIENT_SECRET
+              valueFrom: { secretKeyRef: { name: agentgateway-ui-oauth2-proxy, key: client-secret } }
+            - name: OAUTH2_PROXY_COOKIE_SECRET
+              valueFrom: { secretKeyRef: { name: agentgateway-ui-oauth2-proxy, key: cookie-secret } }
+          ports:
+            - { name: http, containerPort: 4180 }
+          readinessProbe:
+            httpGet: { path: /ping, port: http }
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agentgateway-ui-oauth2-proxy
+  namespace: agentgateway-system
+spec:
+  selector: { app: agentgateway-ui-oauth2-proxy }
+  ports:
+    - { name: http, port: 4180, targetPort: http }

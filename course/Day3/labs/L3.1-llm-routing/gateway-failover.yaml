@@ -1,0 +1,49 @@
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# L3.1 part B (standalone, route form): priority groups + health eviction = failover.
+# Field paths read in agentgateway v1.7.0 schema/config.md:
+#   binds[].listeners[].routes[].backends[].ai.groups[].providers[].{name, provider, policies.backendAuth, policies.health}
+# Group order is priority: group 0 is preferred, group 1 is used when group 0 providers are evicted.
+# [UNVERIFIED] on a run: (1) that a 401/429 from the primary also counts as unhealthy (set unhealthyExpression below);
+#                        (2) that an OpenAI-format request is translated for an Anthropic fallback in the same route.
+#                        The upstream Kubernetes e2e test (controller/test/e2e/testdata/aibackend/failover_eviction.yaml)
+#                        uses two OpenAI-type providers; that is the observed case.
+# Env only: OPENAI_API_KEY, ANTHROPIC_API_KEY.
+config:
+  readinessAddr: 127.0.0.1:19001
+  statsAddr: 127.0.0.1:19002
+
+binds:
+  - port: 4000
+    listeners:
+      - routes:
+          - policies:
+              ai:
+                routes:
+                  /v1/chat/completions: completions
+            backends:
+              - ai:
+                  groups:
+                    - providers:
+                        - name: openai-primary
+                          provider:
+                            openAI:
+                              model: gpt-5-mini
+                          policies:
+                            backendAuth:
+                              key: $OPENAI_API_KEY
+                            health:
+                              # 5xx and connection failures are unhealthy by default; add 401/429 so a bad key or a
+                              # rate limit also moves traffic to the next group.
+                              unhealthyExpression: response.code >= 500 || response.code == 401 || response.code == 429
+                              eviction:
+                                duration: 60s
+                                consecutiveFailures: 3
+                                restoreHealth: 100
+                    - providers:
+                        - name: anthropic-fallback
+                          provider:
+                            anthropic:
+                              model: REPLACE_WITH_ANTHROPIC_MODEL_ID   # [UNVERIFIED] placeholder on purpose
+                          policies:
+                            backendAuth:
+                              key: $ANTHROPIC_API_KEY

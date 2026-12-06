@@ -1,0 +1,69 @@
+# Gitea inside the cluster: the Git server ArgoCD reads the Platform repo from when
+# PLATFORM_REPO_URL is not set. bootstrap.sh installs it before ArgoCD's root Application,
+# because ArgoCD cannot install the server it reads its own source from.
+# One replica, SQLite, one PersistentVolumeClaim. In the browser: http://gitea.localhost:8080 (ADR-0003: localhost only).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gitea
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: gitea-data
+  namespace: gitea
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: { storage: 2Gi }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gitea
+  namespace: gitea
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: { app: gitea }
+  template:
+    metadata:
+      labels: { app: gitea }
+    spec:
+      securityContext: { fsGroup: 1000 }
+      containers:
+        - name: gitea
+          image: GITEA_IMAGE
+          env:
+            - { name: GITEA__database__DB_TYPE, value: sqlite3 }
+            - { name: GITEA__security__INSTALL_LOCK, value: "true" }
+            - { name: GITEA__server__ROOT_URL, value: "http://gitea.localhost:8080/" }
+            - { name: GITEA__server__DISABLE_SSH, value: "true" }
+            - { name: GITEA__service__DISABLE_REGISTRATION, value: "true" }
+            # The first push creates the repository, and creates it public so ArgoCD reads it without a credential.
+            - { name: GITEA__repository__ENABLE_PUSH_CREATE_USER, value: "true" }
+            - { name: GITEA__repository__DEFAULT_PUSH_CREATE_PRIVATE, value: "false" }
+          ports:
+            - { name: http, containerPort: 3000 }
+          readinessProbe:
+            httpGet: { path: /api/healthz, port: http }
+            periodSeconds: 3
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/gitea }
+            - { name: config, mountPath: /etc/gitea }
+      volumes:
+        - name: data
+          persistentVolumeClaim: { claimName: gitea-data }
+        - name: config
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gitea
+  namespace: gitea
+spec:
+  selector: { app: gitea }
+  ports:
+    - { name: http, port: 3000, targetPort: http }

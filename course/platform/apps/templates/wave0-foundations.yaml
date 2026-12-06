@@ -1,0 +1,72 @@
+# Wave 0: namespaces, CRDs and operators. Nothing here depends on anything else.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+{{ include "platform.meta" (dict "name" "namespaces" "wave" 0) }}
+spec:
+  project: default
+  destination: { server: https://kubernetes.default.svc }
+  source:
+    {{- include "platform.path" (dict "root" . "path" "components/namespaces") | nindent 4 }}
+  {{- include "platform.sync" (dict "prune" false) | nindent 2 }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+{{ include "platform.meta" (dict "name" "kagent-crds" "wave" 0) }}
+spec:
+  project: default
+  destination: { server: https://kubernetes.default.svc, namespace: kagent }
+  source:
+    {{- include "platform.chart" .Values.charts.kagentCrds | nindent 4 }}
+  # prune stays off: removing a CRD removes every Agent, Harness and ModelConfig in the cluster.
+  {{- include "platform.sync" (dict "prune" false) | nindent 2 }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+{{ include "platform.meta" (dict "name" "substrate-crds" "wave" 0) }}
+spec:
+  project: default
+  destination: { server: https://kubernetes.default.svc, namespace: ate-system }
+  source:
+    {{- include "platform.chart" .Values.charts.substrateCrds | nindent 4 }}
+  {{- include "platform.sync" (dict "prune" false) | nindent 2 }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+{{ include "platform.meta" (dict "name" "cnpg-operator" "wave" 0) }}
+spec:
+  project: default
+  destination: { server: https://kubernetes.default.svc, namespace: cnpg-system }
+  source:
+    {{- include "platform.chart" .Values.charts.cnpg | nindent 4 }}
+  {{- include "platform.sync" (dict "prune" true) | nindent 2 }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+{{ include "platform.meta" (dict "name" "gateway-api-crds" "wave" 0) }}
+spec:
+  project: default
+  destination: { server: https://kubernetes.default.svc }
+  source:
+    {{- include "platform.path" (dict "root" . "path" "components/gateway-api") | nindent 4 }}
+  {{- include "platform.sync" (dict "prune" false) | nindent 2 }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+{{ include "platform.meta" (dict "name" "agentgateway-crds" "wave" 0) }}
+spec:
+  project: default
+  destination: { server: https://kubernetes.default.svc, namespace: agentgateway-system }
+  source:
+    {{- include "platform.chart" .Values.charts.agentgatewayCrds | nindent 4 }}
+  {{- include "platform.sync" (dict "prune" false) | nindent 2 }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+{{ include "platform.meta" (dict "name" "keycloak-operator" "wave" 0) }}
+spec:
+  project: default
+  destination: { server: https://kubernetes.default.svc, namespace: keycloak }
+  source:
+    {{- include "platform.path" (dict "root" . "path" "components/keycloak-operator") | nindent 4 }}
+  # prune stays off: removing the CRDs removes the Keycloak and its realm objects.
+  {{- include "platform.sync" (dict "prune" false) | nindent 2 }}

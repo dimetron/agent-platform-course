@@ -1,0 +1,76 @@
+# Day 1 · opening — the Platform as five Layers; Day 1 installs all of them, Days 2-4 go deeper.
+# UNTESTED draft 2026-11-27 — kagent v1.0.1 / fork v1.0.0 / agentgateway v1.7.0 (ADR-0008). Nothing here was run.
+# Sources (decisions and files read, not a run):
+#  docs/adr/0001 (Day 1 installs the whole Platform; later Days install nothing), 0002 (ArgoCD from the Platform repo),
+#  0005 (CNPG), 0006 + 0011 (OTel Collector, Langfuse, agentevals), 0010 (one S3 store), 0004 (Keycloak)
+#  GLOSSARY.md — Platform, Layer, Actor (a kagent Session runs as one Actor)
+#  course/Day1/Lecture.md — component table and the request path of the hello Agent
+# Compass (course-slide-diagrams): north is outside, each band south is more internal; flow runs west to east; observe is the plane on the east side.
+title: {text: "One Platform, five Layers. Day 1 installs them all.", highlight: ["five", "Layers."], at: 0, size: 40}
+punchline: {text: "Days 2–4 install nothing. Each goes deeper into a Layer that already runs.", underline: "a Layer that already runs.", at: 12.4, size: 34}
+hold: 3
+zones:
+  - {label: "outside",        x: 110, y: 140, w: 1080, h: 98, role: muted,   at: 5.5, alpha: 0.04, size: 16}
+  - {label: "4 · govern · Day 3",     x: 110, y: 250, w: 1080, h: 98, role: ingress, at: 4.2, alpha: 0.07, size: 16}
+  - {label: "3 · run · Day 2",        x: 110, y: 360, w: 1080, h: 98, role: product, at: 3.5, alpha: 0.08, size: 16}
+  - {label: "2 · state · every Day",      x: 110, y: 470, w: 1080, h: 98, role: amber,   at: 2.8, alpha: 0.06, size: 16}
+  - {label: "1 · foundation · Day 1", x: 110, y: 580, w: 1080, h: 98, role: muted,   at: 0.9, alpha: 0.08, size: 16}
+  - {label: "5 · observe · Day 4",    x: 1220, y: 250, w: 270, h: 428, role: success, at: 4.9, alpha: 0.07, size: 16}
+nodes:
+  # 1 · foundation
+  - {id: repo, label: "Platform repo", x: 290, y: 601, w: 250, h: 56, role: product, size: 24, at: 1.1}
+  - {id: argo, label: "ArgoCD", x: 580, y: 601, w: 220, h: 56, role: ink, size: 24, at: 1.3}
+  - {id: kind, label: "kind", x: 840, y: 601, w: 230, h: 56, role: ink, size: 24, at: 1.5}
+  # 2 · state
+  - {id: pg, label: "PostgreSQL · CNPG", x: 290, y: 491, w: 250, h: 56, role: amber, size: 22, at: 3.0}
+  - {id: s3, label: "S3 store", x: 580, y: 491, w: 220, h: 56, role: amber, size: 24, at: 3.1}
+  # 3 · run
+  - {id: kagent, label: "kagent", x: 290, y: 381, w: 250, h: 56, role: product, size: 24, at: 3.7}
+  - {id: sub, label: "Agent Substrate", x: 580, y: 381, w: 220, h: 56, role: product, size: 22, icon: none, at: 3.8}
+  - {id: actor, label: "Actor · gVisor", x: 840, y: 381, w: 230, h: 56, style: dashed, role: product, size: 22, at: 3.9}
+  # 4 · govern: the edge of the Platform, where traffic enters and leaves
+  - {id: kc, label: "Keycloak", x: 290, y: 271, w: 250, h: 56, role: ingress, size: 24, at: 4.4}
+  - {id: agw, label: "agentgateway", x: 840, y: 271, w: 230, h: 56, role: ingress, size: 22, at: 4.5}
+  # outside
+  - {id: you, label: "you · Client app", x: 290, y: 161, w: 250, h: 56, role: ink, size: 22, at: 5.7}
+  - {id: ext, label: "models · MCP", x: 840, y: 161, w: 230, h: 56, role: egress, size: 22, icon: none, at: 5.8}
+  # 5 · observe: beside every Layer
+  - {id: otel, label: "OTel Collector", x: 1245, y: 381, w: 220, h: 56, role: success, size: 21, icon: none, at: 5.1}
+  - {id: lf, label: "Langfuse", x: 1245, y: 491, w: 220, h: 56, role: success, size: 24, icon: none, at: 5.2}
+  - {id: evals, label: "agentevals", x: 1245, y: 601, w: 220, h: 56, role: success, size: 24, at: 5.3}
+edges:
+  - {id: sync, from: repo, to: argo, role: product, at: 1.8, dur: 0.5}
+  - {id: sso, from: you, to: kc, fromSide: b, toSide: t, role: ingress, at: 7.0, dur: 0.4}
+  - {id: login, from: kc, to: kagent, fromSide: b, toSide: t, role: ingress, at: 7.5, dur: 0.4}
+  - {id: run, from: kagent, to: sub, role: product, at: 8.1, dur: 0.4}
+  - {id: host, from: sub, to: actor, role: product, at: 8.7, dur: 0.4}
+  - {id: call, from: actor, to: agw, fromSide: t, toSide: b, role: egress, at: 9.3, dur: 0.4}
+  - {id: out, from: agw, to: ext, fromSide: t, toSide: b, role: egress, at: 9.9, dur: 0.4}
+  - {id: span, from: agw, to: otel, fromSide: r, toSide: t, role: success, at: 10.5, dur: 0.5}
+  - {id: store, from: otel, to: lf, fromSide: b, toSide: t, role: success, at: 11.1, dur: 0.4}
+pills:
+  - {text: "git", edge: sync, role: product, at: 1.9, dur: 0.7, rest: hide}
+  - {text: "SSO", edge: sso, role: ingress, at: 7.1, dur: 0.5, rest: hide}
+  - {text: "Session", edge: run, role: product, at: 8.2, dur: 0.6, rest: hide}
+  - {text: "no key", edge: call, role: egress, at: 9.4, dur: 0.5, rest: hide}
+  - {text: "+ key", edge: out, role: egress, at: 10.0, dur: 0.5, rest: hide}
+  - {text: "trace", edge: span, role: success, at: 10.6, dur: 0.6, rest: hide}
+columns:
+  - x: 110
+    y: 740
+    w: 640
+    role: muted
+    heading: "North is outside, south is internal"
+    at: 2.4
+    steps:
+      - {text: "ArgoCD installs every Layer from your repo", at: 5.6}
+      - {text: "traffic enters and leaves through 4 · govern", at: 6.6}
+  - x: 860
+    y: 740
+    w: 640
+    role: product
+    heading: "Read the arrows: what one chat does"
+    at: 7.0
+    steps:
+      - {text: "in: login → Session → Actor", at: 9.0}
+      - {text: "out: gateway → model; spans go east", at: 11.3}

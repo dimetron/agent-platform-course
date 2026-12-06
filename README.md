@@ -1,0 +1,43 @@
+# Enterprise Agent Platform on Kubernetes and Agent Substrate — course materials
+
+Learner materials for the FWDays Academy crash course **«AI-агенти на ADK 2.x у Kubernetes»** (10–19 December 2026). Mentor: Dmytro Rashko.
+
+**Status: draft.** Only the Day 1 install of the Platform has been run (macOS arm64, 2026-12-06). Every other lab is UNTESTED. Pins: kagent `v1.0.1`, fork `kagent-dev/substrate v1.0.0`, agentgateway `v1.7.0`, kind `v0.33.0` with node `v1.37.0`.
+
+## Start here
+
+1. Install the tools: [`course/Day1/PREREQUISITES.md`](course/Day1/PREREQUISITES.md) · [українською](course/Day1/PREREQUISITES.uk.md)
+2. Check them: `course/Day1/labs/L1.0-tools/check-tools.sh`
+3. The Platform you install on Day 1: [`course/platform/`](course/platform/README.md)
+4. The four Days: [`course/README.md`](course/README.md) · [українською](course/README.uk.md)
+
+## Homework
+
+Make your own repository from this one, do the work there, and add the mentor (`dimetron`) as a collaborator. Put each homework in `homework/hwN/` with a `README.md` and the evidence the task names. Never commit keys or passwords; `.env` is ignored by Git. Deadline: 25 December 2026.
+
+## Links that lead nowhere
+
+These materials are a copy of the `course/` folder of the mentor's working repository. Links to `docs/adr/`, `research/`, `GLOSSARY.md` and `.claude/` point at files that are not published here.
+
+---
+
+# Матеріали курсу
+
+Навчальні матеріали Crash Course **«AI-агенти на ADK 2.x у Kubernetes»** від FWDays Academy (10–19 грудня 2026). Ментор: Дмитро Рашко.
+
+**Статус: чернетка.** Запускали лише встановлення Platform із Дня 1 (macOS arm64, 2026-12-06). Усі інші лабораторні — UNTESTED. Pins: kagent `v1.0.1`, fork `kagent-dev/substrate v1.0.0`, agentgateway `v1.7.0`, kind `v0.33.0` з вузлом `v1.37.0`.
+
+## З чого почати
+
+1. Встановіть інструменти: [`course/Day1/PREREQUISITES.uk.md`](course/Day1/PREREQUISITES.uk.md)
+2. Перевірте їх: `course/Day1/labs/L1.0-tools/check-tools.sh`
+3. Platform, яку ви встановлюєте в День 1: [`course/platform/`](course/platform/README.uk.md)
+4. Чотири дні: [`course/README.uk.md`](course/README.uk.md)
+
+## Домашні завдання
+
+Зробіть власний репозиторій із цього, працюйте в ньому і додайте ментора (`dimetron`) у collaborators. Кожне завдання — у теці `homework/hwN/` з файлом `README.md` і доказами, названими в завданні. Не комітьте ключі та паролі; `.env` Git ігнорує. Дедлайн: 25 грудня 2026.
+
+## Посилання, що нікуди не ведуть
+
+Ці матеріали — копія теки `course/` з робочого репозиторію ментора. Посилання на `docs/adr/`, `research/`, `GLOSSARY.md` і `.claude/` ведуть на файли, яких тут немає.

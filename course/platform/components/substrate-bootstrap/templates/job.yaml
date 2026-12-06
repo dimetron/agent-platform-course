@@ -1,0 +1,34 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: substrate-bootstrap
+  namespace: ate-system
+  annotations:
+    # A Sync hook: ArgoCD runs it on every sync and waits for it. The script only creates what is missing.
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 4
+  template:
+    spec:
+      serviceAccountName: substrate-bootstrap
+      restartPolicy: Never
+      containers:
+        - name: bootstrap
+          image: {{ required "image is required" .Values.image | quote }}
+          command: ["/bin/sh", "/scripts/bootstrap.sh"]
+          env:
+            - { name: KUBECTL_ATE_VERSION, value: {{ required "kubectlAte.version is required" .Values.kubectlAte.version | quote }} }
+            - { name: SHA256_AMD64, value: {{ index .Values.kubectlAte.sha256 "linux-amd64" | quote }} }
+            - { name: SHA256_ARM64, value: {{ index .Values.kubectlAte.sha256 "linux-arm64" | quote }} }
+            - { name: RUSTFS_SECRET, value: {{ .Values.rustfs.secretName | quote }} }
+            - { name: RUSTFS_ACCESS_KEY, value: {{ .Values.rustfs.accessKey | quote }} }
+            - { name: RUSTFS_SECRET_KEY, value: {{ .Values.rustfs.secretKey | quote }} }
+          volumeMounts:
+            - { name: scripts, mountPath: /scripts }
+            - { name: work, mountPath: /work }
+      volumes:
+        - name: scripts
+          configMap: { name: substrate-bootstrap-script }
+        - name: work
+          emptyDir: {}

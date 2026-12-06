@@ -1,0 +1,89 @@
+# Day 2 · L2.4 — the workflow graph: an exclusive route, a fan-out, a join, and a human step.
+# UNTESTED draft 2026-11-27 (preview content: ADK Go Workflows) — ADK Go v2.6.0 pin, sample on v2.5.0 (ADR-0008). Nothing was run.
+# Style: agent-graph (.claude/skills/course-agent-graph-diagrams/SKILL.md): hexagon = a node that runs code,
+#   diamond = a gateway (control flow decided by edges; the join is the one gateway that is also a node), ring = an event.
+# Sources (read, not run):
+#  course/Day2/Lecture.md — "the L2.4 graph" (START → classify; REFUND → prepare; BUG → handle_bug; OTHER → handle_other;
+#    prepare → check_policy and check_history; both → gather (join); gather → approve (HITL); approve → finish_refund)
+#  course/Day2/labs/L2.4-workflow-graph/main.go — node names; StringRoute edges out of classify; unconditional edges out of
+#    prepare; gather = NewJoinNode
+#  google.golang.org/adk/v2 v2.7.1 workflow/ (read 2026-11-27; the pin is v2.6.0, not re-read): Edge{From, To, Route};
+#    StringRoute; a route is matched on the edge, there is no router node; JoinNode "is activated exactly once, after every
+#    predecessor ... has completed"; NewRequestInputEvent + ErrNodeInterrupted for the human step
+title: {text: "The L2.4 graph: one route, a fan-out, a join, a human", highlight: ["route,", "fan-out,", "join,", "human"], at: 0, size: 38}
+punchline: {text: "A route takes one edge. A fan-out takes all. A join waits for all. A human can stop the run.", underline: "A human can stop the run.", at: 13.0, size: 31}
+hold: 3
+nodes:
+  # main row: centre line y=316
+  - {id: start, kind: start, label: "START", x: 110, y: 288, w: 56, h: 56, at: 0.9}
+  - {id: cls, kind: function, label: "classify", x: 210, y: 280, w: 180, h: 72, size: 22, at: 1.1}
+  - {id: xor, kind: route, label: "route", captionAnchor: end, captionDx: -14, x: 430, y: 286, w: 60, h: 60, at: 1.3}
+  - {id: oth, kind: function, terminal: true, label: "handle_other", x: 365, y: 170, w: 190, h: 72, size: 18, at: 1.5}
+  - {id: bug, kind: function, terminal: true, label: "handle_bug", x: 365, y: 390, w: 190, h: 72, size: 18, at: 1.5}
+  - {id: prep, kind: function, label: "prepare", x: 560, y: 280, w: 170, h: 72, size: 22, at: 1.7}
+  - {id: fork, kind: fanout, label: "fan-out", x: 770, y: 286, w: 60, h: 60, at: 1.9}
+  - {id: pol, kind: function, label: "check_policy", x: 870, y: 170, w: 190, h: 72, size: 18, at: 2.1}
+  - {id: his, kind: function, label: "check_history", x: 870, y: 390, w: 190, h: 72, size: 18, at: 2.1}
+  - {id: gat, kind: join, label: "gather", captionAnchor: end, captionDx: -14, x: 1100, y: 286, w: 60, h: 60, at: 2.3}
+  - {id: app, kind: human, label: "approve", x: 1220, y: 280, w: 170, h: 72, size: 22, at: 2.5}
+  - {id: fin, kind: function, terminal: true, label: "finish_refund", x: 1210, y: 390, w: 190, h: 72, size: 18, at: 2.7}
+  # legend: only the blocks this graph uses
+  - {id: l1, shape: circle, role: ink, x: 110, y: 506, w: 24, h: 24, shapeStroke: 2, at: 3.0}
+  - {id: l2, shape: hex, role: ink, x: 228, y: 507, w: 36, h: 22, shapeStroke: 2, at: 3.0}
+  - {id: l3, shape: diamond, role: ingress, glyph: x, x: 420, y: 504, w: 28, h: 28, shapeStroke: 2, at: 3.0}
+  - {id: l4, shape: diamond, role: success, glyph: plus, x: 640, y: 504, w: 28, h: 28, shapeStroke: 2, at: 3.0}
+  - {id: l5, shape: diamond, role: success, glyph: plus, double: true, x: 850, y: 502, w: 32, h: 32, shapeStroke: 2, at: 3.0}
+  - {id: l6, shape: hex, role: amber, dash: true, x: 1090, y: 507, w: 36, h: 22, shapeStroke: 2, at: 3.0}
+  - {id: l7, shape: hex, role: ink, terminal: true, x: 1300, y: 507, w: 36, h: 22, shapeStroke: 2, at: 3.0}
+edges:
+  - {id: e0, from: start, to: cls, role: ink, at: 3.4, dur: 0.3}
+  - {id: e0b, from: cls, to: xor, role: ingress, at: 3.9, dur: 0.25}
+  - {id: eo, from: xor, to: oth, fromSide: t, toSide: b, role: ingress, label: "OTHER", labelX: 470, labelY: 268, labelAnchor: start, labelSize: 15, at: 4.4, dur: 0.3}
+  - {id: eb, from: xor, to: bug, fromSide: b, toSide: t, role: ingress, label: "BUG", labelX: 470, labelY: 380, labelAnchor: start, labelSize: 15, at: 4.4, dur: 0.3}
+  - {id: e1, from: xor, to: prep, role: ingress, label: "REFUND", labelX: 525, labelY: 304, labelAnchor: middle, labelSize: 15, at: 4.9, dur: 0.3}
+  - {id: e1b, from: prep, to: fork, role: success, at: 5.6, dur: 0.25}
+  - {id: f1, from: fork, to: pol, fromSide: t, toSide: l, role: success, at: 6.0, dur: 0.5}
+  - {id: f2, from: fork, to: his, fromSide: b, toSide: l, role: success, at: 6.0, dur: 0.5}
+  - {id: j1, from: pol, to: gat, fromSide: r, toSide: t, role: success, at: 7.3, dur: 0.5}
+  - {id: j2, from: his, to: gat, fromSide: r, toSide: b, role: success, at: 7.3, dur: 0.5}
+  - {id: e2, from: gat, to: app, role: amber, at: 8.6, dur: 0.3}
+  - {id: e3, from: app, to: fin, fromSide: b, toSide: t, role: ink, label: "reply", labelX: 1320, labelY: 378, labelAnchor: start, labelSize: 15, at: 10.8, dur: 0.3}
+pills:
+  - {text: "ticket", edge: e0, role: ink, at: 3.45, dur: 0.4, rest: hide}
+  - {text: "REFUND", edge: e1, role: ingress, at: 5.0, dur: 0.5, rest: hide}
+  - {text: "1", edge: f1, role: success, at: 6.2, dur: 0.9, rest: hide}
+  - {text: "2", edge: f2, role: success, at: 6.2, dur: 0.9, rest: hide}
+  - {text: "1", edge: j1, role: success, at: 7.4, dur: 0.9, rest: hide}
+  - {text: "2", edge: j2, role: success, at: 7.4, dur: 0.9, rest: hide}
+  - {text: "1 + 2", edge: e2, role: amber, at: 8.7, dur: 0.5, rest: hide}
+  - {text: "approved", edge: e3, role: ink, at: 10.9, dur: 0.5, rest: hide}
+notes:
+  - {text: "input-required", x: 1410, y: 322, role: amber, size: 17, at: 9.4}
+  - {text: "start", x: 142, y: 524, role: ink, size: 16, at: 3.0}
+  - {text: "function node", x: 274, y: 524, role: ink, size: 16, at: 3.0}
+  - {text: "route: one edge", x: 458, y: 524, role: ingress, size: 16, at: 3.0}
+  - {text: "fan-out: all edges", x: 678, y: 524, role: success, size: 16, at: 3.0}
+  - {text: "join node: waits for all", x: 892, y: 524, role: success, size: 16, at: 3.0}
+  - {text: "asks a human, waits", x: 1136, y: 524, role: amber, size: 16, at: 3.0}
+  - {text: "run ends here", x: 1356, y: 524, role: ink, size: 16, at: 3.0}
+columns:
+  - x: 110
+    y: 600
+    w: 640
+    role: ingress
+    heading: "Gateways are edges, except the join"
+    at: 3.8
+    steps:
+      - {text: "route: classify emits a key, one edge matches", at: 5.2}
+      - {text: "fan-out: two plain edges, both run", at: 6.6}
+      - {text: "join: gather is a real node, the only fan-in", at: 8.0}
+  - x: 860
+    y: 600
+    w: 640
+    role: amber
+    heading: "The human"
+    at: 8.8
+    steps:
+      - {text: "approve asks for input and interrupts", at: 9.6}
+      - {text: "the run ends as input-required", at: 10.2}
+      - {text: "the reply resumes it from saved events", at: 11.4}

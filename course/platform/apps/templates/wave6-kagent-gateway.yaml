@@ -1,0 +1,111 @@
+# Wave 6: kagent and agentgateway. Wave 7: the model route, the agentgateway UI and the way in from the browser.
+{{- $issuer := printf "http://keycloak.localhost:%v/realms/%s" .Values.access.hostPort .Values.access.realm }}
+{{- $issuerSvc := printf "http://keycloak-service.keycloak.svc:8080/realms/%s" .Values.access.realm }}
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+{{ include "platform.meta" (dict "name" "kagent" "wave" 6) }}
+spec:
+  project: default
+  destination: { server: https://kubernetes.default.svc, namespace: kagent }
+  source:
+    {{- include "platform.chart" .Values.charts.kagent | nindent 4 }}
+    helm:
+      releaseName: kagent
+      valuesObject:
+        config:
+          server:
+            grpcReflection: true
+          substrate:
+            apiEndpoint: dns:///api.ate-system.svc:443
+            routerUrl: https://atenet-router.ate-system.svc:443
+        controller:
+          substrateClientCertificate:
+            enabled: true
+        # PostgreSQL is the CNPG Cluster kagent-pg; the connection Secrets come from the postgres Application.
+        database:
+          postgres:
+            clientCertificate:
+              enabled: false
+        harnesses:
+          enabled: true
+        substrateWorkerPool:
+          create: true
+          workerImage: {{ .Values.images.workerGvisor }}
+        # The default ModelConfig calls the Platform's gateway. The gateway holds the provider key,
+        # so the ModelConfig names no Secret.
+        providers:
+          default: openAI
+          openAI:
+            provider: OpenAI
+            model: {{ .Values.model.name | quote }}
+            apiKeySecretRef: ""
+            apiKeySecretKey: ""
+            config:
+              baseUrl: http://agentgateway-proxy.agentgateway-system.svc.cluster.local/v1
+              apiFormat: {{ .Values.model.apiFormat }}
+        # The UI is reached only through oauth2-proxy, which signs the learner in at Keycloak.
+        # The controller's own mode stays "insecure" for now: the kagent CLI has no way to send a token
+        # (config.server.auth.mode: trusted-proxy is the Day 3 hardening step, not run yet).
+        oauth2-proxy:
+          enabled: true
+          config:
+            existingSecret: kagent-oauth2-proxy
+          extraEnv:
+            - { name: OIDC_ISSUER_URL, value: {{ $issuer | quote }} }
+            - { name: OIDC_REDIRECT_URL, value: "http://kagent.localhost:{{ .Values.access.hostPort }}/oauth2/callback" }
+            - { name: UPSTREAM_URL, value: "http://kagent-ui:8080" }
+          extraArgs:
+            reverse-proxy: true
+            # The browser goes to the public URL; the proxy talks to Keycloak's Service.
+            skip-oidc-discovery: true
+            login-url: {{ $issuer }}/protocol/openid-connect/auth
+            redeem-url: {{ $issuerSvc }}/protocol/openid-connect/token
+            oidc-jwks-url: {{ $issuerSvc }}/protocol/openid-connect/certs
+            scope: openid profile email
+            # http on localhost only; with TLS in front, set this back to true.
+            cookie-secure: false
+  {{- include "platform.sync" (dict "prune" true) | nindent 2 }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+{{ include "platform.meta" (dict "name" "agentgateway" "wave" 6) }}
+spec:
+  project: default
+  destination: { server: https://kubernetes.default.svc, namespace: agentgateway-system }
+  source:
+    {{- include "platform.chart" .Values.charts.agentgateway | nindent 4 }}
+    helm:
+      releaseName: agentgateway
+  {{- include "platform.sync" (dict "prune" true) | nindent 2 }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+{{ include "platform.meta" (dict "name" "agentgateway-routes" "wave" 7) }}
+spec:
+  project: default
+  destination: { server: https://kubernetes.default.svc, namespace: agentgateway-system }
+  source:
+    {{- include "platform.path" (dict "root" . "path" "components/agentgateway") | nindent 4 }}
+    helm:
+      valuesObject:
+        oauth2ProxyImage: {{ .Values.images.oauth2Proxy }}
+        model:
+          host: {{ .Values.model.host }}
+          secretName: {{ .Values.model.secretName }}
+        realm: {{ .Values.access.realm }}
+  {{- include "platform.sync" (dict "prune" true) | nindent 2 }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+{{ include "platform.meta" (dict "name" "ingress" "wave" 7) }}
+spec:
+  project: default
+  destination: { server: https://kubernetes.default.svc, namespace: agentgateway-system }
+  source:
+    {{- include "platform.path" (dict "root" . "path" "components/ingress") | nindent 4 }}
+    helm:
+      valuesObject:
+        nodePort: {{ .Values.access.nodePort }}
+        port: {{ .Values.access.hostPort }}
+        gitea: {{ .Values.localGitea }}
+  {{- include "platform.sync" (dict "prune" true) | nindent 2 }}

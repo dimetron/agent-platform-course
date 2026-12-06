@@ -1,0 +1,33 @@
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# L3.3 part 2: the chart installs NO NetworkPolicy, and `trusted-proxy` trusts unverified JWT claims
+# (oidc-proxy-authentication.md, "Trust boundary"). Restrict who may reach the UI and the controller.
+# Needs a CNI that enforces NetworkPolicy (kind's default kindnet does not: [UNVERIFIED] for your cluster; use Calico or Cilium to see it work).
+# Pod labels below are ASSUMPTIONS: check `kubectl -n kagent get pods --show-labels` and adapt.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ui-only-from-oauth2-proxy
+  namespace: kagent
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/name: kagent-ui}            # assumption
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: oauth2-proxy}   # assumption
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: controller-only-from-ui
+  namespace: kagent
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/name: kagent-controller}    # assumption
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: kagent-ui}
+        # Substrate / atelet / runtimes also call the controller: add their selectors before applying this in a real cluster.

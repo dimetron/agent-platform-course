@@ -1,0 +1,61 @@
+# Day 4 · L4.2 — the eval gate runs on a self-hosted runner inside your cluster; a nightly ScheduledRun is the second trigger.
+# UNTESTED draft 2026-11-27 — TARGET DESIGN: the in-cluster runner, the template repo and the lock file are not built. Nothing was run.
+# Sources (decisions and files read, not a run):
+#  docs/adr/0015 (GitHub Actions in the Platform repo on a self-hosted runner pod in the cluster; hosted runners cannot reach localhost)
+#  docs/adr/0016 (scores to Langfuse over REST; the LLM judge calls the model through agentgateway)
+#  docs/adr/0003 (Learner environments are reached on localhost only), 0011 (agentevals and the shared collector are in the Platform)
+#  docs/adr/0019 (nightly eval is a ScheduledRun; two triggers, one eval set)
+#  course/Day4/Lecture.md section 2 — eval-gate mermaid, "Two triggers, one eval set", exit code 1 blocks the PR
+# Left off on purpose [UNVERIFIED]: the runner token type, how agentevals writes the scores, whether the judge can use a gateway base URL,
+#  how a scheduled trace is picked up and scored, the exact REST path and every Service name.
+title: {text: "The eval gate runs inside your cluster.", highlight: ["inside", "your", "cluster."], at: 0, size: 40}
+punchline: {text: "The gate runs where the Platform is: inside your cluster.", underline: "inside your cluster.", at: 13.4, size: 36}
+hold: 3
+nodes:
+  - {id: gh, icon: git, label: "GitHub Actions", small: ["push or PR, Platform repo"], x: 110, y: 300, w: 270, h: 96, role: ink, at: 0.9}
+  - {id: cluster, label: "your cluster · localhost only", labelPos: top, labelTop: 12, x: 560, y: 230, w: 770, h: 350, style: soft, role: muted, size: 19, at: 1.2}
+  - {id: runner, icon: server, label: "runner", small: ["self-hosted pod"], x: 590, y: 300, w: 190, h: 96, role: product, tint: 0.1, at: 1.5}
+  - {id: ae, label: "agentevals", small: ["golden eval set"], x: 850, y: 300, w: 190, h: 96, role: success, tint: 0.1, at: 1.8}
+  - {id: agw, icon: gateway, label: "agentgateway", size: 18, x: 1100, y: 300, w: 200, h: 96, role: ingress, tint: 0.1, at: 2.1}
+  - {id: model, label: "model", small: ["LLM judge"], x: 1370, y: 300, w: 120, h: 96, role: egress, at: 5.4}
+  - {id: lf, icon: trace, label: "Langfuse", size: 22, small: ["scores"], x: 850, y: 462, w: 190, h: 96, role: success, tint: 0.1, at: 6.4}
+  - {id: sched, label: "ScheduledRun", small: ["nightly · UTC cron"], x: 590, y: 462, w: 190, h: 96, role: product, tint: 0.1, at: 8.4}
+  - {id: hosted, label: "GitHub-hosted runner", x: 110, y: 504, w: 300, h: 76, style: dashed, role: danger, size: 24, at: 10.4}
+edges:
+  - {id: job, from: gh, to: runner, role: ingress, at: 3.0, dur: 0.5}
+  - {id: run, from: runner, to: ae, role: product, at: 3.9, dur: 0.5}
+  - {id: judge, from: ae, to: agw, role: ingress, at: 4.7, dur: 0.5}
+  - {id: call, from: agw, to: model, role: egress, at: 5.6, dur: 0.5}
+  - {id: score, from: ae, to: lf, fromSide: b, toSide: t, role: success, label: "REST", labelX: 990, labelY: 438, labelAnchor: start, at: 6.5, dur: 0.4}
+  - {id: night, from: sched, to: ae, fromSide: r, toSide: l, fromOffset: -18, toOffset: 26, role: product, at: 8.6, dur: 0.5}
+  - {id: blocked, from: hosted, to: cluster, fromSide: r, toSide: l, fromOffset: 0, role: danger, label: "no route", labelX: 430, labelY: 555, labelAnchor: start, at: 10.7, dur: 0.6}
+pills:
+  - {text: "job", edge: job, role: ingress, at: 3.1, dur: 0.5, rest: hide}
+  - {text: "run", edge: run, role: product, at: 4.0, dur: 0.5, rest: hide}
+  - {text: "judge", edge: judge, role: ingress, at: 4.8, dur: 0.5, rest: hide}
+  - {text: "scores", edge: score, role: success, at: 6.6, dur: 0.5, rest: hide}
+  - {text: "exit 0 / 1", edge: job, role: success, from: 0.95, to: 0.05, at: 7.3, dur: 0.7, rest: hide}
+  - {text: "nightly", edge: night, role: product, at: 8.7, dur: 0.6, rest: hide}
+notes:
+  - {text: "✓ pass · ✗ fail blocks the PR", x: 110, y: 430, anchor: start, role: success, at: 8.0, size: 19}
+  - {text: "target design", x: 1490, y: 606, anchor: end, role: amber, size: 17, at: 2.0}
+columns:
+  - x: 110
+    y: 640
+    w: 640
+    role: ingress
+    heading: "Push or PR: the gate"
+    at: 2.7
+    steps:
+      - {text: "runner pod runs agentevals inside the cluster", at: 4.2}
+      - {text: "the judge calls the model through agentgateway", at: 5.8}
+      - {text: "scores reach Langfuse; the exit code gates", at: 7.6}
+  - x: 860
+    y: 640
+    w: 640
+    role: danger
+    heading: "Why in-cluster, and the second trigger"
+    at: 8.2
+    steps:
+      - {text: "nightly ScheduledRun: fresh Session, report only", at: 9.0}
+      - {text: "hosted runners cannot reach a localhost Platform", at: 11.0}

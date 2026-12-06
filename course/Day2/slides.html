@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 2 — Substrate internals, own harness, workflows</title>
+<link rel="stylesheet" href="../assets/deck.css">
+<link rel="stylesheet" href="../assets/depth.css">
+</head>
+<body>
+<!-- UNTESTED draft 2026-11-15, revised 2026-11-27 to docs/adr/ — kagent v1.0.1 / agentgateway v1.7.0 / fork v1.0.0 (ADR-0008); depth theme -->
+<div class="deck depth">
+<section class="slide lead">
+<div class="kicker rise">FWDays Academy · Day 2 of 4</div>
+<h1 class="rise" style="--d:.1s">Crash Course: Enterprise Agent Platform on Kubernetes and Agent Substrate</h1>
+<p class="big rise" style="--d:.2s">Day 2: Substrate internals, your own harness on ADK Go, workflows</p>
+<p class="muted rise" style="--d:.3s">Dmytro Rashko, Platform Architect</p>
+<p class="muted small">kagent v1.0.1 · agentgateway v1.7.0 · Substrate fork v1.0.0</p>
+<aside class="notes">Вітаю на Дні 2. Сьогодні Day 2 нічого не встановлює (ADR-0001): ми заглядаємо під капот: як Agent стає revision і golden snapshot, як Substrate запускає Actors, як зробити власний harness на ADK Go і як будувати workflow-графи. Одразу попереджаю: усе UNTESTED, кластерних запусків не було.</aside>
+</section>
+<section class="slide">
+<h2>By the end of today (1 of 2): Substrate</h2><ul><li class="step">Create, resume, suspend, fork and recover Actors with the book's agent (chapters 3-5)</li><li class="step">Show the same objects under a kagent Agent: one Session is one Actor</li><li class="step">Describe Suspend vs Pause, snapshot fidelity, DurableDir, density, S3 snapshots</li><li class="step">Compare gVisor and microVM (theory)</li></ul>
+<aside class="notes">Перші чотири результати, про Substrate. Книжкові розділи 3-5 замінюють L2.1 (ADR-0017), але адаптерів ще немає, тому все UNTESTED. Suspend і Pause - різні операції; кажемо MEMORY fidelity і VOLUMES fidelity, а не просто memory.</aside>
+</section>
+<section class="slide">
+<h2>By the end of today (2 of 2): harness and workflows</h2><ul><li class="step">Explain checkpoints, forks and why Sessions stay pinned to a revision</li><li class="step">Name the four harness types; state the <code>byo</code> contract</li><li class="step">Build and deploy an ADK Go agent as <code>byo</code>, digest-pinned</li><li class="step">Build a workflow graph: routes, parallel, join, HITL (preview)</li><li class="step">Say why the managed harness has no graph yet; Shared vs Dedicated subagents</li></ul>
+<aside class="notes">Решта чотири результати з Lecture.md, п’ять пунктів на слайді. Наприкінці кожен має вміти пояснити контракт byo і правила валідатора графа. Workflows - preview: API ADK може змінитися.</aside>
+</section>
+<section class="slide">
+<h2>Three hours: Substrate gets 40 minutes</h2><div class="cols"><table><tr><th>Min</th><th>Block</th></tr><tr><td>10</td><td>Recap; Q&amp;A on the install; where Day 2 starts</td></tr><tr><td>20</td><td>Compilation pipeline; demo 1</td></tr><tr><td>40</td><td>Substrate objects: book ch. 3-5, then kagent</td></tr><tr><td>10</td><td>Isolation classes (theory)</td></tr><tr><td>10</td><td>Sessions, checkpoints, forks</td></tr><tr><td>10</td><td>Break</td></tr></table><table><tr><th>Min</th><th>Block</th></tr><tr><td>25</td><td>Harness types and <code>byo</code></td></tr><tr><td>15</td><td>Custom ADK Go agent as <code>byo</code></td></tr><tr><td>25</td><td>Workflows (preview); demo 2</td></tr><tr><td>10</td><td>Shared vs Dedicated; no graph on managed harness</td></tr><tr><td>5</td><td>Wrap-up, checkpoint, homework, Q&amp;A</td></tr><tr><td><strong>180</strong></td><td><strong>Total</strong></td></tr></table></div>
+<aside class="notes">Тайминг із Lecture.md: 10, 20, 40, 10, 10, перерва 10, 25, 15, 25, 10, 5 - разом 180 хвилин. Перші 10 хвилин - recap і Q&amp;A: у кого були проблеми зі встановленням Platform після Дня 1 (домовленість Tech Sync). Найбільший блок - об’єкти Substrate: книжкові розділи 3-5, а потім те саме під kagent. Лаби - домашнє завдання.</aside>
+</section>
+<section class="slide">
+<h2>Everything already runs: Day 2 installs nothing</h2><ul><li class="step">Day 1 installed the whole Platform through ArgoCD (ADR-0001)</li><li class="step">kagent decides what an agent is; Substrate decides where it runs</li><li class="step">PostgreSQL holds Session history; the shared S3 store holds snapshots</li><li class="step">No skip-ahead: a Day 1 failure is fixed on Day 1's checkpoints</li><li class="step"><span class="warn">kagent v1.0.1 + fork v1.0.0 on node v1.37.0: not observed</span></li></ul>
+<aside class="notes">Нагадайте стартовий стан: усе вже працює після Day 1, Day 2 нічого не встановлює. Старого шляху з kagent install і другим кластером більше немає. Модель дня одним реченням: kagent вирішує, що таке агент, Substrate - де і як він працює. Пара kagent v1.0.1 з fork v1.0.0 на вузлі 1.37 ще ніде не записана - перший dry run вирішить між 1.37 і fallback 1.35. UNTESTED.</aside>
+</section>
+<section class="slide">
+<h2>Stack (ADR-0008)</h2><div class="stack"><div class="layer">kagent<span>v1.0.1 · CRDs v1alpha3</span></div><div class="layer">Substrate fork<span>kagent-dev/substrate v1.0.0</span></div><div class="layer">agentgateway<span>v1.7.0 · model hop only</span></div><div class="layer">kind<span>v0.33.0 · node v1.37.0 · fallback v0.31.0 + v1.35.0</span></div><div class="layer">ADK Go<span>v2.6.0 pin · Go 1.27.3+ · L2.4 sample v2.5.0</span></div></div><p class="caption">AGENTS.md still says alpha14 until PROPOSAL-2026-11-27-ga-pin.md exists. Nobody has run this on 1.37.</p>
+<aside class="notes">Стек за ADR-0008, прийнятим 2026-11-27: kagent v1.0.1, fork v1.0.0, agentgateway v1.7.0, kind v0.33.0 з вузлом v1.37.0; fallback - kind v0.31.0 з вузлом v1.35.0, перевірена пара з книги. Чи потрібні на 1.37 ще Pod Certificate feature gates - [UNVERIFIED]. ADK Go: pin v2.6.0 з lock-файлу; приклад L2.4 на диску ще v2.5.0 і переїде на v2.6.0; v2.7.1 для нас [UNVERIFIED]. AGENTS.md досі каже alpha14, доки не з’явиться датована пропозиція ga-pin. UNTESTED.</aside>
+</section>
+<section class="slide divider">
+<h1>1. From Agent to golden snapshot</h1><p class="muted">The compilation pipeline</p>
+<aside class="notes">Перший блок: що відбувається між kubectl apply агента і першим повідомленням.</aside>
+</section>
+<section class="slide diagram">
+<iframe src="diagrams/run-layer-zoom.html?depth" title="Zoom into Layer 3, run, of the Day 1 Platform map: kagent holds Agent, AgentTemplate, Harness and Session above Agent Substrate with ActorTemplate, Golden Tag, Actor in gVisor, Worker and WorkerPool, and the shared S3 store and PostgreSQL sit below; an Agent compiles to an ActorTemplate, its Golden Tag is stored in S3, and a Session runs as one Actor on a Worker"></iframe>
+<aside class="notes">Це збільшений шар 3 з карти Дня 1, тим самим кольором. Зверху kagent: Agent, AgentTemplate, Harness і Session. Нижче Agent Substrate: ActorTemplate, Golden Tag, WorkerPool, Worker і Actor у gVisor. Ще нижче спільний стан: PostgreSQL і S3. Проведіть шлях: Agent компілюється в ActorTemplate, готовий Golden Tag лягає в S3, Session запускається як один Actor на Worker. Усе UNTESTED, кластерних запусків немає.</aside>
+</section>
+<section class="slide">
+<h2>Three resources, three owners</h2><div class="cols-3"><div class="card"><h3>Harness</h3><p class="small">Platform team. Runtime variant, image, env, WorkerPool, snapshot location.</p></div><div class="card"><h3>AgentTemplate</h3><p class="small">Author. Model, prompt, tools, skills, Shared subagents. No status.</p></div><div class="card"><h3>Agent</h3><p class="small">Pairs both: <code>template</code> + <code>harnessRef</code>. Owns status.</p></div></div><p class="caption">api.kagent.dev/v1alpha3 · Harness is never embedded in an Agent</p>
+<aside class="notes">Harness не вбудовується в Agent - так платформна команда контролює runtime окремо від авторів. Але це не авторизація: потрібні RBAC і admission policy для allow-list harnessRef.</aside>
+</section>
+<section class="slide diagram">
+<iframe src="diagrams/agent-to-golden-snapshot.html?depth" title="Pipeline: Agent, Compiler, Revision, ActorTemplate, Golden Actor, latestSuccessfulRevision; the Golden Tag is stored in the S3 bucket ate-snapshots and a new Session runs as one Actor on the last good revision"></iframe>
+<aside class="notes">Агент проходить резолв template і harness, компілятор обраного типу, вибір класу sandbox з WorkerPool, незмінна revision, ActorTemplate в ate-api, bootstrap bundle, golden Actor і snapshot. Snapshot, тобто Golden Tag, лягає у спільне S3. Лише після готовності зсувається latestSuccessfulRevision, а невдала компіляція нічого не ламає. Нова Session запускається як один Actor на останній успішній revision. ActorTemplate живе в ate-api, а не є CRD; bundle обмежений 256 KiB. UNTESTED.</aside>
+</section>
+<section class="slide">
+<h2>What lives where</h2><ul><li class="step"><strong>Revision</strong>: workload, config, Agent Card, capacity, egress; command/args and sandbox class change the digest</li><li class="step"><strong>ActorTemplate</strong>: in Substrate (gRPC + PostgreSQL), <code>kubectl ate get actor-templates</code></li><li class="step"><strong>Bootstrap bundle</strong>: max 256 KiB, saved to <code>/data/kagent/bootstrap/bundle.pb</code></li><li class="step"><strong>Failure</strong>: last good revision stays for new Sessions; <code>desiredRevision</code> is empty</li></ul>
+<aside class="notes">Revision хешується разом із класом sandbox. ActorTemplate не CRD. Bootstrap bundle забирається під час ініціалізації golden. Невдала компіляція не ламає наявні Sessions.</aside>
+</section>
+<section class="slide lab">
+<h2>Demo 1: read the chain (L2.1 part B)</h2><pre><code>cd labs/L2.1-trace-revision
+AGENT=assistant NS=kagent ./trace-agent.sh</code></pre><ul><li>Expect: Ready=True, desired = latestSuccessful, <code>workloadImage@sha256</code></li><li>Harness → WorkerPool → class gvisor</li><li>Timebox 5 min; fallback: slide + kubectl explain</li></ul><p class="caption">Output format [UNVERIFIED]</p>
+<aside class="notes">Демо один: скрипт тільки читає. Покажіть ланцюг Agent - Harness - WorkerPool - SandboxConfig. Якщо кластера немає - Mermaid з лекції і Demo 2.</aside>
+</section>
+<section class="slide divider">
+<h1>2. Substrate runtime model</h1><p class="muted">Workers, Actors, snapshots</p>
+<aside class="notes">Другий блок: як Substrate досягає щільності.</aside>
+</section>
+<section class="slide">
+<h2>Reuse the book, by reference</h2><ul><li class="step">Examples for <em>Agent Substrate</em> by Christian Posta</li><li class="step"><code>github.com/solo-io/substrate-book-src</code></li><li class="step">Apache-2.0 · commit <code>e655c83</code> · linked, not copied (ADR-0017)</li><li class="step">You clone it and run chapters 3-5 through course adapters</li><li class="step">Never run its <code>setup-kind.sh</code>: it builds a second cluster</li><li class="step">These chapters replace lab L2.1</li></ul>
+<aside class="notes">Назвіть автора і ліцензію вголос: приклади до книги Agent Substrate Крістіана Пости, репозиторій solo-io/substrate-book-src, Apache-2.0, комміт e655c83. Ми посилаємося, а не копіюємо (ADR-0017). Слухачі самі клонують репозиторій. setup-kind.sh не запускаємо ніколи: він будує другий imperative кластер, а ADR-0001 і ADR-0002 це виключають. Ці розділи замінюють лабораторну L2.1. UNTESTED.</aside>
+</section>
+<section class="slide">
+<h2>Chapters 3-5: three jobs, three sets of objects</h2><div class="cols-3"><div class="card"><h3>Ch 3: Actors</h3><p class="small">WorkerPool, ActorTemplate, Golden Tag. New Actors start SUSPENDED; suspend then resume keeps step and files.</p></div><div class="card"><h3>Ch 4: capacity</h3><p class="small">One Actor fills the Worker; the second resume fails <code>ResourceExhausted</code>; the router answers 503.</p></div><div class="card"><h3>Ch 5: fidelity</h3><p class="small">MEMORY vs VOLUMES fidelity, Suspend async vs sync, a Tag, a fork that resumes at step 6.</p></div></div><p class="caption">Checkpoints are the book verifier's (documented), not re-run by us</p>
+<aside class="notes">Три розділи книги, три набори об’єктів. Розділ 3: WorkerPool generic-worker, ActorTemplate repo-workbench, Golden Tag; нові Actors стартують SUSPENDED без Worker; після suspend і resume крок і файли на місці. Розділ 4: Worker вміщує один Actor, другий resume дає ResourceExhausted, router повертає 503 після бюджету паркування. Розділ 5: MEMORY fidelity проти VOLUMES fidelity, suspend async і sync, Tag step-6-review і fork, що відновлюється на кроці 6. Перевірки - це твердження verifier книги (documented); ми їх не перезапускали.</aside>
+</section>
+<section class="slide">
+<h2>A deterministic agent: you watch Substrate, not the model</h2><div class="cols"><div class="card"><h3>Repo Workbench, 7 steps</h3><ul><li>Inspect, reproduce, diagnose</li><li>Repair the implementation</li><li>Write the agent report</li><li>Verify the tests, review the changes</li></ul></div><div class="card"><h3>No LLM</h3><ul><li>One Actor = one repository run</li><li>Step lives in process memory</li><li>The repo lives in a <code>DurableDir</code></li></ul></div></div>
+<aside class="notes">Агент книги Repo Workbench - детермінований автомат з семи кроків: огляд репозиторію, відтворення збою, діагностика, виправлення, звіт агента, перевірка тестів, рев’ю змін. LLM немає, тому ми дивимося на об’єкти Substrate, а не на поведінку моделі. Один Actor - один запуск на репозиторії: позиція в процесі лежить у памʼяті процесу, приватний репозиторій - у DurableDir. Саме це різниця MEMORY fidelity і VOLUMES fidelity.</aside>
+</section>
+<section class="slide">
+<h2>The adapters are not built: this cannot run today</h2><ul><li class="step">Context and CLI gate: make the context an input; satisfy or relax the version gate</li><li class="step">Lock and images: course lock file; images built and pushed by digest</li><li class="step">Platform values (ingress SPIFFE ID, parking budget, jwtProviders) belong in the Platform repo</li><li class="step">S3 listing: assertions read the shared store; no router ConfigMap patch</li><li class="step">Never run <code>verify_chapters.py</code> or Worker deletion on the shared Platform</li><li class="step"><span class="warn">Not built yet.</span></li></ul><p class="caption">10 overrides, grouped · labs/L2.1-trace-revision/README.md</p>
+<aside class="notes">Скажіть прямо: адаптерів ще не існує, і розділи книги сьогодні запустити не можна. Дев’ять-десять перевизначень згруповано: контекст і CLI gate; lock і образи за digest; значення Platform, які живуть у репозиторії Platform; S3 listing і assertions без патчу ConfigMap router; і ніколи не запускати verify_chapters.py або видалення Worker на спільній Platform - це лише для інструктора чи одноразового Local. Не натякайте, що адаптери можна запустити. UNTESTED.</aside>
+</section>
+<section class="slide diagram">
+<iframe src="diagrams/book-ch3-5-flow.html?depth" title="Book chapters 3 to 5 as one Actor lifecycle: a new Actor is created suspended, resumed onto a Worker, suspended again with its snapshot in the S3 bucket ate-snapshots, and a Tag of that snapshot forks a new Actor that resumes at step 6; the course adapters are not built"></iframe>
+<aside class="notes">Вправи з книги Agent Substrate, розділи 3-5, репозиторій solo-io/substrate-book-src, ліцензія Apache-2.0, комміт e655c83: ми посилаємося, а не копіюємо. Назвіть автора вголос. Один Actor, чотири ходи: create, resume, suspend, fork з Tag. Новий Actor стартує SUSPENDED без Worker; resume ставить його на Worker; suspend зберігає snapshot у S3 і звільняє Worker; fork з Tag відновлює step 6. Адаптерів ще не існує: цього не можна запустити сьогодні, усе UNTESTED. Pause тут не показуємо.</aside>
+</section>
+<section class="slide diagram">
+<iframe src="diagrams/many-actors-few-workers.html?depth" title="Many suspended Actors share one Worker in a WorkerPool; one Actor fits, a second resume fails with ResourceExhausted, the router parks the request and then answers 503, and suspending the first Actor frees capacity; book lab values"></iframe>
+<aside class="notes">Ідея: агенти більшість часу чекають, тому Actors suspended, а Workers заздалегідь запущені. Цифри щільності - заяви проєкту, ми їх не міряли. Це ж розділ 4 книги: у лабораторії книги Worker має 960 Mi, один Actor на 512 MiB його заповнює, другий resume дає ResourceExhausted, router після бюджету паркування (5 с у книзі) повертає 503. Це значення книжкової лабораторії, не наші. Suspend першого Actor звільняє місце. Адаптерів немає, UNTESTED.</aside>
+</section>
+<section class="slide">
+<h2>The same objects under a kagent Agent</h2><table><tr><th></th><th>Book, by hand</th><th>kagent Agent</th></tr><tr><td>ActorTemplate</td><td>written by you</td><td>compiled from Agent + Harness</td></tr><tr><td>Fidelity</td><td>MEMORY fidelity</td><td>VOLUMES fidelity</td></tr><tr><td>Fork</td><td>Substrate Tag fork</td><td>kagent checkpoint fork</td></tr></table><p class="caption">A kagent Session runs as one Actor · whether the two forks agree on your cluster: <span class="warn">[UNVERIFIED]</span></p>
+<aside class="notes">Після книжкового агента повторюємо патерн з Agent (L2.1 частина B). Ті самі об’єкти, інший власник: у книзі ActorTemplate пишете ви, у kagent він компілюється з Agent і Harness. Fidelity: шаблон книги - MEMORY fidelity, kagent для suspension - VOLUMES fidelity, тож процеси не переживають Suspend, а /data переживає. Fork: у книзі fork з Substrate Tag, у kagent - fork Session лише з VOLUMES fidelity checkpoint. Чи ці два шари узгоджені на вашому кластері - [UNVERIFIED]. Kagent Session = один Actor.</aside>
+</section>
+<section class="slide diagram">
+<iframe src="diagrams/actor-states.html?depth" title="Seven Actor states: the suspend and resume cycle of SUSPENDED, RESUMING, RUNNING and SUSPENDING, then CRASHED, REVERTING and DELETING; Suspend frees the Worker and Pause is an operation, not a state"></iframe>
+<aside class="notes">Сім станів. Suspend зберігає Actor у snapshot і звільняє Worker. Pause - це операція: локальний snapshot на тому самому Worker, і це не стан Actor. Чи існує окрема команда Pause у v1.0.0 - [UNVERIFIED], суперечність відкрита; команду не показуємо, лише suspend --mode async і sync. CRASHED не тупик: RevertActor повертає до останнього snapshot, потім resume (демо лише для інструктора). Цикл SUSPENDED, RESUMING, RUNNING, SUSPENDING замкнений snapshot. UNTESTED.</aside>
+</section>
+<section class="slide">
+<h2>Suspend happens at a task boundary</h2><ul><li class="step">Runtime acks the final task update, then the lifecycle worker suspends the Actor</li><li class="step">Not an idle timer. Session stays <code>READY</code> while the Actor sleeps</li><li class="step">Next message: Substrate ingress resumes it</li><li class="step"><code>INPUT_REQUIRED</code> turns suspend too (HITL costs no compute)</li><li class="step"><code>sessions.idleTtl</code> (7 days) <em>deletes</em> abandoned Sessions</li></ul>
+<aside class="notes">Важливо не плутати: suspend - на межі task, не за таймером простою. Session лишається READY. idleTtl - про видалення покинутих сесій за сім днів.</aside>
+</section>
+<section class="slide diagram">
+<iframe src="diagrams/snapshot-fidelity.html?depth" title="Snapshot fidelity levels VOLUMES fidelity, ROOTFS fidelity and MEMORY fidelity; kagent suspends with VOLUMES fidelity so /data survives and processes do not; snapshots land in the S3 bucket ate-snapshots; the book template uses MEMORY fidelity"></iframe>
+<aside class="notes">Три кумулятивні рівні: VOLUMES fidelity, ROOTFS fidelity, MEMORY fidelity - так і кажемо вголос, просте слово memory зарезервоване за памʼяттю агента. Substrate за замовчуванням MEMORY fidelity, шаблон книги теж, але kagent для suspension використовує VOLUMES fidelity. Наслідок: стан - у /data або PostgreSQL, не в памʼяті процесу. Snapshots лягають у спільне S3, bucket ate-snapshots. Значення книги (12 обʼєктів) - з її лабораторії, адаптерів немає. UNTESTED.</aside>
+</section>
+<section class="slide">
+<h2>Snapshots land in the shared S3 store</h2><ul><li class="step">One store for Substrate snapshots and Langfuse (ADR-0010)</li><li class="step">Bucket <code>ate-snapshots</code></li><li class="step">RustFS is the leading candidate; <span class="warn">maturity [UNVERIFIED]</span></li><li class="step">The book lists objects by <code>kubectl exec</code> into <code>deploy/rustfs</code>: an adapter job</li></ul><p class="caption">No course command chosen yet for listing the store</p>
+<aside class="notes">За ADR-0010 є одне S3-сховище: у ньому і snapshots Substrate, і дані Langfuse. Bucket ate-snapshots. Провідний кандидат - RustFS, його зрілість [UNVERIFIED]. Verifier книги рахує обʼєкти snapshot через kubectl exec у deploy/rustfs, тож для розділу 5 адаптер має дивитися у наше спільне сховище. Як саме - ще не вирішено, команди не пишемо. UNTESTED.</aside>
+</section>
+<section class="slide">
+<h2>Density and oversubscription</h2><ul><li class="step">Capacity = workers × limits, not Actors</li><li class="step">Default per revision: 1 CPU, 1 GiB (both required)</li><li class="step"><code>kubectl ate get workers</code>: ACTORS allocated/capacity</li><li class="step">Breaks on bursts of simultaneously active Actors</li><li class="step">Request parking holds traffic while an Actor resumes</li><li class="step"><span class="warn">Sizing for your workload: [UNVERIFIED] until measured</span></li></ul>
+<aside class="notes">Oversubscription працює, бо більшість Actors suspended. Ламається на піках. Реальні цифри треба міряти.</aside>
+</section>
+<section class="slide">
+<h2>gVisor vs microVM (theory)</h2><table><tr><th></th><th>gVisor</th><th>microVM</th></tr><tr><td>Isolation</td><td>user-space kernel (runsc)</td><td>Kata guest, own kernel</td></tr><tr><td>Snapshot</td><td>runsc checkpoint</td><td>VM memory snapshot, userfaultfd</td></tr><tr><td>DurableDir</td><td>Sentry fs bundles</td><td>virtio-fs, tar</td></tr><tr><td>Needs</td><td>SandboxConfig assets</td><td>KVM, device plugin</td></tr><tr><td>kind</td><td>default</td><td>setup-microvm.sh</td></tr></table><p class="caption">fork docs/reference/sandbox-classes.md · no benchmarks in this course</p>
+<aside class="notes">Теорія: gVisor перехоплює syscalls у user-space, microVM має власне ядро. Вибір - компроміс сумісності та вартості проти сили ізоляції. Pool з microvm не ставить передумов сам.</aside>
+</section>
+<section class="slide">
+<h2>A snapshot is a gVisor checkpoint</h2><ul><li class="step">Suspend: <code>runsc</code> checkpoints the Actor's sandbox</li><li class="step">Resume: a Worker restores the Actor from that snapshot</li><li class="step">MEMORY fidelity keeps process memory; VOLUMES fidelity keeps only the volumes</li><li class="step">kagent uses VOLUMES fidelity: the Day 1 suspend demo (L1.5)</li><li class="step"><span class="warn">Mechanism at fork v1.0.0: [UNVERIFIED] until read from source</span></li></ul><p class="caption">The book's MEMORY fidelity snapshot is 12 objects (documented, not re-run)</p>
+<aside class="notes">Один слайд про checkpoint і restore (ADR-0019). Snapshot Substrate - це checkpoint пісочниці gVisor (runsc), а restore повертає Actor із нього. MEMORY fidelity зберігає памʼять процесу, VOLUMES fidelity - лише томи. Звʼяжіть із демо Suspend і Resume з Дня 1. Сам механізм checkpoint у fork v1.0.0 - [UNVERIFIED], доки його не прочитано з коду. 12 обʼєктів MEMORY fidelity snapshot - твердження verifier книги. UNTESTED.</aside>
+</section>
+<section class="slide">
+<h2>Further reading, cite only</h2><ul><li class="step">Michael Levan: <code>Agentic-AI-The-Hard-Way</code>, folder <code>isolated-agent-substrate/</code></li><li class="step"><code>microvm.md</code>: gVisor vs micro-VM</li><li class="step"><code>multiplexing.md</code>, <code>worker-packing.md</code>: more Actors than Pods</li><li class="step"><code>cost-comparison.md</code>: Deployment per agent vs Actor per agent</li><li class="step"><span class="warn">No licence: linked, not copied, not run by us</span></li></ul>
+<aside class="notes">Додаткове читання, лише посилання (ADR-0017). Репозиторій Michael Levan Agentic-AI-The-Hard-Way, папка isolated-agent-substrate: microvm.md, multiplexing.md, worker-packing.md, cost-comparison.md. Ліцензії в репозиторії немає, тож ми тільки посилаємося і нічого не копіюємо; ніхто з нас ці лаби не запускав.</aside>
+</section>
+<section class="slide">
+<h2>Sessions, checkpoints, forks</h2><ul><li class="step">Session pins <strong>one</strong> prepared revision; edits make new revisions, old Sessions stay put</li><li class="step">Checkpoint = terminal task boundary + Substrate Tag (copied snapshot)</li><li class="step">Fork = new Session, new IDs, history copied to cutoff, cold boot</li><li class="step">Only VOLUMES fidelity checkpoints can be forked</li><li class="step">Waiting (<code>INPUT_REQUIRED</code>) tasks are not checkpointable</li><li class="step"><span class="warn">Fork behaviour on your cluster: [UNVERIFIED]</span></li></ul>
+<aside class="notes">Session привʼязана до revision. Checkpoint - незмінна межа з Tag. Fork - нова Session. Лише VOLUMES fidelity; MEMORY і ROOTFS fidelity дають FAILED_PRECONDITION. Чи форки реально працюють на вашому кластері - треба перевірити.</aside>
+</section>
+<section class="slide lab">
+<h2>Labs L2.1 and L2.2</h2><table><tr><th>Lab</th><th>What</th><th>Cluster</th></tr><tr><td>L2.1 A</td><td>Book chapters 3-5 through adapters</td><td>yes · not built</td></tr><tr><td>L2.1 B</td><td>Trace an Agent: <code>kubectl get/describe</code>, ate-system logs</td><td>yes</td></tr><tr><td>L2.2</td><td>Custom Harness + shared AgentTemplate; S1 keeps R1, S2 gets R2</td><td>yes</td></tr></table><p class="caption">Break it: a bad modelConfig keeps the last good revision · labs/L2.1-trace-revision · labs/L2.2-harness-and-template</p>
+<aside class="notes">Дві лабораторні до наступного разу. L2.1 тепер має дві частини: A - розділи книги 3-5 через адаптери (адаптерів ще немає, UNTESTED), B - скрипти trace. У L2.2 головне - показати, що Session S1 лишається на старій revision після редагування шаблону, а зламаний modelConfig лишає останню успішну revision.</aside>
+</section>
+<section class="slide divider">
+<h1>3. Your own harness</h1><p class="muted">Harness types and the byo contract</p>
+<aside class="notes">Третій блок: власний harness.</aside>
+</section>
+<section class="slide">
+<h2>Four harness types</h2><table><tr><th>Type</th><th>Runtime</th><th>You own</th></tr><tr><td><code>kagent</code></td><td>Go/Python ADK</td><td>prompt, tools</td></tr><tr><td><code>codex</code></td><td>Codex App Server</td><td>needs Responses API</td></tr><tr><td><code>claude</code></td><td>Claude runtime</td><td>model, MCP</td></tr><tr><td><code>byo</code></td><td>your image</td><td>the whole loop</td></tr></table><p class="caption">kagent install creates kagent-default, codex-default, claude-default</p>
+<aside class="notes">Рівно один варіант на Harness. byo - це ваш образ; платформа дає placement, snapshots, TaskStore, egress.</aside>
+</section>
+<section class="slide diagram">
+<iframe src="diagrams/harness-claude-codex.html?depth" title="The claude and codex harnesses side by side. In both, the kagent controller sends an A2A task to a private A2A server inside the Actor on port 80, and tasks persist through the private TaskStore. Behind that server runs a native runtime: the Claude runtime with an Anthropic, Bedrock or Vertex model, or the Codex App Server with an OpenAI or Bedrock model over the Responses API. The runtime owns the loop and calls its tools itself as MCP servers; model and tool calls leave through the Substrate egress gateway and then agentgateway. Shared subagents run in-process, not over A2A. Same A2A front, same TaskStore; only the runtime inside differs."></iframe>
+<aside class="notes">Перед byo показуємо, як зроблені два готові harness: claude і codex. Спільне для всіх harness: controller шле A2A task у приватний A2A server в Actor (порт 80, /readyz на 8081), tasks зберігаються через приватний TaskStore, bundle і skills лежать на /data. Різне лише всередині: Claude runtime (модель Anthropic, Bedrock або Vertex; MCP по HTTP/SSE) або Codex App Server (OpenAI або Bedrock, потрібен Responses API; MCP по Streamable HTTP; approvals вимкнені політикою). Runtime сам веде цикл і сам викликає tools як MCP-сервери; вихід назовні - через egress gateway Substrate, потім agentgateway (це Day 3), ключа в Actor немає. Shared subagents працюють у тому самому процесі, не через A2A; делегування між Sessions не реалізовано. Саме цей фронт ви напишете самі в byo. Джерело: docs/architecture kagent v1.0.1, documented; як саме образ harness зʼєднує A2A зі своїм runtime - [UNVERIFIED]. UNTESTED.</aside>
+</section>
+<section class="slide">
+<h2>The byo contract</h2><ul><li class="step">Image pinned <code>@sha256</code> + explicit <code>command</code> (CEL enforced)</li><li class="step">Fetch bundle: <code>MaterializeFromBootstrap(ctx, "/config")</code></li><li class="step">Private A2A on port 80; <code>/readyz</code> on 8081 after A2A listens</li><li class="step">Tasks through the private TaskStore (in-memory is not enough)</li><li class="step">Egress by full DNS names; model via agentgateway</li><li class="step"><strong class="bad">Same kagent version as the controller</strong></li></ul>
+<aside class="notes">Шість пунктів контракту. Для Go все це дає app.New. Версії образу і controller мають збігатися - bootstrap це вимагає.</aside>
+</section>
+<section class="slide">
+<h2>Harness + Agent YAML</h2><pre><code>kind: Harness
+spec:
+  byo: {}
+<span class="hl">  workload:</span>
+<span class="hl">    image: localhost:5001/day2-adk-byo@sha256:&lt;64 hex&gt;</span>
+    command: [&quot;/day2-adk-byo&quot;]
+  env: [{name: OPENAI_BASE_URL, value: http://agentgateway-proxy...}]
+  substrate: {workerPoolRef: {name: kagent-default},
+    snapshotPolicy: {location: s3://ate-snapshots/kagent/}}</code></pre><p class="caption">env = literals only; no secret-backed env in v1.0.1</p>
+<aside class="notes">Digest замість тегу, command обовʼязковий, env лише літерали. Ключа в агенті немає - його додає gateway.</aside>
+</section>
+<section class="slide">
+<h2>Four jobs in main.go</h2><pre><code>// 1 bootstrap
+config.MaterializeFromBootstrap(ctx, &quot;/config&quot;)
+// 2 YOUR loop
+<span class="hl">root, _ := llmagent.New(llmagent.Config{Model: m, ...})</span>
+<span class="hl">// 3 sessions: sqlite on /data if session_db_url</span>
+// 4 A2A server + TaskStore + /readyz
+app.New(app.AppConfig{...}, adka2a.NewExecutor(...))</code></pre><p class="caption">compiles vs kagent v1.0.1 + ADK Go v2.6.0 (go build/vet, local). Behaviour [UNVERIFIED]</p>
+<aside class="notes">Чотири завдання. Тільки пункт 2 - ваш. go build і go vet пройшли локально, але поведінка в кластері не перевірена.</aside>
+</section>
+<section class="slide lab">
+<h2>Lab L2.3: build, digest-pin, deploy</h2><pre><code>KAGENT_SRC=$HOME/src/kagent-v1.0.1 ./build-push.sh
+# prints IMAGE_REF=localhost:5001/day2-adk-byo@sha256:...
+IMAGE_REF=... ./apply.sh
+kubectl get agent adk-go-byo -n kagent</code></pre><ul><li>Registry from kind setup (localhost:5001) returns the digest</li><li>Kill the Actor: do sessions survive? [UNVERIFIED]</li></ul>
+<aside class="notes">Збірка через docker buildx, push у локальний registry, digest з imagetools inspect. Далі apply. Експеримент: чи переживає розмова заміну Actor.</aside>
+</section>
+<section class="slide divider">
+<h1>4. Workflows</h1><p class="muted">ADK Go graphs · module M-W (preview)</p>
+<aside class="notes">Четвертий блок: графи. Модуль M-W - preview: API workflow ADK і adk.declarative/v0.2 ще можуть змінитися.</aside>
+</section>
+<section class="slide">
+<h2>Node types, and how the course draws them</h2><table><tr><th>Node</th><th>Use</th><th>Drawn as</th></tr><tr><td>function / emitting</td><td>Go step; emits routes, asks for input</td><td>hexagon, <code>{}</code> icon</td></tr><tr><td>tool</td><td>call an ADK tool</td><td>hexagon, tools icon</td></tr><tr><td>agent</td><td><code>single_turn</code>; <code>task</code> rejected</td><td>double-line hexagon, agent icon</td></tr><tr><td>join</td><td>barrier, map by predecessor</td><td>double diamond, <code>+</code></td></tr><tr><td>parallel worker</td><td>fan over a slice</td><td>hexagon, three bars</td></tr><tr><td>dynamic</td><td>runtime decides, <code>RunNode</code></td><td>hexagon, bolt icon</td></tr></table><p class="caption">routes and fan-outs are edges, not nodes: drawn as diamonds (× one edge, + all edges) · gateway and marker shapes follow BPMN</p>
+<aside class="notes">Типи вузлів пакета workflow. Агентний вузол у режимі task валідатор відхиляє.</aside>
+</section>
+<section class="slide diagram">
+<iframe src="diagrams/agent-graph-workflow.html?depth" title="The L2.4 workflow graph in standard blocks: START goes to classify, a route block that picks one path by key. BUG and OTHER end in their own handlers. REFUND goes to prepare, which fans out to two parallel checks, check_policy and check_history. Both feed gather, a join block, the only legal fan-in. Then approve, a human block, asks for input and interrupts: the run ends as input-required. The reply resumes it and finish_refund ends the run. A route picks one path, a join waits for all, a human can stop the run."></iframe>
+<aside class="notes">Граф L2.4 зі стандартних блоків (preview: ADK Go Workflows). Читаємо зліва направо. classify — route: обирає одну гілку за ключем REFUND, BUG або OTHER. prepare розгалужує на дві паралельні перевірки. gather — join: єдине місце, де дозволено fan-in (валідатор відхиляє два безумовні ребра в не-join вузол). approve — людина в циклі: вузол просить ввід і перериває виконання, run завершується як input-required; відповідь відновлює його зі збережених подій сесії. Легенда внизу: ті самі блоки використовуємо на кожній діаграмі графа. UNTESTED: приклад компілюється на ADK Go v2.5.0, не запускався.</aside>
+</section>
+<section class="slide">
+<h2>Routing and join in Go</h2><pre><code>{From: cls, To: prep, Route: workflow.StringRoute(&quot;REFUND&quot;)},
+{From: cls, To: bug,  Route: workflow.StringRoute(&quot;BUG&quot;)},
+{From: prep, To: pol},      // unconditional fan-out
+{From: prep, To: his},
+{From: pol,  To: gather},   // gather = NewJoinNode
+{From: his,  To: gather},</code></pre><p class="caption">labs/L2.4-workflow-graph/main.go</p>
+<aside class="notes">Routed-ребра з StringRoute, безумовні ребра для fan-out, обидві гілки ведуть у JoinNode.</aside>
+</section>
+<section class="slide">
+<h2>Human in the loop</h2><pre><code>emit(workflow.NewRequestInputEvent(ctx, session.RequestInput{
+    InterruptID: &quot;approve-&quot; + uuid.NewString(),
+    Message:     &quot;Approve refund?&quot;,
+}))
+return nil, workflow.ErrNodeInterrupted</code></pre><ul><li>Run ends <code>input-required</code>; reply becomes the next input</li><li>Resume is rebuilt from persisted events: in-memory sessions lose it</li><li>kagent UI bridge for <code>adk_request_input</code>: [UNVERIFIED]</li></ul>
+<aside class="notes">HITL - це emit RequestInput і ErrNodeInterrupted. Для resume потрібні збережені події сесії. Міст до UI kagent не перевірений.</aside>
+</section>
+<section class="slide">
+<h2>Validator rules</h2><table><tr><th>Rule</th><th>ADK enforces?</th></tr><tr><td>Fan-in to non-join (unconditional)</td><td><span class="ok">yes</span> ErrUnsupportedFanIn</td></tr><tr><td>Unconditional loop</td><td><span class="ok">yes</span> ErrUnconditionalCycle</td></tr><tr><td>Task-mode agent node</td><td><span class="ok">yes</span></td></tr><tr><td>Convergent routes</td><td><span class="warn">no: review rule</span></td></tr><tr><td>Fan-out without gather</td><td><span class="warn">no: [UNVERIFIED]</span></td></tr><tr><td>Routing into a join</td><td><span class="bad">no: silent skip</span></td></tr></table>
+<aside class="notes">Три правила ADK реально відхиляє, три лишаються на ваше ревʼю. Найкепськіше - умовний routing у join: гілка не спрацює, а запуск виглядатиме успішним.</aside>
+</section>
+<section class="slide lab">
+<h2>Demo 2 / Lab L2.4: run it locally</h2><pre><code>cd labs/L2.4-workflow-graph
+go test ./... &amp;&amp; go run . console
+# type: refund for invoice 42
+# then: yes</code></pre><ul><li>Expect: Approve refund? ... then <code>refund issued</code></li><li>No cluster, no model, no network at run time</li><li>Fallback: the transcript in Lecture.md</li></ul><p class="caption">observed locally 2026-11-15 (piped stdin), ADK Go v2.5.0</p>
+<aside class="notes">Демо без кластера. Це єдине, що ми реально запускали. Перегляньте і чотири тести з невалідними графами.</aside>
+</section>
+<section class="slide">
+<h2>Shared vs Dedicated subagents</h2><div class="cols"><div class="card"><h3 class="ok">Shared (works)</h3><p class="small"><code>tools[].subAgent.templateRef</code>. Compiled into one runtime, parent's Harness, shared session store.</p></div><div class="card"><h3 class="bad">Dedicated (deferred)</h3><p class="small"><code>agentRef</code> is absent from the served API. Own Harness and Session over A2A: not implemented.</p></div></div><p class="caption">Remote A2A tool in the ADK is a runtime helper, not platform delegation</p>
+<aside class="notes">Два механізми. Shared працює - це вбудований subagent в одному runtime. Dedicated, тобто окремий Agent зі своїм Harness, відкладено.</aside>
+</section>
+<section class="slide">
+<h2>Why no graph on the managed harness</h2><ul><li class="step">The <code>kagent</code> harness compiles an agent tree into <code>ADKConfig</code></li><li class="step"><code>ADKConfig</code> has no nodes, edges or routes</li><li class="step">Today: ship the graph as a <code>byo</code> image (L2.3 wiring + L2.4 graph)</li><li class="step"><code>adk.declarative/v0.2</code> is a local design, <strong>not</strong> upstream ADK [UNVERIFIED]</li><li class="step">Also not implemented: dedicated bindings, cross-Session delegation</li></ul>
+<aside class="notes">Керований harness запускає дерево LLM-агентів з ADKConfig. Схеми графа в ньому немає. Наразі граф - це byo-образ. Декларативний YAML - наш локальний дизайн, не upstream.</aside>
+</section>
+<section class="slide caveat">
+<h2>Caveats (1 of 2)</h2><ul><li>No cluster run yet; "expected" output is [UNVERIFIED]</li><li>Pin: ADR-0008 fixes kagent v1.0.1, fork v1.0.0, agentgateway v1.7.0, kind v0.33.0 + node v1.37.0; AGENTS.md still says alpha14</li><li>Nobody has run this stack on 1.37; fallback is v0.31.0 + v1.35.0</li><li>Book adapters not built: L2.1 part A cannot run</li><li>Book numbers (960 Mi, 5 s) are the book lab's values</li><li>Pause: glossary term vs "no Pause at v1.0.0" is unresolved</li></ul>
+<aside class="notes">Перший слайд застережень. Усе UNTESTED: кластерних запусків немає. Pin за ADR-0008, але AGENTS.md ще каже alpha14 до датованої пропозиції. Цей стек на 1.37 ніхто не запускав; fallback - kind v0.31.0 з вузлом v1.35.0. Адаптери книги не побудовані, L2.1 частину A запустити не можна. Числа 960 Mi і 5 с - значення лабораторії книги. Pause: суперечність між терміном глосарія і читанням "у v1.0.0 його немає" не розв’язана.</aside>
+</section>
+<section class="slide caveat">
+<h2>Caveats (2 of 2)</h2><ul><li>ADK Go: kagent links v2.6.0; notes said v2.5.0; v2.7.1 untested</li><li>All kagent CRDs are <code>v1alpha3</code>, even in a GA release</li><li>Density and latency figures are project claims, not measurements</li><li>M-W workflows is a preview; <code>adk.declarative/v0.2</code> is a local design</li><li>Levan's repos have no licence: cited only</li><li>Building images needs several GB of free disk</li></ul>
+<aside class="notes">Другий слайд застережень. ADK Go: kagent лінкує v2.6.0, нотатка казала v2.5.0, v2.7.1 для нас [UNVERIFIED]. Усі CRD kagent - v1alpha3 навіть у GA. Цифри щільності і затримки - заяви проєкту. M-W - preview, adk.declarative/v0.2 - наш локальний дизайн, не upstream. Репозиторії Levan без ліцензії, лише посилання. Збірка образів потребує кількох ГБ диска.</aside>
+</section>
+<section class="slide">
+<h2>Checkpoint</h2><ul><li>Which object holds <code>latestSuccessfulRevision</code>; what pins a Session?</li><li>Why does an Actor lose process memory on suspend but not <code>/data</code>? Name the fidelity</li><li>Book chapter 4: why a 503, and what frees the parked request?</li><li>Two <code>byo</code> rules the CRD enforces, two it does not</li><li>Which validator error stops fan-in without a join?</li><li>Why can't the managed harness run your graph?</li></ul>
+<aside class="notes">Шість запитань для чату, по одному рядку. Відповіді є в лекції, розділ 10: revision і закріплення Session; чому /data переживає suspend, а памʼять процесу ні (fidelity); 503 у розділі 4 книги і що звільняє запит у паркуванні; правила byo, що їх примушує CRD; помилка fan-in; чому керований harness не запускає граф.</aside>
+</section>
+<section class="slide lead">
+<div class="kicker">Day 2 wrap</div>
+<h1>Next: Day 3 — governed traffic, security, extensions</h1><ul><li>Homework: L2.1 (book ch. 3-5, then the trace) → L2.2 → L2.3 (registry) → L2.4 (local, preview)</li><li>Optional: L2.5 pi-go v0.4.0 as <code>byo</code> (sketch)</li><li>The L2.1 adapters do not exist yet</li><li>Fill each lab's evidence table; record what you ran</li></ul><p class="muted">Dmytro Rashko, Platform Architect</p>
+<aside class="notes">Підсумок. Наступна дія - лаби в порядку L2.1 (розділи книги 3-5, потім trace), L2.2, L2.3 (потрібен registry), L2.4 (локально, preview); L2.5 необов’язкова. Адаптерів для L2.1 ще немає - скажіть це чесно. Заповнюйте таблиці доказів. День 3 - керований трафік, безпека і розширення.</aside>
+</section>
+</div>
+<script src="../assets/terms.js"></script>
+<script src="../assets/deck.js"></script>
+</body>
+</html>

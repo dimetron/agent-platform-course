@@ -1,0 +1,67 @@
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# L3.3: Keycloak 26.8.2 for kind, dev mode, realm imported from a ConfigMap. LAB ONLY: start-dev, embedded H2 database,
+# sslRequired=none in the realm, no persistence. Production shape: PostgreSQL, TLS, start --optimized (research/notes/INSTALL-SETUP-keycloak-2026-10-24.md).
+# Image: quay.io/keycloak/keycloak:26.8.2, digest read from the quay.io tag API on 2026-11-15 (manifest list).
+# KC_HOSTNAME is FIXED so that the token `iss` is always http://keycloak.keycloak.svc.cluster.local:8080/realms/course,
+# whether the token was fetched through a port-forward or inside the cluster. The gateway's jwtAuth issuer must equal it exactly.
+# [UNVERIFIED] hostname v2 behaviour with a fixed http URL on 26.8.2 (read in docs only, not run).
+apiVersion: v1
+kind: Service
+metadata:
+  name: keycloak
+  namespace: keycloak
+  labels: {app: keycloak}
+spec:
+  selector: {app: keycloak}
+  ports:
+    - {name: http, port: 8080, targetPort: 8080}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: keycloak
+  namespace: keycloak
+  labels: {app: keycloak}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: keycloak}
+  template:
+    metadata:
+      labels: {app: keycloak}
+    spec:
+      containers:
+        - name: keycloak
+          image: quay.io/keycloak/keycloak:26.8.2@sha256:c68e286cacd87b942ac1939a0a1481461109d6acd3a57dc496969a319a76bbf0
+          args: ["start-dev", "--import-realm"]
+          env:
+            - {name: KC_HOSTNAME, value: "http://keycloak.keycloak.svc.cluster.local:8080"}
+            - {name: KC_HTTP_ENABLED, value: "true"}
+            - name: KC_BOOTSTRAP_ADMIN_USERNAME
+              value: admin
+            - name: KC_BOOTSTRAP_ADMIN_PASSWORD
+              valueFrom: {secretKeyRef: {name: keycloak-lab, key: admin-password}}
+            # substituted into realm-course.json at import time (${NAME} placeholders)
+            - name: ALICE_PASSWORD
+              valueFrom: {secretKeyRef: {name: keycloak-lab, key: alice-password}}
+            - name: BOB_PASSWORD
+              valueFrom: {secretKeyRef: {name: keycloak-lab, key: bob-password}}
+            - name: AGENT_SVC_CLIENT_SECRET
+              valueFrom: {secretKeyRef: {name: keycloak-lab, key: agent-svc-secret}}
+            - name: KAGENT_UI_CLIENT_SECRET
+              valueFrom: {secretKeyRef: {name: keycloak-lab, key: kagent-ui-secret}}
+          ports:
+            - {name: http, containerPort: 8080}
+          readinessProbe:
+            httpGet: {path: /realms/course, port: 8080}
+            initialDelaySeconds: 20
+            periodSeconds: 5
+            failureThreshold: 30
+          resources:
+            requests: {cpu: 200m, memory: 768Mi}
+            limits: {memory: 1536Mi}
+          volumeMounts:
+            - {name: realm, mountPath: /opt/keycloak/data/import, readOnly: true}
+      volumes:
+        - name: realm
+          configMap: {name: realm-course}

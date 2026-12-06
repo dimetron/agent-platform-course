@@ -1,0 +1,4 @@
+apiVersion: v2
+name: sso
+description: Creates the OIDC client secrets, cookie secrets and the learner password once. Nothing here is in Git.
+version: 0.1.0

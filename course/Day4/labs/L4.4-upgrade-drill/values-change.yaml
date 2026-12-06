@@ -1,0 +1,12 @@
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# The "change" in the drill: turn on controller + runtime tracing (same keys as L4.1). The diff must show only this.
+config:
+  telemetry:
+    traces:
+      endpoint: http://kagent-otel-opentelemetry-collector.observability.svc.cluster.local:4317
+      protocol: grpc
+  runtimeDefaults:
+    telemetry:
+      traces:
+        endpoint: http://kagent-otel-opentelemetry-collector.observability.svc.cluster.local:4317
+        protocol: grpc

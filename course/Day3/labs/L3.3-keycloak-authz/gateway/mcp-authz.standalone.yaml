@@ -1,0 +1,39 @@
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# L3.3 (standalone variant): JWT validation + per-tool authorization by claim.
+# Shape copied from agentgateway v1.7.0 examples/mcp-authorization/config.yaml (observed): mcp.port, mcp.policies.{jwtAuth,mcpAuthorization.rules[]},
+# mcp.targets[].mcp.host. CEL variables seen there: mcp.tool.name, jwt.sub, jwt.<nested>.<claim>.
+# Rules are alternatives: a call is allowed when ANY rule is true (the example's three rules each grant one tool).
+# [UNVERIFIED] on a run: (1) `jwt.realm_access.roles.exists(r, r == "...")` over a Keycloak list claim;
+#                        (2) what a denied tools/call returns (the docs say denied tools are filtered out of tools/list);
+#                        (3) backendAuth `key` adding the "Bearer " prefix to the static server token.
+# Run on the laptop after:  kubectl -n kagent port-forward svc/course-tools-mcp 18080:8080
+#   export MCP_BACKEND_TOKEN=$(kubectl -n kagent get secret course-tools-token -o jsonpath='{.data.MCP_AUTH_TOKEN}' | base64 -d)
+#   agentgateway -f mcp-authz.standalone.yaml
+config:
+  readinessAddr: 127.0.0.1:19001
+  statsAddr: 127.0.0.1:19002
+
+mcp:
+  port: 3000
+  policies:
+    cors:
+      allowOrigins: ["*"]
+      allowHeaders: ["*"]
+      exposeHeaders: ["Mcp-Session-Id"]
+    # the gateway adds the static server token itself; clients never learn it
+    backendAuth:
+      key: $MCP_BACKEND_TOKEN
+    jwtAuth:
+      issuer: http://keycloak.keycloak.svc.cluster.local:8080/realms/course
+      audiences: [mcp-gateway]
+      jwks:
+        url: http://keycloak.keycloak.svc.cluster.local:8080/realms/course/protocol/openid-connect/certs
+    mcpAuthorization:
+      rules:
+        - 'mcp.tool.name == "echo"'
+        - 'mcp.tool.name == "get-sum" && jwt.realm_access.roles.exists(r, r == "mcp-user")'
+        - 'mcp.tool.name == "purge-cache" && jwt.realm_access.roles.exists(r, r == "mcp-admin")'
+  targets:
+    - name: course-tools
+      mcp:
+        host: http://localhost:18080/mcp

@@ -1,0 +1,57 @@
+# Day 2 · slide 6 — the compilation pipeline: Agent in, Golden Tag in S3 out, a Session runs as one Actor.
+# UNTESTED draft 2026-11-27 — kagent v1.0.1 / fork v1.0.0 (ADR-0008). Nothing here was run.
+# Sources:
+#  research/notes/GA-STACK-FACTS-2026-11-15.md — "Compilation pipeline" (Agent -> template + harnessRef -> compiler -> sandbox class ->
+#    immutable revision -> ate-api ActorTemplate -> bootstrap bundle -> golden snapshot -> latest successful revision)
+#  course/Day2/Lecture.md §2 (ActorTemplate is not a CRD; bundle max 256 KiB; failed compile keeps last good revision),
+#    §3.2 and §5 (a kagent Session runs as one Actor; a Session pins one prepared revision), §3.3 (snapshots land in the shared S3 store)
+#  GLOSSARY.md — Actor, ActorTemplate, Golden Tag; docs/adr/0010 (one S3 store, bucket ate-snapshots)
+title: {text: "An Agent becomes a Golden Tag in S3.", highlight: ["Golden", "Tag"], at: 0}
+punchline: {text: "A Session runs as one Actor, on the last good revision.", underline: "on the last good revision.", at: 12.4, size: 36}
+hold: 3
+nodes:
+  - {id: agent, label: "Agent", small: ["template + harnessRef"], x: 110, y: 150, w: 300, h: 100, role: ink, at: 1.0}
+  - {id: comp, label: "Compiler", small: ["kagent / codex / claude / byo"], x: 650, y: 150, w: 300, h: 100, role: ingress, at: 1.3}
+  - {id: rev, label: "Revision", small: ["immutable, hashed"], x: 1190, y: 150, w: 300, h: 100, role: product, at: 1.6}
+  - {id: tpl, label: "ActorTemplate", small: ["in ate-api, not a CRD"], x: 110, y: 330, w: 300, h: 100, role: ink, at: 1.9}
+  - {id: gold, icon: box, label: "Golden Actor", small: ["boots, then snapshot"], x: 650, y: 330, w: 300, h: 100, role: product, at: 2.2}
+  - {id: latest, label: "latestSuccessful", small: ["Revision"], x: 1190, y: 330, w: 300, h: 100, role: success, at: 2.5}
+  - {id: s3, icon: db, label: "S3 store", small: ["bucket ate-snapshots"], x: 650, y: 470, w: 300, h: 90, role: amber, at: 9.0}
+  - {id: sess, label: "Session = one Actor", small: ["pins the latest revision"], x: 1190, y: 470, w: 300, h: 90, style: dashed, role: product, at: 10.2}
+edges:
+  - {id: e1, from: agent, to: comp, role: ingress, label: "resolve", at: 3.0}
+  - {id: e2, from: comp, to: rev, role: ingress, label: "pool class", at: 4.2}
+  - {id: e3, from: rev, to: tpl, fromSide: b, toSide: t, via: [[1340, 290], [260, 290]], role: product, label: "register", labelX: 700, labelY: 280, labelAnchor: middle, at: 5.6}
+  - {id: e4, from: tpl, to: gold, role: product, label: "bundle", at: 7.2}
+  - {id: e5, from: gold, to: latest, role: success, label: "ready", at: 8.4}
+  - {id: e6, from: gold, to: s3, fromSide: b, toSide: t, role: amber, label: "Golden Tag", labelX: 815, labelY: 462, labelAnchor: start, labelSize: 17, at: 8.8}
+  - {id: e7, from: latest, to: sess, fromSide: b, toSide: t, role: product, label: "new Session", labelX: 1355, labelY: 462, labelAnchor: start, labelSize: 17, at: 10.0}
+pills:
+  - {text: "Agent", edge: e1, role: ingress, at: 3.2, dur: 0.7, rest: hide}
+  - {text: "digest", edge: e2, role: ingress, at: 4.4, dur: 0.7, rest: hide}
+  - {text: "revision", edge: e3, role: product, at: 5.8, dur: 1.2, rest: hide}
+  - {text: "bundle", edge: e4, role: product, at: 7.4, dur: 0.7, rest: hide}
+  - {text: "snapshot", edge: e6, role: amber, at: 8.9, dur: 0.7, rest: hide}
+  - {text: "Session", edge: e7, role: product, at: 10.1, dur: 0.7, rest: hide}
+  - {text: "✓", edge: e5, role: success, at: 8.6, dur: 0.6, rest: hide}
+columns:
+  - x: 110
+    y: 630
+    w: 640
+    role: ingress
+    heading: "Compile"
+    at: 3.0
+    steps:
+      - {text: "Harness is never embedded in the Agent", at: 3.6}
+      - {text: "sandbox class is part of the digest", at: 4.8}
+      - {text: "command and args change it too", at: 5.4}
+  - x: 860
+    y: 630
+    w: 640
+    role: product
+    heading: "Prepare"
+    at: 7.0
+    steps:
+      - {text: "ActorTemplate: kubectl ate get actor-templates", at: 7.6}
+      - {text: "bootstrap bundle, 256 KiB max", at: 8.2}
+      - {text: "golden Actor boots; Tag goes to S3", at: 8.9}

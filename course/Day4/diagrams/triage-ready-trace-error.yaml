@@ -1,0 +1,26 @@
+# Day 4 · L4.3 — ask in this order: Ready, trace, error.
+# UNTESTED draft, revised 2026-11-27 — kagent v1.0.1 / agentgateway v1.7.0 (ADR-0008).
+# Sources (documented, not run):
+#  course/Day4/Lecture.md section 4 (decision tree); course/Day4/labs/ L4.3 runbook table
+#  docs/adr/0013 (the Platform forbids wildcard * and blocks 169.254.169.254/32: the egress branch note)
+#  kagent v1.0.1 agent status conditions; agentgateway v1.7.0 fault injection (x-chaos route)
+title: {text: "Ask in this order: ready, trace, error", highlight: ["ready,", "trace,", "error"], at: 0}
+punchline: {text: "Read the documented signal first. Do not guess.", underline: "Do not guess.", at: 11.2, size: 36}
+hold: 3
+nodes:
+  - {id: q1, label: "Agent Ready?", x: 110, y: 260, w: 330, h: 100, role: ingress, at: 0.9}
+  - {id: q2, label: "Trace exists?", x: 635, y: 260, w: 330, h: 100, role: ingress, at: 3.6}
+  - {id: q3, label: "Error on chat?", x: 1160, y: 260, w: 330, h: 100, role: ingress, at: 6.2}
+  - {id: a1, label: "status.conditions", small: ["read reason"], x: 110, y: 560, w: 330, h: 110, role: egress, at: 2.2}
+  - {id: a2, label: "telemetry keys", small: ["revision not rebuilt"], x: 635, y: 560, w: 330, h: 110, role: egress, at: 4.9}
+  - {id: a3, label: "401 · 429 · 5xx", small: ["→ gateway", "403 → egress", "FAILED → crash"], x: 1160, y: 540, w: 330, h: 150, role: egress, at: 7.5}
+edges:
+  - {id: y1, from: q1, to: q2, role: success, label: "yes", labelDy: -16, at: 3.0, dur: 0.5}
+  - {id: y2, from: q2, to: q3, role: success, label: "yes", labelDy: -16, at: 5.6, dur: 0.5}
+  - {id: n1, from: q1, to: a1, role: egress, label: "no", labelX: 290, labelY: 470, labelAnchor: start, at: 1.6, dur: 0.5}
+  - {id: n2, from: q2, to: a2, role: egress, label: "no", labelX: 815, labelY: 470, labelAnchor: start, at: 4.3, dur: 0.5}
+  - {id: n3, from: q3, to: a3, role: egress, label: "yes", labelX: 1340, labelY: 470, labelAnchor: start, at: 6.9, dur: 0.5}
+pills:
+  - {text: "?", edge: y1, role: success, at: 3.1, dur: 0.4, rest: hide}
+notes:
+  - {text: "403: add a host, never *. Metadata stays blocked.", x: 1490, y: 730, anchor: end, role: egress, size: 18, at: 8.6}

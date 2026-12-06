@@ -1,0 +1,69 @@
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# L3.1 part C: failover in Kubernetes mode.
+# Shape taken from agentgateway v1.7.0 controller/test/e2e/testdata/aibackend/failover_eviction.yaml (observed in source,
+# NOT run by us): AgentgatewayBackend.spec.ai.groups + AgentgatewayPolicy.spec.backend.health.
+# Without `eviction` a failing primary only lowers its health score; it is not removed (field doc in agentgateway_policy_types.go).
+# [UNVERIFIED] the Anthropic fallback translating OpenAI-format requests (upstream test uses two OpenAI-type providers).
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: llm-failover
+  namespace: agentgateway-system
+spec:
+  ai:
+    groups:
+      - providers:                       # priority 0
+          - name: openai-primary
+            openai:
+              model: gpt-5-mini
+            policies:
+              auth:
+                secretRef:
+                  name: openai-secret
+      - providers:                       # priority 1, used when priority 0 is evicted
+          - name: anthropic-fallback
+            anthropic:
+              model: REPLACE_WITH_ANTHROPIC_MODEL_ID   # [UNVERIFIED] placeholder on purpose
+            policies:
+              auth:
+                secretRef:
+                  name: anthropic-secret
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: llm-failover
+  namespace: agentgateway-system
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: agentgateway-proxy
+      namespace: agentgateway-system
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /v1/chat/completions
+      backendRefs:
+        - group: agentgateway.dev
+          kind: AgentgatewayBackend
+          name: llm-failover
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: llm-failover-eviction
+  namespace: agentgateway-system
+spec:
+  targetRefs:
+    - group: agentgateway.dev
+      kind: AgentgatewayBackend
+      name: llm-failover
+  backend:
+    health:
+      unhealthyCondition: "response.code >= 500 || response.code == 401 || response.code == 429"
+      eviction:
+        duration: 60s
+        consecutiveFailures: 3
+        restoreHealth: 100

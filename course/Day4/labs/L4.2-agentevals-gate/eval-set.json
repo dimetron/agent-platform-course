@@ -1,0 +1,44 @@
+{
+  "eval_set_id": "ops-agent-golden",
+  "name": "ops-agent golden set",
+  "description": "UNTESTED draft 2026-11-15 - kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval). Format: agentevals v0.13.0 docs/eval-set-format.md (ADK EvalSet). Tool name get-sum and the wording of final_response are placeholders: re-record from a real golden session (README step 3). The eval-set file field is eval_set_id; the OTel resource attribute is agentevals.eval.set.id.",
+  "eval_cases": [
+    {
+      "eval_id": "sum-two-numbers",
+      "conversation": [
+        {
+          "invocation_id": "inv-1",
+          "user_content": { "role": "user", "parts": [{ "text": "What is 17 plus 25?" }] },
+          "final_response": { "role": "model", "parts": [{ "text": "17 plus 25 is 42." }] },
+          "intermediate_data": {
+            "tool_uses": [{ "name": "get-sum", "args": { "a": 17, "b": 25 }, "id": "call_1" }],
+            "tool_responses": [{ "name": "get-sum", "response": { "content": [{ "type": "text", "text": "42" }], "isError": false }, "id": "call_1" }]
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "sum-two-turns",
+      "conversation": [
+        {
+          "invocation_id": "inv-1",
+          "user_content": { "role": "user", "parts": [{ "text": "Add 3 and 4." }] },
+          "final_response": { "role": "model", "parts": [{ "text": "3 plus 4 is 7." }] },
+          "intermediate_data": {
+            "tool_uses": [{ "name": "get-sum", "args": { "a": 3, "b": 4 }, "id": "call_1" }],
+            "tool_responses": [{ "name": "get-sum", "response": { "content": [{ "type": "text", "text": "7" }], "isError": false }, "id": "call_1" }]
+          }
+        },
+        {
+          "invocation_id": "inv-2",
+          "user_content": { "role": "user", "parts": [{ "text": "Now add 10 to that." }] },
+          "final_response": { "role": "model", "parts": [{ "text": "7 plus 10 is 17." }] },
+          "intermediate_data": {
+            "tool_uses": [{ "name": "get-sum", "args": { "a": 7, "b": 10 }, "id": "call_2" }],
+            "tool_responses": [{ "name": "get-sum", "response": { "content": [{ "type": "text", "text": "17" }], "isError": false }, "id": "call_2" }]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# L3.2: the MCP server as a plain Deployment + Service in namespace `kagent` (same namespace as the RemoteMCPServer).
+# Replace the image with the digest reference printed by ../build-push.sh (or use k8s/.rendered/10-deployment.yaml).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: course-tools-mcp
+  namespace: kagent
+  labels: {app: course-tools-mcp}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: course-tools-mcp}
+  template:
+    metadata:
+      labels: {app: course-tools-mcp}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: server
+          image: REPLACE_WITH_REGISTRY/course-tools-mcp@sha256:REPLACE_WITH_DIGEST
+          ports:
+            - {name: http, containerPort: 8080}
+          env:
+            - name: MCP_AUTH_TOKEN
+              valueFrom:
+                secretKeyRef: {name: course-tools-token, key: MCP_AUTH_TOKEN}
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 20m, memory: 32Mi}
+            limits: {memory: 128Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: course-tools-mcp
+  namespace: kagent
+spec:
+  selector: {app: course-tools-mcp}
+  ports:
+    - {name: http, port: 8080, targetPort: http}

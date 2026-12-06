@@ -1,0 +1,52 @@
+# Words the decks emphasise besides the glossary terms (GLOSSARY.md is read by build-terms.py).
+# One per line. Matching is case-sensitive and whole-word; a trailing "s" is accepted.
+# A line that starts with ~ also matches with a lower-case first letter (Snapshot and snapshot).
+# After editing: python3 course/design-system/build-terms.py
+
+# Platform components
+kagent
+Agent Substrate
+Substrate
+agentgateway
+Keycloak
+Langfuse
+agentevals
+ArgoCD
+CloudNativePG
+CNPG
+PostgreSQL
+gVisor
+OTel Collector
+S3 store
+RustFS
+Tailscale
+pi-bot
+kagent-mobile
+
+# kagent and Substrate objects, protocols
+Agent
+AgentTemplate
+Harness
+ModelConfig
+RemoteMCPServer
+EgressPolicy
+SandboxTemplate
+ScheduledRun
+Session
+Session ID
+SessionID
+Revision
+Tag
+MCP
+A2A
+ADK Go
+JWT
+SSO
+HITL
+JoinNode
+
+# state words the course leans on
+~Snapshot
+~Durable
+~Checkpoint
+~Fork

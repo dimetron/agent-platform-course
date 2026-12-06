@@ -1,0 +1,42 @@
+# Day 1 · L1.4 — applying an Agent compiles it into a golden snapshot.
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 / fork v1.0.0 (GA candidate, pending approval)
+# Sources (observed in source, not run):
+#  research/notes/GA-STACK-FACTS-2026-11-15.md — "Compilation pipeline" (Agent → template + harnessRef → runtime compiler
+#    → WorkerPool sandbox class → immutable revision → ate-api ActorTemplate → bootstrap bundle → golden snapshot;
+#    Sessions stay pinned to their revision); "Agent spec" (template, harnessRef)
+#  kagent v1.0.1 docs/architecture/configuration-and-compilation.md
+title: {text: "Applying an Agent compiles it into a Golden Tag", highlight: ["Golden", "Tag"], at: 0, size: 42}
+punchline: {text: "Ready proves the snapshot exists. It does not prove A2A works.", underline: "It does not prove A2A works.", at: 11.2, size: 34}
+hold: 3
+nodes:
+  - {id: comp, label: "runtime compiler: kagent / Codex / Claude / BYO", x: 110, y: 150, w: 640, h: 56, style: bar, role: product, at: 0.9}
+  - {id: agent, label: "Agent", small: ["template + harnessRef"], x: 110, y: 290, w: 270, h: 110, role: ingress, at: 1.2}
+  - {id: rev, label: "Revision", small: ["immutable"], x: 480, y: 290, w: 270, h: 110, role: ingress, at: 1.5}
+  - {id: tpl, label: "ActorTemplate", small: ["via ate-api"], x: 850, y: 290, w: 270, h: 110, role: ingress, at: 1.8}
+  - {id: snap, label: "Golden Tag", small: ["the golden snapshot"], x: 1220, y: 290, w: 270, h: 110, role: success, at: 2.1}
+edges:
+  - {id: c1, from: agent, to: comp, fromSide: t, toSide: b, fromOffset: 0, toOffset: -185, role: product, at: 2.8, dur: 0.5}
+  - {id: e1, from: agent, to: rev, role: ingress, label: "compile", at: 3.4}
+  - {id: e2, from: rev, to: tpl, role: ingress, label: "ate-api", at: 4.4}
+  - {id: e3, from: tpl, to: snap, role: ingress, label: "bootstrap", at: 5.4}
+columns:
+  - x: 110
+    y: 560
+    w: 640
+    role: ingress
+    heading: "Apply → compile"
+    at: 3.0
+    steps:
+      - {text: "compiler picked by harnessRef", at: 3.7}
+      - {text: "WorkerPool sandbox class → revision", at: 4.7}
+      - {text: "bootstrap bundle → Golden Tag", at: 5.7}
+  - x: 860
+    y: 560
+    w: 640
+    role: success
+    heading: "What Ready means"
+    at: 7.2
+    steps:
+      - {text: "latest successful revision wins", at: 7.9}
+      - {text: "Sessions stay pinned to their revision", at: 8.7}
+      - {text: "Ready = snapshot exists, nothing more", at: 9.5}

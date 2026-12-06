@@ -1,0 +1,44 @@
+# Day 4 · L4.2 — the exit code of agentevals is the CI gate.
+# UNTESTED draft, revised 2026-11-27 — kagent v1.0.1 / agentgateway v1.7.0 (ADR-0008); agentevals is pinned by the lock file.
+# Sources (documented, not run):
+#  course/Day4/Lecture.md section 2 (the exit code is the gate); docs/adr/0015 (the workflow runs on the in-cluster runner: see eval-gate-in-cluster.yaml)
+#  course/Day4/labs/ L4.2 (offline demo: pass, then a renamed tool fails with exit 1)
+#  agentevals cli.py (observed): exit 1 if any metric fails or errors; deterministic tool_trajectory_avg_score gate
+title: {text: "The exit code of agentevals is the gate", highlight: ["exit", "code"], at: 0}
+punchline: {text: "Scoring reads recorded traces: no rerun, no agent tokens. Exit 1 blocks the PR.", underline: "Exit 1 blocks the PR.", at: 11.2, size: 34}
+hold: 3
+nodes:
+  - {id: cand, label: "candidate trace", small: ["OTLP file from staging"], x: 110, y: 250, w: 260, h: 100, role: ingress, at: 0.9}
+  - {id: gold, label: "golden eval set", small: ["in Git"], x: 110, y: 430, w: 260, h: 100, role: ink, at: 1.2}
+  - {id: ae, label: "agentevals run", small: ["--threshold"], x: 640, y: 340, w: 300, h: 110, role: product, at: 1.6}
+  - {id: ok, label: "PR check ✓", x: 1210, y: 250, w: 280, h: 100, role: success, at: 5.2}
+  - {id: bad, label: "PR check ✗", x: 1210, y: 430, w: 280, h: 100, role: egress, at: 7.4}
+edges:
+  - {id: r1, from: cand, to: ae, role: ingress, label: "read", labelDy: -14, at: 2.4}
+  - {id: r2, from: gold, to: ae, role: ink, label: "read", labelDy: 22, at: 2.9}
+  - {id: x0, from: ae, to: ok, role: success, label: "exit 0", labelDy: -14, at: 4.2}
+  - {id: x1, from: ae, to: bad, role: egress, label: "exit 1", labelDy: 42, at: 6.6}
+pills:
+  - {text: "trace", edge: r1, role: ingress, at: 2.6, dur: 0.7, rest: hide}
+  - {text: "gold", edge: r2, role: ink, at: 3.1, dur: 0.7, rest: hide}
+  - {text: "pass", edge: x0, role: success, at: 4.5, dur: 0.7, rest: hide}
+  - {text: "fail", edge: x1, role: egress, at: 6.9, dur: 0.7, rest: hide}
+columns:
+  - x: 110
+    y: 650
+    w: 640
+    role: success
+    heading: "Pass → exit 0"
+    at: 4.6
+    steps:
+      - {text: "every gated metric clears the threshold", at: 5.2}
+      - {text: "the PR check goes green", at: 5.8}
+  - x: 860
+    y: 650
+    w: 640
+    role: egress
+    heading: "Fail → exit 1"
+    at: 7.0
+    steps:
+      - {text: "a metric fails, e.g. a tool was renamed", at: 7.6}
+      - {text: "the PR is blocked; judge scores only report", at: 8.4}

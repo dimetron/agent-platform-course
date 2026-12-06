@@ -1,0 +1,26 @@
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# L3.4: an environment ("tools image") on Substrate, WITHOUT egress policies first: a standalone sandbox has no allowed egress by default.
+# Shape observed in kagent v1.0.1 docs/architecture/sandboxes.md and sandboxtemplate_types.go:
+#   spec.workload.image (digest required), spec.env[] (literal values only), spec.substrate.workerPoolRef.name,
+#   spec.substrate.snapshotPolicy.location, spec.egressPolicyRefs[].
+# The image is python:3.13-slim, digest resolved with `crane digest python:3.13-slim` on 2026-11-15 (re-resolve before use).
+# workerPoolRef `kagent-default` and the snapshot location are the chart defaults (values.yaml: substrateWorkerPool.name,
+#   harnesses.snapshotLocation) - [UNVERIFIED] for your `kagent install`; check `kubectl get workerpools -A`.
+# [UNVERIFIED] config.sandboxes.guestImage must be set in Helm (image@sha256:...) for sandbox preparation; check whether
+#   `kagent install` sets it: if the template stays not Ready, read its conditions.
+apiVersion: api.kagent.dev/v1alpha3
+kind: SandboxTemplate
+metadata:
+  name: py-tools
+  namespace: kagent
+spec:
+  workload:
+    image: python:3.13-slim@sha256:e48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90
+  env:
+    - name: LANG
+      value: C.UTF-8
+  substrate:
+    workerPoolRef:
+      name: kagent-default
+    snapshotPolicy:
+      location: s3://ate-snapshots/kagent/

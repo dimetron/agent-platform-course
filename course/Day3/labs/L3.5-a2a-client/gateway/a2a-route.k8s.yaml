@@ -1,0 +1,56 @@
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# L3.5 (Kubernetes variant). In Kubernetes mode A2A is selected on the SERVICE: appProtocol agentgateway.dev/a2a
+# (agentgateway v1.7.0 controller/pkg/agentgateway/translator/testdata/backends/a2a.yaml, observed).
+# We do not edit the kagent controller Service. Instead, an AgentgatewayBackend of type `a2a` (host + port, observed in
+# agentgateway_backend_types.go) points at it, and an HTTPRoute exposes /agents/ through the Gateway.
+# [UNVERIFIED] everything about this path on a run: Service name `kagent-controller`, port 8083, streaming through the proxy,
+# jwtAuthentication audience for tokens issued by realm `course` (L3.3, client course-cli maps aud kagent-ui).
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: kagent-a2a
+  namespace: kagent
+spec:
+  a2a:
+    host: kagent-controller.kagent.svc.cluster.local
+    port: 8083
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: kagent-agents
+  namespace: kagent
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: agentgateway-proxy
+      namespace: agentgateway-system
+  rules:
+    - matches:
+        - path: {type: PathPrefix, value: /agents/}
+      backendRefs:
+        - group: agentgateway.dev
+          kind: AgentgatewayBackend
+          name: kagent-a2a
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: kagent-agents-client-auth
+  namespace: kagent
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: kagent-agents
+  traffic:
+    jwtAuthentication:
+      mode: Strict
+      providers:
+        - issuer: http://keycloak.keycloak.svc.cluster.local:8080/realms/course
+          audiences: [kagent-ui]
+          jwks:
+            remote:
+              backendRef: {group: "", kind: Service, name: keycloak, namespace: keycloak, port: 8080}
+              jwksPath: realms/course/protocol/openid-connect/certs

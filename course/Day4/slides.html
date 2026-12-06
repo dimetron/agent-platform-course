@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 4 — Observability, evals, operations, capstone</title>
+<!-- UNTESTED draft 2026-11-15, revised 2026-11-27 to docs/adr/ - kagent v1.0.1 / agentgateway v1.7.0 / fork v1.0.0 (ADR-0008); depth theme. Speaker notes (aside.notes) are Ukrainian. -->
+<link rel="stylesheet" href="../assets/deck.css">
+<link rel="stylesheet" href="../assets/depth.css">
+</head>
+<body>
+<div class="deck depth">
+<section class="slide lead">
+<div class="kicker rise">FWDays Academy · Day 4 of 4</div>
+<h1 class="rise" style="--d:.1s">Crash Course: Enterprise Agent Platform on Kubernetes and Agent Substrate</h1>
+<p class="big rise" style="--d:.2s">Day 4: observability, evals, operations, capstone</p>
+<p class="muted rise" style="--d:.3s">Dmytro Rashko, Platform Architect</p>
+<p class="muted small">kagent v1.0.1 · agentgateway v1.7.0 · Substrate fork v1.0.0</p>
+<aside class="notes">Вітаю на четвертому, останньому дні. Сьогодні ми читаємо телеметрію Platform, що вже працює, ставимо eval gate, оперуємо Platform через Git, ламаємо її навмисно і ставимо capstone. Одразу скажіть: усе UNTESTED, нічого не запускали на кластері.</aside>
+</section>
+<section class="slide">
+<h2>By the end you read, gate, operate and break the Platform</h2><ul><li class="step">Read one trace in the running Langfuse; know where content capture is on</li><li class="step">Gate a pull request with agentevals on the in-cluster runner; add a nightly eval</li><li class="step">Operate it: lock-file patch bump, CA pool rotation, restore order</li><li class="step">Inject a fault and fill a runbook row</li><li class="step">Scope and submit the capstone: your own always-on agent team</li></ul>
+<aside class="notes">П’ять результатів дня за Lecture.md. Кожен відповідає лабі: L4.1, L4.2 (разом із нічним eval), L4.4, L4.3 і capstone. Головна зміна: Day 4 нічого не встановлює, Langfuse, agentevals і спільний collector поставив Day 1 (ADR-0001, ADR-0011). Усе UNTESTED.</aside>
+</section>
+<section class="slide">
+<h2>Day 4 installs nothing: it goes deeper into the observe Layer</h2><div class="cols-3"><div class="card"><h3>Already running</h3><p class="small">Day 1 installed Langfuse, agentevals and one shared OTel Collector through ArgoCD (ADR-0011).</p></div><div class="card"><h3>Self-hosted</h3><p class="small">Langfuse receives every trace. No Langfuse Cloud (ADR-0006).</p></div><div class="card"><h3>Change = pull request</h3><p class="small">Every change is a pull request to your Platform repo that ArgoCD syncs.</p></div></div><p class="caption">The Day 1 wiring itself is <span class="warn">[UNVERIFIED]</span> until a dry run of the Production install</p>
+<aside class="notes">Головна ідея: ніщо не ставимо. Langfuse, agentevals і спільний collector — компоненти Platform, які Day 1 поставив через ArgoCD (ADR-0002, ADR-0011). Langfuse власний, Langfuse Cloud не використовуємо, усі trace йдуть у нього (ADR-0006). Де лаба каже «змініть Platform repo», це pull request, який синхронізує ArgoCD. Саме Day 1-підключення НЕ ПЕРЕВІРЕНО, поки Production install ніхто не запускав.</aside>
+</section>
+<section class="slide">
+<h2>The pins are the GA stack; everything else is in the lock file</h2><div class="stack"><div class="layer">kagent <span>v1.0.1</span></div><div class="layer">Substrate fork <span>v1.0.0</span></div><div class="layer">agentgateway <span>v1.7.0</span></div><div class="layer">kind <span>v0.33.0 · node v1.37.0 (fallback v0.31.0 · v1.35.0)</span></div><div class="layer">Langfuse, agentevals, collector, runner <span>the lock file <span class="warn">[UNVERIFIED]</span></span></div></div><p class="caption">ADR-0008 · kagent v1.0.1 + fork v1.0.0 on node 1.37: <span class="warn">[UNVERIFIED]</span> · Nothing is TESTED</p>
+<aside class="notes">Pin-и з ADR-0008: kagent v1.0.1, fork v1.0.0, agentgateway v1.7.0, kind v0.33.0 з node v1.37.0, запасний варіант kind v0.31.0 з node v1.35.0. Решту компонентів (Langfuse, agentevals, collector, runner, CNPG) фіксує lock-файл у Platform repo; він ще не збудований, тож конкретні версії НЕ ПЕРЕВІРЕНО і на слайдах їх немає. kagent v1.0.1 з fork v1.0.0 на 1.37 ще ніхто не запускав. Нічого не TESTED.</aside>
+</section>
+<section class="slide">
+<h2>180 minutes: five blocks, five demos, one break</h2><div class="cols"><table class="small"><tr><th>Min</th><th>Block</th></tr><tr><td>5</td><td>Recap and outcomes</td></tr><tr><td>35</td><td>Telemetry; demo 1</td></tr><tr><td>10</td><td>Break</td></tr><tr><td>35</td><td>Evals, nightly ScheduledRun; demos 2, 2b</td></tr><tr><td>20</td><td>Operations: patch bump, CA rotation</td></tr></table><table class="small"><tr><th>Min</th><th>Block</th></tr><tr><td>30</td><td>Failure injection, runbook; demo 3</td></tr><tr><td>10</td><td>Add-on demo: Admin Agent</td></tr><tr><td>5</td><td>Demo 4: Client apps</td></tr><tr><td>20</td><td>Capstone, always-on defaults, wrap</td></tr><tr><td>10</td><td>Q&amp;A</td></tr></table></div>
+<aside class="notes">Тайминг із Lecture.md, разом 180 хвилин: вступ 5, телеметрія 35, перерва 10, evals 35, операції 20, збої 30, демо Admin Agent 10, демо Client apps 5, capstone 20, Q&amp;A 10. Нічого не винесено в bonus. Що скоротити, якщо запізнюємось: слайд online monitor, деталі content capture, демо 4 (показати запис), двопровайдерний relay, абзац про A2A. Day 4 — перший кандидат на скорочення.</aside>
+</section>
+<section class="slide divider">
+<h1>1. Telemetry on the running Platform</h1><p class="big">one collector, self-hosted Langfuse, agentevals</p>
+<aside class="notes">Перший блок, 35 хвилин. Читаємо сигнальний шлях, який уже працює; нічого не ставимо. Лаба L4.1.</aside>
+</section>
+<section class="slide diagram">
+<iframe src="diagrams/observe-layer.html?depth" title="Zoom into the observe Layer of the Day 1 map, the plane on the east side beside govern and run: agentgateway, kagent, the Actor and the MCP call each emit spans to one shared OpenTelemetry Collector, which feeds Langfuse for traces and scores and agentevals with the same spans; one chat then runs from the gateway through kagent and the Actor to the MCP call, leaving one trace to look for. The emitters export OTLP over gRPC; the collector sends to self-hosted Langfuse over OTLP HTTP with Basic auth."></iframe>
+<aside class="notes">Це наближення шару 5 · observe з мапи першого дня; кольори ті самі. Компас той самий: govern на півночі, run під ним, observe - площина на сході. Спочатку із заходу на схід: kagent, Actor і виклик MCP (spans execute_tool) та agentgateway кожен окремо шлють spans у один спільний OTel Collector, а той віддає їх Langfuse (traces і scores) та agentevals. Компоненти експортують OTLP по gRPC; у Langfuse (власний, не Langfuse Cloud - ADR-0006) collector шле OTLP по HTTP з Basic auth, бо gRPC він не приймає. Джерелом spans може бути й Client app. Потім накладка: один чат іде gateway, kagent, Actor, MCP. Чи зв’язує один trace_id усі ланки — НЕ ПЕРЕВІРЕНО, це знахідка L4.1; тому на діаграмі це підпис «перевірте». Статус: UNTESTED; Day 4 нічого не встановлює, цей шар уже працює з першого дня (ADR-0001, ADR-0011).</aside>
+</section>
+<section class="slide">
+<h2>One collector, two destinations, no Langfuse Cloud</h2><ul><li class="step">One shared collector feeds Langfuse and agentevals</li><li class="step">It filters TaskStore spans (ADR-0011)</li><li class="step">Langfuse: OTLP over HTTP, Basic auth, no gRPC</li><li class="step">Header <code>x-langfuse-ingestion-version: 4</code></li><li class="step">Every trace stays in your self-hosted Langfuse</li><li class="step">Sample in the collector; SDK stays parent-based AlwaysOn</li></ul>
+<aside class="notes">Один спільний collector шле ті самі spans і в Langfuse, і в agentevals, і фільтрує TaskStore spans (ADR-0011). Langfuse приймає лише OTLP по HTTP з Basic auth і заголовком версії інгесту; gRPC не приймає. Усі trace йдуть у Langfuse всередині вашого середовища; Langfuse Cloud не використовуємо (ADR-0006), тож gateway, A2A, Actor, MCP, Client app і chat feedback scores pi-bot живуть в одному екземплярі. Sampling: SDK parent-based AlwaysOn, семплуємо в collector.</aside>
+</section>
+<section class="slide">
+<h2>Two Helm keys turn kagent telemetry on</h2><pre><code>config:
+<span class="hl">  telemetry:                  # controller</span>
+    traces: {endpoint: $OTEL_GRPC, protocol: grpc}
+  runtimeDefaults:
+<span class="hl">    telemetry:                # agent runtimes</span>
+      traces: {endpoint: $OTEL_GRPC, protocol: grpc}
+      captureContent: true    # Learner environments</code></pre><p class="caption">set by your Platform repo since Day 1 (ADR-0011) · <code>$OTEL_GRPC</code> = the shared collector Service · key names <span class="warn">[UNVERIFIED]</span> at v1.0.1</p>
+<aside class="notes">Два ключі: config.telemetry для controller і config.runtimeDefaults.telemetry для runtime агентів. Відсутній сигнал вимкнений. Тепер їх виставляє Platform repo з першого дня, а не лаба; ви їх читаєте, а не ставите. Telemetry компілюється в revision, тож перед тестом чекаємо desiredRevision == latestSuccessfulRevision. На слайді endpoint скорочено до $OTEL_GRPC. Імена ключів на v1.0.1 і сам Day 1-wiring НЕ ПЕРЕВІРЕНО.</aside>
+</section>
+<section class="slide">
+<h2>The gateway traces with one config block</h2><pre><code>config:
+  tracing:
+    otlpEndpoint: $OTEL_GRPC
+    otlpProtocol: grpc
+<span class="hl">    randomSampling: true</span>
+    clientSampling: true      # default: join a caller trace</code></pre><p class="caption">agentgateway v1.7.0 · schema/config.md · mount path in your gateway <span class="warn">[UNVERIFIED]</span></p>
+<aside class="notes">clientSampling за замовчуванням true: якщо запит приходить із семпльованим traceparent, gateway трейсить як дочірній. randomSampling стартує новий трейс, коли клієнт нічого не надіслав. Шлях монтування конфігу у ваш gateway — НЕ ПЕРЕВІРЕНО. Джерело: schema/config.md agentgateway v1.7.0.</aside>
+</section>
+<section class="slide">
+<h2>GenAI conventions name every span the same way</h2><div class="cols"><div class="card"><h3>Spans</h3><ul><li><code>invoke_agent &lt;name&gt;</code></li><li><code>chat &lt;model&gt;</code></li><li><code>execute_tool &lt;tool&gt;</code></li></ul></div><div class="card"><h3>Identity</h3><ul><li><code>gen_ai.conversation.id</code></li><li><code>a2a.task.id</code>, <code>user.id</code></li><li><code>kagent.runtime</code>: adk-go, byo</li></ul></div></div>
+<aside class="notes">Контракт атрибутів: gen_ai.* плюс kagent.* та a2a.*. Для пошуку сесії в Langfuse використовуємо gen_ai.conversation.id. Runtime на Substrate не задають service.session.id. Resumed-сегменти мають link kagent.invocation.relationship=resume_origin.</aside>
+</section>
+<section class="slide">
+<h2>Content capture is on here by default, with an off switch</h2><ul><li class="step">On in Learner environments (ADR-0011): prompts, responses, tool args on spans</li><li class="step">Why: the data is yours, stays on localhost, evals need it</li><li class="step">Bounded by <code>maxCaptureBytes</code>: 16 KiB default, 64 KiB max</li><li class="step">A documented off setting exists; its exact key is <span class="warn">[UNVERIFIED]</span></li><li class="step">Go ADK still writes tool args (adk-go#1634); the collector drops them</li><li class="step">Capture stays a data-protection decision</li></ul>
+<aside class="notes">Змінилося: capture ВВІМКНЕНО за замовчуванням у Learner environments (ADR-0011). Причина: дані ваші, лишаються на localhost, а agentevals і Langfuse без вмісту майже марні. Для щоденної роботи з чутливими даними в Platform repo є задокументований спосіб вимкнути; точний ключ НЕ ПЕРЕВІРЕНО, поки template repo не існує. Go ADK усе одно пише gcp.vertex.agent.tool_call_args (google/adk-go#1634); еталонний collector kagent це відкидає як страховку.</aside>
+</section>
+<section class="slide">
+<h2>Langfuse v4.77 and later does not infer token usage</h2><ul><li class="step">The harness or agentgateway must report <code>gen_ai.usage.*</code></li><li class="step">Does v1.0.1 do it for every provider? <span class="warn">[UNVERIFIED]</span></li><li class="step">A lab step checks usage on the <code>chat</code> observation</li><li class="step">Telemetry is compiled into the revision: wait for it</li><li class="step">A resumed turn is a new segment with a <code>resume_origin</code> link</li></ul>
+<aside class="notes">Langfuse v4.77 і новіші більше не виводять token usage самі (ADR-0016). Harness або agentgateway мають писати gen_ai.usage.* у spans. Чи робить це kagent v1.0.1 з agentgateway v1.7.0 для кожного провайдера — НЕ ПЕРЕВІРЕНО, лаба має крок перевірки. Revision: після зміни telemetry чекаємо desiredRevision == latestSuccessfulRevision. Resumed-хід — окремий сегмент з link resume_origin.</aside>
+</section>
+<section class="slide lab">
+<h2>Demo 1: find one linked trace</h2><pre><code>kagent agent invoke --session "$SID" \
+  --task "What is 17 plus 25?"</code></pre><ul><li>Open your Langfuse, search <code>gen_ai.conversation.id</code></li><li>Expect <code>invoke_agent</code>, <code>chat</code>, <code>execute_tool</code>; gateway span and usage: <span class="warn">[UNVERIFIED]</span></li><li>Timebox 10 min. Fallback: screenshot or collector debug log</li></ul>
+<aside class="notes">Демо 1, 10 хвилин разом із затримкою першого trace (~10 с). Відкриваємо ВЛАСНИЙ Langfuse (self-hosted). Очікуємо три типи observations; gateway-span у тому ж трейсі — якщо propagation працює (НЕ ПЕРЕВІРЕНО; це знахідка лаби), usage на chat — теж НЕ ПЕРЕВІРЕНО. Запасний варіант: скріншот trace або лог debug-exporter collector. Лаба L4.1.</aside>
+</section>
+<section class="slide divider">
+<h1>2. Evals as a gate and a nightly check</h1><p class="big">agentevals on recorded traces, run inside your cluster</p>
+<aside class="notes">Другий блок, 35 хвилин. agentevals оцінює записану телеметрію, тож перевірка не коштує токенів агента і повторювана. Вихідний код 1, якщо метрика не пройшла, і є gate. Лаба L4.2.</aside>
+</section>
+<section class="slide diagram">
+<iframe src="diagrams/eval-gate-in-cluster.html?depth" title="Eval gate: a push or pull request to the Platform repo starts GitHub Actions, whose job is picked up by a self-hosted runner pod inside your cluster; the runner runs agentevals, the LLM judge calls the model through agentgateway, scores go to Langfuse over REST and the exit code passes or blocks the PR; a GitHub-hosted runner has no route to a localhost Platform, and a nightly ScheduledRun is the second trigger."></iframe>
+<aside class="notes">Схема gate за ADR-0015 і ADR-0016. Push або PR запускає GitHub Actions; job забирає self-hosted runner pod усередині кластера; agentevals оцінює; LLM-суддя ходить до моделі через agentgateway; scores йдуть у Langfuse по REST; exit code пропускає або блокує PR. Контраст: GitHub-hosted runner не бачить Platform на localhost (ADR-0003). Друга половина: нічний ScheduledRun, свіжа Session щоразу, лише звітує. UNTESTED, цільовий дизайн. НЕ ПЕРЕВІРЕНО: тип токена runner, як agentevals пише scores, чи суддя може ходити через base URL gateway, як нічний trace потрапляє в agentevals.</aside>
+</section>
+<section class="slide">
+<h2>The gate runs on a self-hosted runner inside your cluster</h2><div class="cols"><div class="card"><h3>Where and why</h3><ul><li>GitHub Actions workflow in your Platform repo</li><li>Job runs on a runner pod in the cluster (ADR-0015)</li><li>Hosted runners cannot reach a localhost Platform</li></ul></div><div class="card"><h3>Registration</h3><ul><li>A GitHub token you make by hand</li><li>Kubernetes Secret, never Git</li><li>Token type, scopes, Codespace footprint: <span class="warn">[UNVERIFIED]</span></li></ul></div></div>
+<aside class="notes">ADR-0015: gate — це GitHub Actions workflow у вашому Platform repo на self-hosted runner усередині вашого кластера. GitHub-hosted runner не бачить Platform, що живе лише на localhost (ADR-0003); виставляти Langfuse в інтернет відхилено; локальний make eval не був би CI-gate, який обіцяє опис курсу. Runner (Actions Runner Controller або один pod) — частина Platform. Реєстрація потребує токен GitHub, який ви робите вручну: це секрет, йде в Kubernetes Secret, не в Git. Тип токена, scopes і розмір runner у Codespace — НЕ ПЕРЕВІРЕНО до першого dry run.</aside>
+</section>
+<section class="slide">
+<h2>Scores go to Langfuse over REST; the judge goes through the gateway</h2><div class="cols"><div class="card"><h3>Scores (ADR-0016)</h3><ul><li><code>POST /api/public/scores</code></li><li>One service-account key in the Platform</li><li>How agentevals calls it: <span class="warn">[UNVERIFIED]</span></li></ul></div><div class="card"><h3>Judge (ADR-0016)</h3><ul><li>Calls models through agentgateway</li><li>Cost, keys, routing, traces stay governed</li><li>Base URL for the judge: <span class="warn">[UNVERIFIED]</span></li></ul></div></div>
+<aside class="notes">Scores: POST /api/public/scores з одним ключем service account у Platform; той самий виклик уже робить pi-bot для chat feedback. MCP batchCreateScores відхилили: простий HTTP-виклик достатній. Як саме agentevals кличе цей endpoint — не вирішено; лаба може мати маленький curl-крок після запуску, позначений НЕ ПЕРЕВІРЕНО. Чи приймає нова організація Langfuse scores лише через legacy ingestion — перевірити на версії з lock-файлу. Judge ходить до моделей через agentgateway, як будь-який агент; суддя повз gateway порушив би правило «увесь модельний трафік під governance» з Day 3. Чи можна спрямувати judge agentevals на base URL gateway — НЕ ПЕРЕВІРЕНО.</aside>
+</section>
+<section class="slide diagram">
+<iframe src="diagrams/agentevals-exit-code-gate.html?depth" title="agentevals run reads the candidate trace and the golden eval set; exit 0 passes the PR check and exit 1 blocks it."></iframe>
+<aside class="notes">Схема gate. Це деталь попередньої схеми gate: що саме робить exit code. Кандидатний трейс — файл, golden eval set у Git. agentevals run повертає 1, якщо метрика не пройшла. У курсі gate працює як GitHub Actions на self-hosted runner у кластері (ADR-0015); CI-файл лаби — ще ШАБЛОН. На діаграмі дві половини: exit 0 — перевірка PR зелена, exit 1 — PR заблоковано; judge-метрики лише звітують.</aside>
+</section>
+<section class="slide">
+<h2>Gate on deterministic scores, report judge scores</h2><div class="cols"><div class="card"><h3 class="ok">Deterministic</h3><ul><li><code>tool_trajectory_avg_score</code></li><li><code>response_match_score</code></li><li>No model call, repeatable</li></ul></div><div class="card"><h3 class="warn">Judge / rubric</h3><ul><li>Needs a judge model</li><li>Noisy, costs tokens</li><li>Report, do not block</li></ul></div></div>
+<aside class="notes">Детермінована метрика tool_trajectory_avg_score з --trajectory-match-type EXACT, IN_ORDER або ANY_ORDER. Judge-метрики шумні; блокувати PR лише детермінованими, judge-оцінки звітуємо. Після демо спитайте аудиторію, чому.</aside>
+</section>
+<section class="slide">
+<h2>One idea, two names since the agentevals rename</h2><pre><code># file field (unchanged)
+{&quot;eval_set_id&quot;: &quot;ops-agent-golden&quot;, ...}
+
+# OTel resource attribute (renamed, breaking)
+<span class="hl">OTEL_RESOURCE_ATTRIBUTES=\</span>
+<span class="hl">  agentevals.eval.set.id=ops-agent-golden</span></code></pre><p class="caption">breaking at agentevals v0.13.0 · old agentevals.eval_set_id is not read · your lock-file version <span class="warn">[UNVERIFIED]</span></p>
+<aside class="notes">Критична плутанина: поле у JSON-файлі eval set лишилося eval_set_id, а атрибут ресурсу OTel перейменовано на agentevals.eval.set.id (breaking у v0.13.0); старий атрибут більше не читається. Покажіть обидва разом. Яка саме версія agentevals у вашому lock-файлі — НЕ ПЕРЕВІРЕНО.</aside>
+</section>
+<section class="slide">
+<h2>A paused and resumed turn must count once</h2><ul><li class="step">Resumed <code>invoke_agent</code> must link to the first</li><li class="step">Same <code>gen_ai.agent.name</code>, no input messages of its own</li><li class="step">kagent writes <code>resume_origin</code> links</li><li class="step">Link target vs agentevals' span: <span class="warn">[UNVERIFIED]</span></li><li class="step">Over 10 000 spans the agent span is lost: filter TaskStore spans</li><li class="step">Golden eval set from a checked real trace; tool args must be in it</li></ul>
+<aside class="notes">HITL-хід, що зупинився на схваленні й відновився новим сегментом, оцінюється як один, лише якщо є span link. kagent пише resume_origin і не записує input у відновленому сегменті. Чи збігається ціль link-а з тим, чого чекає agentevals — НЕ ПЕРЕВІРЕНО. Пастки: понад 10 000 spans agent-span губиться (collector фільтрує TaskStore spans); golden eval set має походити з перевіреного справжнього trace; tool args мають бути в trace, тому content capture важливий. ADK Go у версії kagent не має evaluation-пакета; gate курсу — agentevals на OTel traces.</aside>
+</section>
+<section class="slide">
+<h2>Two triggers, one eval set</h2><div class="cols"><div class="card"><h3>Push or pull request</h3><p class="small">Asks: did this change break the agent? <strong>Blocks</strong> the pull request.</p></div><div class="card"><h3>Nightly ScheduledRun</h3><p class="small">Asks: did anything drift while nobody pushed (model, tool backend, quota)? <strong>Only reports</strong> scores.</p></div></div><p class="caption">both read the same golden eval set from Git · gate vs report: inferred</p>
+<aside class="notes">Два тригери, один eval set. Push-gate відповідає «чи ця зміна зламала агента?» і блокує PR. Нічний eval відповідає «чи щось дрейфнуло, поки ніхто не пушив?» (поведінка моделі, бекенд інструмента, квота) і лише звітує оцінки. Те, що нічний eval не блокує, — inferred, не задокументовано.</aside>
+</section>
+<section class="slide">
+<h2>The nightly eval is a ScheduledRun, an API and not a CRD</h2><pre><code>0 2 * * *   # 02:00 UTC = 03:00 Prague in winter,
+            #           04:00 in summer</code></pre><ul><li>5-field cron, time zone UTC by default; <code>Local</code> is rejected</li><li>Every occurrence creates a fresh Session</li><li><code>execution_timeout</code> 15 min including queueing; manual trigger exists</li><li>Where the schedule is declared, how it is scored: <span class="warn">[UNVERIFIED]</span></li></ul><p class="caption">observed in kagent v1.0.1 source · a cron string, not a command</p>
+<aside class="notes">ScheduledRunService — це API kagent, а не CRD. Cron із 5 полів, CRON_TZ дозволено, часова зона за замовчуванням UTC (Local відхиляється), execution_timeout 15 хв разом із чергою, є ручний TriggerScheduledRun, КОЖНЕ виконання створює свіжу Session (observed, source-read у v1.0.1). Розклад пишемо в UTC з місцевим часом у коментарі. Spans нічного запуску йдуть через спільний collector у Langfuse та agentevals, як будь-який інший хід. Як scheduled trace підхоплює й оцінює agentevals, і де в Helm чи Platform repo оголошувати розклад — НЕ ПЕРЕВІРЕНО. Дослідження 2026-10-29 казало «відкрито, коли вийде»; source-read 2026-11-22 показує його у v1.0.1.</aside>
+</section>
+<section class="slide">
+<h2>The agentevals UI is reached by port-forward only</h2><ul><li class="step"><code>kubectl port-forward</code> to the agentevals Service (ADR-0019)</li><li class="step">Service name and port: <span class="warn">[UNVERIFIED]</span></li><li class="step">No custom <code>kagent-ui</code> image, no ingress</li><li class="step">Like every other Platform UI, it opens on localhost (ADR-0003)</li></ul>
+<aside class="notes">ADR-0019: UI agentevals — лише через port-forward на Service agentevals. Власного образу kagent-ui немає, ingress теж немає. Студенти відкривають її на localhost, як усі інші UI Platform (ADR-0003). Ім’я Service і порт — НЕ ПЕРЕВІРЕНО.</aside>
+</section>
+<section class="slide">
+<h2>Online monitor: where this goes next</h2><ul><li class="step">It would score live traffic, not a recorded trace</li><li class="step">No release tags: we cannot pin it</li><li class="step">We cannot say it works at the lock-file version</li><li class="step">Shown as a direction, not a demo</li></ul>
+<aside class="notes">ОДИН слайд, не демо (ADR-0019). Online monitor оцінював би живий трафік замість записаного trace, але в нього немає release tags, тому ми не можемо його зафіксувати і не можемо сказати, що він працює на версії з lock-файлу. Позначка НЕ ПЕРЕВІРЕНО. Якщо запізнюємось — це перший слайд, який пропускаємо.</aside>
+</section>
+<section class="slide lab">
+<h2>Demo 2: watch the gate flip</h2><pre><code>./04-offline-demo.sh
+# run 1: exit 0
+# run 2 (tool renamed): exit 1</code></pre><ul><li>Then the workflow run on the runner pod: <span class="warn">[UNVERIFIED]</span></li><li>Timebox 10 min. Fallback: README output and workflow YAML</li></ul>
+<aside class="notes">Демо 2, 10 хвилин. Офлайн (agentevals samples/): перший запуск exit 0, другий із перейменованим інструментом exit 1 і оцінка нижче 1. Потім workflow на runner pod інструктора — НЕ ПЕРЕВІРЕНО. Запасний: вивід run з README agentevals і YAML шаблону workflow; повторіть, що це шаблон, а не наявний CI.</aside>
+</section>
+<section class="slide lab">
+<h2>Demo 2b: the nightly eval, fired by hand</h2><ul><li>Show the <code>ScheduledRun</code>: cron in UTC, local time in a comment</li><li>Fire it once with the manual trigger; never wait for the cron time</li><li>Open the new Session and its trace in Langfuse</li><li>Client call (CLI, UI or API) and scores: <span class="warn">[UNVERIFIED]</span></li></ul><p><strong>Timebox:</strong> 5 min · <strong>Fallback:</strong> screenshot of a scheduled Session and trace</p>
+<aside class="notes">Демо 2b, 5 хвилин. Показуємо визначення ScheduledRun (cron в UTC, місцевий час у коментарі), потім запускаємо ОДИН раз вручну (TriggerScheduledRun); розклад показуємо, але ніколи не чекаємо. Відкриваємо нову Session і її trace у Langfuse: свіжа Session на кожен запуск. Точний виклик клієнта (CLI, UI чи API) і поява scores після eval-кроку — НЕ ПЕРЕВІРЕНО. Запасний: скріншот Session і trace.</aside>
+</section>
+<section class="slide divider">
+<h1>3. Operations: change Git, watch the sync</h1><p class="big">a lock-file patch-bump PR synced by ArgoCD, then CA pool rotation</p>
+<aside class="notes">Третій блок, 20 хвилин. Старий слайд «production path / plain Helm» замінено (ADR-0002): Production install у вас уже є, Day 4 вчить його підтримувати. Починаємо з головної думки блоку: patch-bump через PR у lock-файлі, ArgoCD синхронізує, потім ротація CA pool. Лаба L4.4. Усе UNTESTED.</aside>
+</section>
+<section class="slide diagram">
+<iframe src="diagrams/upgrade-and-ca-rotation.html?depth" title="Target design: a pull request bumps one patch version in the lock file of the Platform repo, ArgoCD syncs and rolls the components in order until the sync is Healthy; the second half is the rotation of the CA pools, which expire after one year, done before expiry by recreating six of the seven secrets; rollback is reverting the pull request in Git."></iframe>
+<aside class="notes">ЦІЛЬОВИЙ ДИЗАЙН, UNTESTED. Перша половина: PR піднімає patch-версію одного компонента в lock-файлі разом із digest; читаємо diff і release notes, мерджимо, ArgoCD синхронізує хвилями, кожна чекає, поки попередня Healthy (ADR-0002, ADR-0008). Версій на слайді немає навмисно. Відкат — це revert PR; чи можна так відкотити зміну схеми БД — НЕ ПЕРЕВІРЕНО, тому спершу backup CNPG. Друга половина: CA-пули створює PreSync hook Job, вони спливають за рік; ротація перестворює 6 із 7 secrets (ADR-0009). Процедуру і вплив на запущені Actors ніхто не запускав, НЕ ПЕРЕВІРЕНО.</aside>
+</section>
+<section class="slide">
+<h2>GA release, alpha API: read the diff first</h2><ul><li class="step">All kagent CRDs are <code>api.kagent.dev/v1alpha3</code>: fields may change</li><li class="step">First upgrade question: what changed in <code>go/api/v1alpha3</code>?</li><li class="step">Move kagent and the Substrate CRDs, control plane, workers together</li><li class="step">Controller and runtime images move together</li><li class="step">Digests enforced by kustomize <code>images:</code>, not a Helm post-renderer</li></ul>
+<aside class="notes">Усі CRD kagent — api.kagent.dev/v1alpha3 на v1.0.1: поля ще можуть змінитись (observed). Перше питання при апгрейді: що змінилось у go/api/v1alpha3. Оновлюємо kagent, CRD Substrate, control plane і workers разом; образи controller і runtime разом; snapshots зі старими образами runtime створюються заново. ArgoCD примушує digest-и через kustomize images:, бо не вміє Helm post-renderer (ADR-0008).</aside>
+</section>
+<section class="slide">
+<h2>A patch bump is a pull request; rollback is Git</h2><ul><li class="step">Edit the lock file: a patch release of one component, new digest</li><li class="step">Open a pull request; read the diff and the upstream release notes</li><li class="step">Merge; watch ArgoCD sync it, wave by wave</li><li class="step">Roll back by reverting the pull request</li><li class="step">Can a database schema change be reverted that way? <span class="warn">[UNVERIFIED]</span></li><li class="step">Back up the CNPG clusters first (ADR-0005)</li></ul>
+<aside class="notes">Справжнє демо апгрейду (ADR-0019): правимо lock-файл Platform repo, patch-реліз одного компонента (не minor і не major), новий checksum чи digest; відкриваємо PR, читаємо diff і release notes, мерджимо, дивимось sync в ArgoCD. Яка саме версія і який компонент — навмисно не фіксуємо, тому версій на слайді немає, і весь drill UNTESTED. Rollback — це revert PR. Чи можна так відкотити зміну схеми БД — НЕ ПЕРЕВІРЕНО: Substrate до релізу має одну baseline-міграцію без шляху апгрейду, тому спершу backup CNPG.</aside>
+</section>
+<section class="slide">
+<h2>CA pools expire after one year: rotate before, not after</h2><div class="cols"><div class="card"><h3>CA pool rotation (ADR-0009)</h3><ul><li>Created by the PreSync hook Job</li><li>Rotation recreates 6 of 7 secrets</li><li>After expiry mTLS and Actor identity fail</li><li>Procedure, wave, effect on Actors: <span class="warn">[UNVERIFIED]</span></li></ul></div><div class="card"><h3>Restore order, on paper</h3><ul><li>Lock file at the old commit</li><li>CNPG from backup, then Substrate</li><li>Then kagent, then secrets</li><li>Wait: <code>desiredRevision == latestSuccessfulRevision</code></li></ul></div></div>
+<aside class="notes">CA pool-и Substrate, які створює PreSync hook Job, спливають через рік. Ротація перестворює 6 із 7 secrets (5 CA pool і 1 JWT pool; inferred зі списку ADR-0009). Ротуємо до спливання, не після: після спливання шляхи mTLS і Actor identity ламаються. Процедуру, момент у sync waves і вплив на запущені Actors НЕ ПЕРЕВІРЕНО: hook-Job версію ніхто не запускав. Порядок відновлення на папері: lock-файл на старому коміті, CNPG із backup, Substrate, kagent, secrets, чекаємо desiredRevision == latestSuccessfulRevision. kagent install (Simple install) тепер лише fallback.</aside>
+</section>
+<section class="slide divider">
+<h1>4. Break it on purpose</h1><p class="big">Documented signals before guesses</p>
+<aside class="notes">Четвертий блок, 30 хвилин: внесення збоїв і runbook. Правило: спершу прочитай задокументований сигнал, потім гадай. Лаба L4.3.</aside>
+</section>
+<section class="slide diagram">
+<iframe src="diagrams/triage-ready-trace-error.html?depth" title="Triage order: agent Ready, then trace exists, then error on chat; each no or error points to its documented signal, and on the egress branch a 403 is fixed by adding a host, never a wildcard, with the metadata address staying blocked."></iframe>
+<aside class="notes">Порядок питань: чи Ready агент, чи є трейс, яка помилка на chat-span. Повне дерево — Mermaid у Lecture.md. На гілці egress: 403 лікуємо додаванням хоста в EgressPolicy, ніколи не *, а адреса метаданих 169.254.169.254 заблокована навмисно (ADR-0013). Не вгадувати, а читати задокументований сигнал. На діаграмі кожна відповідь «ні» веде до свого задокументованого сигналу: conditions, ключі telemetry, код помилки на chat.</aside>
+</section>
+<section class="slide">
+<h2>Agent status names the failing input</h2><table><tr><th>Reason</th><th>Meaning</th></tr><tr><td><code>APIKeySecretNotFound</code></td><td>Secret or key missing</td></tr><tr><td><code>WorkerPoolNotFound</code></td><td>no such pool</td></tr><tr><td><code>RevisionInvalid</code></td><td>unsupported sandbox class</td></tr><tr><td><code>RuntimePreparationFailed</code></td><td>Substrate or DB; retried 1-30 s</td></tr><tr><td><code>ActorTemplateRetrying</code></td><td>golden snapshot, image pull</td></tr></table>
+<aside class="notes">Reasons із документації та коду v1.0.1. Умови: Accepted, ResolvedRefs, Compatible, Ready, EgressPoliciesApplied; також desiredRevision і latestSuccessfulRevision та warnings. RuntimePreparationFailed показує лише безпечний код, не сирий текст backend.</aside>
+</section>
+<section class="slide">
+<h2>One gateway route injects 503, 401, 429 and delay</h2><pre><code>policies:
+  delay:
+    duration: &#x27;request.headers[&quot;x-chaos&quot;] == &quot;delay&quot; ? 3000 : 0&#x27;
+  directResponse:
+    conditional:
+<span class="hl">    - condition: &#x27;request.headers[&quot;x-chaos&quot;] == &quot;503&quot;&#x27;</span>
+      status: 503
+      body: &quot;injected fault&quot;</code></pre><p class="caption">gateway-faults.config.yaml (agentgateway v1.7.0) · applied by a Platform repo change or a scratch overlay</p>
+<aside class="notes">ModelConfig.defaultHeaders ставить x-chaos. Коли умова не збігається, запит іде до backend як звичайно (README fault-injection). Застосовуємо зміною Platform repo або scratch overlay. Справжній 429 дає localRateLimit або провайдер. Поєднання delay, directResponse і localRateLimit на одному route — НЕ ПЕРЕВІРЕНО.</aside>
+</section>
+<section class="slide">
+<h2>Egress denied and actor trouble have their own signals</h2><div class="cols"><div class="card"><h3>Egress denied</h3><ul><li>No egress by default; denial is HTTP 403</li><li>Add an <code>EgressPolicy</code> destination (DNS name)</li><li>Never <code>*</code>; metadata <code>169.254.169.254</code> stays blocked (ADR-0013)</li></ul></div><div class="card"><h3>Actor / session</h3><ul><li>Suspend at turn end, not on a timer</li><li><code>RuntimeCrashed</code>: RevertSession</li><li>Retry with the same request ID</li></ul></div></div>
+<aside class="notes">Egress: за замовчуванням порожній, відмова політики дає HTTP 403. Виправлення — destination в EgressPolicy за DNS-іменем, не IP. Platform забороняє wildcard * і блокує 169.254.169.254/32 для кожного agent namespace (ADR-0013): виправлення з * тут НЕПРАВИЛЬНЕ, а невдалий виклик метаданих хмари — це дефолт, що працює як задумано. Actor: призупинення в кінці ходу, а не за таймером простою; sessions.idleTtl (7 днів) видаляє покинуті сесії (ключ Helm НЕ ПЕРЕВІРЕНО). RuntimeCrashed: RevertSession, повторювати з тим самим request ID; ABORTED до 2 хвилин.</aside>
+</section>
+<section class="slide">
+<h2>Platform-level drills: break the Git-driven Platform</h2><div class="cols-3"><div class="card"><h3>Failed sync</h3><p class="small">A bad lock-file entry: ArgoCD stays out of sync. Read the Application status.</p></div><div class="card"><h3>Queued gate job</h3><p class="small">A missing runner token: the workflow job never starts.</p></div><div class="card"><h3>Egress `*` and metadata</h3><p class="small">Both are refused by default (ADR-0013). Add one named host instead.</p></div></div><p class="caption">After CA rotation: an expired or missing CA secret drill, <span class="warn">[UNVERIFIED]</span></p>
+<aside class="notes">Платформні drills поверх agent-рівня: невдалий ArgoCD sync (поганий запис у lock-файлі), відсутній токен runner (job gate висить у черзі), спроба додати * в egress і виклик адреси метаданих (ADR-0013). Після блоку про ротацію CA — drill із простроченим або відсутнім CA secret, НЕ ПЕРЕВІРЕНО. Не реалізовано у v1.0.1: dedicated agent bindings, policy-enforced cross-Session delegation, checkpoint sharing, multi-replica gateway coordination.</aside>
+</section>
+<section class="slide lab">
+<h2>Demo 3: a 503 you can see</h2><pre><code>./03-inject.sh chaos-503
+./03-inject.sh missing-key</code></pre><ul><li>Expect: error on the <code>chat</code> span, conditions stay Ready</li><li>Then a condition instead of a trace (2 min)</li><li>Timebox 10 min. Fallback: screenshots and <code>kubectl describe agent</code></li></ul>
+<aside class="notes">Демо 3, тепер 10 хвилин. Спершу chaos-503: invoke падає після затримки, у Langfuse помилка на chat, conditions лишаються Ready; поведінка retry НЕ ПЕРЕВІРЕНО. Потім missing-key (2 хв): тут сигнал — умова ResolvedRefs, а не trace. Запасний: скріншоти падаючого trace і вивід kubectl describe agent.</aside>
+</section>
+<section class="slide divider">
+<h1>5. Add-on demo: the Kagent Admin Agent</h1><p class="big">ask what is broken; approve every write</p>
+<aside class="notes">П’ятий блок, 10 хвилин. Admin Agent — Add-on із коротким демо на Day 4 (ADR-0019). Це агент у кластері, який відповідає «що зламано?» і може пропонувати зміни іншим агентам, а людина схвалює кожен запис. Це розділ про збої з погляду оператора, який питає агента замість kubectl.</aside>
+</section>
+<section class="slide">
+<h2>Admin Agent: read tools, approved writes, scoped RBAC</h2><div class="cols-3"><div class="card"><h3>admin-mcp</h3><p class="small">A small MCP server registered as a <code>RemoteMCPServer</code>, wrapping the kagent API. Not built yet.</p></div><div class="card"><h3>Tools</h3><p class="small">Read: <code>list_agents</code>, <code>get_agent</code>, <code>list_sessions</code>, <code>system_health</code>. Write: <code>create_agent</code>, <code>update_agent</code>, with approval. No delete.</p></div><div class="card"><h3>Scoped RBAC</h3><p class="small">Own ServiceAccount: write in one namespace, no <code>delete</code>, no <code>secrets</code>, read-only elsewhere.</p></div></div><p class="caption">Design read at alpha13, not re-read at v1.0.1 · tool names and <code>requireApproval</code> at v1.0.1: <span class="warn">[UNVERIFIED]</span></p>
+<aside class="notes">Дизайн із PROPOSAL-kagent-admin-agent.md (чернетка, читали на alpha13, на v1.0.1 НЕ перечитували). Малий власний MCP-сервер admin-mcp як RemoteMCPServer над API kagent. Read-інструменти: list_agents, get_agent, list_sessions, system_health (над GetSubstrateSummary і станом worker); write-інструменти create_agent, update_agent вимагають схвалення; delete-інструментів немає. Write approval через requireApproval на MCP tools агента: бачили на AgentTemplate на alpha14, поведінка на v1.0.1 НЕ ПЕРЕВІРЕНО; fallback пропозиції — інструмент, що повертає лише план і diff для людини. Scoped RBAC — inferred дизайн, ніде не застосований. admin-mcp НЕ ІСНУЄ в цьому репозиторії: демо UNTESTED, не подавайте його як те, що студенти запускають.</aside>
+</section>
+<section class="slide lab">
+<h2>Demo: ask what is broken, then approve a write</h2><ul><li>Ask the Admin Agent "what is broken?": it calls <code>system_health</code></li><li>Ask it to create a small agent: plan and diff, then the approval prompt</li><li>Open the trace in Langfuse</li><li>Expect a plan, a diff, an approval that is not automatic: <span class="warn">[UNVERIFIED]</span></li></ul><p><strong>Timebox:</strong> 10 min · <strong>Fallback:</strong> saved screenshot and the tool table</p>
+<aside class="notes">Демо 10 хвилин. Питаємо Admin Agent «що зламано?» (він кличе system_health), потім просимо створити маленького агента і показуємо запит на схвалення ПЕРЕД записом; відкриваємо trace у Langfuse. Очікуємо підсумок стану, план і diff, запит на схвалення, який не авто-схвалений (НЕ ПЕРЕВІРЕНО). Запасний: збережений скріншот і таблиця інструментів із пропозиції. Build-лаба (~1,5 год) лишається Add-on, не в списку лаб Day 4 і не в rubric capstone. Усе UNTESTED, залежить від того, чи хтось збудує admin-mcp.</aside>
+</section>
+<section class="slide lab">
+<h2>Demo 4: the hosted platform with the Client apps</h2><div class="cols"><div class="card"><h3>What you see</h3><ul><li>pi-bot on the desktop, kagent-mobile on the phone</li><li>A chat, its trace in Langfuse, a feedback score</li><li>Same agents, traces and scores you built</li></ul></div><div class="card"><h3>Honest status</h3><ul><li>Both apps are private today (ADR-0007)</li><li>Placeholders: <code>apps/pi-bot/</code>, <code>apps/kagent-mobile/</code></li><li>Capstone path: the Tailscale Add-on</li></ul></div></div><p><strong>Timebox:</strong> 5 min · <strong>Fallback:</strong> recorded screen capture · not yet run on the course pin</p>
+<aside class="notes">Демо 4, 5 хвилин, коротке (ADR-0007). Інструктор показує hosted Platform і Client apps: pi-bot на десктопі, kagent-mobile на телефоні. Це ті самі агенти, traces і scores, що ви збудували, але з-поза кластера; у capstone цей шлях — Tailscale Add-on (ADR-0003), від якого жоден день не залежить. Обидва застосунки поки приватні, будуть відкриті й переведені на GA pin курсу; до того в репо папки-заглушки, а демо UNTESTED на pin курсу. Обидва мають перейти з KAGENT_TOKEN на Keycloak OIDC (ADR-0004). Запасний: запис екрана. Двопровайдерний A2A relay лишився необов’язковим розширенням (labs/demo-a2a-providers).</aside>
+</section>
+<section class="slide lab">
+<h2>Four labs and two demos, in this order</h2><table><tr><th>Lab</th><th>Do</th><th>~h</th></tr><tr><td>L4.1</td><td>Read the running collector and Langfuse; one linked trace</td><td>1.5</td></tr><tr><td>L4.2</td><td>Eval gate on the in-cluster runner; scores; judge; nightly (Part C)</td><td>2</td></tr><tr><td>L4.3</td><td>Fault injection, runbook table</td><td>2</td></tr><tr><td>L4.4</td><td>Patch-bump PR, CA rotation plan, restore order</td><td>1.5</td></tr><tr><td>Demos</td><td>Admin Agent, Client apps (instructor)</td><td>-</td></tr></table>
+<aside class="notes">Порядок лаб за labs/README.md. L4.1 — прочитати і перевірити collector та Langfuse, що вже працюють, ~1,5 год. L4.2 — eval gate: GitHub Actions на runner у кластері, scores у Langfuse, judge через gateway, ~2 год; Part C — нічний eval як ScheduledRun (демо 2b, для студентів необов’язково). L4.3 — збої та runbook, ~2 год. L4.4 — patch-bump PR, план ротації CA, порядок відновлення, ~1,5 год. Admin Agent і Client apps — демо інструктора, не лаби. Skip-ahead у labs/README.md. Скрипти 01-04 L4.1 і L4.4, що ставили Langfuse і collector, замінені; READMEs це позначають.</aside>
+</section>
+<section class="slide caveat">
+<h2>What is not proven yet</h2><ul><li>The Production install, template repo, runner and lock file have not been run</li><li><span class="warn">[UNVERIFIED]</span>: one trace_id across each hop; token usage; scores from agentevals</li><li><span class="warn">[UNVERIFIED]</span>: ScheduledRun scoring; <code>admin-mcp</code> and <code>requireApproval</code>; online monitor</li><li><span class="warn">[UNVERIFIED]</span>: kagent v1.0.1 + fork v1.0.0 on node 1.37; lock-file versions</li><li><span class="warn">[UNVERIFIED]</span>: GitHub token type; runner size in a Codespace; CA rotation</li><li>agentevals Kubernetes example was written for kagent alpha12</li></ul>
+<aside class="notes">Єдиний caveat-слайд деку, узгоджений з розділом Caveats у Lecture.md. Скажіть чесно: нічого не запускалось, Production install, template repo, runner і lock-файл — target design. Також НЕ ПЕРЕВІРЕНО: ключ Helm для idle TTL (у джерелі idle_ttl, у Lecture sessions.idleTtl); Service і порт agentevals для port-forward; точні умови сертифіката FWDays; як agentevals пише scores; judge через gateway; link resume kagent проти очікуваного span agentevals. Приклад agentevals для Kubernetes писали для kagent v1.0.0-alpha12.</aside>
+</section>
+<section class="slide divider">
+<h1>6. Capstone: your always-on agent team</h1><p class="big">on your own Platform, 100 points, pass at 70</p>
+<aside class="notes">Шостий блок, 20 хвилин: бриф, always-on defaults, rubric, закриття. Документ labs/CAPSTONE.md. Capstone необов’язковий, самостійний, ~8 годин.</aside>
+</section>
+<section class="slide">
+<h2>The capstone is your own always-on agent team (ADR-0018)</h2><ul><li class="step">The pi-bot pattern on your Platform: no new cluster, every change a pull request</li><li class="step">Agents with routines: a <code>ScheduledRun</code></li><li class="step">Connectors: <code>RemoteMCPServer</code> behind <code>EgressPolicy</code></li><li class="step">Client apps over the Tailscale Add-on</li><li class="step">An eval gate on the in-cluster runner</li><li class="step">About 8 h, self-paced, optional</li></ul>
+<aside class="notes">ADR-0018: capstone — це ваша власна команда always-on агентів на вашій Platform, патерн pi-bot, що працює щодня після курсу. Новий кластер не ставите: ціль — Platform з Day 1, кожна зміна — PR у Platform repo. Агенти з рутинами (ScheduledRun), конектори як RemoteMCPServer за EgressPolicy, Client apps через Tailscale Add-on, eval gate. Альтернативна тема для SRE: «Autonomous k8s engineer» Левана — лише цитуємо, ліцензії немає, нічого не копіюємо (ADR-0017). Дедлайн — тиждень після останньої сесії.</aside>
+</section>
+<section class="slide">
+<h2>Always-on defaults: sleep is automatic, wake is external</h2><div class="cols"><div class="card"><h3>Sleep and wake</h3><ul><li>A turn boundary triggers a <code>VOLUMES</code> snapshot</li><li>Wake: an A2A message, a push, or a <code>ScheduledRun</code></li><li>Memory lives outside the process</li></ul></div><div class="card"><h3>Defaults that stay</h3><ul><li>7-day idle-session cleanup stays on</li><li>Keep state in durable volumes or an external store</li><li>Schedules in UTC, local time in a comment</li></ul></div></div><p class="caption">observed in v1.0.1 source (ADR-0019) · cluster behaviour <span class="warn">[UNVERIFIED]</span></p>
+<aside class="notes">Це пояснення «ботів» (ADR-0018, ADR-0019). Сон автоматичний: межа ходу запускає snapshot VOLUMES. Пробудження зовнішнє: A2A-повідомлення, push або ScheduledRun. Пам’ять у процесі, сокети і таймери всередині harness не переживають сон; стан тримайте в durable volumes чи зовнішньому сховищі. 7-денне очищення неактивних сесій (idle_ttl, за замовчуванням 7 днів, перевірка щохвилини) ЛИШАЄТЬСЯ: бот в одній довгій chat Session втрачає стан runtime після тижня тиші, тож проєктуйте навколо цього (свіжа Session на запуск). Розклади пишемо в UTC з місцевим часом у коментарі. Ключ Helm для idle TTL — НЕ ПЕРЕВІРЕНО.</aside>
+</section>
+<section class="slide diagram">
+<iframe src="diagrams/capstone-always-on-team.html?depth" title="Capstone, target design: a ScheduledRun in UTC starts a fresh Session that runs as an Actor, which calls connectors that are RemoteMCPServers behind an EgressPolicy; the result reaches the Client apps over the Tailscale Add-on, and the eval gate in the Platform repo guards every change."></iframe>
+<aside class="notes">Capstone за ADR-0018, UNTESTED. Йдемо за стрілками: ScheduledRun (cron в UTC, локальний час у коментарі) створює свіжу Session; вона працює як Actor; конектори — RemoteMCPServer за EgressPolicy (за замовчуванням deny, без * — ADR-0013); результат доходить до Client apps (pi-bot, kagent-mobile) через Tailscale Add-on; eval gate стереже зміни. Пояснення «ботів»: сон автоматичний, пробудження зовнішнє (розклад, повідомлення, push); 7-денне очищення неактивних сесій лишається, тож стан тримайте поза процесом (ADR-0019). НЕ ПЕРЕВІРЕНО: де оголошується розклад, вибір конекторів, налаштування Tailscale Add-on.</aside>
+</section>
+<section class="slide">
+<h2>The rubric: 100 points, pass at 70</h2><table class="small"><tr><th>Criterion</th><th>Pts</th></tr><tr><td>Agents with routines: two agents, a ScheduledRun firing</td><td>15</td></tr><tr><td>Connectors and egress: two behind EgressPolicy, no <code>*</code>, one denial</td><td>15</td></tr><tr><td>Observability: one linked trace, a saved view, capture stated</td><td>15</td></tr><tr><td>Eval gate: fails on regression, passes on golden, score in Langfuse</td><td>15</td></tr><tr><td>Client apps over Tailscale (or stated fallback)</td><td>10</td></tr><tr><td>Governed traffic and identity: two providers or failover, two roles</td><td>10</td></tr><tr><td>Operations: 4+ drills, rotation plan, lock-file PR</td><td>10</td></tr><tr><td>Risk register and honest labels</td><td>10</td></tr></table>
+<aside class="notes">Rubric із labs/CAPSTONE.md: агенти з рутинами 15, конектори та egress 15, observability 15, eval gate 15, Client apps через Tailscale 10, governed traffic та identity 10, операції 10, risk register і чесні позначки 10; разом 100, прохідний 70. Часткові бали за чесно задокументоване «не працює» з доказами спроби. Відео 5 хвилин: Client app (або fallback) через Tailscale, запуск за розкладом, відмова, trace і score в Langfuse, eval gate що падає. Секрети лише через Kubernetes Secrets; токен runner і ключ service account Langfuse не комітимо. Нічого не називайте tested, якщо не запускали й не записали дату.</aside>
+</section>
+<section class="slide">
+<h2>Checkpoint: end of Day 4</h2><ul><li class="step">One Langfuse trace with spans from two services, and a note on the unlinked hop</li><li class="step">An eval gate on the in-cluster runner: fails after a regression, passes on golden, score in Langfuse</li><li class="step">A runbook with six drills: symptom, signal, command, fix</li><li class="step">A lock-file patch-bump PR with its ArgoCD result, and a CA rotation plan</li></ul>
+<aside class="notes">Чекпойнт кінця Day 4 за Lecture.md: один trace Langfuse зі spans щонайменше двох сервісів і нотатка про незв’язану ланку; eval gate на runner у кластері, що падає після регресії й проходить на golden trace, score видно в Langfuse; runbook із шести drills; PR з patch-bump у lock-файлі з результатом sync ArgoCD і письмовий план ротації CA. Усе UNTESTED, поки не записано датований запуск.</aside>
+</section>
+<section class="slide lead">
+<div class="kicker">Day 4 wrap · course wrap</div>
+<h1>Submit your homework by 25 December 2026</h1>
+<ul>
+<li>Homework deadline: 25 December 2026</li>
+<li>The mentor checks homework and capstone</li>
+<li>Certificate: homework 1, your own Platform and first agent</li>
+<li>Homework 2 to 4 and the capstone are optional; the mentor still reviews them</li>
+<li>Lab pack: <code>course/Day4/labs/</code>, start with L4.1</li>
+</ul>
+<p class="muted">Questions? · Dmytro Rashko, Platform Architect</p>
+<aside class="notes">Закриття курсу. Дедлайн домашнього завдання — 25 грудня 2026 (домовленість із FWDays, Tech Sync). Ментор перевіряє; для сертифіката потрібне лише ДЗ 1 (власна Platform і перший агент); ДЗ 2–4 і capstone необов’язкові, але ментор їх теж переглядає. Деталі — marketing/07_homework_format.md. Назвіть, де пакет лаб, і перейдіть до Q&amp;A, 10 хвилин.</aside>
+</section>
+</div>
+<script src="../assets/terms.js"></script>
+<script src="../assets/deck.js"></script>
+</body>
+</html>

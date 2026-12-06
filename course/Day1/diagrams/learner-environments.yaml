@@ -1,0 +1,52 @@
+# Day 1 · L1.0 — two Learner environments run the same Platform repo; both are reached on localhost.
+# TARGET DESIGN, UNTESTED, 2026-11-27 — the dev container and the template repo are not built; no Codespace run is recorded.
+# Sources (decisions):
+#  docs/adr/0003 (Local deploy and Codespace, kind, localhost only; Tailscale is an Add-on; Codespace size set after a dry run;
+#    a Codespace stops when idle)
+#  docs/adr/0001 (install from Codespace prebuilds in the first 20-30 minutes), 0002 (same Platform repo in both)
+#  GLOSSARY.md — Learner environment, Local deploy, Codespace, Platform repo, Add-on
+title: {text: "Two Learner environments, one Platform repo.", highlight: ["one", "Platform", "repo."], at: 0, size: 40}
+punchline: {text: "Same repo, same checkpoints, localhost only. Tailscale is an Add-on, not Day 1.", underline: "Tailscale is an Add-on, not Day 1.", at: 11.6, size: 34}
+hold: 3
+nodes:
+  - {id: repo, label: "your Platform repo · same waves, same checkpoints", x: 110, y: 150, w: 1380, h: 56, style: bar, role: product, at: 0.9}
+  - {id: local, label: "Local deploy · your machine", labelPos: top, labelTop: 12, x: 110, y: 280, w: 520, h: 210, style: soft, role: muted, size: 19, at: 1.3}
+  - {id: lk, label: "kind", x: 140, y: 340, w: 150, h: 110, role: ink, at: 1.6}
+  - {id: lp, label: "Platform", small: ["all five Layers"], x: 320, y: 340, w: 280, h: 110, role: product, tint: 0.1, at: 3.6}
+  - {id: me, label: "localhost", small: ["your browser"], x: 700, y: 340, w: 200, h: 110, role: ingress, tint: 0.1, at: 1.9}
+  - {id: cs, label: "Codespace · dev container", labelPos: top, labelTop: 12, x: 970, y: 280, w: 520, h: 210, style: soft, role: muted, size: 19, at: 5.4}
+  - {id: ck, label: "kind", small: ["docker-in-docker"], x: 1000, y: 340, w: 180, h: 110, role: ink, at: 5.7}
+  - {id: cp, label: "Platform", small: ["all five Layers"], x: 1210, y: 340, w: 250, h: 110, role: product, tint: 0.1, at: 7.4}
+edges:
+  - {id: s1, from: repo, to: lp, fromSide: b, toSide: t, fromOffset: -255, toOffset: 85, role: product, label: "sync", labelX: 560, labelY: 250, labelAnchor: start, at: 2.9, dur: 0.5}
+  - {id: a1, from: me, to: lp, fromSide: l, toSide: r, role: ingress, at: 4.3, dur: 0.4}
+  - {id: s2, from: repo, to: cp, fromSide: b, toSide: t, fromOffset: 615, toOffset: 80, role: product, label: "sync", labelX: 1430, labelY: 250, labelAnchor: start, at: 6.7, dur: 0.5}
+  - {id: a2, from: me, to: ck, fromSide: r, toSide: l, role: ingress, at: 8.1, dur: 0.4}
+pills:
+  - {text: "waves", edge: s1, role: product, at: 3.0, dur: 0.6, rest: hide}
+  - {text: "waves", edge: s2, role: product, at: 6.8, dur: 0.6, rest: hide}
+notes:
+  - {text: "port-forward", x: 642, y: 478, anchor: start, role: ingress, size: 18, at: 4.5}
+  - {text: "forwarded port", x: 958, y: 478, anchor: end, role: ingress, size: 18, at: 8.3}
+  - {text: "target design · Codespace size set after the first dry run", x: 800, y: 540, anchor: middle, role: amber, size: 17, at: 9.0}
+columns:
+  - x: 110
+    y: 600
+    w: 640
+    role: ingress
+    heading: "Local deploy"
+    at: 2.4
+    steps:
+      - {text: "kind on your own CPU, RAM and disk", at: 3.3}
+      - {text: "open the UI through a port-forward", at: 4.7}
+      - {text: "the one you keep for daily use", at: 9.6}
+  - x: 860
+    y: 600
+    w: 640
+    role: success
+    heading: "Codespace"
+    at: 5.2
+    steps:
+      - {text: "the same Linux box for every learner", at: 6.0}
+      - {text: "prebuilt: images are already pulled", at: 7.1}
+      - {text: "stops when idle, so not for daily use", at: 10.2}

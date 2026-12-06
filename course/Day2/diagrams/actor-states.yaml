@@ -1,0 +1,55 @@
+# Day 2 · actor states — seven states; Suspend frees the Worker; Pause is an operation, not a state.
+# UNTESTED draft 2026-11-27 — kagent v1.0.1 / fork v1.0.0 (ADR-0008). Nothing here was run.
+# Sources:
+#  GLOSSARY.md — Suspend (saves to a snapshot and frees the Worker), Pause (operation: local snapshot on the same Worker, not an Actor state)
+#  course/Day2/Lecture.md §3.3 — api/ateapi/v1/ateapi.proto L880-887 (the seven states, observed); new Session Actor starts SUSPENDED;
+#    suspend at a task boundary; CRASHED / REVERTING edges documented in fork architecture.md, inferred at v1.0.0
+#  course/Day2/Lecture.md §3.1 — Ch 5: worker deleted gives CRASHED, then revert and resume (instructor demo only)
+# Left off on purpose: any Pause command or flag. Whether a Pause command exists at v1.0.0 is [UNVERIFIED].
+title: {text: "Seven states. Suspend frees the Worker.", highlight: ["Suspend", "frees", "Worker."], at: 0}
+punchline: {text: "Suspend frees the Worker. Pause is an operation, not a state.", underline: "Pause is an operation, not a state.", at: 12.0, size: 36}
+hold: 3
+nodes:
+  - {id: susp, kind: state, label: "SUSPENDED", small: ["created here"], x: 110, y: 225, w: 240, h: 100, role: muted, at: 1.0}
+  - {id: resm, kind: state, label: "RESUMING", x: 490, y: 225, w: 240, h: 100, role: ingress, at: 1.3}
+  - {id: run, kind: state, label: "RUNNING", x: 870, y: 225, w: 240, h: 100, role: success, at: 1.6}
+  - {id: sping, kind: state, label: "SUSPENDING", x: 1250, y: 225, w: 240, h: 100, role: product, at: 1.9}
+  - {id: rev, kind: state, label: "REVERTING", x: 490, y: 435, w: 240, h: 100, role: egress, at: 2.2}
+  - {id: crash, kind: state, label: "CRASHED", x: 870, y: 435, w: 240, h: 100, role: danger, at: 2.5}
+  - {id: del, kind: state, label: "DELETING", x: 1250, y: 435, w: 240, h: 100, role: muted, at: 2.8}
+  - {id: ops, label: "Operations, not states", labelPos: top, labelTop: 10, lines: ["Suspend: snapshot, free the Worker", "Pause: local snapshot, same Worker"], x: 110, y: 435, w: 340, h: 100, style: soft, role: muted, size: 19, lineSize: 18, at: 10.4}
+edges:
+  - {id: e1, from: susp, to: resm, role: ingress, label: "ResumeActor", labelSize: 17, labelDy: -14, at: 3.2}
+  - {id: e2, from: resm, to: run, role: ingress, label: "restored", labelSize: 17, labelDy: -14, at: 4.2}
+  - {id: e3, from: run, to: sping, role: product, label: "SuspendActor", labelSize: 17, labelDy: -14, at: 5.2}
+  - {id: e4, from: sping, to: susp, fromSide: t, toSide: t, via: [[1370, 175], [230, 175]], role: product, label: "snapshot taken", labelX: 800, labelY: 163, labelAnchor: middle, labelSize: 18, at: 6.2}
+  - {id: e5, from: run, to: crash, fromSide: b, toSide: t, role: danger, at: 7.8}
+  - {id: e6, from: crash, to: rev, role: egress, label: "RevertActor", labelSize: 17, labelDy: -14, at: 8.6}
+  - {id: e8, from: rev, to: susp, fromSide: t, toSide: b, via: [[610, 405], [230, 405]], role: egress, at: 9.9}
+  - {id: e7, from: crash, to: del, role: ink, label: "delete", labelSize: 17, labelDy: -14, at: 9.4}
+pills:
+  - {text: "/data", edge: e4, role: product, at: 6.4, dur: 1.0, rest: hide}
+notes:
+  - {text: "worker assigned", x: 610, y: 362, anchor: middle, role: ingress, at: 3.8, size: 20}
+  - {text: "worker freed", x: 1370, y: 375, anchor: middle, role: product, at: 6.0, size: 20}
+columns:
+  - x: 110
+    y: 590
+    w: 640
+    role: ingress
+    heading: "The cycle"
+    at: 3.0
+    steps:
+      - {text: "a new Session's Actor is created SUSPENDED", at: 3.6}
+      - {text: "the next message resumes it: RUNNING", at: 4.6}
+      - {text: "the turn ends: SuspendActor, then SUSPENDED", at: 5.6}
+  - x: 860
+    y: 590
+    w: 640
+    role: egress
+    heading: "Off the cycle"
+    at: 7.4
+    steps:
+      - {text: "CRASHED exits by RevertActor or delete", at: 8.4}
+      - {text: "RevertActor returns to the last snapshot", at: 9.6}
+      - {text: "Pause is an operation, not a state", at: 10.6}
