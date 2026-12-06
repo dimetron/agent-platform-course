@@ -42,7 +42,7 @@ An older kagent CLI on your `PATH` is the most common problem: the `0.7.x` CLI c
 | What | Needed on Day 1 | Note |
 |---|---|---|
 | Ollama Cloud API key ([ollama.com](https://ollama.com), **Settings → Keys**) | yes | export it as `OLLAMA_API_KEY` in the shell where you run the bootstrap. It goes into one Kubernetes Secret; never into a file in Git |
-| GitHub account | no | Day 1 reads the Platform repo from a Gitea inside your cluster. GitHub is needed later, for your own Platform repo and the Day 4 CI lab |
+| GitHub account | not for the session; yes for the homework | Day 1 reads the Platform repo from a Gitea inside your cluster. You hand in homework as a link to your own GitHub repository, and GitHub is needed again for the Day 4 CI lab |
 | Any other account | no | Keycloak, ArgoCD, Gitea and kagent run in your cluster; their passwords are made there |
 
 ## 4. Check
