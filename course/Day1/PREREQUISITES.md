@@ -48,8 +48,8 @@ An older kagent CLI on your `PATH` is the most common problem: the `0.7.x` CLI c
 ## 4. Check
 
 ```bash
-git clone <the course repository>            # the address comes with your invitation
-cd <repository>/course/Day1/labs/L1.0-tools
+git clone https://github.com/dimetron/agent-platform-course.git
+cd agent-platform-course/course/Day1/labs/L1.0-tools
 ./check-tools.sh
 ```
 

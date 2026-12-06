@@ -50,8 +50,8 @@ Docker Desktop: пам'ять задається в **Settings → Resources**. 
 ## 4. Перевірка
 
 ```bash
-git clone <the course repository>            # the address comes with your invitation
-cd <repository>/course/Day1/labs/L1.0-tools
+git clone https://github.com/dimetron/agent-platform-course.git
+cd agent-platform-course/course/Day1/labs/L1.0-tools
 ./check-tools.sh
 ```
 
