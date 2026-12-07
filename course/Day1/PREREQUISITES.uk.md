@@ -11,7 +11,7 @@
 | Що | Потрібно | Навіщо |
 |---|---|---|
 | Операційна система | macOS (arm64 або amd64) чи Linux. Windows: WSL2, `[UNVERIFIED]` | kind запускає кластер як контейнер Docker |
-| Пам'ять для Docker | щонайменше 8 GiB, краще 12 GiB і більше | записаний прогін використав близько 4,3 GiB з компонентами, які є сьогодні; Langfuse ще не додано, і він збільшить це число |
+| Пам'ять для Docker | щонайменше 12 GiB, краще 16 GiB | з Langfuse і OTel Collector вузол використав близько 6,7 GiB (2026-12-07); agentevals і CI runner ще не додано, і вони збільшать це число |
 | Вільний диск для Docker | 20 GiB | образ вузла, близько 40 образів контейнерів, три бази даних |
 | Порт `8080` на `127.0.0.1` | вільний | кожен UI Platform доступний на `http://<name>.localhost:8080` |
 | Інтернет | ghcr.io, quay.io, docker.io, github.com, cr.agentgateway.dev, docker.gitea.com, ollama.com | образи, чарти і два завантаження CLI; із сервера курсу нічого не тягнеться |
@@ -82,6 +82,6 @@ ArgoCD, Keycloak, Gitea, CloudNativePG, Agent Substrate, kagent і agentgateway 
 | Перелік інструментів і версії | observed 2026-12-06, macOS arm64: bootstrap і тест встановлення працювали саме з цими інструментами |
 | `go install sigs.k8s.io/kind@v0.33.0`, `go install …/task@v3.54.0` | `[UNVERIFIED]`: на хості вже були обидва бінарні файли; команди встановлення не запускали |
 | Інсталятор `kubectl-ate` | observed 2026-12-06 (darwin-arm64); для трьох інших платформ у lock-файлі є контрольна сума, але їх не запускали |
-| Мінімум 8 GiB | inferred з виміряних 4,3 GiB пам'яті вузла; на машині з 8 GiB не перевіряли |
+| Мінімум 12 GiB | inferred з виміряних 6,7 GiB пам'яті вузла з Langfuse (2026-12-07), плюс Docker і запас; на машині з 12 GiB не перевіряли |
 | `*.localhost` у браузері | observed з curl і Chrome на macOS; Firefox, Edge і Safari не запускали |
 | Linux, WSL2, Codespace | не запускали: UNTESTED |

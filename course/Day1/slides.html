@@ -189,6 +189,22 @@ spec:
 <aside class="notes">Що виживає: розмова і durable-дані. Що ні: пам’ять процесу. Це inferred із fidelity snapshot — саме тому L1.5 — експеримент, а не доказ.</aside>
 </section>
 
+<section class="slide">
+<h2><code>kubectl ate</code>: see the Actors behind a kagent Agent</h2><table><tr><th>Command</th><th>Shows</th></tr><tr><td><code>kubectl ate get actors -A</code></td><td>every Actor: STATE, template, worker pod, VERSION</td></tr><tr><td><code>kubectl ate get workers</code></td><td>worker capacity: ACTORS allocated/capacity</td></tr><tr><td><code>kubectl ate get actor-templates -A</code></td><td>templates and their golden tag</td></tr><tr><td><code>kubectl ate get tags -A</code></td><td>snapshot tags: scope, state, fidelity</td></tr><tr><td><code>kubectl ate logs actor NAME -a kagent</code></td><td>logs, only while the Actor is running</td></tr></table><p class="small muted">Read-only. Actors are not CRDs: <code>kubectl get actor</code> returns nothing.</p>
+<aside class="notes">Це клієнт Substrate API, а не kagent. kubectl ate читає control plane Substrate (PostgreSQL), а не etcd, тому звичайний kubectl get actor нічого не покаже. Ставиться скриптом install-kubectl-ate.sh з pinned v1.0.0 і SHA-256. Кожна Session у kagent - це один Actor в atespace kagent. Усі п’ять команд тільки читають; suspend, resume і delete на цьому слайді не показуємо. Команди observed 2026-12-07 на kind-кластері platform (macOS arm64); logs actor у цьому прогоні не запускали - [UNVERIFIED], але команда є в help і в документації fork v1.0.0. Без --token-file CLI працює як спільний ServiceAccount ate-client і друкує про це Warning - це нормально для курсу.</aside>
+</section>
+
+<section class="slide lab">
+<h2>After the turn: the Actor is SUSPENDED, the worker is free</h2><pre><code>$ kubectl ate get actors -A
+ATESPACE  NAME             TEMPLATE        STATE                  WORKER POD  VERSION
+kagent    session-01a24b…  kagent/e2e-…    ACTOR_STATE_SUSPENDED  &lt;none&gt;      6
+
+$ kubectl ate get workers
+POOL            STATE                ACTORS
+kagent-default  WORKER_STATE_ACTIVE  0/1000</code></pre><div class="caption">observed 2026-12-07, kind <code>platform</code>; columns and rows shortened</div><p><strong>Read:</strong> SUSPENDED + <code>&lt;none&gt;</code> = idle, no CPU · VERSION grows on every suspend and resume</p>
+<aside class="notes">Реальний вивід (observed 2026-12-07, kind-кластер platform, macOS arm64), скорочений: прибрано частину колонок, імена обрізано. STATE ACTOR_STATE_SUSPENDED і WORKER POD none означають, що Actor спить без CPU, а воркер вільний: ACTORS 0 з 1000. VERSION - монотонний лічильник, росте на кожному переході resume, suspend, checkpoint. Саме це ви шукаєте в L1.5 до і після Demo 4: Actor був RUNNING під час ходу, а після ходу знову SUSPENDED. Що саме тримає Actor у RUNNING між ходами, не обіцяйте - спостерігайте. Demo 4 нижче питає агента ще раз; послідовність RUNNING -> SUSPENDED на живому ході цим прогоном не знімали - [UNVERIFIED].</aside>
+</section>
+
 <section class="slide lab">
 <h2>Demo 4: ask again after the Suspend</h2><pre><code>kagent agent invoke --session $SID \
   --task "What word did I ask you to remember?" --stream</code></pre><div class="caption">expected (inferred): "pelican", first token slower</div><p><strong>Timebox:</strong> 8 min · <strong>Fallback:</strong> a forgotten word is a finding about persistence, not a failed demo</p>

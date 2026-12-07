@@ -9,7 +9,7 @@ Do this **before** Day 1. The session starts with the install of the Platform, n
 | What | Needed | Why |
 |---|---|---|
 | Operating system | macOS (arm64 or amd64) or Linux. Windows: WSL2, `[UNVERIFIED]` | kind runs the cluster as a Docker container |
-| Memory for Docker | 8 GiB at least, 12 GiB or more is better | the recorded run used about 4.3 GiB with the components that exist today; Langfuse is not in yet and will add to it |
+| Memory for Docker | 12 GiB at least, 16 GiB is better | with Langfuse and the OTel Collector the node used about 6.7 GiB (2026-12-07); agentevals and the CI runner are not in yet and will add to it |
 | Free disk for Docker | 20 GiB | node image, about 40 container images, three databases |
 | Port `8080` on `127.0.0.1` | free | every UI of the Platform is at `http://<name>.localhost:8080` |
 | Internet | ghcr.io, quay.io, docker.io, github.com, cr.agentgateway.dev, docker.gitea.com, ollama.com | images, charts and two CLI downloads; nothing is pulled from a course server |
@@ -80,6 +80,6 @@ ArgoCD, Keycloak, Gitea, CloudNativePG, Agent Substrate, kagent and agentgateway
 | Tool list and versions | observed on 2026-12-06, macOS arm64: the bootstrap and the install test ran with exactly these tools |
 | `go install sigs.k8s.io/kind@v0.33.0`, `go install …/task@v3.54.0` | `[UNVERIFIED]`: the host already had both binaries; the install commands were not run |
 | `kubectl-ate` installer | observed 2026-12-06 (darwin-arm64); the other three platforms have a checksum in the lock file but were not run |
-| 8 GiB minimum | inferred from 4.3 GiB measured node memory; not tested on an 8 GiB machine |
+| 12 GiB minimum | inferred from 6.7 GiB measured node memory with Langfuse (2026-12-07), plus Docker and headroom; not tested on a 12 GiB machine |
 | `*.localhost` in the browser | observed with curl and Chrome on macOS; Firefox, Edge and Safari not run |
 | Linux, WSL2, Codespace | not run: UNTESTED |

@@ -351,6 +351,8 @@ flowchart LR
 
 **The declarative YAML.** `adk.declarative/v0.2` (`kind: AgentSystem`) in `demos/harness-adk-go-workflow/` is a local design with a strict loader and validator, **not** an upstream ADK feature (`[UNVERIFIED]` provenance). ADK's own YAML loader is `internal` and chain-style. Teach the Go API; show the YAML as a preview of "graphs as config".
 
+**What counts as a separate agent.** A 2026 empirical study of 443 open-source LangGraph systems that ship deployment artifacts found that 67.3% are fixed workflows or single-agent applications, that 40.7% of the systems making architectural claims overstate their agent count, and that only three give an agent role its own container (Mastouri et al., arXiv 2612.05071; `documented` from the abstract and the threats-to-validity section, not something we ran; the authors use a control-based definition of an agent, and other definitions would give other numbers). The lesson for this module is `inferred`, not from the paper: an ADK workflow graph is a set of steps, and in L2.4 all nodes run inside one process, one Session and one isolation boundary, so the whole graph is **one** Agent however many `agent` nodes it holds. Something is a separate agent when it has its own context, identity and isolation boundary, which on Agent Substrate means its own Actor; the Dedicated subagent that would give you that is not implemented in kagent v1.0.1 (section 9). Ask of every graph you draw: where is the isolation boundary?
+
 **Demo 2 — run the graph locally (no cluster, 5 min):**
 
 | | |

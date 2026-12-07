@@ -1,0 +1,15 @@
+# The gateway's tracing policy lives in agentgateway-system and names the collector's Service here.
+# Gateway API allows a reference across namespaces only when the target namespace grants it.
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+  name: tracing-from-agentgateway
+  namespace: observability
+spec:
+  from:
+    - group: agentgateway.dev
+      kind: AgentgatewayPolicy
+      namespace: agentgateway-system
+  to:
+    - group: ""
+      kind: Service

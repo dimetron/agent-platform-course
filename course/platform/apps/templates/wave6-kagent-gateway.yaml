@@ -1,5 +1,6 @@
 # Wave 6: kagent and agentgateway. Wave 7: the model route, the agentgateway UI and the way in from the browser.
 {{- $issuer := printf "http://keycloak.localhost:%v/realms/%s" .Values.access.hostPort .Values.access.realm }}
+{{- $otlp := "http://otel-opentelemetry-collector.observability.svc.cluster.local:4317" }}
 {{- $issuerSvc := printf "http://keycloak-service.keycloak.svc:8080/realms/%s" .Values.access.realm }}
 apiVersion: argoproj.io/v1alpha1
 kind: Application
@@ -15,6 +16,15 @@ spec:
         config:
           server:
             grpcReflection: true
+          # Traces from the controller and from every agent runtime go to the Platform's OTel Collector.
+          # Prompt and response text is captured on spans (ADR-0011): the data is the learner's own and stays
+          # on localhost. For daily use with sensitive data set captureContent to false.
+          telemetry:
+            traces: { endpoint: {{ $otlp | quote }}, protocol: grpc }
+          runtimeDefaults:
+            telemetry:
+              traces: { endpoint: {{ $otlp | quote }}, protocol: grpc }
+              captureContent: true
           substrate:
             apiEndpoint: dns:///api.ate-system.svc:443
             routerUrl: https://atenet-router.ate-system.svc:443

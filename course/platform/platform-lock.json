@@ -1,5 +1,5 @@
 {
-  "lockDate": "2026-12-06",
+  "lockDate": "2026-12-07",
   "kind": { "version": "v0.33.0", "nodeImage": "kindest/node:v1.37.0" },
   "argocd": { "version": "v3.6.3" },
   "keycloak": { "version": "26.8.2" },
@@ -21,7 +21,11 @@
     "substrate":       { "repo": "ghcr.io/kagent-dev/substrate/helm", "chart": "substrate",         "version": "1.0.0",  "ociDigest": "sha256:2098ad8f79e8d00ffe5647286745ed1bf65531ce0b930175d83c8645345ac546" },
     "agentgatewayCrds":{ "repo": "cr.agentgateway.dev/charts",        "chart": "agentgateway-crds", "version": "v1.7.0", "ociDigest": "sha256:946b739c0fcda4d47a72d1589d184b6fd507772e733cbedf02789bafd0468064" },
     "agentgateway":    { "repo": "cr.agentgateway.dev/charts",        "chart": "agentgateway",      "version": "v1.7.0", "ociDigest": "sha256:40340d639e35206317c934e9af3e29575cf7c5377b2940679732baac6e108c15" },
-    "cnpg":            { "repo": "https://cloudnative-pg.github.io/charts", "chart": "cloudnative-pg", "version": "0.29.2", "appVersion": "1.30.2" }
+    "cnpg":            { "repo": "https://cloudnative-pg.github.io/charts", "chart": "cloudnative-pg", "version": "0.29.2", "appVersion": "1.30.2" },
+    "certManager":     { "repo": "quay.io/jetstack/charts",           "chart": "cert-manager",      "version": "v1.20.2" },
+    "clickhouseOperator": { "repo": "ghcr.io/clickhouse",             "chart": "clickhouse-operator-helm", "version": "0.0.8" },
+    "langfuse":        { "repo": "https://langfuse.github.io/langfuse-k8s", "chart": "langfuse",    "version": "2.3.2",  "appVersion": "4.88.0" },
+    "otelCollector":   { "repo": "https://open-telemetry.github.io/opentelemetry-helm-charts", "chart": "opentelemetry-collector", "version": "0.184.3", "appVersion": "0.166.0" }
   },
   "images": {
     "workerGvisor": "ghcr.io/kagent-dev/substrate/ateworker-gvisor:v1.0.0",
@@ -31,5 +35,6 @@
     "oauth2Proxy": "quay.io/oauth2-proxy/oauth2-proxy:v7.15.6"
   },
   "gatewayApi": { "version": "v1.6.0" },
+  "metricsServer": { "repo": "https://github.com/kagent-dev/kagent.git", "path": "contrib/addons", "file": "metrics-server.yaml", "revision": "v1.0.1", "image": "registry.k8s.io/metrics-server/metrics-server:v0.7.2" },
   "access": { "hostPort": 8080, "nodePort": 30080, "realm": "platform" }
 }

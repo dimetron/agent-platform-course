@@ -318,6 +318,20 @@ stateDiagram-v2
 
 «Пам'ять процесу не переживає» — `inferred` зі snapshot fidelity; експериментом це `[UNVERIFIED]`. Твердження про idle — `documented`, не бачене.
 
+### Бачимо Actors через `kubectl ate`
+
+Кожна Session у kagent працює як один **Actor** в atespace `kagent`. Actors, workers і actor templates - не Kubernetes CRD: вони живуть у PostgreSQL control plane Substrate, тому `kubectl get actor` нічого не повертає. Plugin `kubectl ate` (pin `v1.0.0`, ставиться `course/platform/bootstrap/install-kubectl-ate.sh`) - клієнт, що їх читає. Без `--token-file` він діє як спільний ServiceAccount `ate-client` і друкує Warning; тут це очікувано. Повний довідник: `.claude/skills/kubectl-ate/`.
+
+| Команда (усі лише читають) | Що показує |
+|---|---|
+| `kubectl ate get actors -A` | усі Actors: `STATE`, template, worker pod, `VERSION` |
+| `kubectl ate get workers` | місткість worker: `ACTORS` allocated/capacity |
+| `kubectl ate get actor-templates -A` | templates і їхній golden tag |
+| `kubectl ate get tags -A` | snapshot tags: scope, state, fidelity |
+| `kubectl ate logs actor NAME -a kagent` | logs; лише поки Actor у `ACTOR_STATE_RUNNING` |
+
+`observed` 2026-12-07 на kind `platform`, macOS arm64: після ходу Actors були `ACTOR_STATE_SUSPENDED`, `WORKER POD` - `<none>`, єдиний worker показував `ACTORS 0/1000`. `VERSION` росте на кожному suspend і resume. `logs actor` не запускали: `[UNVERIFIED]` (команда є в довіднику fork `v1.0.0`).
+
 ### Demo 4 — питаємо після паузи
 
 | | |

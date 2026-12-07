@@ -70,3 +70,35 @@ spec:
     {{- include "platform.path" (dict "root" . "path" "components/keycloak-operator") | nindent 4 }}
   # prune stays off: removing the CRDs removes the Keycloak and its realm objects.
   {{- include "platform.sync" (dict "prune" false) | nindent 2 }}
+---
+# cert-manager: the ClickHouse operator needs it for its webhook certificate. Nothing else uses it yet.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+{{ include "platform.meta" (dict "name" "cert-manager" "wave" 0) }}
+spec:
+  project: default
+  destination: { server: https://kubernetes.default.svc, namespace: cert-manager }
+  source:
+    {{- include "platform.chart" .Values.charts.certManager | nindent 4 }}
+    helm:
+      releaseName: cert-manager
+      valuesObject:
+        crds:
+          enabled: true
+  {{- include "platform.sync" (dict "prune" false) | nindent 2 }}
+---
+# metrics-server: kubectl top and resource metrics for the kagent UI. The manifest is kagent's own addon,
+# read from the kagent repository at the pinned tag; nothing is copied into this repo.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+{{ include "platform.meta" (dict "name" "metrics-server" "wave" 0) }}
+spec:
+  project: default
+  destination: { server: https://kubernetes.default.svc, namespace: kube-system }
+  source:
+    repoURL: {{ .Values.metricsServer.repo }}
+    targetRevision: {{ .Values.metricsServer.revision }}
+    path: {{ .Values.metricsServer.path }}
+    directory:
+      include: {{ .Values.metricsServer.file | quote }}
+  {{- include "platform.sync" (dict "prune" true) | nindent 2 }}

@@ -124,7 +124,7 @@ done
 
 # ---------------------------------------------------------------- 2. the sync
 step "2 ArgoCD sync (up to ${SYNC_TIMEOUT_S}s)"
-expected_apps="agentgateway agentgateway-crds agentgateway-routes cnpg-operator gateway-api-crds ingress kagent kagent-crds keycloak keycloak-operator namespaces platform postgres sso-secrets substrate substrate-atelet substrate-bootstrap substrate-crds substrate-podcert trust-bundle-gate"
+expected_apps="agentgateway agentgateway-crds agentgateway-routes cert-manager clickhouse-operator cnpg-operator gateway-api-crds ingress kagent kagent-crds keycloak keycloak-operator langfuse metrics-server namespaces observability otel-collector platform postgres sso-secrets substrate substrate-atelet substrate-bootstrap substrate-crds substrate-podcert trust-bundle-gate"
 deadline=$((SECONDS + SYNC_TIMEOUT_S)); pending="?"
 while (( SECONDS < deadline )); do
   apps="$(k get applications -n argocd -o json 2>/dev/null)"
@@ -171,7 +171,7 @@ record INFO 3-atelet-owner "${helm_atelet:-no instance label or tracking id}"
 
 # ---------------------------------------------------------------- 4. PostgreSQL (CNPG)
 step "4 PostgreSQL on CloudNativePG"
-for c in kagent/kagent-pg ate-system/substrate-pg keycloak/keycloak-pg; do
+for c in kagent/kagent-pg ate-system/substrate-pg keycloak/keycloak-pg langfuse/langfuse-pg; do
   ns="${c%/*}"; name="${c#*/}"
   phase="$(k get cluster.postgresql.cnpg.io "$name" -n "$ns" -o jsonpath='{.status.phase}' 2>/dev/null)"
   [[ "$phase" == "Cluster in healthy state" ]] && record PASS "4-cluster-$name" "$phase" || record FAIL "4-cluster-$name" "phase: ${phase:-absent}"
@@ -250,6 +250,24 @@ if k get namespace gitea >/dev/null 2>&1; then
 fi
 rm -rf "$jars"
 
+# ---------------------------------------------------------------- 5c. traces: OTel Collector and Langfuse
+step "5c observability"
+check 5c-collector "OTel Collector available" k rollout status deployment/otel-opentelemetry-collector -n observability --timeout=180s
+check 5c-langfuse-web "Langfuse web available" k rollout status deployment/langfuse-web -n langfuse --timeout=600s
+check 5c-langfuse-worker "Langfuse worker available" k rollout status deployment/langfuse-worker -n langfuse --timeout=300s
+code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "http://langfuse.localhost:$PORT/api/public/health")"
+[[ "$code" == 200 ]] && record PASS 5c-langfuse-host "Langfuse answers at langfuse.localhost" || record FAIL 5c-langfuse-host "HTTP $code for /api/public/health"
+acc="$(k get agentgatewaypolicy tracing -n agentgateway-system -o jsonpath='{.status.ancestors[0].conditions[?(@.type=="Accepted")].status}' 2>/dev/null)"
+[[ "$acc" == True ]] && record PASS 5c-gateway-tracing "AgentgatewayPolicy tracing Accepted" || record FAIL 5c-gateway-tracing "Accepted=${acc:-absent}"
+mem="$(k top node --no-headers 2>/dev/null | awk '{print $4}')"
+record INFO 5c-node-memory "node memory with Langfuse: ${mem:-metrics-server not ready}"
+# spans NAME: how many spans with this name Langfuse stored (its ClickHouse table events_core)
+spans() {
+  local pw; pw="$(k get secret langfuse-ch -n langfuse -o jsonpath='{.data.password}' | base64 -d)"
+  k exec -n langfuse langfuse-clickhouse-0-0-0 -- clickhouse-client --password "$pw" \
+    -q "SELECT count() FROM default.events_core WHERE name LIKE '$1'" 2>/dev/null | tr -d '[:space:]'
+}
+
 # ---------------------------------------------------------------- 6. a real Agent
 step "6 test Agent (up to ${AGENT_READY_TIMEOUT_S}s for the golden snapshot)"
 k apply -f "$HERE/e2e-agent.yaml" > "$WORK/agent-apply.txt" 2>&1 || record FAIL 6-agent-apply "$(tail -n 2 "$WORK/agent-apply.txt" | tr '\n' ' ')"
@@ -269,7 +287,9 @@ if [[ "$cli_version" != "$want_cli" ]]; then
 else
   port=18083
   k port-forward svc/kagent-controller -n kagent "$port:8083" > "$WORK/port-forward.log" 2>&1 & PF_PID=$!
-  sleep 4
+  # Wait until the forward is really listening; a fixed sleep lost the race once (2026-12-07).
+  for _ in $(seq 1 30); do grep -q 'Forwarding from' "$WORK/port-forward.log" 2>/dev/null && break; sleep 1; done
+  sleep 2
   kagent_cli() { "$KAGENT_CLI" --api-url "http://localhost:$port" --gateway-url "http://localhost:$port" -n kagent "$@"; }
   sid="$(kagent_cli agent session create --agent e2e-hello --output-format json 2> "$WORK/session.err" | jq -r '.session.id // empty')"
   if [[ -n "$sid" ]]; then
@@ -285,6 +305,12 @@ else
     printf '%s\n' "$reply" > "$WORK/chat.txt"
     [[ "$reply" == *"$CODEWORD"* ]] && record PASS 6-chat "reply contains $CODEWORD (model reached through agentgateway)" ||
       record FAIL 6-chat "no codeword in reply: $(printf '%s' "$reply" | tail -n 2 | tr '\n' ' ' | cut -c1-240)"
+    # The gateway sends a span per model call to the collector, the collector to Langfuse (batches, a few seconds).
+    n=0; for _ in $(seq 1 12); do n="$(spans 'POST /v1/chat/completions%')"; [[ "${n:-0}" -gt 0 ]] && break; sleep 5; done
+    [[ "${n:-0}" -gt 0 ]] && record PASS 6-trace "Langfuse holds $n gateway span(s) for /v1/chat/completions" ||
+      record FAIL 6-trace "no gateway span in Langfuse 60s after the chat"
+    agent_spans="$(spans '%invoke_agent%')"
+    record INFO 6-trace-agent "agent runtime spans in Langfuse: ${agent_spans:-0} (kagent runtime telemetry; not asserted)"
   fi
 fi
 

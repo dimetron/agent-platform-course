@@ -316,6 +316,20 @@ stateDiagram-v2
 
 "Process memory does not survive" is `inferred` from the snapshot fidelity; it is `[UNVERIFIED]` by experiment. The idle claim is `documented`, not seen.
 
+### See the Actors with `kubectl ate`
+
+Each kagent Session runs as one **Actor** in the `kagent` atespace. Actors, workers and actor templates are not Kubernetes CRDs: they live in the Substrate control plane's PostgreSQL, so `kubectl get actor` returns nothing. The `kubectl ate` plugin (pinned `v1.0.0`, installed by `course/platform/bootstrap/install-kubectl-ate.sh`) is the client that reads them. Without `--token-file` it acts as the shared `ate-client` ServiceAccount and prints a Warning; that is expected here. Full reference: `.claude/skills/kubectl-ate/`.
+
+| Command (all read-only) | Shows |
+|---|---|
+| `kubectl ate get actors -A` | every Actor: `STATE`, template, worker pod, `VERSION` |
+| `kubectl ate get workers` | worker capacity: `ACTORS` allocated/capacity |
+| `kubectl ate get actor-templates -A` | templates and their golden tag |
+| `kubectl ate get tags -A` | snapshot tags: scope, state, fidelity |
+| `kubectl ate logs actor NAME -a kagent` | logs; only while the Actor is `ACTOR_STATE_RUNNING` |
+
+`observed` 2026-12-07 on kind `platform`, macOS arm64: after a turn the Actors were `ACTOR_STATE_SUSPENDED` with `WORKER POD` `<none>`, and the one worker showed `ACTORS 0/1000`. `VERSION` rises on every suspend and resume. `logs actor` was not run: `[UNVERIFIED]` (it is in the fork `v1.0.0` reference).
+
 ### Demo 4 — ask after the pause
 
 | | |

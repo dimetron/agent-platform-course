@@ -1,0 +1,118 @@
+# Langfuse keeps its blobs in the Platform's one S3 store (ADR-0010): the RustFS that the Substrate chart
+# runs in ate-system. That namespace denies all ingress by default, so Langfuse needs a rule of its own.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: rustfs-from-langfuse
+  namespace: ate-system
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  podSelector:
+    matchLabels:
+      app: rustfs
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: langfuse
+      ports:
+        - { protocol: TCP, port: 9000 }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: langfuse-s3
+  namespace: langfuse
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+---
+# Read the store's credentials where the Substrate chart keeps them ...
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: langfuse-s3
+  namespace: ate-system
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: ["rustfs-credentials"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: langfuse-s3
+  namespace: ate-system
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: langfuse-s3 }
+subjects:
+  - { kind: ServiceAccount, name: langfuse-s3, namespace: langfuse }
+---
+# ... and write a copy where Langfuse can read it.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: langfuse-s3
+  namespace: langfuse
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get", "create", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: langfuse-s3
+  namespace: langfuse
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: langfuse-s3 }
+subjects:
+  - { kind: ServiceAccount, name: langfuse-s3, namespace: langfuse }
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: langfuse-s3
+  namespace: langfuse
+  annotations:
+    # A Sync hook: it runs on every sync and only creates what is missing.
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 6
+  template:
+    spec:
+      serviceAccountName: langfuse-s3
+      restartPolicy: Never
+      containers:
+        - name: s3
+          image: {{ required "image is required" .Values.image | quote }}
+          env:
+            - { name: AWS_ENDPOINT_URL, value: {{ .Values.s3Endpoint | quote }} }
+            - { name: AWS_REGION, value: us-east-1 }
+            - { name: BUCKET, value: {{ .Values.bucket | quote }} }
+          command:
+            - /bin/sh
+            - -c
+            - |
+              set -eu
+              get() { kubectl get secret rustfs-credentials -n ate-system -o json | jq -r --arg k "$1" '.data[$k]' | base64 -d; }
+              AWS_ACCESS_KEY_ID="$(get AWS_ACCESS_KEY_ID)"; AWS_SECRET_ACCESS_KEY="$(get AWS_SECRET_ACCESS_KEY)"
+              export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
+              kubectl create secret generic langfuse-s3 -n langfuse \
+                --from-literal=access-key="$AWS_ACCESS_KEY_ID" --from-literal=secret-key="$AWS_SECRET_ACCESS_KEY" \
+                --dry-run=client -o yaml | kubectl apply -f - >/dev/null
+              for i in $(seq 1 30); do
+                if aws s3api head-bucket --bucket "$BUCKET" 2>/dev/null; then echo "bucket $BUCKET exists"; exit 0; fi
+                if aws s3api create-bucket --bucket "$BUCKET" >/dev/null 2>&1; then echo "bucket $BUCKET created"; exit 0; fi
+                echo "waiting for the S3 store ($i/30)"; sleep 2
+              done
+              echo "the S3 store did not answer"; exit 1

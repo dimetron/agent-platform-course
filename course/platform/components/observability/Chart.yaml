@@ -1,0 +1,5 @@
+apiVersion: v2
+name: observability
+description: What Langfuse and the OTel Collector need from other namespaces - the S3 bucket, its credentials, two cross-namespace rules.
+type: application
+version: 0.1.0

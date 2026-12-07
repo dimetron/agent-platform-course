@@ -7,3 +7,6 @@ publicUrl: http://agentgateway.localhost:8080
 model:
   host: ollama.com
   secretName: ollama-secret
+collector:
+  service: otel-opentelemetry-collector
+  namespace: observability
