@@ -9,6 +9,8 @@ metadata:
     argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
 spec:
   backoffLimit: 4
+  # A hung hook holds the whole sync and every later wave; stop it after 10 minutes.
+  activeDeadlineSeconds: 600
   template:
     spec:
       serviceAccountName: substrate-bootstrap

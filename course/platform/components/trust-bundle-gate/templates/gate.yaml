@@ -42,6 +42,8 @@ metadata:
     argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
 spec:
   backoffLimit: 2
+  # A hung hook holds the whole sync and every later wave; stop it after 15 minutes.
+  activeDeadlineSeconds: 900
   template:
     spec:
       serviceAccountName: trust-bundle-gate

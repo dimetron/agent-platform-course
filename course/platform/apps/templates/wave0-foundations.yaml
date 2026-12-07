@@ -1,7 +1,7 @@
-# Wave 0: namespaces, CRDs and operators. Nothing here depends on anything else.
+# Wave -1: the namespaces. Wave 0: CRDs and operators, which need the namespaces and nothing else.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
-{{ include "platform.meta" (dict "name" "namespaces" "wave" 0) }}
+{{ include "platform.meta" (dict "name" "namespaces" "wave" -1 "keep" true) }}
 spec:
   project: default
   destination: { server: https://kubernetes.default.svc }
@@ -11,7 +11,7 @@ spec:
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
-{{ include "platform.meta" (dict "name" "kagent-crds" "wave" 0) }}
+{{ include "platform.meta" (dict "name" "kagent-crds" "wave" 0 "keep" true) }}
 spec:
   project: default
   destination: { server: https://kubernetes.default.svc, namespace: kagent }
@@ -22,7 +22,7 @@ spec:
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
-{{ include "platform.meta" (dict "name" "substrate-crds" "wave" 0) }}
+{{ include "platform.meta" (dict "name" "substrate-crds" "wave" 0 "keep" true) }}
 spec:
   project: default
   destination: { server: https://kubernetes.default.svc, namespace: ate-system }
@@ -32,7 +32,7 @@ spec:
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
-{{ include "platform.meta" (dict "name" "cnpg-operator" "wave" 0) }}
+{{ include "platform.meta" (dict "name" "cnpg-operator" "wave" 0 "keep" true) }}
 spec:
   project: default
   destination: { server: https://kubernetes.default.svc, namespace: cnpg-system }
@@ -42,7 +42,7 @@ spec:
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
-{{ include "platform.meta" (dict "name" "gateway-api-crds" "wave" 0) }}
+{{ include "platform.meta" (dict "name" "gateway-api-crds" "wave" 0 "keep" true) }}
 spec:
   project: default
   destination: { server: https://kubernetes.default.svc }
@@ -52,7 +52,7 @@ spec:
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
-{{ include "platform.meta" (dict "name" "agentgateway-crds" "wave" 0) }}
+{{ include "platform.meta" (dict "name" "agentgateway-crds" "wave" 0 "keep" true) }}
 spec:
   project: default
   destination: { server: https://kubernetes.default.svc, namespace: agentgateway-system }
@@ -62,7 +62,7 @@ spec:
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
-{{ include "platform.meta" (dict "name" "keycloak-operator" "wave" 0) }}
+{{ include "platform.meta" (dict "name" "keycloak-operator" "wave" 0 "keep" true) }}
 spec:
   project: default
   destination: { server: https://kubernetes.default.svc, namespace: keycloak }
@@ -74,7 +74,7 @@ spec:
 # cert-manager: the ClickHouse operator needs it for its webhook certificate. Nothing else uses it yet.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
-{{ include "platform.meta" (dict "name" "cert-manager" "wave" 0) }}
+{{ include "platform.meta" (dict "name" "cert-manager" "wave" 0 "keep" true) }}
 spec:
   project: default
   destination: { server: https://kubernetes.default.svc, namespace: cert-manager }

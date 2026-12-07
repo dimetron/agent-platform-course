@@ -32,7 +32,7 @@ spec:
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
-{{ include "platform.meta" (dict "name" "postgres" "wave" 2) }}
+{{ include "platform.meta" (dict "name" "postgres" "wave" 2 "keep" true) }}
 spec:
   project: default
   destination: { server: https://kubernetes.default.svc }

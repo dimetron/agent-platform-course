@@ -3,7 +3,7 @@
 {{- $collector := "otel-opentelemetry-collector" }}
 apiVersion: argoproj.io/v1alpha1
 kind: Application
-{{ include "platform.meta" (dict "name" "clickhouse-operator" "wave" 1) }}
+{{ include "platform.meta" (dict "name" "clickhouse-operator" "wave" 1 "keep" true) }}
 spec:
   project: default
   destination: { server: https://kubernetes.default.svc, namespace: clickhouse-operator-system }
@@ -29,7 +29,7 @@ spec:
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
-{{ include "platform.meta" (dict "name" "langfuse" "wave" 7) }}
+{{ include "platform.meta" (dict "name" "langfuse" "wave" 7 "keep" true) }}
 spec:
   project: default
   destination: { server: https://kubernetes.default.svc, namespace: langfuse }

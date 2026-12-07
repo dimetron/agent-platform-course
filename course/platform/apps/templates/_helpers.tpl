@@ -1,10 +1,14 @@
-{{/* Common Application header. Args: dict "name" "wave" "root" */}}
+{{/* Common Application header. Args: dict "name" "wave" ["keep" true] */}}
 {{- define "platform.meta" -}}
 metadata:
   name: {{ .name }}
   namespace: argocd
   annotations:
     argocd.argoproj.io/sync-wave: {{ .wave | quote }}
+    {{- if .keep }}
+    # Holds CRDs, namespaces or data: never deleted by a prune of the root Application (Argo CD sync option Delete=false).
+    argocd.argoproj.io/sync-options: Delete=false
+    {{- end }}
   finalizers:
     - resources-finalizer.argocd.argoproj.io
 {{- end }}
