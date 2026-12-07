@@ -1,5 +1,5 @@
 # Day 3 · §2 — Headroom compresses tool results and history before the request reaches agentgateway.
-# UNTESTED draft 2026-11-15 — agentgateway v1.7.0 (GA candidate, pending approval); Headroom v0.44.0 is not a course component.
+# UNTESTED draft 2026-11-15 — agentgateway v1.8.1 (GA candidate, pending approval); Headroom v0.44.0 is not a course component.
 # Sources (documented, not run):
 #  research/notes/AGENTGATEWAY-HEADROOM-2026-11-15.md §1-§4
 #  reference/maniak-io/2026-06-22-headroom-agentgateway-mcp-token-stacking.md (single run, n=5 per cell, Enterprise agentgateway, gpt-5.5)

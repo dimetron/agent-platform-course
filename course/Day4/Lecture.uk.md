@@ -1,6 +1,6 @@
 # День 4 — Спостережуваність, evals, експлуатація, capstone
 
-> Переклад з [Lecture.md](Lecture.md) (джерело — англійська). **Статус: НЕ ПЕРЕВІРЕНО, чернетка, переглянута 2026-11-27 за прийнятими ADR (`docs/adr/`); перехронометрована й розширена 2026-12-07 (ADR-0020).** Жодна лаба чи демо Дня 4 не має записаного прогону. Записані прогони, що стосуються Дня 4: прогони Дня 1 (2026-12-04, 2026-12-06) і checkpoint install-тесту, описаний нижче (2026-12-07). Позначки доказів: `documented`, `observed` (прочитано в коді або побачено в прогоні, де сказано), `inferred`, `[UNVERIFIED]`.
+> Переклад з [Lecture.md](Lecture.md) (джерело — англійська). **Статус: НЕ ПЕРЕВІРЕНО, чернетка, переглянута 2026-11-27 за прийнятими ADR (`docs/adr/`); перехронометрована й розширена 2026-12-07 (ADR-0020).** Жодна лаба чи демо Дня 4 не має записаного прогону, **крім L4.6, половина якої з циклом ЧАСТКОВО ПЕРЕВІРЕНА (запускалась один раз з хоста 2026-12-07; половина GitOps UNTESTED)**. Інші записані прогони, що стосуються Дня 4: прогони Дня 1 (2026-12-04, 2026-12-06) і checkpoint install-тесту, описаний нижче (2026-12-07). Позначки доказів: `documented`, `observed` (прочитано в коді або побачено в прогоні, де сказано), `inferred`, `[UNVERIFIED]`.
 
 ## Оновлення 2026-12-07 — Langfuse встановлено, а День отримав два блоки
 
@@ -11,7 +11,7 @@
 - **agentevals і CI runner досі не збудовано.** Gate і нічний eval з блоку 2 лишаються дизайном, а L4.2 досі нема на чому запускати.
 - `observed` 2026-12-07: Langfuse v4 більше не віддає старий API читання `GET /api/public/traces`; екземпляр відповів «events_only mode». OpenAPI-специфікація v4 містить для `/api/public/traces` лише DELETE і називає `GET /api/public/v2/observations` шляхом читання в реальному часі (`documented`, https://cloud.langfuse.com/generated/api/openapi.yml, прочитано 2026-12-07; це специфікація cloud, а не екземпляра `4.88.0`). Крок лаби, що читає traces назад через REST, має використовувати observations v2 або UI. Чи `POST /api/public/scores` поводиться так само на `4.88.0` — `[UNVERIFIED]` (специфікація його містить).
 
-**Що ADR-0020 змінює в Дні:** два нові блоки в кінці (5, декларативні агенти з CEL; 6, цикл оптимізації з Langfuse); їхні хвилини взято з блоків 1–4 (з 35 до 25, з 35 до 25, з 20 до 15, з 30 до 20); демо Kagent Admin Agent і демо Client apps залишають живий День і стають записами, що замінює цей рядок ADR-0019. Де блок скоротився, вирізаний матеріал перенесено у список «Читати, не показуємо наживо» в тому ж розділі: жодного факту не видалено. Усе в блоках 5 і 6 — `UNTESTED`; блок 6 — дизайн, а не код.
+**Що ADR-0020 змінює в Дні:** два нові блоки в кінці (5, декларативні агенти з CEL; 6, цикл оптимізації з Langfuse); їхні хвилини взято з блоків 1–4 (з 35 до 25, з 35 до 25, з 20 до 15, з 30 до 20); демо Kagent Admin Agent і демо Client apps залишають живий День і стають записами, що замінює цей рядок ADR-0019. Де блок скоротився, вирізаний матеріал перенесено у список «Читати, не показуємо наживо» в тому ж розділі: жодного факту не видалено. Усе в блоці 5 — `UNTESTED`; блок 6 — програма на Go, що запускалась один раз 2026-12-07 (лише половина з циклом, ЧАСТКОВО ПЕРЕВІРЕНО), а її половина GitOps — `UNTESTED`.
 
 ## Оновлення 2026-12-04 — що перший записаний прогін змінює для Дня 4
 
@@ -64,7 +64,7 @@ Production install Дня 1 один раз виконано на цільово
 | 20 | 4. Ін'єкція збоїв і runbook налагодження; **демо 3** (було 30) | 34–40 | L4.3 |
 | 10 | Перерва | — | — |
 | 25 | **5. Декларативні агенти: workflow як YAML-документ із CEL; демо 4** (новий) | 41–48 | L4.5 |
-| 20 | **6. Цикл оптимізації з Langfuse: dataset, judge, варіанти prompt, pull request; демо 5** (новий) | 49–55 | L4.6 |
+| 20 | **6. Цикл оптимізації з Langfuse: dataset, scorer, версії prompt, правило прийняття, patch; демо 5: відтворення записаного запуску** (новий) | 49–55 | L4.6 |
 | 15 | Примітка про записи, список лаб, застереження; постановка capstone, always-on типові значення, підсумок (було 20) | 56–65 | CAPSTONE |
 | 10 | Q&A | 65 | — |
 
@@ -316,36 +316,54 @@ callbacks:
 
 ## 6. Цикл оптимізації з Langfuse (20 хв)
 
-> **Статус: дизайн. Цього циклу як коду не існує** (ADR-0020). Він складений із п'яти справжніх елементів, кожен позначений нижче, і нічого в ньому не запускалося. Факти про API Langfuse прочитано 2026-12-07 зі сторінок, перелічених у «Джерелах»; факт із OpenAPI-специфікації — це специфікація cloud (версія «4»), а не екземпляр `4.88.0` з lock-файлу.
+> **Статус: половина з циклом ЧАСТКОВО ПЕРЕВІРЕНА: він запускався один раз 2026-12-07 з хоста проти живої Platform** (ADR-0020). Половина GitOps (pull request, sync ArgoCD, eval gate, завантаження агентом нової instruction) — `UNTESTED`. Цикл — це програма на Go, лише зі стандартною бібліотекою, у лабі `labs/L4.6-langfuse-optimisation-loop/` з офлайн-тестами (`observed` 2026-12-07: kind `platform`, macOS arm64; виклики моделі через agentgateway v1.8.1 до Ollama Cloud `gpt-oss:120b`; Langfuse 4.88.0). Факти про API Langfuse, які не виконувалися, прочитано 2026-12-07 зі сторінок, перелічених у «Джерелах»; факт із OpenAPI-специфікації — це специфікація cloud (версія «4»), а не екземпляр `4.88.0` з lock-файлу.
 
-Ідея: декларативний агент із блоку 5 — текстовий файл, тож «покращити агента» може означати «запропонувати кращу `instruction`, виміряти її й відкрити pull request». Усе, що вимірює, у Langfuse вже є.
+Ідея: декларативний агент із блоку 5 — текстовий файл, тож «покращити агента» може означати «запропонувати кращу `instruction`, виміряти її й передати людині patch». Langfuse тримає те, що зберігає й порівнює; програма — клей.
 
-Шість кроків, від trace до pull request:
+Кроки одного запуску (усе `observed` 2026-12-07, якщо не позначено інакше):
 
-1. **Traces потрапляють у Langfuse.** Декларативний runtime ініціалізує телеметрію з отриманих налаштувань так само, як керований runtime (`documented`, `workflow-agents.md` у гілці). На цій Platform span gateway на кожен виклик моделі бачили в Langfuse 2026-12-07 (`observed`, install test `6-trace`); **spans runtime агента не бачили** (0 spans, причина невідома), а декларативний runtime тут ніколи не запускали: `[UNVERIFIED]`. Без цих spans цикл читає збої з dataset run, а не з живого трафіку.
-2. **Dataset і judge.** `labs/L4.6-langfuse-optimisation-loop/dataset.jsonl` містить 10 розмічених повідомлень (3 запитання, 3 вигуки, 4 твердження; `observed`, скопійовано з гілки). Datasets у Langfuse містять елементи з `input` і `expectedOutput` (`documented`); ключ `expected` із файлу треба зіставити з `expectedOutput` (`inferred`). `evaluator.json` — це evaluator LLM-as-judge з іменем `instruction_following`, булевим виходом і одним реченням обґрунтування (`observed`, з гілки). Його поля (`type: llm_as_judge`, `variableMapping`, `outputDefinition`) збігаються зі схемою evaluator у `POST /api/public/v2/evaluators` в OpenAPI-специфікації Langfuse (`documented`); створення через цей виклик і його `modelConfig` (`provider: google`, `model: gemini-3.8-flash` — вибір автора upstream, а не pin курсу) — `[UNVERIFIED]`. Judge у self-hosted виконує **worker** Langfuse, якому потрібен вихід у мережу до провайдера моделі чи gateway, заданого в LLM connection проєкту (`documented`). Чи можна спрямувати це підключення на agentgateway, як цього хоче правило «judge через gateway» з блоку 2, — `[UNVERIFIED]`.
-3. **Варіанти prompt як prompts Langfuse.** Тримайте `instruction` вузла як prompt Langfuse: кожне збереження — нова **версія**, а **labels** (`production`, `staging` або свої, як `candidate-a`) вказують на версії (`documented`). Назви: створити — `POST /api/public/v2/prompts` (те саме ім'я додає версію), прочитати — `GET /api/public/v2/prompts/{promptName}?label=...` або `?version=...`, перемістити label — `PATCH /api/public/v2/prompts/{name}/versions/{version}`; endpoint списку `GET /api/public/v2/prompts` застарів на користь `GET /api/public/v3/prompts` (`documented`). **Агент ніколи не читає ці prompts.** `instruction_from` приймає ConfigMap, Secret або змінну середовища, а не Langfuse (`documented`, `spec.go` у гілці); виробничим джерелом лишається документ у Git. Prompt у Langfuse — змінна експерименту й журнал варіантів.
-4. **Оптимізатор — сам малий workflow.** Він читає невдалі елементи dataset разом із одним реченням обґрунтування judge, пропонує переписану `instruction` (вузол `llm` зі схемою JSON для відповіді), запускає експеримент і ухвалює рішення. Запускає експеримент SDK Python або JS/TS, `dataset.run_experiment(...)` із task-функцією й evaluators; **публічного REST endpoint, що створює experiment run, немає**, а старий `POST /api/public/dataset-run-items` застарів; результати читаються через `GET /api/public/experiments` (`documented`). Task-функція має запускати агента з кандидатною instruction (тимчасова копія Agent, зібрана з кандидатного документа й викликана через A2A: `inferred`, ніколи не будувалось). Для самого вузла `classify` досить prompt experiment в UI Langfuse (версія prompt проти dataset) (`documented` можливість; відповідність цьому агентові `inferred`). Форма графа (дизайн, не файл із гілки): `collect` (tool) → `propose` (llm) → `evaluate` (tool) → `decide` (cel, маршрути `ACCEPT` або `REJECT`) → `open_pr` (tool) → `approve` (hitl). Пам'ятайте правило валідатора з блоку 5: гілка не може закінчуватись голим вузлом `tool`.
-5. **Правило прийняття, одним рядком.** Лишайте варіант, **лише якщо score зріс і жоден елемент, що раніше проходив, тепер не падає.** Другу половину в CI-посібнику Langfuse названо політикою релізу: «No approved passing case may regress» (`documented`). Як умова `decide` це виглядало б так: `vars.after.pass_rate > vars.before.pass_rate && size(vars.regressed) == 0` (ескіз дизайну в стилі блоку 5, а не файл із гілки). Рівність — це reject.
-6. **Зміна приходить як pull request.** Цикл редагує текст `instruction:` у YAML-документі в Platform repo й відкриває pull request. Після merge ArgoCD синхронізує його, а eval gate з блоку 2 запускається на pull request (його ще не існує: agentevals і CI runner не збудовано). **На kagent `v1.0.1` документ запечено в образ `byo`**, тож злита зміна prompt означає й новий образ та новий digest у lock-файлі чи маніфесті; з `workflowFrom` (preview) це була б правка ConfigMap, що готує нову ревізію (`documented`, гілка). Так чи так, зміна — це diff у Git, який читає людина.
+1. **Seed.** Instruction вузла `classify` з `llm-router.yaml` стає prompt Langfuse `llm-router/classify` з label `production`, якщо його ще немає.
+2. **Dataset і детермінований scorer.** `dataset.jsonl` містить 10 розмічених повідомлень (3 запитання, 3 вигуки, 4 твердження; скопійовано з гілки) і стає dataset Langfuse `llm-router-classify` (`expected` зіставлено з `expectedOutput`). Елементи ділять детерміновано: у кожному label їх впорядковують за `sha256(input)`, перший відкладають, тож **7 — для налаштування (tuning), 3 — held-out**. Score — **точний збіг** нормалізованої відповіді з `expected`. Judge LLM з `evaluator.json` **не використовувався** (не запускалося). Кожен запуск пишеться в Langfuse як dataset run: один OTLP trace на елемент, один dataset run item, один score `exact_match` на елемент і один score `exact_match_rate` на запуск.
+3. **Пропозиція.** Модель бачить поточну instruction і лише ті **tuning**-елементи, де вона помилилась, і повертає одну переписану instruction. Held-out елементи їй ніколи не показують.
+4. **Рішення за правилом прийняття.** Лишайте кандидата, **лише якщо** score на tuning строго зріс (рівність — reject), жоден held-out елемент, що був правильним, не став хибним, і score на held-out не впав. Правило 2 — політика CI Langfuse «No approved passing case may regress» (`documented`), застосована до held-out частини. Правило — це код (`Decide`), покритий unit-тестами.
+5. **При прийнятті** версія prompt отримує label `candidate`, **ніколи `production`: промотує людина.** Unified diff `instruction:` вузла `classify` пишеться в `out/`. Нічого не комітиться, pull request не відкривається.
+6. **Звіт:** scores по раундах, рішення й чому, використані виклики моделі, посилання Langfuse, HTTP-статус кожного endpoint.
+
+**Два запуски, 2026-12-07** (повний вивід у `out/run-2026-12-07.txt`):
+
+| Старт з | Раунд | Tuning | Held-out | Рішення | Виклики моделі |
+|---|---|---|---|---|---|
+| виробнича instruction з `llm-router.yaml` | baseline | 7/7 | 3/3 | нема що виправляти; цикл зупиняється, patch немає | 10 |
+| навмисно слабка демонстраційна baseline, «Classify the message.» | baseline | 0/7 | 0/3 | | 10 |
+| | раунд 1 | 7/7 | 2/3 | ACCEPT: tuning 0 до 7, held-out 0 до 2, без регресії held-out | 21 із 80 дозволених |
+
+Виробнича instruction уже мала 10/10, тож чесний результат — «нема що виправляти». Слабка baseline — демонстрація, а не instruction Platform; її prompt зберігається як `llm-router/classify-demo`, тож справжній prompt не чіпають. Прийнятий кандидат (версія 3, label `candidate`) усе ж помилився на «Tell me a story» (`question`): це одна з двох спірних міток у dataset. **Один запуск — приклад, а не вимірювання:** ідентичний попередній запуск дійшов до 10/10, бо `gpt-oss:120b` за temperature 0 через gateway не детермінований.
+
+**Що досі вручну або не запускалося.** Вручну, завжди: добір dataset і його міток `expected`, вибір scorer, бюджету (жорсткий ліміт 80 викликів моделі, в коді; цей запуск використав 21) і правила, промоція `candidate`, відкриття, перегляд і merge pull request. **Не запускалося:** pull request, sync ArgoCD (на kagent `v1.0.1` merge також означає новий образ `byo` і digest), eval gate (не збудований: agentevals і CI runner), завантаження агентом нової instruction і чи він відповідає краще, judge LLM, відкриття сторінок dataset, run і prompt в UI Langfuse. Агент ніколи не читає prompts Langfuse: `instruction_from` приймає ConfigMap, Secret або змінну середовища (`documented`, `spec.go` у гілці); виробничим джерелом лишається YAML у Git.
+
+**Які endpoints Langfuse відповіли на цьому екземплярі** (`observed`, 4.88.0):
+
+- Працюють, HTTP 200 (201 для нової версії prompt): `POST /api/public/v2/datasets`, `POST /api/public/dataset-items`, `POST /api/public/v2/prompts`, `GET /api/public/v2/prompts/{name}?label=production` (404 до першого seed), `PATCH /api/public/v2/prompts/{name}/versions/{v}` (labels), `POST /api/public/otel/v1/traces` (заголовок `x-langfuse-ingestion-version: 4`), `POST /api/public/dataset-run-items` (повертає `datasetRunId`, тож REST-виклик на цьому екземплярі створює experiment run), `POST /api/public/scores`, `GET /api/public/v2/observations`.
+- Відповіли **404 «not available in events_only mode»**: `GET /api/public/datasets/{name}/runs/{run}`, `GET /api/public/dataset-run-items`, `GET /api/public/v2/scores`. **Runs і scores можна записати, але не прочитати назад через REST**, тож програма тримає власні scores, а run читають в UI.
+- Не виконувалися: `POST /api/public/v2/evaluators` (judge) і SDK `dataset.run_experiment` `[UNVERIFIED]`.
 
 Запобіжники, усі три обов'язкові:
-- **Відкладена частина dataset (held-out).** Оптимізуйте на одних елементах, приймайте на елементах, яких оптимізатор не бачив. 10 елементів прикладу — розмір для демонстрації: 7 і 3 нічого статистично не доводять. Справжньому циклу потрібно більше розмічених елементів (`inferred`).
-- **Ліміт бюджету в викликах моделі.** Кожен кандидат коштує один виклик агента на елемент плюс один виклик judge на елемент. Обмежте кількість кандидатів за запуск і елементів на кандидата в документі самого оптимізатора (у `LoopAgent` є `max_iterations`, у вузла `dynamic` — `max_iters`: `documented`) і обмежте частоту на маршруті оптимізатора в gateway (`localRateLimit`, `observed`, agentgateway `examples`). Judge — теж модель: дрейф оцінок і упередженість judge реальні, тож його вихід — сигнал, а не істина (`inferred`).
-- **Pull request схвалює людина.** Цикл його відкриває й ніколи не зливає.
+- **Відкладена частина dataset (held-out).** Оптимізуйте на одних елементах, приймайте на елементах, яких оптимізатор не бачив. 10 елементів — розмір для демонстрації: 7 і 3 нічого статистично не доводять. Справжньому циклу потрібно значно більше розмічених елементів (`inferred`).
+- **Ліміт бюджету в викликах моделі**, в коді (кожна спроба рахується, повтори теж), плюс rate limit на маршруті оптимізатора в gateway (`localRateLimit`, `observed`, agentgateway `examples`).
+- **Промотує й зливає людина.** Цикл лише ставить `candidate`; він ніколи не рухає `production` і ніколи не зливає.
 
-**Що тут означає «auto».** Автоматично: читання збоїв, пропозиція варіантів, запуск експериментів у межах бюджету, порівняння scores, написання diff, відкриття pull request. Завжди вручну: добір dataset і його очікуваних значень, написання й калібрування judge, встановлення бюджету та правила прийняття, перегляд і merge pull request, будь-яка зміна eval gate. Цикл ніколи не змінює кластер, dataset, evaluator чи gate.
+**Що тут означає «auto».** Автоматично: запуск dataset, оцінювання, пропозиція, порівняння, збереження версії, запис patch. Вручну: усе з абзацу вище.
 
-### Демо 5 — пройти по елементах, а не запуск (6 хв)
+### Демо 5 — відтворити записаний запуск (6 хв)
 
 | | |
 |---|---|
-| Команда | нічого не запускається. Відкрити UI Langfuse на `http://langfuse.localhost:8080` (користувач `learner@platform.localhost`) і пройти: Prompts (версії й labels), Datasets (10 елементів), Evaluators (`instruction_following`), вигляд порівняння експериментів; потім ілюстративний diff pull request у `labs/L4.6-langfuse-optimisation-loop/README.md` |
-| Очікується | нічого ще не існує: prompt, dataset і evaluator створюють вручну для проходу (кроки `[UNVERIFIED]`) або показують зі знімків документації Langfuse |
+| Команда | показати записаний запуск і його patch; кластер не потрібен: `cat labs/L4.6-langfuse-optimisation-loop/out/run-2026-12-07.txt` і `cat labs/L4.6-langfuse-optimisation-loop/out/llm-router.demo.patch`. Необов'язковий живий повтор із каталогу лаби, з port-forward і ключами з README лаби: `go run . -baseline-file baseline-weak.txt -patch-name llm-router.demo.patch`. Живий запуск коштує близько 20–30 викликів моделі (21 у записаному запуску, ліміт 80) і може дати інший score |
+| Очікується | офлайн-тести проходять (`go vet ./... && go test ./...`); записаний запуск показує 0/7 і 0/3, що за один раунд стають 7/7 і 2/3, ACCEPT, label `candidate`, patch, що змінює лише `instruction:` вузла `classify`. Живий запуск може відрізнятися: скажіть про це |
 | Таймбокс | 6 хв |
-| Запасний варіант | лише слайди; таблиця рядків доказів у README лаби, усі «не запускалося» |
+| Запасний варіант | лише записаний файл і patch (відтворення і є демо); таблиця доказів у README лаби |
 
-Позначено **не запускалося**: Демо 5 показує, де живе кожен елемент, а не робочий цикл.
+Позначено **observed для записаного запуску; живий повтор не записаний.** Сторінки запуску в UI Langfuse не відкривали (не запускалося).
 
 ## 7. Capstone і підсумок
 
@@ -388,9 +406,9 @@ Kagent Admin Agent — це **Add-on** з коротким демо Дня 4 (AD
 
 ## Застереження
 
-- Кожна лаба **НЕ ПЕРЕВІРЕНА**. Production install, template-репозиторій, runner у кластері та lock-файл не запускали (ADR-0009, ADR-0015).
+- Кожна лаба **НЕ ПЕРЕВІРЕНА**, крім половини L4.6 з циклом, яка **ЧАСТКОВО ПЕРЕВІРЕНА**: запускалась один раз 2026-12-07 з хоста (половина GitOps UNTESTED). Production install, template-репозиторій, runner у кластері та lock-файл не запускали (ADR-0009, ADR-0015).
 - `[UNVERIFIED]`: назва ключа Helm для idle TTL (поле в коді — `idle_ttl`; у цьому файлі `sessions.idleTtl`, перевірте); ім'я Service і порт agentevals для port-forward; як agentevals оцінює trace `ScheduledRun`; `admin-mcp` і `requireApproval` на `v1.0.1`; online monitor (немає release tags); версії компонентів у lock-файлі; вузол kind 1.37 з kagent `v1.0.1` і форком `v1.0.0`; вага runner у Codespace; тип GitHub token; зв'язність trace на кожному hop; звітування token usage; як agentevals пише scores; judge через gateway; процедура ротації CA; link відновлення kagent проти очікуваного span agentevals; точні умови сертифіката FWDays.
-- `[UNVERIFIED]`, блоки 5 і 6: harness курсу (`course/harness/workflow-agent/`) як зібраний образ, розгорнутий Agent, чат і `hitl` через UI kagent; registry на `localhost:5001` на Platform; `workflowFrom` на будь-якому кластері; spans runtime агента в Langfuse (2026-12-07 бачили 0); чи може LLM connection Langfuse вказувати на agentgateway; `modelConfig` judge в `evaluator.json`; створення evaluator через `POST /api/public/v2/evaluators`; зіставлення `expected` з `expectedOutput`; запуск експерименту проти тимчасового кандидатного Agent через A2A; увесь цикл оптимізації (дизайн); чи гілка взагалі потрапить в upstream (PR #3673 stale, #3676 закрито).
+- `[UNVERIFIED]`, блоки 5 і 6: harness курсу (`course/harness/workflow-agent/`) як зібраний образ, розгорнутий Agent, чат і `hitl` через UI kagent; registry на `localhost:5001` на Platform; `workflowFrom` на будь-якому кластері; spans runtime агента в Langfuse (2026-12-07 бачили 0); чи може LLM connection Langfuse вказувати на agentgateway; `modelConfig` judge в `evaluator.json`; створення evaluator через `POST /api/public/v2/evaluators`; запуск експерименту проти тимчасового кандидатного Agent через A2A; pull request, sync ArgoCD, eval gate і завантаження агентом нової instruction (усе не запускалося: половина GitOps циклу оптимізації); сторінки запуску L4.6 в UI Langfuse (не відкривали). `observed` один раз, не вимірювання: цикл L4.6 2026-12-07 (модель не детермінована за temperature 0 через gateway); чи гілка взагалі потрапить в upstream (PR #3673 stale, #3676 закрито).
 - Upstream-приклад agentevals для Kubernetes писали під kagent `v1.0.0-alpha12`; сумісність із `v1.0.1` не перевірена.
 
 ## Джерела
@@ -398,7 +416,7 @@ Kagent Admin Agent — це **Add-on** з коротким демо Дня 4 (AD
 - ADR 0001, 0002, 0003, 0006, 0007, 0008, 0009, 0011, 0013, 0015, 0016, 0017, 0018, 0019 (`docs/adr/`).
 - `research/proposals/PROPOSAL-2026-11-22-crosscutting.md`, розділ 3 (ScheduledRun, idle TTL); `research/proposals/PROPOSAL-kagent-admin-agent.md`; `modules/evals-module/PROPOSAL-2026-10-29.md`.
 - kagent `v1.0.1`: `docs/architecture/telemetry.md`, `configuration-and-compilation.md`, `egress-policies.md`, `docs/lifecycle-retries.md`, `helm/README.md`.
-- agentgateway `v1.7.0`: `schema/config.md`, `examples/fault-injection`.
+- agentgateway `v1.7.0`: `schema/config.md`, `examples/fault-injection`. <!-- pin:evidence -->
 - agentevals: `README.md`, `docs/eval-set-format.md`, `src/agentevals/cli.py` (читання 2026-11-15 було на `v0.13.0`).
 - Курс: `review/ADR-PROPOSAL-RECONCILIATION-2026-11-27.md`, `research/notes/BOOK-EXAMPLES-DEEP-DIVE-2026-11-27.md`, `research/notes/LEVAN-DEMO-REPO-DEEP-DIVE-2026-11-27.md`.
 - ADR-0020 (`docs/adr/`); `research/notes/ADK-MATERIALS-REVIEW-2026-12-07.md` (розділи 2.2, 3.3).

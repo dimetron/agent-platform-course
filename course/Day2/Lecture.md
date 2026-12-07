@@ -31,7 +31,7 @@ Day 1's Production install ran once on the target pin (Local deploy, macOS arm64
 
 ## Stack (ADR-0008, accepted 2026-11-27)
 
-ADR-0008 (accepted 2026-11-27) fixes the GA stack. `AGENTS.md` still says alpha14 and the dated `PROPOSAL-2026-11-27-ga-pin.md` that the pin rule requires is not written yet, so treat the table as the accepted decision, not yet as the recorded pin. Sources: `docs/adr/0008-ga-stack-pin.md`, `research/notes/GA-STACK-FACTS-2026-11-15.md`.
+ADR-0008 (accepted 2026-11-27) fixes the GA stack. It was amended on 2026-12-07 (fork `v1.0.1`, agentgateway `v1.8.1`); `AGENTS.md` and the lock file carry the same pins. Sources: `docs/adr/0008-ga-stack-pin.md`, `research/notes/GA-STACK-FACTS-2026-11-15.md`.
 
 | Component | Version | Note |
 |---|---|---|
@@ -39,7 +39,7 @@ ADR-0008 (accepted 2026-11-27) fixes the GA stack. `AGENTS.md` still says alpha1
 | Substrate fork `kagent-dev/substrate` | `v1.0.0` | what kagent v1.0.1 pins (`go.mod` replace); 7 Actor states |
 | agentgateway | `v1.8.1` | Day 1 and Day 3; here only as the model hop |
 | kind | `v0.33.0`, node `kindest/node:v1.37.0` | ADR-0008 amendment. **Fallback** if the first dry run fails on 1.37: kind `v0.31.0` + node `v1.35.0` (the book's validated pair). Whether 1.37 still needs the Pod Certificate feature gates is `[UNVERIFIED]` |
-| Substrate book examples | `solo-io/substrate-book-src` at commit `e655c83`, Apache-2.0 | ADR-0017. Tracks fork v1.0.0. Used through course adapters (section 3.1), never through its `setup-kind.sh` |
+| Substrate book examples | `solo-io/substrate-book-src` at commit `e655c83`, Apache-2.0 | ADR-0017. Tracks fork v1.0.0. Used through course adapters (section 3.1), never through its `setup-kind.sh` <!-- pin:evidence --> |
 | S3 store | bucket `ate-snapshots`, RustFS leading candidate | ADR-0010. One store for Substrate snapshots and Langfuse. RustFS maturity `[UNVERIFIED]` |
 | ADK Go | the course's own ADK code (L2.3, L2.4, Day 1 L1.6) uses `v2.9.0` since 2026-12-07; kagent v1.0.1's managed harness links `v2.6.0` | the lock-file pin is `v2.6.0` (kagent `go/go.mod`, `observed`). A `byo` image built with `v2.9.0` lifts `a2a-go` to `v2.8.0`: whether it talks to the v1.0.1 controller is `[UNVERIFIED]`. Go `>= 1.26.10` |
 | Go toolchain | `1.27.3`+ | declared by kagent v1.0.1 `go/go.mod` |
@@ -85,7 +85,7 @@ Everything is already running (ADR-0001). Day 1 installed the whole Platform thr
 
 The model of the platform for today, in one line: **kagent decides what an agent is (compilation); Substrate decides where and how it runs (Actors on Workers)**; PostgreSQL holds Session and task history; the shared S3 store (bucket `ate-snapshots`) holds the snapshots (ADR-0010).
 
-Recorded on Kubernetes 1.37 (ADR-0008 amendment), no feature gates: kagent `v1.0.1` with fork `v1.0.0` from scratch (2026-12-04, 2026-12-06) and with fork `v1.0.1` on an upgraded cluster, not from scratch (2026-12-07). The 1.35.0 fallback was not needed.
+Recorded on Kubernetes 1.37 (ADR-0008 amendment), no feature gates: kagent `v1.0.1` with fork `v1.0.0` from scratch (2026-12-04, 2026-12-06) and with fork `v1.0.1` on an upgraded cluster, not from scratch (2026-12-07). The 1.35.0 fallback was not needed. <!-- pin:evidence -->
 
 ## 2. The compilation pipeline: Agent to golden snapshot (15 min)
 
@@ -198,7 +198,7 @@ After the book's agent, repeat the pattern with an `Agent` (L2.1 part B, scripts
 
 ### 3.3 Actor states, Suspend and fidelity
 
-**Actor lifecycle (fork v1.0.0, seven states):** the proto lists `RESUMING`, `RUNNING`, `SUSPENDING`, `SUSPENDED`, `CRASHED`, `DELETING`, `REVERTING` (`observed`, `api/ateapi/v1/ateapi.proto` L880-887). **Suspend vs Pause** (course glossary, book terms): **Suspend** saves an Actor to a snapshot and frees its Worker; **Pause** is an operation that takes a local snapshot on the same Worker and is **not an Actor state**. The book's chapter 5 behaviour that matches "local snapshot" is `suspend --mode async` (local checkpoint now, durable copy pending). **Conflict, unresolved:** my earlier reading of fork v1.0.0 found no Pause state or RPC (the states above are the whole enum; the RPC list was not rechecked), and the book mentions Pause only in its alpha-era records (`UPGRADE.md` L48-50, `docs/validation-kagent-alpha3.md` L26, L33: local Pause snapshots recorded through `locality`), not in `docs/validation-kagent-v1.0.0.md` or `tests/verify_chapters.py` (`observed`, 2026-11-27). So whether a separate Pause command exists at v1.0.0 is `[UNVERIFIED]`; teach the glossary meaning, show only `suspend --mode async` and `--mode sync`, and do not demo a `pause` command.
+**Actor lifecycle (fork v1.0.0, seven states):** the proto lists `RESUMING`, `RUNNING`, `SUSPENDING`, `SUSPENDED`, `CRASHED`, `DELETING`, `REVERTING` (`observed`, `api/ateapi/v1/ateapi.proto` L880-887). **Suspend vs Pause** (course glossary, book terms): **Suspend** saves an Actor to a snapshot and frees its Worker; **Pause** is an operation that takes a local snapshot on the same Worker and is **not an Actor state**. The book's chapter 5 behaviour that matches "local snapshot" is `suspend --mode async` (local checkpoint now, durable copy pending). **Conflict, unresolved:** my earlier reading of fork v1.0.0 found no Pause state or RPC (the states above are the whole enum; the RPC list was not rechecked), and the book mentions Pause only in its alpha-era records (`UPGRADE.md` L48-50, `docs/validation-kagent-alpha3.md` L26, L33: local Pause snapshots recorded through `locality`), not in `docs/validation-kagent-v1.0.0.md` or `tests/verify_chapters.py` (`observed`, 2026-11-27). So whether a separate Pause command exists at v1.0.0 is `[UNVERIFIED]`; teach the glossary meaning, show only `suspend --mode async` and `--mode sync`, and do not demo a `pause` command. <!-- pin:evidence -->
 
 ```mermaid
 stateDiagram-v2
@@ -218,7 +218,7 @@ stateDiagram-v2
     DELETING --> [*]
 ```
 
-*Diagram: Actor states and operations at fork v1.0.0. States `observed`; the edges for `CRASHED` and `REVERTING` are `documented` in `docs/concepts/architecture.md` (revert from RUNNING, CRASHED, or SUSPENDED with a node-local snapshot) and in the alpha-era lifecycle note (`FLOW-ACTOR-LIFECYCLE`), so edge details at v1.0.0 are `inferred`.*
+*Diagram: Actor states and operations at fork v1.0.0. States `observed`; the edges for `CRASHED` and `REVERTING` are `documented` in `docs/concepts/architecture.md` (revert from RUNNING, CRASHED, or SUSPENDED with a node-local snapshot) and in the alpha-era lifecycle note (`FLOW-ACTOR-LIFECYCLE`), so edge details at v1.0.0 are `inferred`.* <!-- pin:evidence -->
 
 Facts about the operations:
 
@@ -642,7 +642,7 @@ Labs before Day 3: L2.1 (Book chapters 3-5 through adapters, then the kagent tra
 ## Caveats
 
 - **UNTESTED:** no cluster run exists. Output formats shown as "expected" are `[UNVERIFIED]`.
-- **Pin:** ADR-0008 (accepted) fixes kagent `v1.0.1`, fork `v1.0.1`, agentgateway `v1.8.1`, kind `v0.33.0` + node `v1.37.0`; `AGENTS.md` still says alpha14 until `PROPOSAL-2026-11-27-ga-pin.md` lands. Nobody has run this stack on 1.37.
+- **Pin:** ADR-0008 (accepted) fixes kagent `v1.0.1`, fork `v1.0.1`, agentgateway `v1.8.1`, kind `v0.33.0` + node `v1.37.0`. On 1.37 the Day 1 install ran from scratch with fork `v1.0.0` (2026-12-04, 2026-12-06) and after an upgrade with fork `v1.0.1` (2026-12-07); no Day 2 lab has run. <!-- pin:evidence -->
 - **Book adapters:** not built; L2.1 part A is UNTESTED and cannot run as written. Book numbers (960 Mi, 5 s budget) are the book's lab values.
 - **Pause:** glossary term vs earlier "no Pause at v1.0.0" reading: unresolved, `[UNVERIFIED]`.
 - **Levan's repos:** no licence; cited only.
@@ -660,7 +660,7 @@ Labs before Day 3: L2.1 (Book chapters 3-5 through adapters, then the kagent tra
 - `solo-io/substrate-book-src` `e655c83` (Apache-2.0): `README.md`, `scripts/lib.sh`, `tests/verify_chapters.py`, `manifests/*`.
 
 - `research/notes/GA-STACK-FACTS-2026-11-15.md`; kagent `v1.0.1` (`558e3d76`): `docs/architecture/{configuration-and-compilation,runtime-and-lifecycle,persistence-checkpoints-and-forks,human-in-the-loop,a2a-subagents,sandboxes}.md`, `go/api/v1alpha3/*`, `go/go.mod`, `go/core/test/byoa2a/main.go`, `go/adk/cmd/main.go`, `helm/kagent/templates/{harnesses,substrate-workerpool}.yaml`.
-- Fork `kagent-dev/substrate v1.0.0` (`563df06f`): `docs/concepts/architecture.md`, `docs/reference/{sandbox-classes,kubectl-ate,glossary}.md`, `api/ateapi/v1/ateapi.proto`.
+- Fork `kagent-dev/substrate v1.0.0` (`563df06f`): `docs/concepts/architecture.md`, `docs/reference/{sandbox-classes,kubectl-ate,glossary}.md`, `api/ateapi/v1/ateapi.proto`. <!-- pin:evidence -->
 - `google/adk-go` `v2.5.0`: `workflow/validation.go`, `workflow/join_node.go`, `examples/workflow/*`.
 - `google/adk-go` `v2.9.0` (read 2026-12-07, sections 5 and 8): `runner/runner.go`, `runner/run_node.go`, `internal/llminternal/base_flow.go`, `session/{session,service,inmemory}.go`, `session/database/service.go`, `agent/llmagent/llmagent.go`, `agent/common_context.go`, `model/llm.go`, `model/openaimodel/openaimodel.go`, `tool/{tool.go,functiontool/function.go,mcptoolset/set.go,agenttool/agent_tool.go}`, `internal/telemetry/{telemetry,node_tracing}.go`, `telemetry/telemetry.go`, `server/adka2a/v2/metadata.go`, `workflow/{agent_node,tool_node,config}.go`, `agent/workflowagents/loopagent/agent.go`, `examples/workflow/routing/llm/main.go`.
 - kagent `v1.0.1` (read 2026-12-07): `go/adk/cmd/main.go`, `go/adk/pkg/{session/local.go,telemetry/tracing.go,app/app.go,runner/adapter.go}`, `go/core/internal/translator/{adkconfig/builder.go,byo/compiler.go}`.

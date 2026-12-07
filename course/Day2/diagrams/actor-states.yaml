@@ -1,5 +1,5 @@
 # Day 2 · actor states — seven states; Suspend frees the Worker; Pause is an operation, not a state.
-# UNTESTED draft 2026-11-27 — kagent v1.0.1 / fork v1.0.0 (ADR-0008). Nothing here was run.
+# UNTESTED draft 2026-11-27 — kagent v1.0.1 / fork v1.0.1 (ADR-0008). Nothing here was run.
 # Sources:
 #  GLOSSARY.md — Suspend (saves to a snapshot and frees the Worker), Pause (operation: local snapshot on the same Worker, not an Actor state)
 #  course/Day2/Lecture.md §3.3 — api/ateapi/v1/ateapi.proto L880-887 (the seven states, observed); new Session Actor starts SUSPENDED;

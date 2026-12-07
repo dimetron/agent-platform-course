@@ -91,7 +91,7 @@ Listing the snapshot objects in bucket `ate-snapshots` is **an adapter job**: th
 
 **Checkpoints (`documented`):** a MEMORY fidelity snapshot is 12 objects; async suspend leaves a local snapshot with the durable copy `PENDING`; with VOLUMES fidelity the step resets to 0 but the repaired `src/slugify.py` stays (the `DurableDir`); the Actor forked from Tag `step-6-review` resumes at step 6; deleting the fork removes its snapshot.
 
-**Pause.** The glossary defines Pause as a local-snapshot operation on the same Worker, not an Actor state. The book does not use the word, and we found no Pause command at fork v1.0.0 (`[UNVERIFIED]`, conflict open). Do not run or demo a `pause` command; `suspend --mode async` is the observable behaviour.
+**Pause.** The glossary defines Pause as a local-snapshot operation on the same Worker, not an Actor state. The book does not use the word, and we found no Pause command at fork v1.0.0 (`[UNVERIFIED]`, conflict open). Do not run or demo a `pause` command; `suspend --mode async` is the observable behaviour. <!-- pin:evidence -->
 
 ### A4. Same objects, kagent view
 

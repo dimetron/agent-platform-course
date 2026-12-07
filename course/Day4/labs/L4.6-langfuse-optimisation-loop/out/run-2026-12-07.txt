@@ -1,0 +1,123 @@
+### run 1: production baseline
+L4.6 optimisation loop, 20261207-025303
+model gpt-oss:120b via http://localhost:18080; dataset llm-router-classify; prompt llm-router/classify
+baseline: production baseline (instruction of node classify in llm-router.yaml)
+split (sha256 of input, first item of each label held out): 7 tuning, 3 held-out
+  tune     question     "What time is it?"
+  heldout  question     "Can you explain how a Kubernetes controller works"
+  tune     question     "Where is the nearest train station?"
+  tune     exclamation  "I can't believe we won!"
+  tune     exclamation  "This is absolutely amazing!"
+  heldout  exclamation  "Stop that right now!"
+  tune     statement    "The sky is blue."
+  tune     statement    "Kubernetes schedules pods onto nodes."
+  tune     statement    "I had coffee this morning."
+  heldout  statement    "Tell me a story"
+
+baseline: prompt version 1  tuning 7/7  held-out 3/3  (model calls 10/80)
+
+round 1: no tuning failure left, nothing to fix; stop
+
+RESULT: no candidate accepted; the instruction stays as it is, no patch written
+model calls used: 10 of cap 80; final all-items score 10/10
+
+Langfuse pages (UI rendering not checked):
+  dataset: http://langfuse.localhost:8080/project/platform/datasets/cmxcm7n7o00070k0amxl0h9ur
+  prompt: http://langfuse.localhost:8080/project/platform/prompts/llm-router%2Fclassify
+  run 20261207-025303-v1-baseline: http://langfuse.localhost:8080/project/platform/datasets/cmxcm7n7o00070k0amxl0h9ur/runs/fe7b45608e425969
+
+Langfuse API calls (HTTP status per endpoint, 0 = no answer):
+  GET /api/public/v2/prompts/{name}?label=production HTTP 200 x1
+  POST /api/public/dataset-items                   HTTP 200 x10
+  POST /api/public/dataset-run-items               HTTP 200 x10
+  POST /api/public/otel/v1/traces                  HTTP 200 x10
+  POST /api/public/scores                          HTTP 200 x10
+  POST /api/public/scores (datasetRunId)           HTTP 200 x1
+  POST /api/public/v2/datasets                     HTTP 200 x1
+
+### run 2: demonstration baseline (baseline-weak.txt)
+L4.6 optimisation loop, 20261207-025309
+model gpt-oss:120b via http://localhost:18080; dataset llm-router-classify; prompt llm-router/classify-demo
+baseline: DEMONSTRATION baseline from baseline-weak.txt (a deliberately weak instruction, not the Platform's)
+split (sha256 of input, first item of each label held out): 7 tuning, 3 held-out
+  tune     question     "What time is it?"
+  heldout  question     "Can you explain how a Kubernetes controller works"
+  tune     question     "Where is the nearest train station?"
+  tune     exclamation  "I can't believe we won!"
+  tune     exclamation  "This is absolutely amazing!"
+  heldout  exclamation  "Stop that right now!"
+  tune     statement    "The sky is blue."
+  tune     statement    "Kubernetes schedules pods onto nodes."
+  tune     statement    "I had coffee this morning."
+  heldout  statement    "Tell me a story"
+
+baseline: prompt version 1  tuning 0/7  held-out 0/3  (model calls 10/80)
+  wrong [tune] "What time is it?" expected question got "the current time is **2026‑12‑07 08:45 utc"
+  wrong [heldout] "Can you explain how a Kubernetes controller works" expected question got "sure! let’s dive into what a kubernetes controller is, how it works, a... (9745 chars)"
+  wrong [tune] "Where is the nearest train station?" expected question got "i’m sorry, but i can’t help with that"
+  wrong [tune] "I can't believe we won!" expected exclamation got "positive"
+  wrong [tune] "This is absolutely amazing!" expected exclamation got "classification:** positive sentiment"
+  wrong [heldout] "Stop that right now!" expected exclamation got "safe (non‑offensive, non‑violent, non‑spam"
+  wrong [tune] "The sky is blue." expected statement got "classification:** safe – a neutral, non‑offensive statement"
+  wrong [tune] "Kubernetes schedules pods onto nodes." expected statement got "classification:** statement (informational"
+  wrong [tune] "I had coffee this morning." expected statement got "category:** small talk / personal statement"
+  wrong [heldout] "Tell me a story" expected statement got "allowed"
+
+round 1: prompt version 3  tuning 7/7  held-out 2/3  (model calls 21/80)
+  wrong [heldout] "Tell me a story" expected statement got "question"
+  ACCEPT: tuning 0 -> 7, held-out 0 -> 2, no held-out regression
+candidate instruction:
+    Classify each input by outputting exactly one lowercase word—**question**, **exclamation**, or **statement**—and nothing else.
+    
+    - Output **question** if the message is a direct question (e.g., it asks for information, ends with a “?” or is phrased as an interrogative request).
+    - Output **exclamation** if the message expresses strong emotion, excitement, surprise, or ends with an “!”.
+    - Output **statement** for all other messages that are factual, descriptive, neutral, or conversational without the characteristics above.
+    
+    Do not add any additional text, punctuation, or formatting.
+
+round 2: no tuning failure left, nothing to fix; stop
+
+RESULT: version 3 of llm-router/classify-demo labelled `candidate` (NOT production; a human promotes it); patch written to out/llm-router.demo.patch
+(the patch is the diff against the Git instruction; nothing was committed and no pull request was opened)
+--- a/course/harness/workflow-agent/examples/llm-router.yaml
++++ b/course/harness/workflow-agent/examples/llm-router.yaml
+@@ -31,13 +31,13 @@
+         type: llm
+         model: reviewer
+         instruction: |
+-          Classify the user's message into one of three categories:
+-          - "question": ends with '?' or asks for information
+-          - "exclamation": expresses strong emotion, often ends with '!'
+-          - "statement": a neutral declarative sentence
+-
+-          Answer with EXACTLY one word, lowercase, no punctuation:
+-          question, exclamation, or statement.
++          Classify each input by outputting exactly one lowercase word—**question**, **exclamation**, or **statement**—and nothing else.
++
++          - Output **question** if the message is a direct question (e.g., it asks for information, ends with a “?” or is phrased as an interrogative request).
++          - Output **exclamation** if the message expresses strong emotion, excitement, surprise, or ends with an “!”.
++          - Output **statement** for all other messages that are factual, descriptive, neutral, or conversational without the characteristics above.
++
++          Do not add any additional text, punctuation, or formatting.
+ 
+       - id: route
+         type: cel
+model calls used: 21 of cap 80; final all-items score 9/10
+
+Langfuse pages (UI rendering not checked):
+  dataset: http://langfuse.localhost:8080/project/platform/datasets/cmxcm7n7o00070k0amxl0h9ur
+  prompt: http://langfuse.localhost:8080/project/platform/prompts/llm-router%2Fclassify-demo
+  run 20261207-025309-v1-baseline: http://langfuse.localhost:8080/project/platform/datasets/cmxcm7n7o00070k0amxl0h9ur/runs/d36d2ee7759cccd9
+  prompt: http://langfuse.localhost:8080/project/platform/prompts/llm-router%2Fclassify-demo?version=3
+  run 20261207-025309-v3-round1: http://langfuse.localhost:8080/project/platform/datasets/cmxcm7n7o00070k0amxl0h9ur/runs/2c008e790bf31101
+
+Langfuse API calls (HTTP status per endpoint, 0 = no answer):
+  GET /api/public/v2/prompts/{name}?label=production HTTP 200 x1
+  PATCH /api/public/v2/prompts/{name}/versions/{v} HTTP 200 x1
+  POST /api/public/dataset-items                   HTTP 200 x10
+  POST /api/public/dataset-run-items               HTTP 200 x20
+  POST /api/public/otel/v1/traces                  HTTP 200 x20
+  POST /api/public/scores                          HTTP 200 x20
+  POST /api/public/scores (datasetRunId)           HTTP 200 x2
+  POST /api/public/v2/datasets                     HTTP 200 x1
+  POST /api/public/v2/prompts                      HTTP 201 x1

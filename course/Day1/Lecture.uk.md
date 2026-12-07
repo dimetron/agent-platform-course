@@ -33,7 +33,7 @@
 | Нижче було `[UNVERIFIED]` або «не побудовано» | Тепер |
 |---|---|
 | Platform repo, lock-файл, команда bootstrap | існують: [`course/platform/`](../platform/README.uk.md), `platform-lock.json`, `bootstrap/bootstrap.sh` (`observed` у прогоні) |
-| Kubernetes 1.37 з kagent `v1.0.1` і форком `v1.0.0`; feature gates | працює зі звичайною конфігурацією kind, без gates (`observed` у прогонах на fork `v1.0.0`; fork `v1.0.1`, pin з 2026-12-07, пройшов на оновленому кластері) |
+| Kubernetes 1.37 з kagent `v1.0.1` і форком `v1.0.0`; feature gates | працює зі звичайною конфігурацією kind, без gates (`observed` у прогонах на fork `v1.0.0`; fork `v1.0.1`, pin з 2026-12-07, пройшов на оновленому кластері) <!-- pin:evidence --> |
 | Job для pools Substrate під ArgoCD (ADR-0009) | працює як Sync hook Job у власному Application на wave 1, з in-cluster credentials (`observed` у прогоні) |
 | kagent і Substrate на CloudNativePG (ADR-0005) | працюють із `clientCertificate(s).enabled: false` і рядками підключення з паролем, `sslmode=require` (`observed` у прогоні); `verify-full` лишається `[UNVERIFIED]` |
 | Назви namespaces Platform | `argocd`, `kagent`, `ate-system`, `podcertificate-controller-system`, `cnpg-system`, `agentgateway-system` (`observed`) |
@@ -61,7 +61,7 @@
 | kagent | `v1.0.1` | `documented` (ADR-0008); тег прочитано в `GA-STACK-FACTS-2026-11-15` |
 | Agent Substrate (fork kagent) | `kagent-dev/substrate v1.0.1` | `documented` (ADR-0008); `observed` у `go/go.mod` kagent |
 | agentgateway | `v1.8.1` | `documented` (поправка ADR-0008 2026-12-07) |
-| kind | ціль `v0.33.0`, вузол `kindest/node:v1.37.0` | `documented` (поправка ADR-0008); `observed` на 1.37 зі звичайним kind-конфігом: fork `v1.0.0` з нуля (2026-12-04, 2026-12-06); fork `v1.0.1` на оновленому кластері, не з нуля (2026-12-07) |
+| kind | ціль `v0.33.0`, вузол `kindest/node:v1.37.0` | `documented` (поправка ADR-0008); `observed` на 1.37 зі звичайним kind-конфігом: fork `v1.0.0` з нуля (2026-12-04, 2026-12-06); fork `v1.0.1` на оновленому кластері, не з нуля (2026-12-07) <!-- pin:evidence --> |
 | запасний kind | `v0.31.0`, вузол `v1.35.0`, плюс feature gates Pod Certificate | `observed` у `setup-kind.sh` і `kind.yaml` книги; застосовується, якщо перший dry run на 1.37 не вдасться |
 | Решта (cert-manager, CNPG, Keycloak, S3 store, Langfuse, agentevals, OTel Collector, CI runner, ADK Go) | один **lock-файл** у template repo | `documented` (поправка ADR-0008); файлу немає; версії прийдуть із `PROPOSAL-2026-11-27-ga-pin.md` |
 
@@ -330,7 +330,7 @@ stateDiagram-v2
 | `kubectl ate get tags -A` | snapshot tags: scope, state, fidelity |
 | `kubectl ate logs actor NAME -a kagent` | logs; лише поки Actor у `ACTOR_STATE_RUNNING` |
 
-`observed` 2026-12-07 на kind `platform`, macOS arm64: після ходу Actors були `ACTOR_STATE_SUSPENDED`, `WORKER POD` - `<none>`, єдиний worker показував `ACTORS 0/1000`. `VERSION` росте на кожному suspend і resume. `logs actor` не запускали: `[UNVERIFIED]` (команда є в довіднику fork `v1.0.0`).
+`observed` 2026-12-07 на kind `platform`, macOS arm64: після ходу Actors були `ACTOR_STATE_SUSPENDED`, `WORKER POD` - `<none>`, єдиний worker показував `ACTORS 0/1000`. `VERSION` росте на кожному suspend і resume. `logs actor` не запускали: `[UNVERIFIED]` (команда є в довіднику fork `v1.0.0`). <!-- pin:evidence -->
 
 ### Demo 4 — питаємо після паузи
 
@@ -397,7 +397,7 @@ YAML `Agent` покриває типовий випадок. Код потріб
 
 Upstream (прочитано за тегами, 2026-11-15 і 2026-11-27):
 - [kagent v1.0.1](https://github.com/kagent-dev/kagent/tree/v1.0.1): `docs/architecture/{installation,configuration-and-compilation,runtime-and-lifecycle,a2a-gateway}.md`
-- [agentgateway v1.7.0](https://github.com/agentgateway/agentgateway/tree/v1.7.0)
-- [kagent-dev/substrate v1.0.0](https://github.com/kagent-dev/substrate/tree/v1.0.0)
+- [agentgateway v1.7.0](https://github.com/agentgateway/agentgateway/tree/v1.7.0) <!-- pin:evidence -->
+- [kagent-dev/substrate v1.0.0](https://github.com/kagent-dev/substrate/tree/v1.0.0) <!-- pin:evidence -->
 - [google/adk-go v2.5.0](https://github.com/google/adk-go/tree/v2.5.0)
 - `solo-io/substrate-book-src` на зафіксованому commit (`e655c83` сьогодні, ADR-0017): `scripts/setup-kind.sh`, `scripts/runtime-lock.json`

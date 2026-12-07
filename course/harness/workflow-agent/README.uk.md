@@ -1,7 +1,7 @@
 # workflow-agent: декларативний workflow як `byo` harness на стандартному kagent
 
 > Переклад з `README.md` (англійська, джерело). Технічні терміни, код, команди, шляхи та імена CRD/полів лишаються англійською.
-> **Статус: НЕ ПЕРЕВІРЕНО на Platform (UNTESTED), чернетка 2026-12-07** — kagent v1.0.1, ADK Go v2.9.0, agentgateway v1.7.0 (стек ADR-0008; ADR-0020). English: [README.md](README.md).
+> **Статус: НЕ ПЕРЕВІРЕНО на Platform (UNTESTED), чернетка 2026-12-07** — kagent v1.0.1, ADK Go v2.9.0, agentgateway v1.8.1 (стек ADR-0008; ADR-0020). English: [README.md](README.md).
 > Що запускалось: `go build`, `go vet` і `go test` на ноутбуці, офлайн (розділ 9). Збірка image, push у registry, deploy на Platform, будь-який чат, human-in-the-loop через kagent UI і suspend/resume **не запускались**.
 
 ## 1. Що це

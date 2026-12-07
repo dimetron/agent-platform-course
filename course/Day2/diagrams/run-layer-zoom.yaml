@@ -1,5 +1,5 @@
 # Day 2 · opening — zoom into Day 1's "3 · run" Layer: kagent above Agent Substrate, state below.
-# UNTESTED draft 2026-11-27 — kagent v1.0.1 / fork v1.0.0 (ADR-0008). Nothing here was run.
+# UNTESTED draft 2026-11-27 — kagent v1.0.1 / fork v1.0.1 (ADR-0008). Nothing here was run.
 # Sources (decisions and files read, not a run):
 #  course/Day1/diagrams/platform-layers.yaml — Layer colours: 3 · run = product, 2 · state = amber
 #  GLOSSARY.md — Actor (a kagent Session runs as one Actor), ActorTemplate, Golden Tag, WorkerPool, Worker, Suspend

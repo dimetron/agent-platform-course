@@ -1,9 +1,9 @@
 # Day 4 · L4.3 — ask in this order: Ready, trace, error.
-# UNTESTED draft, revised 2026-11-27 — kagent v1.0.1 / agentgateway v1.7.0 (ADR-0008).
+# UNTESTED draft, revised 2026-11-27 — kagent v1.0.1 / agentgateway v1.8.1 (ADR-0008).
 # Sources (documented, not run):
 #  course/Day4/Lecture.md section 4 (decision tree); course/Day4/labs/ L4.3 runbook table
 #  docs/adr/0013 (the Platform forbids wildcard * and blocks 169.254.169.254/32: the egress branch note)
-#  kagent v1.0.1 agent status conditions; agentgateway v1.7.0 fault injection (x-chaos route)
+#  kagent v1.0.1 agent status conditions; agentgateway v1.8.1 fault injection (x-chaos route)
 title: {text: "Ask in this order: ready, trace, error", highlight: ["ready,", "trace,", "error"], at: 0}
 punchline: {text: "Read the documented signal first. Do not guess.", underline: "Do not guess.", at: 11.2, size: 36}
 hold: 3

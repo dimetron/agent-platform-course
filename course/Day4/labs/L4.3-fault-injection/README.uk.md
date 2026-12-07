@@ -52,4 +52,4 @@ L4.1 виконано (трейси є, захоплення вмісту пов
 Відкотіть тимчасові гілки та values у Git; `kubectl delete -f chaos-agents.yaml`; `kubectl delete -f sandbox-egress.yaml` (із заданою змінною образу); поверніть конфіг gateway і правильний ключ провайдера; видаліть залишкові сесії та sandbox-и.
 
 ## Джерела
-agentgateway `v1.7.0` `examples/fault-injection/`, `schema/config.md`. kagent `v1.0.1` `docs/architecture/{configuration-and-compilation,egress-policies,sandboxes}.md`, `docs/lifecycle-retries.md`, `go/api/v1alpha3`. Substrate `v1.0.0` `docs/guides/network-egress.md`. Курс: `research/dry-runs/DRY-RUN-ALPHA17-2026-10-22.md` (стиль сигналів збою). ADR-0009, 0013. Переглянуто 2026-11-27, Europe/Prague.
+agentgateway `v1.7.0` `examples/fault-injection/`, `schema/config.md`. kagent `v1.0.1` `docs/architecture/{configuration-and-compilation,egress-policies,sandboxes}.md`, `docs/lifecycle-retries.md`, `go/api/v1alpha3`. Substrate `v1.0.0` `docs/guides/network-egress.md`. Курс: `research/dry-runs/DRY-RUN-ALPHA17-2026-10-22.md` (стиль сигналів збою). ADR-0009, 0013. Переглянуто 2026-11-27, Europe/Prague. <!-- pin:evidence -->

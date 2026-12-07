@@ -1,6 +1,6 @@
 # Day 2 labs: Substrate internals, own harness on ADK Go, workflows
 
-> **Status: UNTESTED draft 2026-11-15, revised 2026-11-27** to match ADR-0001, 0008, 0010, 0017. Stack per ADR-0008 (accepted): kagent v1.0.1, fork v1.0.1, agentgateway v1.8.1, kind v0.33.0 + node v1.37.0 (fallback kind v0.31.0 + node v1.35.0). `AGENTS.md` still says alpha14 until `PROPOSAL-2026-11-27-ga-pin.md` is written.
+> **Status: UNTESTED draft 2026-11-15, revised 2026-11-27** to match ADR-0001, 0008, 0010, 0017. Stack per ADR-0008 (accepted): kagent v1.0.1, fork v1.0.1, agentgateway v1.8.1, kind v0.33.0 + node v1.37.0 (fallback kind v0.31.0 + node v1.35.0). The pins were amended on 2026-12-07 (ADR-0008); `AGENTS.md` and the lock file carry them.
 > Ukrainian: [README.uk.md](README.uk.md). Lecture: [../Lecture.md](../Lecture.md). Deck: [../slides.html](../slides.html).
 > Evidence labels: `documented`, `observed` (read in source or in a registry), `inferred`, `[UNVERIFIED]`. Nothing here ran on a cluster. Output blocks are labelled **expected** and are not recordings, except where a block says "observed locally".
 

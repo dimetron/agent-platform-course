@@ -1,5 +1,5 @@
 # Day 1 · L1.3/L1.4 — the actor calls the gateway; the gateway holds the provider key.
-# UNTESTED draft 2026-11-15, revised 2026-11-27 — kagent v1.0.1 / agentgateway v1.7.0 / fork v1.0.0 (ADR-0008)
+# UNTESTED draft 2026-11-15, revised 2026-11-27 — kagent v1.0.1 / agentgateway v1.8.1 / fork v1.0.1 (ADR-0008)
 # 2026-11-27: Layer colours (run = product, govern = ingress, observe = success, outside the cluster = egress);
 #  the trace path to Langfuse (ADR-0006, ADR-0011: one Collector sends every trace to the Platform's Langfuse);
 #  the default egress rules (ADR-0013).
@@ -7,7 +7,7 @@
 # so no claim about the egress allowlist is drawn here):
 #  course/Day1/Lecture.md §5 "Hello agent through the gateway" — ModelConfig points at the in-cluster gateway Service,
 #    the gateway holds the OpenAI key, the agent holds none
-#  research/notes/GA-STACK-FACTS-2026-11-15.md — agentgateway v1.7.0 (AgentgatewayBackend ai.provider.openai, policies.auth.key);
+#  research/notes/GA-STACK-FACTS-2026-11-15.md — agentgateway v1.8.1 (AgentgatewayBackend ai.provider.openai, policies.auth.key);
 #    "Defaults created by kagent install" (default-model-config, gpt-5-mini via responses)
 title: {text: "The Actor calls the gateway; the gateway holds the key", highlight: ["gateway", "key"], at: 0, size: 42}
 punchline: {text: "The agent never sees the provider key. Rotate it in one place.", underline: "Rotate it in one place.", at: 11.2, size: 34}

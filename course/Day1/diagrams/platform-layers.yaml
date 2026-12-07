@@ -1,5 +1,5 @@
 # Day 1 · opening — the Platform as five Layers; Day 1 installs all of them, Days 2-4 go deeper.
-# UNTESTED draft 2026-11-27 — kagent v1.0.1 / fork v1.0.0 / agentgateway v1.7.0 (ADR-0008). Nothing here was run.
+# UNTESTED draft 2026-11-27 — kagent v1.0.1 / fork v1.0.1 / agentgateway v1.8.1 (ADR-0008). Nothing here was run.
 # Sources (decisions and files read, not a run):
 #  docs/adr/0001 (Day 1 installs the whole Platform; later Days install nothing), 0002 (ArgoCD from the Platform repo),
 #  0005 (CNPG), 0006 + 0011 (OTel Collector, Langfuse, agentevals), 0010 (one S3 store), 0004 (Keycloak)

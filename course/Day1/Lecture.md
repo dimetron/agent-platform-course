@@ -31,7 +31,7 @@ Still not built: cert-manager, the OTel Collector, Langfuse, agentevals, the CI 
 | Was `[UNVERIFIED]` or "not built" below | Now |
 |---|---|
 | The Platform repo, the lock file, the bootstrap command | exist: [`course/platform/`](../platform/README.md), `platform-lock.json`, `bootstrap/bootstrap.sh` (`observed` in a run) |
-| Kubernetes 1.37 with kagent `v1.0.1` and fork `v1.0.0`; feature gates | works with a plain kind config, no gates (`observed` in runs on fork `v1.0.0`; fork `v1.0.1`, the pin since 2026-12-07, ran on an upgraded cluster) |
+| Kubernetes 1.37 with kagent `v1.0.1` and fork `v1.0.0`; feature gates | works with a plain kind config, no gates (`observed` in runs on fork `v1.0.0`; fork `v1.0.1`, the pin since 2026-12-07, ran on an upgraded cluster) <!-- pin:evidence --> |
 | The Substrate pool Job under ArgoCD (ADR-0009) | works as a Sync hook Job in its own Application at wave 1, with in-cluster credentials (`observed` in a run) |
 | kagent and Substrate on CloudNativePG (ADR-0005) | work with `clientCertificate(s).enabled: false` and password connection strings, `sslmode=require` (`observed` in a run); `verify-full` stays `[UNVERIFIED]` |
 | Platform namespace names | `argocd`, `kagent`, `ate-system`, `podcertificate-controller-system`, `cnpg-system`, `agentgateway-system` (`observed`) |
@@ -59,7 +59,7 @@ Time on the test host: bootstrap 73 s, everything Synced and Healthy after 217 s
 | kagent | `v1.0.1` | `documented` (ADR-0008); tag read in `GA-STACK-FACTS-2026-11-15` |
 | Agent Substrate (kagent fork) | `kagent-dev/substrate v1.0.1` | `documented` (ADR-0008); `observed` in kagent `go/go.mod` |
 | agentgateway | `v1.8.1` | `documented` (ADR-0008 amendment 2026-12-07) |
-| kind | target `v0.33.0`, node `kindest/node:v1.37.0` | `documented` (ADR-0008 amendment); `observed` on 1.37 with a plain kind config: fork `v1.0.0` from scratch (2026-12-04, 2026-12-06); fork `v1.0.1` on an upgraded cluster, not from scratch (2026-12-07) |
+| kind | target `v0.33.0`, node `kindest/node:v1.37.0` | `documented` (ADR-0008 amendment); `observed` on 1.37 with a plain kind config: fork `v1.0.0` from scratch (2026-12-04, 2026-12-06); fork `v1.0.1` on an upgraded cluster, not from scratch (2026-12-07) <!-- pin:evidence --> |
 | kind fallback | `v0.31.0`, node `v1.35.0`, plus the Pod Certificate feature gates | `observed` in the book's `setup-kind.sh` and `kind.yaml`; used if the first dry run fails on 1.37 |
 | Everything else (cert-manager, CNPG, Keycloak, S3 store, Langfuse, agentevals, OTel Collector, CI runner, ADK Go) | one **lock file** in the template repo | `documented` (ADR-0008 amendment); the file does not exist; the versions come with `PROPOSAL-2026-11-27-ga-pin.md` |
 
@@ -328,7 +328,7 @@ Each kagent Session runs as one **Actor** in the `kagent` atespace. Actors, work
 | `kubectl ate get tags -A` | snapshot tags: scope, state, fidelity |
 | `kubectl ate logs actor NAME -a kagent` | logs; only while the Actor is `ACTOR_STATE_RUNNING` |
 
-`observed` 2026-12-07 on kind `platform`, macOS arm64: after a turn the Actors were `ACTOR_STATE_SUSPENDED` with `WORKER POD` `<none>`, and the one worker showed `ACTORS 0/1000`. `VERSION` rises on every suspend and resume. `logs actor` was not run: `[UNVERIFIED]` (it is in the fork `v1.0.0` reference).
+`observed` 2026-12-07 on kind `platform`, macOS arm64: after a turn the Actors were `ACTOR_STATE_SUSPENDED` with `WORKER POD` `<none>`, and the one worker showed `ACTORS 0/1000`. `VERSION` rises on every suspend and resume. `logs actor` was not run: `[UNVERIFIED]` (it is in the fork `v1.0.0` reference). <!-- pin:evidence -->
 
 ### Demo 4 — ask after the pause
 
@@ -395,7 +395,7 @@ Repo:
 
 Upstream (read at tags, 2026-11-15 and 2026-11-27):
 - [kagent v1.0.1](https://github.com/kagent-dev/kagent/tree/v1.0.1): `docs/architecture/{installation,configuration-and-compilation,runtime-and-lifecycle,a2a-gateway}.md`
-- [agentgateway v1.7.0](https://github.com/agentgateway/agentgateway/tree/v1.7.0)
-- [kagent-dev/substrate v1.0.0](https://github.com/kagent-dev/substrate/tree/v1.0.0)
+- [agentgateway v1.7.0](https://github.com/agentgateway/agentgateway/tree/v1.7.0) <!-- pin:evidence -->
+- [kagent-dev/substrate v1.0.0](https://github.com/kagent-dev/substrate/tree/v1.0.0) <!-- pin:evidence -->
 - [google/adk-go v2.5.0](https://github.com/google/adk-go/tree/v2.5.0)
 - `solo-io/substrate-book-src` at the pinned commit (`e655c83` today, ADR-0017): `scripts/setup-kind.sh`, `scripts/runtime-lock.json`

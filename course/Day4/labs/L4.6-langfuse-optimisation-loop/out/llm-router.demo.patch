@@ -1,0 +1,23 @@
+--- a/course/harness/workflow-agent/examples/llm-router.yaml
++++ b/course/harness/workflow-agent/examples/llm-router.yaml
+@@ -31,13 +31,13 @@
+         type: llm
+         model: reviewer
+         instruction: |
+-          Classify the user's message into one of three categories:
+-          - "question": ends with '?' or asks for information
+-          - "exclamation": expresses strong emotion, often ends with '!'
+-          - "statement": a neutral declarative sentence
+-
+-          Answer with EXACTLY one word, lowercase, no punctuation:
+-          question, exclamation, or statement.
++          Classify each input by outputting exactly one lowercase word—**question**, **exclamation**, or **statement**—and nothing else.
++
++          - Output **question** if the message is a direct question (e.g., it asks for information, ends with a “?” or is phrased as an interrogative request).
++          - Output **exclamation** if the message expresses strong emotion, excitement, surprise, or ends with an “!”.
++          - Output **statement** for all other messages that are factual, descriptive, neutral, or conversational without the characteristics above.
++
++          Do not add any additional text, punctuation, or formatting.
+ 
+       - id: route
+         type: cel

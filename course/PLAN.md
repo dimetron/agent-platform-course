@@ -7,15 +7,15 @@ This plan organizes the existing course materials into one draft per Day: `Lectu
 
 ## 1. Research summary
 
-Facts and evidence: `research/notes/GA-STACK-FACTS-2026-11-15.md` (shallow clones of kagent `v1.0.1`, agentgateway `v1.7.0`, fork `v1.0.0`).
+Facts and evidence: [`research/notes/GA-STACK-FACTS-2026-11-15.md`](../research/notes/GA-STACK-FACTS-2026-11-15.md) (shallow clones of kagent `v1.0.1`, agentgateway `v1.7.0`, fork `v1.0.0`). <!-- pin:evidence -->
 
 | Question | Answer | Evidence |
 |---|---|---|
-| Which pin do the drafts teach? | **GA candidate stack**, labelled *pending approval*: kagent `v1.0.1`, fork `kagent-dev/substrate v1.0.0`, agentgateway `v1.7.0`, kind node `v1.35.0`, agentevals `v0.13.0`, Langfuse `v4.80.0`, pi-go `v0.4.0`. | Dmytro's GA-only rule for new material (PROPOSAL-2026-11-07); stack from PROPOSAL-2026-11-13 |
+| Which pin do the drafts teach? | **GA candidate stack**, labelled *pending approval*: kagent `v1.0.1`, fork `kagent-dev/substrate v1.0.0`, agentgateway `v1.7.0`, kind node `v1.35.0`, agentevals `v0.13.0`, Langfuse `v4.80.0`, pi-go `v0.4.0`. | Dmytro's GA-only rule for new material (PROPOSAL-2026-11-07); stack from PROPOSAL-2026-11-13 <!-- pin:evidence --> |
 | What is the recorded course pin? | kagent `v1.0.0-rc1` + fork `v1.0.0-rc1` (PIN-MOVE-2026-11-02). `AGENTS.md` still says alpha14 — **stale**. Not changed here. | `research/notes/PIN-MOVE-2026-11-02-rc1.md` |
 | Did the Agent shape change since the old demos? | The `template` + `harnessRef` shape is unchanged since alpha14. GA adds default Harnesses (`kagent-default`, `codex-default`, `claude-default`), `default-model-config`, `EgressPolicy`, `SandboxTemplate`, `ModelProviderConfig`. All CRDs stay `api.kagent.dev/v1alpha3`. | `observed` at v1.0.1 |
 | How do learners install? | `kagent install` (development path: Substrate, atelet, bundled Postgres, kagent). Plain Helm needs your own Substrate and Postgres; that is taught as the production path. | `observed` |
-| What is new in agentgateway v1.7.0? | Standalone `llm.models[]` config, CEL `mcpAuthorization.rules`, CRDs `AgentgatewayBackend`/`Policy`/`Model`; loopback blocked for dynamic backends. | `observed` |
+| What is new in agentgateway v1.7.0? | Standalone `llm.models[]` config, CEL `mcpAuthorization.rules`, CRDs `AgentgatewayBackend`/`Policy`/`Model`; loopback blocked for dynamic backends. | `observed` <!-- pin:evidence --> |
 | ADK Go version | kagent v1.0.1 links ADK Go `v2.6.0` (corrected 2026-11-15 during the Day 1 build); the latest tag is `v2.7.1`. Code samples target `v2.5.0` (they compile; Day 1 `go build` passed) until a course choice is made. | `observed` + `[UNVERIFIED]` for 2.7 |
 
 ## 2. Review of project skills

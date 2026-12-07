@@ -8,7 +8,7 @@
 
 ## Оновлення 2026-12-07 — дві нові лаби, два демо стають записами
 
-ADR-0020 додає блоки 5 і 6 до живого Дня та дві необов'язкові домашні лаби: **L4.5** (декларативний агент із CEL) і **L4.6** (цикл оптимізації з Langfuse). Обидві `UNTESTED`; L4.6 — дизайн без коду. Демо Kagent Admin Agent і демо Client apps тепер записи, наживо не показуються. Langfuse і один OTel Collector **встановлює** ArgoCD на Дні 1, вони доступні на `http://langfuse.localhost:8080`; span gateway для виклику моделі там бачили 2026-12-07, а spans runtime агента — ні, і agentevals та CI runner досі не збудовано (подробиці: [Lecture.md](../Lecture.md), «Update 2026-12-07»). Де оновлення 2026-12-04 нижче каже, що Collector чи Langfuse немає, читайте це як замінене.
+ADR-0020 додає блоки 5 і 6 до живого Дня та дві необов'язкові домашні лаби: **L4.5** (декларативний агент із CEL) і **L4.6** (цикл оптимізації з Langfuse). L4.5 — `UNTESTED`; L4.6 — програма на Go, половина якої з циклом ЧАСТКОВО ПЕРЕВІРЕНА (один запуск з хоста, 2026-12-07), а половина GitOps — `UNTESTED`. Демо Kagent Admin Agent і демо Client apps тепер записи, наживо не показуються. Langfuse і один OTel Collector **встановлює** ArgoCD на Дні 1, вони доступні на `http://langfuse.localhost:8080`; span gateway для виклику моделі там бачили 2026-12-07, а spans runtime агента — ні, і agentevals та CI runner досі не збудовано (подробиці: [Lecture.md](../Lecture.md), «Update 2026-12-07»). Де оновлення 2026-12-04 нижче каже, що Collector чи Langfuse немає, читайте це як замінене.
 
 ## Оновлення 2026-12-04 — що перший записаний прогін змінює для Дня 4
 
@@ -29,7 +29,7 @@ Production install Дня 1 один раз виконано на цільово
 | L4.3 | Ін'єкція збоїв і runbook налагодження | ~2 год | [L4.3-fault-injection](L4.3-fault-injection/README.md) |
 | L4.4 | Експлуатація: PR з patch bump у lock-файлі, план ротації CA pool, порядок відновлення | ~1,5 год | [L4.4-upgrade-drill](L4.4-upgrade-drill/README.md) |
 | L4.5 | Декларативний агент із CEL: запустити harness `byo` workflow-agent курсу (`course/harness/workflow-agent/`) на stock `v1.0.1`, зламати документ, preview `workflowFrom`. Необов'язкове домашнє, `UNTESTED`; harness протестовано офлайн лише на ноутбуці | ~2 год | [L4.5-declarative-cel-agent](L4.5-declarative-cel-agent/README.uk.md) |
-| L4.6 | Цикл оптимізації з Langfuse: dataset, judge, версії prompt, правило прийняття, pull request. Дизайн; необов'язкове домашнє, кожен рядок «не запускалося» | ~1 год | [L4.6-langfuse-optimisation-loop](L4.6-langfuse-optimisation-loop/README.uk.md) |
+| L4.6 | Цикл оптимізації з Langfuse: dataset, scorer, версії prompt, правило прийняття, patch. Програма на Go; ЧАСТКОВО ПЕРЕВІРЕНО 2026-12-07 (запускалась один раз з хоста; pull request, sync ArgoCD, eval gate і judge не запускалися, UNTESTED); необов'язкове домашнє | ~1 год | [L4.6-langfuse-optimisation-loop](L4.6-langfuse-optimisation-loop/README.uk.md) |
 | L4.2 частина C | Нічний eval як `ScheduledRun` (демо 2b інструктора; для учасника необов'язково) | ~20 хв | [L4.2-agentevals-gate](L4.2-agentevals-gate/README.md) |
 | Запис | Kagent Admin Agent (`admin-mcp`, схвалення запису), **наживо не показується** (ADR-0020). Лаби Дня 4 немає; лаба збірки — Add-on. `admin-mcp` у цьому репозиторії ще немає | ~10 хв | `research/proposals/PROPOSAL-kagent-admin-agent.md` |
 | Запис | Hosted-платформа з Client apps, **наживо не показується** (ADR-0020); необов'язковий relay двох провайдерів | ~5 хв | [demo-a2a-providers](demo-a2a-providers/README.md) |
@@ -61,7 +61,7 @@ L4.1, потім L4.2 (потрібні traces), потім L4.3 (потрібн
 | L4.3 fault-конфіг gateway | Ламайте лише через kagent: `missing-key`, хибний digest образу, drill з egress. |
 | L4.4 | Зробіть PR з lock-файлом лише як сухий diff; план ротації CA напишіть на папері. |
 | L4.5 | Зробіть Part A офлайн (тести, документи з `examples/anti/`) і прочитайте Part B; пропустіть збірку образу, якщо немає Docker чи registry `localhost:5001`. |
-| L4.6 | Це дизайн: виконайте паперові кроки (зіставлення dataset, правило прийняття, запобіжники) і пропустіть кроки, яким потрібен працюючий агент. |
+| L4.6 | Запустіть офлайн (`go test ./...`) і прочитайте `out/run-2026-12-07.txt`; пропустіть живий запуск (близько 20–30 викликів моделі) і кроки, яким потрібен працюючий агент чи pull request. |
 
 ## Прибирання
 

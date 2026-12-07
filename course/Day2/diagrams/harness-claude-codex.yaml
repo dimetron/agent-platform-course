@@ -1,5 +1,5 @@
 # Day 2 · section 3 — the claude and codex harnesses: a native runtime behind the same A2A front, shown before the byo contract.
-# UNTESTED draft 2026-11-27 — kagent v1.0.1 / fork v1.0.0 (ADR-0008). Nothing here was run; every fact below is documented, none observed.
+# UNTESTED draft 2026-11-27 — kagent v1.0.1 / fork v1.0.1 (ADR-0008). Nothing here was run; every fact below is documented, none observed.
 # Sources (kagent v1.0.1 docs/architecture, read 2026-11-27 from the tag):
 #  configuration-and-compilation.md "Runtime configuration" — Codex: native App Server configuration, OpenAI or Bedrock model,
 #    Streamable HTTP MCP servers, Shared agents, skills, approvals disabled by policy. Claude: Anthropic, Bedrock or Vertex model,

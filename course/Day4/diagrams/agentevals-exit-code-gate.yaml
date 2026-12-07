@@ -1,5 +1,5 @@
 # Day 4 · L4.2 — the exit code of agentevals is the CI gate.
-# UNTESTED draft, revised 2026-11-27 — kagent v1.0.1 / agentgateway v1.7.0 (ADR-0008); agentevals is pinned by the lock file.
+# UNTESTED draft, revised 2026-11-27 — kagent v1.0.1 / agentgateway v1.8.1 (ADR-0008); agentevals is pinned by the lock file.
 # Sources (documented, not run):
 #  course/Day4/Lecture.md section 2 (the exit code is the gate); docs/adr/0015 (the workflow runs on the in-cluster runner: see eval-gate-in-cluster.yaml)
 #  course/Day4/labs/ L4.2 (offline demo: pass, then a renamed tool fails with exit 1)

@@ -1,5 +1,5 @@
 # Day 3 · L3.5 — clients reach agents over A2A through the gateway, with their own token.
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / fork v1.0.0 / agentgateway v1.7.0 (ADR-0008 pin)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / fork v1.0.1 / agentgateway v1.8.1 (ADR-0008 pin)
 # Sources (observed in source, not run):
 #  research/notes/GA-STACK-FACTS-2026-11-15.md — "Found while drafting Day 3" (kagent CLI has no bearer-token flag; a2a-go/v2 v2.7.0)
 #  course/Day3/Lecture.md §5 (clients use the gateway with their own token; never a control-plane credential, an Actor or agent port;

@@ -134,7 +134,7 @@ A screenshot of ArgoCD at `http://argocd.localhost:8080`, signed in as `learner`
 ## Evidence
 | Item | Status |
 |---|---|
-| kind `v0.33.0` + node `v1.37.0`, no feature gates, with kagent `v1.0.1` and fork `v1.0.0` | observed in two runs (2026-12-04 and 2026-12-06, macOS arm64); fork `v1.0.1`, the pin since 2026-12-07, ran on an upgraded cluster |
+| kind `v0.33.0` + node `v1.37.0`, no feature gates, with kagent `v1.0.1` and fork `v1.0.0` | observed in two runs (2026-12-04 and 2026-12-06, macOS arm64); fork `v1.0.1`, the pin since 2026-12-07, ran on an upgraded cluster <!-- pin:evidence --> |
 | `proxy_arp=1` per node via `docker exec` | observed in a run; the effect of leaving it out was not tested |
 | ArgoCD app-of-apps, 8 waves, 20 Applications Synced and Healthy | observed in a run (2026-12-06) |
 | Gitea in the cluster as the Platform repo; push with `push-to-gitea.sh` | observed in a run |

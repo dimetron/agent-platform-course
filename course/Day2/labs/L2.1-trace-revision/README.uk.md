@@ -92,7 +92,7 @@ kubectl ate create actor repo-workbench-4 --tag step-6-review -a book-workbench
 
 **Checkpoints (`documented`):** snapshot MEMORY fidelity — 12 об'єктів; async suspend лишає локальний snapshot із durable-копією `PENDING`; з VOLUMES fidelity крок скидається в 0, але полагоджений `src/slugify.py` лишається (`DurableDir`); Actor, fork-нутий з Tag `step-6-review`, відновлюється на кроці 6; видалення fork видаляє його snapshot.
 
-**Pause.** Глосарій визначає Pause як операцію локального snapshot на тому самому Worker, а не стан Actor. Книга цього слова не вживає, а команди Pause у fork v1.0.0 ми не знайшли (`[UNVERIFIED]`, конфлікт відкритий). Не запускайте й не демонструйте команду `pause`; спостережувана поведінка — `suspend --mode async`.
+**Pause.** Глосарій визначає Pause як операцію локального snapshot на тому самому Worker, а не стан Actor. Книга цього слова не вживає, а команди Pause у fork v1.0.0 ми не знайшли (`[UNVERIFIED]`, конфлікт відкритий). Не запускайте й не демонструйте команду `pause`; спостережувана поведінка — `suspend --mode async`. <!-- pin:evidence -->
 
 ### A4. Ті самі об'єкти, погляд kagent
 

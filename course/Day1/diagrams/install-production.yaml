@@ -1,6 +1,6 @@
 # Day 1 · L1.1 — the Production install: you push Git, ArgoCD builds the Platform wave by wave.
 # TARGET DESIGN, UNTESTED, 2026-11-27 — the template repo, the dev container and the hook Job are not built; nothing was run.
-# Pins: kagent v1.0.1 / fork v1.0.0 / agentgateway v1.7.0 (ADR-0008).
+# Pins: kagent v1.0.1 / fork v1.0.1 / agentgateway v1.8.1 (ADR-0008).
 # Sources (decisions and files read):
 #  docs/adr/0002 (ArgoCD Production install from the learner's Platform repo; kagent install = fallback)
 #  docs/adr/0009 (Substrate bootstrap: pools by a hook Job, then substrate-crds, -podcert, -atelet, substrate)

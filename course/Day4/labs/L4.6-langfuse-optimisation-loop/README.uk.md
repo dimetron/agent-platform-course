@@ -1,74 +1,138 @@
-# L4.6 — Цикл оптимізації з Langfuse: dataset, judge, варіанти prompt, pull request
+# L4.6 — Цикл оптимізації з Langfuse: dataset, версії prompt, правило прийняття, patch
 
-> Переклад з [README.md](README.md) (джерело — англійська). **Статус: ДИЗАЙН, НЕ ПЕРЕВІРЕНО, написано 2026-12-07 для ADR-0020. Цикл як код не існує, і нічого тут не запускали.** Необов'язкове домашнє, близько 1 год читання й паперових кроків, більше, якщо збудуєте елементи. Лекція: [День 4, блок 6](../../Lecture.uk.md). Файли `dataset.jsonl` і `evaluator.json` скопійовано з `dimetron/kagent`, гілка `feat/adk-declarative-workflows`, коміт `5e0ffea3`, Apache-2.0; див. `NOTICE`.
+> Переклад з [README.md](README.md) (джерело — англійська). **Статус: ЧАСТКОВО ПЕРЕВІРЕНО 2026-12-07 (цикл один раз запустили з хоста проти живої Platform); GitOps-половина НЕ ПЕРЕВІРЕНА.** Необов'язкове домашнє, близько 1 год, щоб прочитати, запустити й змінити. Лекція: [День 4, блок 6](../../Lecture.uk.md). Файли `dataset.jsonl` і `evaluator.json` скопійовано з `dimetron/kagent`, гілка `feat/adk-declarative-workflows`, коміт `5e0ffea3`, Apache-2.0; див. `NOTICE`. Go-програма, `baseline-weak.txt` і `out/` — код курсу, написаний 2026-12-07.
 
-**Мета.** Записати й побудувати настільки, наскільки дозволяє ваша Platform, цикл, що покращує `instruction` одного вузла декларативного агента з L4.5: він оцінює traces агента на dataset Langfuse за допомогою judge LLM, пропонує переписану instruction, перевіряє її, лишає лише якщо вона краща, і відкриває pull request, який переглядає людина.
+**Мета.** Запустити невеликий цикл, що покращує `instruction` вузла `classify` декларативного агента з L4.5 ([`llm-router.yaml`](../../../harness/workflow-agent/examples/llm-router.yaml)): він оцінює instruction на dataset Langfuse, просить модель переписати її, лишає правку лише якщо виконується правило прийняття, зберігає її як версію prompt у Langfuse з label `candidate` і пише patch, який став би pull request. Підвищує й зливає людина.
 
-**Передумови.** L4.5 (документ); Langfuse на Platform за адресою `http://langfuse.localhost:8080` (користувач `learner@platform.localhost`, `documented` у `course/platform/apps/templates/wave1-7-observability.yaml`); блок 2 для eval gate (ще не збудований).
+**Передумови.** L4.5; Langfuse за адресою `http://langfuse.localhost:8080` (project `platform`); model gateway (agentgateway `v1.8.1`, Service `agentgateway-proxy`); Go 1.26 або новіший; `kubectl` з контекстом `kind-platform`. Eval gate (блок 2) не збудований.
 
-## Цикл
+## Що таке ця програма
 
-1. **Запустіть агента на dataset; traces потрапляють у Langfuse.** `[UNVERIFIED]`: spans runtime агента в Langfuse 2026-12-07 не бачили (0 spans, причина невідома); span gateway на кожен виклик моделі бачили (`observed`).
-2. **Оцініть кожен елемент judge.** `evaluator.json` — це LLM-as-judge з іменем `instruction_following`, булевим виходом і одним реченням обґрунтування. Він відповідає схемі evaluator у `POST /api/public/v2/evaluators` (`documented`). Його `modelConfig` називає `provider: google`, `model: gemini-3.8-flash` — це вибір автора upstream: замініть на модель, до якої може дістатися LLM connection вашого Langfuse (чи ця connection працює з agentgateway — `[UNVERIFIED]`).
-3. **Тримайте кожну instruction як prompt у Langfuse.** Один prompt на вузол; кожне збереження — нова версія; labels на кшталт `production` і `candidate-a` вказують на версії (`documented`). Агент **не** читає prompts Langfuse: виробничим джерелом лишається YAML у Git.
-4. **Оптимізатор читає невдалі елементи й обґрунтування judge, пропонує переписану instruction, запускає експеримент** через SDK Langfuse для Python або JS/TS (`dataset.run_experiment`); публічного REST endpoint, що створює experiment runs, немає (`documented`).
-5. **Прийміть або відхиліть за правилом прийняття** нижче.
-6. **Відкрийте pull request**, що редагує текст `instruction:` цього вузла в документі в Platform repo. ArgoCD синхронізує його після merge; на kagent `v1.0.1` документ запечено в образ `byo`, тож merge означає ще й новий образ та новий digest.
+Програма на Go, лише стандартна бібліотека (`go.mod` без залежностей), близько 1100 рядків з тестами.
+
+| Файл | Що робить |
+|---|---|
+| `main.go` | прапорці, цикл, звіт |
+| `loop.go` | завантаження dataset, детермінований поділ, scorer, правило прийняття, prompt для proposer |
+| `langfuse.go` | клієнт REST + OTLP для Langfuse (`Recorder`); рахує HTTP-статус кожного endpoint; ніколи не друкує ключ чи тіло відповіді |
+| `model.go` | клієнт gateway (OpenAI-сумісний `POST /v1/chat/completions`) і ліміт викликів |
+| `yamlpatch.go` | читає й замінює блок `instruction: \|` одного вузла; пише unified diff |
+| `stub.go`, `loop_test.go` | офлайн-підробка моделі та тести |
+
+Кроки одного запуску:
+
+1. **Seed.** Instruction вузла `classify` з `llm-router.yaml` стає prompt Langfuse `llm-router/classify` з label `production`, якщо його ще немає.
+2. **Dataset.** `dataset.jsonl` стає dataset Langfuse `llm-router-classify` (`expected` стає `expectedOutput`). 10 елементів ділять **детерміновано**: усередині кожного label елементи впорядковані за `sha256(input)`, перший іде в held-out, тож 3 елементи held-out (по одному на label), 7 для tuning.
+3. **Evaluate.** Для кожного елемента instruction — це system-повідомлення, текст елемента — user-повідомлення. Оцінка: точний збіг нормалізованої відповіді (малі літери, без пунктуації по краях) з `expected`. Це **детермінований scorer**; LLM-as-judge з `evaluator.json` **не** використовували (балакуча відповідь просто хибна, так само її побачив би CEL-вузол роутера). Кожен запуск іде в Langfuse як dataset run: один OTLP trace на елемент, один dataset run item, що зв'язує елемент і trace, одна оцінка `exact_match` на елемент, одна оцінка `exact_match_rate` на запуск.
+4. **Propose.** Модель отримує поточну instruction і **tuning**-елементи, які вона хибно класифікувала (повідомлення, expected, got), і повертає одну переписану instruction. Held-out елементи їй ніколи не показують.
+5. **Decide** за правилом прийняття нижче.
+6. **При прийнятті** версія prompt пропозиції отримує label `candidate` (ніколи `production`) і пишеться `out/<patch>`: unified diff, що змінює `instruction` вузла `classify` у `llm-router.yaml`. Нічого не комітять і pull request не відкривають.
+7. **Звіт:** оцінки за раундами, прийнято чи відхилено і чому, кількість викликів, посилання Langfuse, HTTP-статус кожного endpoint.
+
+## Запуск
+
+Спершу офлайн (підроблена модель, нічого нікуди не пишеться):
+
+```sh
+cd course/Day4/labs/L4.6-langfuse-optimisation-loop
+go vet ./... && go test ./...
+go run . -stub -baseline-file baseline-weak.txt -out /tmp/l46-stub
+```
+
+Проти Platform. Ключі читають із Secret кластера в середовище цього shell; ніколи не виводьте їх і не пишіть у файл:
+
+```sh
+kubectl --context kind-platform port-forward -n agentgateway-system svc/agentgateway-proxy 18080:80 &
+export LANGFUSE_PUBLIC_KEY=$(kubectl --context kind-platform -n langfuse get secret langfuse-init -o jsonpath='{.data.public-key}' | base64 -d)
+export LANGFUSE_SECRET_KEY=$(kubectl --context kind-platform -n langfuse get secret langfuse-init -o jsonpath='{.data.secret-key}' | base64 -d)
+
+go run .                                                                        # the real baseline
+go run . -baseline-file baseline-weak.txt -patch-name llm-router.demo.patch     # demonstration baseline
+
+kill %1                                                                         # stop the port-forward
+```
+
+| Прапорець / env | За замовчуванням | Значення |
+|---|---|---|
+| `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` | немає, обов'язкові | ключі project; без них програма завершується, якщо не `-stub` |
+| `LANGFUSE_HOST`, `LANGFUSE_PROJECT` | `http://langfuse.localhost:8080`, `platform` | URL Langfuse, id project (для посилань) |
+| `GATEWAY_URL`, `MODEL` | `http://localhost:18080`, `gpt-oss:120b` | model gateway (port-forward вище) і назва моделі |
+| `-rounds` | 3 | максимум раундів пропозицій, по одному кандидату |
+| `-max-calls` | 80 | **жорсткий ліміт** викликів моделі (рахується кожна спроба, повтори теж); запуск зі значеннями за замовчуванням потребує не більше 10 + 3 x 11 = 43 |
+| `-baseline-file` | немає | текстовий файл як baseline замість YAML; тоді prompt зберігається як `llm-router/classify-demo`, тож демонстрація ніколи не чіпає справжній prompt |
+| `-patch-name`, `-out` | `llm-router.patch`, `out` | куди пишеться patch |
+| `-stub` | вимк. | офлайн-підробка моделі; `go test` використовує те саме |
 
 ## Правило прийняття
 
-Лишайте варіант, **лише якщо** (1) частка пройдених на dataset зростає **і** (2) жоден елемент, що проходив з поточною instruction, не падає з кандидатною. Рівність — це reject. CI-посібник Langfuse називає правило (2) політикою релізу: «No approved passing case may regress» (`documented`, https://langfuse.com/docs/evaluation/experiments/experiments-ci-cd.md, прочитано 2026-12-07).
+Лишайте кандидата, **лише якщо** виконуються всі три умови, інакше лишається поточна версія:
 
-## Запобіжники (усі три)
+1. оцінка **tuning** строго зростає (рівність — відхилення);
+2. **жоден held-out елемент**, що був правильним з поточною instruction, не стає хибним з кандидатом;
+3. оцінка **held-out** не падає.
 
-- **Відкладені елементи (held-out).** Оптимізуйте на одних елементах; приймайте на тих, яких оптимізатор не бачив. Тут 10 елементів (3 запитання, 3 вигуки, 4 твердження) — розмір для демонстрації, а не доказ: справжньому циклу потрібно значно більше розмічених елементів (`inferred`).
-- **Ліміт бюджету в викликах моделі.** За запуск: кандидати, елементи на кандидата, виклики агента плюс виклики judge. Обмежте частоту на маршруті оптимізатора в agentgateway.
-- **Pull request схвалює людина.** Цикл ніколи не робить merge.
+Умова 2 — це політика «жоден схвалений passing-випадок не має регресувати» з CI-посібника Langfuse (`documented`, https://langfuse.com/docs/evaluation/experiments/experiments-ci-cd.md, прочитано 2026-12-07), застосована до held-out частини. Правило — це код у `Decide`, і він протестований.
 
-**Що означає «auto».** Автоматично: читання збоїв, пропозиція варіантів, запуск експериментів у межах бюджету, порівняння scores, написання diff, відкриття pull request. Вручну: добір dataset і очікуваних значень, написання й калібрування judge, бюджет і правило прийняття, перегляд і merge, будь-яка зміна eval gate. Цикл ніколи не змінює кластер, dataset, evaluator чи gate.
+## Guard rails
 
-## Кроки (спочатку на папері)
+- **Held-out поділ.** Оптимізатор бачить лише tuning-помилки; прийняття дивиться ще й на елементи, яких він не бачив. 10 елементів — демонстраційний розмір, не доказ: справжньому циклу потрібно значно більше розмічених елементів (`inferred`). Шум між запусками реальний: див. таблицю доказів.
+- **Ліміт викликів.** Примусово в коді (`Capped`), а не за домовленістю. Додатково обмежте швидкість маршруту оптимізатора в agentgateway.
+- **Підвищує людина.** Цикл завжди ставить лише `candidate`; перенесення `production` — дія людини в Langfuse. Джерело production лишається YAML у Git; агент не читає prompt з Langfuse.
+- **Pull request і eval gate** стоять між patch і Platform: patch — це файл; pull request відкриває людина; gate (блок 2, не збудований) має пройти; зливає людина. ArgoCD синхронізує після merge; на kagent `v1.0.1` документ запечено в образ `byo`, тож merge означає ще й новий образ і digest.
 
-1. **Зіставте dataset (10 хв).** Кожен рядок `dataset.jsonl` має `input` і `expected`. Елемент dataset Langfuse приймає `input` і `expectedOutput` (`documented`); запишіть зіставлення (`expected` до `expectedOutput`, `inferred`). Зверніть увагу на дві мітки, які читач може оспорити: «Tell me a story» позначено `statement` (це наказовий спосіб), а «Can you explain how a Kubernetes controller works» без знака питання позначено `question`. Вирішіть, які мітки ви лишили б.
-2. **Прочитайте judge (10 хв).** Прочитайте `evaluator.json`. Які обмеження він перевіряє для вузла `classify` і для кожного вузла гілки? Чи побачить він системну instruction вузла у вході observation? Це залежить від захоплення вмісту повідомлень (типово увімкнене в Learner environments, ADR-0011): для цього runtime `[UNVERIFIED]`.
-3. **Запишіть правило прийняття й бюджет (10 хв).** Правило вище плюс числа: кандидатів за запуск, елементів на кандидата.
-4. **Намалюйте оптимізатор як граф (15 хв).** `collect` (tool), `propose` (llm), `evaluate` (tool), `decide` (cel, маршрути `ACCEPT` і `REJECT`), `open_pr` (tool), `approve` (hitl). Пам'ятайте правило валідатора з L4.5: гілка не може закінчуватись голим вузлом `tool`.
-5. **Необов'язково, якщо ваш Langfuse працює (30 хв).** Створіть dataset із десяти рядків і prompt для `classify` в UI Langfuse; запустіть prompt experiment з UI на dataset (`documented` можливість); прочитайте вигляд порівняння. Усе в цьому кроці `UNTESTED`.
+**Що означає «auto».** Автоматично: прогін dataset, оцінка, пропозиція, порівняння, збереження версії, запис patch. Вручну: добір dataset і міток `expected` (дві спірні: «Tell me a story» має label `statement`, «Can you explain how a Kubernetes controller works» без `?` має label `question`), вибір scorer, бюджету й правила, підвищення `candidate`, відкриття, перегляд і merge PR, eval gate. Програма ніколи не змінює кластер, label `production` чи git.
 
-## Ілюстративний diff pull request
+## Що запускали (2026-12-07)
 
-Написано вручну, щоб показати форму результату. **Це не результат жодного запуску**, а формулювання instruction вигадане для прикладу:
+Повний вивід консолі: [`out/run-2026-12-07.txt`](out/run-2026-12-07.txt) (перевірено: ключів у ньому немає). Patch демонстраційного запуску: [`out/llm-router.demo.patch`](out/llm-router.demo.patch); `git apply --check` приймає його щодо `llm-router.yaml`.
 
-```diff
-       - id: classify
-         type: llm
-         model: reviewer
-         instruction: |
-           Classify the user's message into one of three categories:
--          - "question": ends with '?' or asks for information
-+          - "question": ends with '?' or asks for information, even without a question mark
-           - "exclamation": expresses strong emotion, often ends with '!'
-           - "statement": a neutral declarative sentence
-```
+| Запуск | Раунд | Tuning | Held-out | Рішення | Виклики моделі |
+|---|---|---|---|---|---|
+| Production baseline (instruction з YAML) | baseline | 7/7 | 3/3 | виправляти нічого, цикл зупиняється, patch немає | 10 |
+| Демонстраційний baseline «Classify the message.» | baseline | 0/7 | 0/3 | | 10 |
+| | раунд 1 | 7/7 | 2/3 | ACCEPT: tuning 0 до 7, held-out 0 до 2, без регресії held-out | 21 |
+
+Демонстраційний baseline навмисно слабкий і **не** є instruction Platform. Прийнятий кандидат (prompt `llm-router/classify-demo` версія 3, label `candidate`) усе одно помилився на «Tell me a story» (`question`) — це спірний label вище. Та сама команда, запущена хвилинами раніше з тим самим кодом, але з довшим друком у консоль, дала в раунді 1 кандидата з 7/7 і 3/3 (10/10): `gpt-oss:120b` при temperature 0 через gateway не детермінована, тож один запуск — це приклад, а не вимір. Traces, runs і версія prompt того попереднього запуску теж є в project Langfuse.
 
 ## Докази
 
-| Рядок | Результат | Позначка |
+Усі рядки `observed`: `observed 2026-12-07 on kind platform, macOS arm64, Ollama Cloud gpt-oss:120b through agentgateway v1.8.1, Langfuse 4.88.0`.
+
+| Рядок | Результат | Мітка |
 |---|---|---|
-| Spans runtime декларативного агента в Langfuse | не запускалось (2026-12-07 для чату лише через gateway бачили 0) | `[UNVERIFIED]` |
-| Dataset створено з `dataset.jsonl` | не запускалось | `UNTESTED` |
-| `evaluator.json` створено через `POST /api/public/v2/evaluators` | не запускалось | `UNTESTED` |
-| Judge доходить до моделі через agentgateway | не запускалось | `[UNVERIFIED]` |
-| Версії prompt і labels для `classify` | не запускалось | `UNTESTED` |
-| Експеримент проти кандидатного Agent через A2A | не запускалось | `UNTESTED` |
-| Workflow оптимізатора (від `collect` до `approve`) | не збудовано | `UNTESTED` |
-| Правило прийняття на справжній парі до/після | не запускалось | `UNTESTED` |
-| Pull request, відкритий циклом, з eval gate на ньому | не запускалось (gate не збудовано) | `UNTESTED` |
+| `go vet ./... && go test ./...` (офлайн, stub) | проходить | observed 2026-12-07, macOS arm64, Go 1.27.4 |
+| Baseline оцінено через gateway | 10/10, 10 викликів | observed (як вище) |
+| Цикл зі слабкого baseline: одна пропозиція, прийнята | 0/10 до 10/10 у першому запуску, 0/10 до 9/10 у записаному; 21 виклик | observed (як вище) |
+| Ліміт викликів, поділ і правило прийняття | у коді, покрито unit-тестами | observed (офлайн) |
+| Patch застосовується до `llm-router.yaml` | `git apply --check` проходить | observed |
+| `POST /api/public/v2/datasets`, `POST /api/public/dataset-items` | HTTP 200 | observed |
+| `POST /api/public/v2/prompts` (нова версія з label) | HTTP 201 | observed |
+| `GET /api/public/v2/prompts/{name}?label=production` | 200, коли prompt існує, 404 до першого seed | observed |
+| `PATCH /api/public/v2/prompts/{name}/versions/{v}` (`newLabels`) | HTTP 200 | observed |
+| `POST /api/public/otel/v1/traces` (один trace на елемент, заголовок `x-langfuse-ingestion-version: 4`) | HTTP 200 (прийнято; сторінок trace не відкривали) | observed |
+| `POST /api/public/dataset-run-items` | HTTP 200, повертає `datasetRunId` (отже REST-виклик таки створює experiment run; раніша примітка, що такого немає, для цього instance хибна) | observed |
+| `POST /api/public/scores` (на trace і на `datasetRunId`) | HTTP 200 | observed |
+| `GET /api/public/datasets/{name}/runs/{run}`, `GET /api/public/dataset-run-items`, `GET /api/public/v2/scores` | HTTP 404 «not available in events_only mode» | observed: runs і scores тут можна писати, але не читати назад через REST |
+| `GET /api/public/v2/observations` | HTTP 200 (показує spans gateway) | observed |
+| `DELETE /api/public/v2/prompts/{name}` | HTTP 204; `DELETE /api/public/v2/datasets/{name}` HTTP 405 (пробний dataset `probe-llm-router` лишається в project) | observed |
+| Сторінки dataset, run і prompt в UI Langfuse (посилання у виводі консолі), оцінки елементів у вигляді run | посилання зібрано з повернутих id; **не відкривали** | not run |
+| LLM-as-judge з `evaluator.json` (`POST /api/public/v2/evaluators`) | не використовували | not run |
+| Відкритий pull request, синхронізація ArgoCD, новий образ `byo` | не запускали | UNTESTED |
+| Eval gate на pull request | не збудований | UNTESTED |
+| Декларативний агент завантажує нову instruction і відповідає краще | не запускали | UNTESTED |
+| Spans runtime декларативного агента в Langfuse | 0 бачили 2026-12-07 для чату лише через gateway, причина невідома; traces програми власні й містять лише виклик моделі | `[UNVERIFIED]` |
+
+## Вправи
+
+1. Прочитайте `out/run-2026-12-07.txt`. Який із двох baseline дає циклу роботу і чому перший зупиняється в раунді 1?
+2. Змініть вибір held-out (`Split`), щоб «Tell me a story» став tuning-елементом. Чи виправляє це proposer? Чи правило все ще приймає?
+3. Додайте до `Decide` четверту охорону: жоден tuning-елемент, що був правильним, не має регресувати. Чого це коштує в прийнятих кандидатах?
+4. Замініть scorer на judge з `evaluator.json` через LLM connection вашого Langfuse (чи ця connection працює з agentgateway — `[UNVERIFIED]`).
 
 ## Джерела (прочитано 2026-12-07)
 
-https://langfuse.com/docs/prompt-management/get-started.md · https://langfuse.com/docs/prompt-management/features/prompt-version-control.md · https://langfuse.com/docs/evaluation/experiments/datasets.md · https://langfuse.com/docs/evaluation/experiments/experiments-via-sdk.md · https://langfuse.com/docs/evaluation/experiments/experiments-via-ui.md · https://langfuse.com/docs/evaluation/experiments/experiments-ci-cd.md · https://langfuse.com/docs/evaluation/experiments/data-model.md · https://langfuse.com/docs/evaluation/evaluation-methods/llm-as-a-judge.md · https://cloud.langfuse.com/generated/api/openapi.yml (специфікація cloud, версія «4», а не екземпляр `4.88.0`). `https://langfuse.com/docs/evaluation/experiments/overview.md` відповів 404.
+https://langfuse.com/docs/prompt-management/get-started.md · https://langfuse.com/docs/evaluation/experiments/datasets.md · https://langfuse.com/docs/evaluation/experiments/experiments-ci-cd.md · https://langfuse.com/docs/evaluation/experiments/data-model.md · https://langfuse.com/docs/opentelemetry/get-started · https://cloud.langfuse.com/generated/api/openapi.yml (cloud-специфікація, не instance `4.88.0`).
 
 ## Файли
 
-`dataset.jsonl`, `evaluator.json` (скопійовано без змін), `NOTICE`.
+`main.go`, `loop.go`, `langfuse.go`, `model.go`, `yamlpatch.go`, `stub.go`, `loop_test.go`, `go.mod`, `baseline-weak.txt`, `dataset.jsonl` і `evaluator.json` (скопійовано без змін), `NOTICE`, `out/run-2026-12-07.txt`, `out/llm-router.demo.patch`.

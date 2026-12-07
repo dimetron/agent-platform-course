@@ -1,5 +1,5 @@
 # Day 2 · snapshot fidelity — kagent suspends with VOLUMES fidelity; snapshots land in the shared S3 store.
-# UNTESTED draft 2026-11-27 — kagent v1.0.1 / fork v1.0.0 (ADR-0008). Nothing here was run.
+# UNTESTED draft 2026-11-27 — kagent v1.0.1 / fork v1.0.1 (ADR-0008). Nothing here was run.
 # Sources:
 #  GLOSSARY.md — Snapshot fidelity (write "MEMORY fidelity" and "VOLUMES fidelity"), DurableDir
 #  course/Day2/Lecture.md §3.3 "Snapshot fidelity" (cumulative VOLUMES < ROOTFS < MEMORY; kagent templates and Sessions use VOLUMES;

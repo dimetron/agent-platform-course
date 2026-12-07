@@ -1,7 +1,7 @@
 # Лаби Дня 2: Substrate internals, власний harness на ADK Go, workflows
 
 > Переклад з `README.md` (англійська, джерело). Технічні терміни, код, команди, шляхи та імена CRD/полів лишаються англійською.
-> **Статус: НЕ ПЕРЕВІРЕНО (UNTESTED), чернетка 2026-11-15, оновлено 2026-11-27** згідно з ADR-0001, 0008, 0010, 0017. Стек за ADR-0008 (accepted): kagent v1.0.1, fork v1.0.1, agentgateway v1.8.1, kind v0.33.0 + node v1.37.0 (fallback kind v0.31.0 + node v1.35.0). `AGENTS.md` досі каже alpha14, доки не написано `PROPOSAL-2026-11-27-ga-pin.md`.
+> **Статус: НЕ ПЕРЕВІРЕНО (UNTESTED), чернетка 2026-11-15, оновлено 2026-11-27** згідно з ADR-0001, 0008, 0010, 0017. Стек за ADR-0008 (accepted): kagent v1.0.1, fork v1.0.1, agentgateway v1.8.1, kind v0.33.0 + node v1.37.0 (fallback kind v0.31.0 + node v1.35.0). Pins доповнено 2026-12-07 (ADR-0008); `AGENTS.md` і lock-файл містять їх.
 > English: [README.md](README.md). Лекція: [../Lecture.uk.md](../Lecture.uk.md). Слайди: [../slides.html](../slides.html).
 > Мітки доказів: `documented`, `observed` (прочитано в коді чи registry), `inferred`, `[UNVERIFIED]`. Нічого тут не запускалось на кластері. Блоки виводу позначені **expected** і не є записами, окрім тих, де сказано "observed locally".
 

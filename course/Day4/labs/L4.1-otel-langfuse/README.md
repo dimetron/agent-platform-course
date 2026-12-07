@@ -67,4 +67,4 @@ Revert the capture setting through Git if you changed it for the lab. Do not uni
 
 ## Sources
 
-ADR-0001, 0002, 0006, 0011, 0016. kagent `v1.0.1` `docs/architecture/telemetry.md`. agentgateway `v1.7.0` `schema/config.md`. Revised 2026-11-27, Europe/Prague.
+ADR-0001, 0002, 0006, 0011, 0016. kagent `v1.0.1` `docs/architecture/telemetry.md`. agentgateway `v1.7.0` `schema/config.md`. Revised 2026-11-27, Europe/Prague. <!-- pin:evidence -->

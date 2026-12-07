@@ -1,5 +1,5 @@
 # Day 2 · slides 10 and 11 — many Actors on few Workers, and what happens when the Worker is full (book Ch 4).
-# UNTESTED draft 2026-11-27 — kagent v1.0.1 / fork v1.0.0 (ADR-0008). Nothing here was run; book numbers are the book lab's, not ours.
+# UNTESTED draft 2026-11-27 — kagent v1.0.1 / fork v1.0.1 (ADR-0008). Nothing here was run; book numbers are the book lab's, not ours.
 # Sources:
 #  course/Day2/Lecture.md §3.3 (agents idle most of the time; WorkerPool = pre-started worker pods of one sandbox class; capacity is
 #    Workers x limits, not Actors; request parking holds requests while an Actor resumes)

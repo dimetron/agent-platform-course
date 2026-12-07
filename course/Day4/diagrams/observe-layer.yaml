@@ -1,5 +1,5 @@
 # Day 4 · opening — zoom into Layer "5 · observe" of the Day 1 map: every Layer emits spans, one shared collector, two readers.
-# UNTESTED draft 2026-11-27 — kagent v1.0.1 / fork v1.0.0 / agentgateway v1.7.0 (ADR-0008). Nothing here was run.
+# UNTESTED draft 2026-11-27 — kagent v1.0.1 / fork v1.0.1 / agentgateway v1.8.1 (ADR-0008). Nothing here was run.
 # Sources (decisions and files read, not a run):
 #  course/Day1/diagrams/platform-layers.yaml — Layer names, order and colours (observe = success, govern = ingress, run = product)
 #  docs/adr/0011 (one shared OTel Collector; agentevals in the Platform), 0006 (self-hosted Langfuse receives all traces),

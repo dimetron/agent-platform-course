@@ -7,15 +7,15 @@
 
 ## 1. Підсумок дослідження
 
-Факти й докази: `research/notes/GA-STACK-FACTS-2026-11-15.md` (shallow-клони kagent `v1.0.1`, agentgateway `v1.7.0`, форку `v1.0.0`).
+Факти й докази: [`research/notes/GA-STACK-FACTS-2026-11-15.md`](../research/notes/GA-STACK-FACTS-2026-11-15.md) (shallow-клони kagent `v1.0.1`, agentgateway `v1.7.0`, форку `v1.0.0`). <!-- pin:evidence -->
 
 | Питання | Відповідь | Доказ |
 |---|---|---|
-| Яку версію вчать чернетки? | **Кандидатський GA-стек**, позначений *очікує затвердження*: kagent `v1.0.1`, форк `kagent-dev/substrate v1.0.0`, agentgateway `v1.7.0`, kind node `v1.35.0`, agentevals `v0.13.0`, Langfuse `v4.80.0`, pi-go `v0.4.0`. | Правило Дмитра «лише GA для нових матеріалів» (PROPOSAL-2026-11-07); стек із PROPOSAL-2026-11-13 |
+| Яку версію вчать чернетки? | **Кандидатський GA-стек**, позначений *очікує затвердження*: kagent `v1.0.1`, форк `kagent-dev/substrate v1.0.0`, agentgateway `v1.7.0`, kind node `v1.35.0`, agentevals `v0.13.0`, Langfuse `v4.80.0`, pi-go `v0.4.0`. | Правило Дмитра «лише GA для нових матеріалів» (PROPOSAL-2026-11-07); стек із PROPOSAL-2026-11-13 <!-- pin:evidence --> |
 | Який пін курсу записано? | kagent `v1.0.0-rc1` + форк `v1.0.0-rc1` (PIN-MOVE-2026-11-02). `AGENTS.md` досі каже alpha14 — **застаріло**. Тут не змінено. | `research/notes/PIN-MOVE-2026-11-02-rc1.md` |
 | Чи змінилася форма Agent порівняно зі старими демо? | Форма `template` + `harnessRef` така сама, як в alpha14. GA додає Harness за замовчуванням (`kagent-default`, `codex-default`, `claude-default`), `default-model-config`, `EgressPolicy`, `SandboxTemplate`, `ModelProviderConfig`. Усі CRD лишаються `api.kagent.dev/v1alpha3`. | `observed` у v1.0.1 |
 | Як слухачі встановлюють? | `kagent install` (шлях розробки: Substrate, atelet, вбудований Postgres, kagent). Чистий Helm потребує власних Substrate і Postgres; його подаємо як продакшн-шлях. | `observed` |
-| Що нового в agentgateway v1.7.0? | Standalone-конфіг `llm.models[]`, CEL `mcpAuthorization.rules`, CRD `AgentgatewayBackend`/`Policy`/`Model`; loopback заблоковано для динамічних backend. | `observed` |
+| Що нового в agentgateway v1.7.0? | Standalone-конфіг `llm.models[]`, CEL `mcpAuthorization.rules`, CRD `AgentgatewayBackend`/`Policy`/`Model`; loopback заблоковано для динамічних backend. | `observed` <!-- pin:evidence --> |
 | Версія ADK Go | kagent v1.0.1 лінкує ADK Go `v2.6.0` (виправлено 2026-11-15 під час збирання дня 1); найновіший тег — `v2.7.1`. Приклади коду — на `v2.5.0` (компілюються; `go build` дня 1 пройшов), доки курс не вирішить інакше. | `observed` + `[UNVERIFIED]` для 2.7 |
 
 ## 2. Огляд навичок проєкту

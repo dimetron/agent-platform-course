@@ -1,6 +1,6 @@
 # workflow-agent: a declarative workflow as a `byo` harness on stock kagent
 
-> **Status: UNTESTED on the Platform (draft 2026-12-07)** — kagent v1.0.1, ADK Go v2.9.0, agentgateway v1.7.0 (ADR-0008 stack; ADR-0020). Ukrainian: [README.uk.md](README.uk.md).
+> **Status: UNTESTED on the Platform (draft 2026-12-07)** — kagent v1.0.1, ADK Go v2.9.0, agentgateway v1.8.1 (ADR-0008 stack; ADR-0020). Ukrainian: [README.uk.md](README.uk.md).
 > What ran: `go build`, `go vet` and `go test` on a laptop, offline (section 9). The image build, the registry push, the deploy on the Platform, any chat, human-in-the-loop through the kagent UI and suspend/resume are **not run**.
 
 ## 1. What it is

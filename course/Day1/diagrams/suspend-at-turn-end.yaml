@@ -1,5 +1,5 @@
 # Day 1 · L1.5 — suspend at the task boundary, resume on the next message.
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / fork v1.0.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / fork v1.0.1 (GA candidate, pending approval)
 # Sources (observed in source, not run):
 #  research/notes/GA-STACK-FACTS-2026-11-15.md — "Corrections found while drafting Day 1" (suspend at turn end,
 #    Session stays READY, sessions.idleTtl 7 days deletes abandoned sessions)

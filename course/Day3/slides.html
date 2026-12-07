@@ -46,11 +46,11 @@
 </section>
 <section class="slide">
 <h2>The pinned stack runs since Day 1; Day 3 installs nothing</h2>
-<div class="stack"><div class="layer">kagent <span>v1.0.1 · CRDs v1alpha3</span></div>
-<div class="layer">Substrate fork <span>kagent-dev/substrate v1.0.1</span></div>
-<div class="layer">agentgateway <span>v1.8.1</span></div>
-<div class="layer">Keycloak <span>26.8.2 · through the Keycloak Operator</span></div>
-<div class="layer">kind <span>v0.33.0 · node v1.37.0 <b class="warn">[UNVERIFIED]</b> · fallback v0.31.0 / v1.35.0</span></div>
+<div class="stack"><div class="layer"><strong>kagent</strong> <span>v1.0.1 · CRDs v1alpha3</span></div>
+<div class="layer"><strong>Substrate fork</strong> <span>kagent-dev/substrate v1.0.1</span></div>
+<div class="layer"><strong>agentgateway</strong> <span>v1.8.1</span></div>
+<div class="layer"><strong>Keycloak</strong> <span>26.8.2 · through the Keycloak Operator</span></div>
+<div class="layer"><strong>kind</strong> <span>v0.33.0 · node v1.37.0 · fallback v0.31.0 / v1.35.0</span></div>
 </div>
 <p class="caption">ADR-0008 (accepted 2026-11-27) · ADR-0001: Day 3 configures what ArgoCD runs · Go 1.27.3</p>
 <aside class="notes">Pin прийнято ADR-0008: kagent v1.0.1, fork v1.0.1, agentgateway v1.8.1, kind v0.33.0 із вузлом v1.37.0 (запасний варіант v0.31.0 з v1.35.0), Keycloak 26.8.2. Вузол v1.37.0 з цим стеком — [UNVERIFIED]. Головне: Day 3 нічого не ставить (ADR-0001) — Keycloak і agentgateway працюють з Day 1 через ArgoCD; сьогодні ми їх налаштовуємо. Keycloak — через Keycloak Operator (ADR-0004). Версії SDK — ті, що лінкує сам kagent; ADK Go у v1.0.1 — v2.6.0; він потрібен у розділі 4d (workflow). Чесно: AGENTS.md і PROPOSAL-2026-11-27-ga-pin.md ще не вирівняні з ADR — не кажіть, що pin остаточно закрито. Усе UNTESTED.</aside>

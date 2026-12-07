@@ -52,4 +52,4 @@ A filled runbook with at least six drills (the six original ones, plus any of 7-
 Revert scratch branches and values in Git; `kubectl delete -f chaos-agents.yaml`; `kubectl delete -f sandbox-egress.yaml` (with the image variable set); restore the gateway config and the correct provider key; delete any leftover sessions and sandboxes.
 
 ## Sources
-agentgateway `v1.7.0` `examples/fault-injection/`, `schema/config.md`. kagent `v1.0.1` `docs/architecture/{configuration-and-compilation,egress-policies,sandboxes}.md`, `docs/lifecycle-retries.md`, `go/api/v1alpha3`. Substrate `v1.0.0` `docs/guides/network-egress.md`. Course: `research/dry-runs/DRY-RUN-ALPHA17-2026-10-22.md` (failure-signal style). ADR-0009, 0013. Revised 2026-11-27, Europe/Prague.
+agentgateway `v1.7.0` `examples/fault-injection/`, `schema/config.md`. kagent `v1.0.1` `docs/architecture/{configuration-and-compilation,egress-policies,sandboxes}.md`, `docs/lifecycle-retries.md`, `go/api/v1alpha3`. Substrate `v1.0.0` `docs/guides/network-egress.md`. Course: `research/dry-runs/DRY-RUN-ALPHA17-2026-10-22.md` (failure-signal style). ADR-0009, 0013. Revised 2026-11-27, Europe/Prague. <!-- pin:evidence -->

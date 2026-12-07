@@ -1,6 +1,6 @@
 # Day 4 — Observability, evals, operations, capstone
 
-> Українською: [Lecture.uk.md](Lecture.uk.md). **Status: UNTESTED draft, revised 2026-11-27 to the accepted ADRs (`docs/adr/`); retimed and extended on 2026-12-07 (ADR-0020).** No Day 4 lab or demo has a recorded run. The recorded runs that touch Day 4 are Day 1's (2026-12-04, 2026-12-06) and the install-test checkpoint described below (2026-12-07). Evidence labels: `documented`, `observed` (read in source, or seen in a run where stated), `inferred`, `[UNVERIFIED]`.
+> Українською: [Lecture.uk.md](Lecture.uk.md). **Status: UNTESTED draft, revised 2026-11-27 to the accepted ADRs (`docs/adr/`); retimed and extended on 2026-12-07 (ADR-0020).** No Day 4 lab or demo has a recorded run **except L4.6, whose loop half is PARTLY TESTED (it ran once from the host on 2026-12-07; the GitOps half is UNTESTED)**. The other recorded runs that touch Day 4 are Day 1's (2026-12-04, 2026-12-06) and the install-test checkpoint described below (2026-12-07). Evidence labels: `documented`, `observed` (read in source, or seen in a run where stated), `inferred`, `[UNVERIFIED]`.
 
 ## Update 2026-12-07 — Langfuse is installed, and the Day gains two blocks
 
@@ -11,7 +11,7 @@
 - **agentevals and the CI runner are still not built.** The gate and the nightly eval of block 2 stay a design, and L4.2 still has nothing to run on.
 - `observed` 2026-12-07: Langfuse v4 no longer serves the old `GET /api/public/traces` read API; the instance answered "events_only mode". The v4 OpenAPI spec lists only DELETE on `/api/public/traces` and names `GET /api/public/v2/observations` as the real-time read path (`documented`, https://cloud.langfuse.com/generated/api/openapi.yml, read 2026-12-07; this is the cloud spec, not the `4.88.0` instance's). A lab step that reads traces back over REST must use observations v2 or the UI. Whether `POST /api/public/scores` behaves the same on `4.88.0` is `[UNVERIFIED]` (the spec lists it).
 
-**What ADR-0020 changes in the Day:** two new blocks at the end (5, declarative agents with CEL; 6, an optimisation loop with Langfuse); their minutes come from blocks 1 to 4 (35 to 25, 35 to 25, 20 to 15, 30 to 20); the Kagent Admin Agent demo and the Client apps demo leave the live Day and stay as recordings, which supersedes that line of ADR-0019. Where a block shrank, the cut material moved to a "Reading, not shown live" list in the same section: no fact was deleted. Everything under blocks 5 and 6 is `UNTESTED`; block 6 is a design, not code.
+**What ADR-0020 changes in the Day:** two new blocks at the end (5, declarative agents with CEL; 6, an optimisation loop with Langfuse); their minutes come from blocks 1 to 4 (35 to 25, 35 to 25, 20 to 15, 30 to 20); the Kagent Admin Agent demo and the Client apps demo leave the live Day and stay as recordings, which supersedes that line of ADR-0019. Where a block shrank, the cut material moved to a "Reading, not shown live" list in the same section: no fact was deleted. Everything under block 5 is `UNTESTED`; block 6 is a Go program that ran once on 2026-12-07 (the loop half only, PARTLY TESTED), with its GitOps half `UNTESTED`.
 
 ## Update 2026-12-04 — what the first recorded run changes for Day 4
 
@@ -64,7 +64,7 @@ After Day 4 you can:
 | 20 | 4. Failure injection and the debug runbook; **demo 3** (was 30) | 34–40 | L4.3 |
 | 10 | Break | — | — |
 | 25 | **5. Declarative agents: the workflow as a YAML document with CEL; demo 4** (new) | 41–48 | L4.5 |
-| 20 | **6. Optimisation loop with Langfuse: dataset, judge, prompt variants, pull request; demo 5** (new) | 49–55 | L4.6 |
+| 20 | **6. Optimisation loop with Langfuse: dataset, scorer, prompt versions, accept rule, patch; demo 5: replay the recorded run** (new) | 49–55 | L4.6 |
 | 15 | Recordings note, lab list, caveats; capstone brief, always-on defaults, wrap (was 20) | 56–65 | CAPSTONE |
 | 10 | Q&A | 65 | — |
 
@@ -316,36 +316,54 @@ Not run on the Platform: only the harness author's offline laptop run (2026-12-0
 
 ## 6. Optimisation loop with Langfuse (20 min)
 
-> **Status: a design. The loop does not exist as code** (ADR-0020). It is built from five real pieces, each labelled below, and nothing in it has run. Langfuse API facts were read on 2026-12-07 from the pages listed under Sources; a fact from the OpenAPI spec is the cloud spec (version "4"), not the `4.88.0` instance in the lock file.
+> **Status: the loop half is PARTLY TESTED: it ran once on 2026-12-07 from the host against the live Platform** (ADR-0020). The GitOps half (pull request, ArgoCD sync, the eval gate, the agent loading the new instruction) is `UNTESTED`. The loop is a Go program, standard library only, in lab `labs/L4.6-langfuse-optimisation-loop/` with offline tests (`observed` 2026-12-07: kind `platform`, macOS arm64; model calls through agentgateway v1.8.1 to Ollama Cloud `gpt-oss:120b`; Langfuse 4.88.0). Langfuse API facts that were not exercised were read on 2026-12-07 from the pages listed under Sources; a fact from the OpenAPI spec is the cloud spec (version "4"), not the `4.88.0` instance in the lock file.
 
-The idea: the declarative agent from block 5 is a text file, so "improve the agent" can mean "propose a better `instruction`, measure it, and open a pull request". Langfuse already holds the parts that measure.
+The idea: the declarative agent from block 5 is a text file, so "improve the agent" can mean "propose a better `instruction`, measure it, and hand a human a patch". Langfuse holds the parts that store and compare; the program is the glue.
 
-The six steps, from trace to pull request:
+The steps of one run (all `observed` on 2026-12-07 unless marked):
 
-1. **Traces land in Langfuse.** The declarative runtime initialises telemetry from the delivered settings like the managed runtime (`documented`, branch `workflow-agents.md`). On this Platform the gateway's span per model call was seen in Langfuse on 2026-12-07 (`observed`, install test `6-trace`); **agent-runtime spans were not seen** (0 spans, cause unknown) and the declarative runtime has never run here: `[UNVERIFIED]`. Without those spans the loop reads failures from the dataset run, not from live traffic.
-2. **A dataset and a judge.** `labs/L4.6-langfuse-optimisation-loop/dataset.jsonl` has 10 labelled messages (3 questions, 3 exclamations, 4 statements; `observed`, copied from the branch). Langfuse datasets hold items with an `input` and an `expectedOutput` (`documented`); the file's `expected` key must be mapped to `expectedOutput` (`inferred`). `evaluator.json` is an LLM-as-judge evaluator named `instruction_following`, with a boolean output and one sentence of reasoning (`observed`, from the branch). Its fields (`type: llm_as_judge`, `variableMapping`, `outputDefinition`) match the evaluator schema of `POST /api/public/v2/evaluators` in the Langfuse OpenAPI spec (`documented`); creating it through that call, and its `modelConfig` (`provider: google`, `model: gemini-3.8-flash` is the upstream author's choice, not a course pin), are `[UNVERIFIED]`. A self-hosted judge runs in the Langfuse **worker**, which needs network egress to the model provider or gateway set in the project's LLM connection (`documented`). Whether that connection can point at agentgateway, as the "judge through the gateway" rule of block 2 wants, is `[UNVERIFIED]`.
-3. **Prompt variants as Langfuse prompts.** Keep a node's `instruction` as a Langfuse prompt: each save is a new **version**, and **labels** (`production`, `staging`, or your own such as `candidate-a`) point at versions (`documented`). Names: create with `POST /api/public/v2/prompts` (same name adds a version), read with `GET /api/public/v2/prompts/{promptName}?label=...` or `?version=...`, move a label with `PATCH /api/public/v2/prompts/{name}/versions/{version}`; the list endpoint `GET /api/public/v2/prompts` is deprecated in favour of `GET /api/public/v3/prompts` (`documented`). **The agent never reads these prompts.** `instruction_from` takes a ConfigMap, a Secret or an environment variable, not Langfuse (`documented`, branch `spec.go`); the production source stays the document in Git. The Langfuse prompt is the experiment's variable and the audit trail of variants.
-4. **The optimiser, itself a small workflow.** It reads the failed dataset items with the judge's one-sentence reasoning, proposes a revised `instruction` (an `llm` node with a JSON schema for its reply), runs the experiment, and decides. The experiment runner is the Python or JS/TS SDK, `dataset.run_experiment(...)` with a task function and evaluators; **there is no public REST endpoint that creates an experiment run**, and the old `POST /api/public/dataset-run-items` is deprecated; results are read back with `GET /api/public/experiments` (`documented`). The task function must run the agent with the candidate instruction (a scratch copy of the Agent built from a candidate document, called over A2A: `inferred`, never built). For the `classify` node alone, a prompt experiment in the Langfuse UI (a prompt version against the dataset) is enough (`documented` feature; fit to this agent `inferred`). Shape of the graph (a design, not a branch file): `collect` (tool) → `propose` (llm) → `evaluate` (tool) → `decide` (cel, routes `ACCEPT` or `REJECT`) → `open_pr` (tool) → `approve` (hitl). Note the validator rule from block 5: a branch may not end on a bare `tool` node.
-5. **The acceptance rule, in one line.** Keep a variant **only if the score rises and no item that passed before now fails.** Langfuse's own CI guide names the second half as a release policy: "No approved passing case may regress" (`documented`). As a `decide` condition it would read like `vars.after.pass_rate > vars.before.pass_rate && size(vars.regressed) == 0` (a design sketch in the style of block 5, not a file from the branch). A tie is a reject.
-6. **The change lands as a pull request.** The loop edits the `instruction:` text in the YAML document in the Platform repo and opens a pull request. ArgoCD syncs it after merge, and the eval gate from block 2 runs on the pull request (it does not exist yet: agentevals and the CI runner are not built). **On kagent `v1.0.1` the document is baked into a `byo` image**, so a merged prompt change also means a new image and a new digest in the lock file or manifest; with `workflowFrom` (preview) it would be a ConfigMap edit that prepares a new revision (`documented`, branch). Either way, the change is a Git diff a human reads.
+1. **Seed.** The `classify` instruction from `llm-router.yaml` becomes the Langfuse prompt `llm-router/classify`, label `production`, if it does not exist.
+2. **A dataset and a deterministic scorer.** `dataset.jsonl` has 10 labelled messages (3 questions, 3 exclamations, 4 statements; copied from the branch) and becomes the Langfuse dataset `llm-router-classify` (`expected` mapped to `expectedOutput`). The items are split deterministically: inside each label they are ordered by `sha256(input)` and the first is held out, so **7 are for tuning and 3 are held out**. The score is an **exact match** of the normalised reply with `expected`. The LLM judge in `evaluator.json` was **not used** (not run). Each run is written to Langfuse as a dataset run: one OTLP trace per item, one dataset run item, one `exact_match` score per item and one `exact_match_rate` score on the run.
+3. **Propose.** The model sees the current instruction and only the **tuning** items it got wrong, and returns one revised instruction. The held-out items are never shown to it.
+4. **Decide by the acceptance rule.** Keep a candidate **only if** the tuning score rises strictly (a tie is a reject), no held-out item that was correct is now wrong, and the held-out score does not drop. Rule 2 is Langfuse's CI policy "No approved passing case may regress" (`documented`), applied to the held-out part. The rule is code (`Decide`) and is covered by unit tests.
+5. **On accept**, the prompt version gets the label `candidate`, **never `production`: a human promotes it.** A unified diff of the `instruction:` of node `classify` is written to `out/`. Nothing is committed and no pull request is opened.
+6. **Report:** scores per round, the decision and why, model calls used, Langfuse links, the HTTP status per endpoint.
+
+**Two runs, 2026-12-07** (full output in `out/run-2026-12-07.txt`):
+
+| Start from | Round | Tuning | Held-out | Decision | Model calls |
+|---|---|---|---|---|---|
+| the production instruction of `llm-router.yaml` | baseline | 7/7 | 3/3 | nothing to fix; the loop stops, no patch | 10 |
+| a deliberately weak demonstration baseline, "Classify the message." | baseline | 0/7 | 0/3 | | 10 |
+| | round 1 | 7/7 | 2/3 | ACCEPT: tuning 0 to 7, held-out 0 to 2, no held-out regression | 21 of 80 allowed |
+
+The production instruction already scored 10/10, so the honest result is "nothing to fix". The weak baseline is a demonstration, not the Platform's instruction; its prompt is stored as `llm-router/classify-demo` so the real prompt is untouched. The accepted candidate (version 3, label `candidate`) still got "Tell me a story" wrong (`question`): one of two disputable labels in the dataset. **One run is an example, not a measurement:** an identical earlier run reached 10/10, because `gpt-oss:120b` at temperature 0 through the gateway is not deterministic.
+
+**What is still manual or not run.** Manual, always: curating the dataset and its `expected` labels, choosing the scorer, the budget (a hard cap of 80 model calls, enforced in code; this run used 21) and the rule, promoting `candidate`, opening, reviewing and merging the pull request. **Not run:** the pull request, the ArgoCD sync (on kagent `v1.0.1` a merge also means a new `byo` image and digest), the eval gate (not built: agentevals and the CI runner), the declarative agent loading the new instruction and answering better, the LLM judge, and opening the dataset, run and prompt pages in the Langfuse UI. The agent never reads Langfuse prompts: `instruction_from` takes a ConfigMap, a Secret or an environment variable (`documented`, branch `spec.go`); the production source stays the YAML in Git.
+
+**Which Langfuse endpoints answered on this instance** (`observed`, 4.88.0):
+
+- Worked, HTTP 200 (201 for a new prompt version): `POST /api/public/v2/datasets`, `POST /api/public/dataset-items`, `POST /api/public/v2/prompts`, `GET /api/public/v2/prompts/{name}?label=production` (404 before the first seed), `PATCH /api/public/v2/prompts/{name}/versions/{v}` (labels), `POST /api/public/otel/v1/traces` (header `x-langfuse-ingestion-version: 4`), `POST /api/public/dataset-run-items` (returns `datasetRunId`, so a REST call does create an experiment run on this instance), `POST /api/public/scores`, `GET /api/public/v2/observations`.
+- Answered **404 "not available in events_only mode"**: `GET /api/public/datasets/{name}/runs/{run}`, `GET /api/public/dataset-run-items`, `GET /api/public/v2/scores`. **Runs and scores can be written but not read back over REST here**, so the program keeps its own scores and the UI is the place to read a run.
+- Not exercised: `POST /api/public/v2/evaluators` (the judge) and the SDK `dataset.run_experiment` `[UNVERIFIED]`.
 
 Guard rails, all three required:
-- **A held-out part of the dataset.** Optimise on some items, accept on items the optimiser never saw. The 10 items of the example are a demonstration size: 7 and 3 prove nothing statistically. A real loop needs more labelled items (`inferred`).
-- **A budget cap in model calls.** Each candidate costs one agent call per item plus one judge call per item. Cap candidates per run and items per candidate in the optimiser's own document (a `LoopAgent` has `max_iterations`; a `dynamic` node has `max_iters`: `documented`), and rate-limit the optimiser's route at the gateway (`localRateLimit`, `observed`, agentgateway `examples`). The judge is a model too: score drift and judge bias are real, so the judge's output is a signal, not the truth (`inferred`).
-- **A human approves the pull request.** The loop opens it and never merges it.
+- **A held-out part of the dataset.** Optimise on some items, accept on items the optimiser never saw. 10 items is a demonstration size: 7 and 3 prove nothing statistically. A real loop needs many more labelled items (`inferred`).
+- **A budget cap in model calls**, enforced in code (every attempt counts, retries too), plus a rate limit on the optimiser's route at the gateway (`localRateLimit`, `observed`, agentgateway `examples`).
+- **A human promotes and merges.** The loop only ever sets `candidate`; it never moves `production` and never merges.
 
-**What "auto" means here.** Automatic: reading failures, proposing variants, running experiments up to the budget, comparing scores, writing the diff, opening the pull request. Manual, always: curating the dataset and its expected values, writing and calibrating the judge, setting the budget and the acceptance rule, reviewing and merging the pull request, and any change to the eval gate. The loop never edits the cluster, the dataset, the evaluator or the gate.
+**What "auto" means here.** Automatic: running the dataset, scoring, proposing, comparing, storing the version, writing the patch. Manual: everything in the paragraph above.
 
-### Demo 5 — walk the pieces, not a run (6 min)
+### Demo 5 — replay the recorded run (6 min)
 
 | | |
 |---|---|
-| Command | none run. Open the Langfuse UI at `http://langfuse.localhost:8080` (user `learner@platform.localhost`) and walk: Prompts (versions and labels), Datasets (the 10 items), Evaluators (`instruction_following`), an experiment comparison view; then the illustrative pull request diff in `labs/L4.6-langfuse-optimisation-loop/README.md` |
-| Expected | nothing is expected to exist yet: the prompt, dataset and evaluator are created by hand for the walk-through (`[UNVERIFIED]` steps) or shown from screenshots of Langfuse's own docs |
+| Command | show the recorded run and its patch; no cluster needed: `cat labs/L4.6-langfuse-optimisation-loop/out/run-2026-12-07.txt` and `cat labs/L4.6-langfuse-optimisation-loop/out/llm-router.demo.patch`. Optional live re-run from the lab directory, with the port-forward and keys from the lab README: `go run . -baseline-file baseline-weak.txt -patch-name llm-router.demo.patch`. A live run costs about 20 to 30 model calls (21 in the recorded run, cap 80) and may give a different score |
+| Expected | the offline tests pass (`go vet ./... && go test ./...`); the recorded run shows 0/7 and 0/3 going to 7/7 and 2/3 in one round, ACCEPT, label `candidate`, a patch that changes only the `instruction:` of `classify`. A live run may differ: say so |
 | Timebox | 6 min |
-| Fallback | slides only; the lab README table of evidence rows, all "not run" |
+| Fallback | the recorded file and the patch only (the replay is the demo); the lab README evidence table |
 
-Marked **not run**: Demo 5 shows where each piece lives, not a working loop.
+Marked **observed for the recorded run; a live re-run is not recorded.** The Langfuse UI pages of the run were not opened (not run).
 
 ## 7. Capstone and wrap
 
@@ -388,9 +406,9 @@ The instructor shows a hosted Platform and the Client apps against it, short (5 
 
 ## Caveats
 
-- Every lab is **UNTESTED**. The Production install, the template repository, the in-cluster runner and the lock file have not been run (ADR-0009, ADR-0015).
+- Every lab is **UNTESTED**, except that the loop half of L4.6 is **PARTLY TESTED**: it ran once on 2026-12-07 from the host (the GitOps half is UNTESTED). The Production install, the template repository, the in-cluster runner and the lock file have not been run (ADR-0009, ADR-0015).
 - `[UNVERIFIED]`: Helm key name for the idle TTL (the source field is `idle_ttl`; this file says `sessions.idleTtl`, check it); the agentevals Service name and port for the port-forward; how a `ScheduledRun` trace is scored by agentevals; `admin-mcp` and `requireApproval` at `v1.0.1`; the online monitor (no release tags); component versions in the lock file; kind node 1.37 with kagent `v1.0.1` and fork `v1.0.1`; runner footprint in a Codespace; the GitHub token type; trace linkage across each hop; token usage reporting; how agentevals writes scores; judge through the gateway; CA rotation procedure; kagent's resume link vs agentevals' expected span; exact FWDays certificate terms.
-- `[UNVERIFIED]`, blocks 5 and 6: the course harness (`course/harness/workflow-agent/`) as a built image, a deployed Agent, a chat and `hitl` through the kagent UI; a registry on `localhost:5001` on the Platform; `workflowFrom` on any cluster; agent-runtime spans in Langfuse (0 seen on 2026-12-07); whether a Langfuse LLM connection can point at agentgateway; the judge `modelConfig` of `evaluator.json`; creating the evaluator through `POST /api/public/v2/evaluators`; mapping `expected` to `expectedOutput`; an experiment run against a scratch candidate Agent over A2A; the whole optimisation loop (a design); that the upstream branch lands upstream at all (PR #3673 stale, #3676 closed).
+- `[UNVERIFIED]`, blocks 5 and 6: the course harness (`course/harness/workflow-agent/`) as a built image, a deployed Agent, a chat and `hitl` through the kagent UI; a registry on `localhost:5001` on the Platform; `workflowFrom` on any cluster; agent-runtime spans in Langfuse (0 seen on 2026-12-07); whether a Langfuse LLM connection can point at agentgateway; the judge `modelConfig` of `evaluator.json`; creating the evaluator through `POST /api/public/v2/evaluators`; an experiment run against a scratch candidate Agent over A2A; the pull request, the ArgoCD sync, the eval gate and the declarative agent loading the new instruction (all not run: the optimisation loop's GitOps half); the Langfuse UI pages of the L4.6 run (not opened). `observed` once, not a measurement: the L4.6 loop on 2026-12-07 (the model is not deterministic at temperature 0 through the gateway); that the upstream branch lands upstream at all (PR #3673 stale, #3676 closed).
 - The upstream agentevals Kubernetes example was written for kagent `v1.0.0-alpha12`; fit with `v1.0.1` is unverified.
 
 ## Sources
@@ -398,7 +416,7 @@ The instructor shows a hosted Platform and the Client apps against it, short (5 
 - ADRs 0001, 0002, 0003, 0006, 0007, 0008, 0009, 0011, 0013, 0015, 0016, 0017, 0018, 0019 (`docs/adr/`).
 - `research/proposals/PROPOSAL-2026-11-22-crosscutting.md` section 3 (ScheduledRun, idle TTL); `research/proposals/PROPOSAL-kagent-admin-agent.md`; `modules/evals-module/PROPOSAL-2026-10-29.md`.
 - kagent `v1.0.1`: `docs/architecture/telemetry.md`, `configuration-and-compilation.md`, `egress-policies.md`, `docs/lifecycle-retries.md`, `helm/README.md`.
-- agentgateway `v1.7.0`: `schema/config.md`, `examples/fault-injection`.
+- agentgateway `v1.7.0`: `schema/config.md`, `examples/fault-injection`. <!-- pin:evidence -->
 - agentevals: `README.md`, `docs/eval-set-format.md`, `src/agentevals/cli.py` (the 2026-11-15 reading was at `v0.13.0`).
 - Course: `review/ADR-PROPOSAL-RECONCILIATION-2026-11-27.md`, `research/notes/BOOK-EXAMPLES-DEEP-DIVE-2026-11-27.md`, `research/notes/LEVAN-DEMO-REPO-DEEP-DIVE-2026-11-27.md`.
 - ADR-0020 (`docs/adr/`); `research/notes/ADK-MATERIALS-REVIEW-2026-12-07.md` (sections 2.2, 3.3).
