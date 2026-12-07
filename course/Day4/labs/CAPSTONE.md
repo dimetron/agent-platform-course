@@ -1,6 +1,6 @@
 # Capstone brief — your own always-on agent team (optional, self-paced, ~8 h)
 
-> Українською: [CAPSTONE.uk.md](CAPSTONE.uk.md). **Status: UNTESTED draft, revised 2026-11-27 to ADR-0018.** Pins per ADR-0008 as amended (kagent `v1.0.1`, fork `v1.0.0`, agentgateway `v1.7.0`, kind `v0.33.0` / node `v1.37.0`; the rest from your Platform repo's lock file). `platform.sh`, `versions.env` and the template repository do not exist yet.
+> Українською: [CAPSTONE.uk.md](CAPSTONE.uk.md). **Status: UNTESTED draft, revised 2026-11-27 to ADR-0018.** Pins per ADR-0008 as amended (kagent `v1.0.1`, fork `v1.0.1`, agentgateway `v1.8.1`, kind `v0.33.0` / node `v1.37.0`; the rest from your Platform repo's lock file). `platform.sh`, `versions.env` and the template repository do not exist yet.
 
 **Deadline:** 25 December 2026, the same as the homework (agreed with FWDays in the Tech Sync). Certificate: it needs homework 1 only (your own Platform and first agent); homework 2 to 4 and the capstone are optional. Homework is checked by the mentor.
 
@@ -17,6 +17,8 @@ The Kagent Admin Agent (Day 4 demo) is an Add-on you may attach to your team. It
 ## The task
 
 Build **your own always-on agent team on your own Platform** (ADR-0018): the pi-bot pattern, running every day after the course. You do not install a new cluster. The Platform you installed on Day 1 from your Platform repo is the target, and every change is a pull request to that repo. It uses every Layer: Substrate Actors, agentgateway, Keycloak identity, Langfuse, agentevals.
+
+**The always-on agent may be a `byo` ADK workflow** (ADR-0020, added 2026-12-07): written in Go (Days 2 and 3) or as a declarative `adk.declarative/v0.2` document (Day 4 block 5, L4.5). On kagent `v1.0.1` a declarative document means a `byo` image with the document baked in; `AgentTemplate.spec.workflowFrom` exists only on a branch (preview), so do not depend on it. Show the graph in Git, a run, and its trace in Langfuse. The pass mark (70), the points and the deadline do not change. All of it is `UNTESTED`.
 
 ## Required
 
@@ -44,6 +46,7 @@ Instead of a personal team, build a self-healing "Autonomous k8s engineer": agen
 | Criterion | Pts | Full marks |
 |---|---|---|
 | Agents with routines | 15 | Two agents; a `ScheduledRun` shown firing; Session visible |
+| (inside the 15) an agent that is a `byo` ADK workflow | 0 extra | the graph (Go or declarative document) in Git, one run, its trace in Langfuse; if used, this is how the first row is judged |
 | Connectors and egress | 15 | Two `RemoteMCPServer`s behind `EgressPolicy`; no `*`; one denial shown |
 | Client apps over Tailscale | 10 | App (or stated fallback) reaches the Platform from a second device |
 | Governed traffic and identity | 10 | Gateway, two providers or failover; two roles, per-tool denial |

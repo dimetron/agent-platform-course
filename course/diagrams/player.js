@@ -4,7 +4,8 @@
 //   postMessage {sketch:"end"}  -> draw the last frame (going back to a slide)
 //   postMessage {sketch:"stop"} -> draw the last frame and stop every clock (leaving a slide, print)
 // A spec with live blocks (window.SPEC.live, see shapes.js) keeps a second clock, window.LIVE_T, running
-// after "play" and "end", so the blocks stay alive while the slide is on screen. "stop" ends it.
+// after "play" and "end", so the blocks stay alive while the slide is on screen. "stop" ends it, and the
+// browser pauses requestAnimationFrame by itself while the tab is hidden.
 //   ?loop in the URL            -> standalone preview that loops
 // Without a message the page shows the last frame, so print and the capture
 // lint see the finished diagram.
@@ -19,12 +20,11 @@
     delete window.LIVE_T;
     if (still) { window.renderAt(window.DURATION - 0.01); return; }
     const t0 = performance.now() - (atEnd ? window.DURATION * 1000 : 0);
-    let last = 0;
     (function tick(now) {
       let t = (now - t0) / 1000;
       const done = !loop && t >= window.DURATION;
-      if (done && now - last < 32) { raf = requestAnimationFrame(tick); return; }  // the live clock alone: 30 frames a second
-      last = now;
+      // The live clock draws every display frame, like the build. A cap on the frame rate here made the
+      // pulses and state blocks step visibly (25 frames a second on a 100 Hz screen) once the build ended.
       if (live) window.LIVE_T = t;
       if (loop) t %= window.DURATION;
       window.renderAt(Math.min(t, window.DURATION - 0.01));

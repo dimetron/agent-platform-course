@@ -4,9 +4,14 @@ realm: platform
 keycloakPublicUrl: http://keycloak.localhost:8080
 keycloakServiceUrl: http://keycloak-service.keycloak.svc:8080
 publicUrl: http://agentgateway.localhost:8080
+# Set by the app-of-apps from apps/values.yaml (model.providers[model.provider]).
+# host and pathPrefix stay empty here: a default would leak into providers that use their own endpoint.
 model:
-  host: ollama.com
-  secretName: ollama-secret
+  provider: ollama
+  type: openai
+  host: ""
+  pathPrefix: ""
+  secretName: llm-secret
 collector:
   service: otel-opentelemetry-collector
   namespace: observability

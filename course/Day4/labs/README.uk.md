@@ -1,10 +1,14 @@
 # Лаби Дня 4 — спостережуваність, evals, експлуатація, capstone
 
-> Переклад з [README.md](README.md) (джерело — англійська). **Статус: НЕ ПЕРЕВІРЕНО, чернетка, переглянута 2026-11-27 за прийнятими ADR (`docs/adr/`).** Pins (ADR-0008 з поправками): kagent `v1.0.1`, форк Substrate `v1.0.0`, agentgateway `v1.7.0`, kind `v0.33.0` з вузлом `v1.37.0`; кожен інший компонент — версія з lock-файлу вашого Platform repo. Жодна лаба не має записаного запуску.
+> Переклад з [README.md](README.md) (джерело — англійська). **Статус: НЕ ПЕРЕВІРЕНО, чернетка, переглянута 2026-11-27 за прийнятими ADR (`docs/adr/`).** Pins (ADR-0008 з поправками): kagent `v1.0.1`, форк Substrate `v1.0.0`, agentgateway `v1.8.1`, kind `v0.33.0` з вузлом `v1.37.0`; кожен інший компонент — версія з lock-файлу вашого Platform repo. Жодна лаба не має записаного запуску.
 
 **День 4 нічого не встановлює (ADR-0001).** Langfuse (self-hosted, отримує кожен trace, без Langfuse Cloud: ADR-0006), agentevals і один спільний OTel Collector (ADR-0011) працюють з Дня 1, встановлені ArgoCD з вашого Platform repo (ADR-0002). Ці лаби читають їх, налаштовують через pull request, ставлять на них gate і експлуатують.
 
 `platform.sh`, `versions.env`, template-репозиторій, checker-скрипти і CI runner **ще не існують**. Файли в теках лаб від 2026-11-15 (`01-prereqs.sh`, `03-install-langfuse.sh`, `04-install-collector.sh`, `02-secrets.sh`, кроки `kagent install`, `04-uninstall.sh`) писали під старий задум «встановити на Дні 4». Вони **застарілі: не запускайте їх**. Вони лишаються в теці як довідка про те, що має виражати Platform repo, доки лаби не перепишуть (відкритий пункт у `SLIDE-TODO-2026-11-27.md`).
+
+## Оновлення 2026-12-07 — дві нові лаби, два демо стають записами
+
+ADR-0020 додає блоки 5 і 6 до живого Дня та дві необов'язкові домашні лаби: **L4.5** (декларативний агент із CEL) і **L4.6** (цикл оптимізації з Langfuse). Обидві `UNTESTED`; L4.6 — дизайн без коду. Демо Kagent Admin Agent і демо Client apps тепер записи, наживо не показуються. Langfuse і один OTel Collector **встановлює** ArgoCD на Дні 1, вони доступні на `http://langfuse.localhost:8080`; span gateway для виклику моделі там бачили 2026-12-07, а spans runtime агента — ні, і agentevals та CI runner досі не збудовано (подробиці: [Lecture.md](../Lecture.md), «Update 2026-12-07»). Де оновлення 2026-12-04 нижче каже, що Collector чи Langfuse немає, читайте це як замінене.
 
 ## Оновлення 2026-12-04 — що перший записаний прогін змінює для Дня 4
 
@@ -24,9 +28,11 @@ Production install Дня 1 один раз виконано на цільово
 | L4.2 | Eval gate: GitHub Actions на runner у кластері, scores у Langfuse, judge через gateway | ~2 год | [L4.2-agentevals-gate](L4.2-agentevals-gate/README.md) |
 | L4.3 | Ін'єкція збоїв і runbook налагодження | ~2 год | [L4.3-fault-injection](L4.3-fault-injection/README.md) |
 | L4.4 | Експлуатація: PR з patch bump у lock-файлі, план ротації CA pool, порядок відновлення | ~1,5 год | [L4.4-upgrade-drill](L4.4-upgrade-drill/README.md) |
+| L4.5 | Декларативний агент із CEL: запустити harness `byo` workflow-agent курсу (`course/harness/workflow-agent/`) на stock `v1.0.1`, зламати документ, preview `workflowFrom`. Необов'язкове домашнє, `UNTESTED`; harness протестовано офлайн лише на ноутбуці | ~2 год | [L4.5-declarative-cel-agent](L4.5-declarative-cel-agent/README.uk.md) |
+| L4.6 | Цикл оптимізації з Langfuse: dataset, judge, версії prompt, правило прийняття, pull request. Дизайн; необов'язкове домашнє, кожен рядок «не запускалося» | ~1 год | [L4.6-langfuse-optimisation-loop](L4.6-langfuse-optimisation-loop/README.uk.md) |
 | L4.2 частина C | Нічний eval як `ScheduledRun` (демо 2b інструктора; для учасника необов'язково) | ~20 хв | [L4.2-agentevals-gate](L4.2-agentevals-gate/README.md) |
-| Демо Add-on | Інструктор: Kagent Admin Agent (`admin-mcp`, схвалення запису). Лаби Дня 4 немає; лаба збірки — Add-on. `admin-mcp` у цьому репозиторії ще немає | ~10 хв | `research/proposals/PROPOSAL-kagent-admin-agent.md` |
-| Демо | Інструктор: hosted-платформа з Client apps (коротко); необов'язковий relay двох провайдерів | ~5 хв | [demo-a2a-providers](demo-a2a-providers/README.md) |
+| Запис | Kagent Admin Agent (`admin-mcp`, схвалення запису), **наживо не показується** (ADR-0020). Лаби Дня 4 немає; лаба збірки — Add-on. `admin-mcp` у цьому репозиторії ще немає | ~10 хв | `research/proposals/PROPOSAL-kagent-admin-agent.md` |
+| Запис | Hosted-платформа з Client apps, **наживо не показується** (ADR-0020); необов'язковий relay двох провайдерів | ~5 хв | [demo-a2a-providers](demo-a2a-providers/README.md) |
 | Capstone | Ваша власна always-on команда агентів (необов'язково, самостійно, ~8 год) | ~8 год | [CAPSTONE.md](CAPSTONE.md) |
 
 ## Передумови
@@ -38,11 +44,11 @@ Production install Дня 1 один раз виконано на цільово
 
 ## Хронометраж наживо (180 хв)
 
-Повторення 5, телеметрія 35, перерва 10, evals 35 (gate плюс нічний `ScheduledRun`), експлуатація 20, ін'єкція збоїв 30, демо Admin Agent 10, демо Client apps 5, capstone 20, Q&A 10. Повна таблиця в `../Lecture.md`. У bonus pack нічого не перенесено.
+Повторення 5, телеметрія 25, перерва 10, evals 25 (gate плюс нічний `ScheduledRun`), експлуатація 15, ін'єкція збоїв 20, перерва 10, декларативні агенти 25 (демо 4), цикл оптимізації 20 (демо 5), постановка capstone і підсумок 15, Q&A 10. Повна таблиця в `../Lecture.md`. Демо Admin Agent і Client apps — записи (ADR-0020). У bonus pack нічого не перенесено.
 
 ## Порядок
 
-L4.1, потім L4.2 (потрібні traces), потім L4.3 (потрібні traces для читання), потім L4.4. Capstone використовує всі чотири. Порядок більше не відповідає послідовності встановлення, бо нічого не встановлюється.
+L4.1, потім L4.2 (потрібні traces), потім L4.3 (потрібні traces для читання), потім L4.4. Capstone використовує всі чотири. L4.5 і L4.6 — необов'язкове домашнє після Дня 4; L4.6 читає документ, який дає L4.5. Порядок більше не відповідає послідовності встановлення, бо нічого не встановлюється.
 
 ## Skip-ahead
 
@@ -54,6 +60,8 @@ L4.1, потім L4.2 (потрібні traces), потім L4.3 (потрібн
 | L4.2 runner не реєструється | Зробіть офлайн-частину (agentevals `samples/`) і прочитайте workflow; концепція gate та сама. |
 | L4.3 fault-конфіг gateway | Ламайте лише через kagent: `missing-key`, хибний digest образу, drill з egress. |
 | L4.4 | Зробіть PR з lock-файлом лише як сухий diff; план ротації CA напишіть на папері. |
+| L4.5 | Зробіть Part A офлайн (тести, документи з `examples/anti/`) і прочитайте Part B; пропустіть збірку образу, якщо немає Docker чи registry `localhost:5001`. |
+| L4.6 | Це дизайн: виконайте паперові кроки (зіставлення dataset, правило прийняття, запобіжники) і пропустіть кроки, яким потрібен працюючий агент. |
 
 ## Прибирання
 

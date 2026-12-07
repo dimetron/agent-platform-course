@@ -1,4 +1,4 @@
-// UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+// UNTESTED draft 2026-11-15 (Part B split into agent.go 2026-12-07; ADK Go v2.9.0) — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
 //
 // Day 2 / L2.3 - a custom ADK Go agent packaged as a kagent `byo` Harness.
 //
@@ -26,7 +26,6 @@ import (
 
 	a2atype "github.com/a2aproject/a2a-go/v2/a2a"
 
-	"google.golang.org/adk/v2/agent/llmagent"
 	"google.golang.org/adk/v2/model/openaimodel"
 	"google.golang.org/adk/v2/runner"
 	"google.golang.org/adk/v2/server/adka2a/v2"
@@ -34,8 +33,8 @@ import (
 
 	"github.com/kagent-dev/kagent/go/adk/pkg/app"
 	"github.com/kagent-dev/kagent/go/adk/pkg/config"
-	configv1 "github.com/kagent-dev/kagent/go/api/gen/kagent/config/v1"
 	"github.com/kagent-dev/kagent/go/adk/pkg/session"
+	configv1 "github.com/kagent-dev/kagent/go/api/gen/kagent/config/v1"
 	"github.com/kagent-dev/kagent/go/pkg/logging"
 )
 
@@ -81,12 +80,10 @@ func run() error {
 		return fmt.Errorf("model: %w", err)
 	}
 	name := cmp.Or(rt.GetName(), cfg.GetAgent().GetName(), "adk-go-byo")
-	root, err := llmagent.New(llmagent.Config{
-		Name:        name,
-		Model:       m,
-		Description: cmp.Or(cfg.GetAgent().GetDescription(), "Custom ADK Go agent running as a kagent byo harness."),
-		Instruction: cmp.Or(cfg.GetAgent().GetInstruction(), "You are a concise assistant."),
-	})
+	// newLoop (agent.go) builds the llmagent: Part B adds a function tool, a before_tool callback and a state write.
+	root, err := newLoop(m, name,
+		cmp.Or(cfg.GetAgent().GetDescription(), "Custom ADK Go agent running as a kagent byo harness."),
+		cmp.Or(cfg.GetAgent().GetInstruction(), "You are a concise assistant."))
 	if err != nil {
 		return fmt.Errorf("agent: %w", err)
 	}

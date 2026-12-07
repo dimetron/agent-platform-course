@@ -2,7 +2,7 @@
 
 > Переклад з `README.md` (англійською). Версії, команди та код ідентичні.
 
-**Статус: L1.1 — ЧАСТКОВО ПЕРЕВІРЕНО 2026-12-06 (Local deploy); усі інші лаби — UNTESTED.** Що встановити спершу: [PREREQUISITES](../PREREQUISITES.uk.md). Переписано 2026-11-27 згідно з ADR-0001, 0002, 0003, 0008 (з поправкою) і 0009. Pins: kagent `v1.0.1` / fork `kagent-dev/substrate v1.0.0` / agentgateway `v1.7.0`; kind `v0.33.0` із вузлом `v1.37.0` (запасний варіант kind `v0.31.0` + вузол `v1.35.0` + feature gates Pod Certificate, не запускали). Lock-файл `course/platform/platform-lock.json` фіксує решту того, що побудовано.
+**Статус: L1.1 — ЧАСТКОВО ПЕРЕВІРЕНО 2026-12-06 (Local deploy); усі інші лаби — UNTESTED.** Що встановити спершу: [PREREQUISITES](../PREREQUISITES.uk.md). Переписано 2026-11-27 згідно з ADR-0001, 0002, 0003, 0008 (з поправкою) і 0009. Pins: kagent `v1.0.1` / fork `kagent-dev/substrate v1.0.1` / agentgateway `v1.8.1`; kind `v0.33.0` із вузлом `v1.37.0` (запасний варіант kind `v0.31.0` + вузол `v1.35.0` + feature gates Pod Certificate, не запускали). Lock-файл `course/platform/platform-lock.json` фіксує решту того, що побудовано.
 English: [README.md](README.md). Лекція: [../Lecture.uk.md](../Lecture.uk.md). Зміни слайдів і діаграм: [../SLIDE-TODO-2026-11-27.md](../SLIDE-TODO-2026-11-27.md).
 
 > **Побудовано частково.** Основа Platform repo, lock-файл, команда bootstrap і bootstrap Job для Substrate існують у `course/platform/` і один раз виконались (2026-12-04). Dev container, адаптерів і шести компонентів Platform не існує. У деяких теках лаб досі лежать допоміжні скрипти від 2026-11-15, що кодують старий дизайн (`L1.1-kind-cluster/create-cluster.sh`, `L1.2-kagent-install/install.sh`, `L1.3-agentgateway/kubernetes/install.sh`). Де крок потребує того, чого немає, написано `[UNVERIFIED]`. «Очікуваний вивід» — це `inferred`, якщо не сказано `observed`.
@@ -79,7 +79,7 @@ Day 1 ставить **всю Platform** через **Production install** на 
 | helm | `v3.18.x` | `[UNVERIFIED]` (число з доби старого CI); вирішить lock-файл |
 | git, акаунт GitHub | будь-який свіжий | потрібні для Platform repo |
 | kagent CLI | `v1.0.1`; у Production install **лише клієнт**, у Simple install — інсталятор | `documented` |
-| `kubectl-ate` | `v1.0.0`; встановлюється `course/platform/bootstrap/install-kubectl-ate.sh` із перевіркою контрольної суми. Його ж використовує bootstrap Job | `observed` 2026-12-06 (darwin-arm64) |
+| `kubectl-ate` | `v1.0.1`; встановлюється `course/platform/bootstrap/install-kubectl-ate.sh` із перевіркою контрольної суми. Його ж використовує bootstrap Job | `observed` 2026-12-06 (darwin-arm64) |
 | Go | `>= 1.26.6`; **обов'язковий**: агенти цього курсу написані на Go з ADK | `observed` у `go.mod`; на хості був `1.27.4` |
 | Task | `v3.54.0`, необов'язковий: короткі назви для скриптів (`course/platform/Taskfile.yml`) | `observed` 2026-12-06 |
 | jq, curl | будь-які свіжі | |

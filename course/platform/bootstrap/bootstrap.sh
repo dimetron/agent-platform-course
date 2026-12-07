@@ -7,7 +7,8 @@
 #
 # Usage:  PLATFORM_REPO_URL=https://github.com/<you>/<platform-repo>.git ./bootstrap/bootstrap.sh
 #         ./bootstrap/bootstrap.sh            # no URL: Gitea in the cluster serves this working tree
-#         ENV_FILE=/path/to/.env ./bootstrap/bootstrap.sh   # take OLLAMA_API_KEY from an env file
+#         ENV_FILE=/path/to/.env ./bootstrap/bootstrap.sh   # take the provider key from an env file
+#         LLM_PROVIDER=gemini ./bootstrap/bootstrap.sh           # choose the provider when several keys are set
 # Status: see the Day 1 lab L1.1 README for what a recorded run has proven.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -72,22 +73,43 @@ if [[ -z "$PLATFORM_REPO_URL" ]]; then
   LOCAL_GITEA=true
 fi
 
-step "3/4 provider key"
-# The key comes from your shell, or from an env file (KEY=value lines; only OLLAMA_API_KEY is read from it):
+step "3/4 model provider and key"
+# One provider for every agent. The key comes from your shell, or from an env file (KEY=value lines):
 #   ENV_FILE=$HOME/Agentgateway/.env ./bootstrap/bootstrap.sh      default: .env in this folder, if it exists
+# LLM_PROVIDER picks the provider; without it the first provider whose key is found is used, in this order.
+# LLM_MODEL overrides the provider's default model (apps/values.yaml, model.providers).
+providers="ollama:OLLAMA_API_KEY openai:OPENAI_API_KEY anthropic:ANTHROPIC_API_KEY gemini:GEMINI_API_KEY openrouter:OPENROUTER_API_KEY"
 ENV_FILE="${ENV_FILE:-$ROOT/.env}"
-if [[ -z "${OLLAMA_API_KEY:-}" && -r "$ENV_FILE" ]]; then
-  OLLAMA_API_KEY="$(sed -n 's/^[[:space:]]*\(export[[:space:]]\{1,\}\)\{0,1\}OLLAMA_API_KEY=//p' "$ENV_FILE" | tail -n1 | sed -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'\$/\1/")"
-  [[ -n "$OLLAMA_API_KEY" ]] && echo "OLLAMA_API_KEY read from $ENV_FILE"
+from_env_file() { # VAR: the last VAR=value line of ENV_FILE, quotes removed
+  [[ -r "$ENV_FILE" ]] || return 0
+  sed -n "s/^[[:space:]]*\(export[[:space:]]\{1,\}\)\{0,1\}$1=//p" "$ENV_FILE" | tail -n1 | sed -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'\$/\1/"
+}
+key_for() { # VAR: the value from the shell, else from ENV_FILE
+  local v="${!1:-}"
+  [[ -n "$v" ]] || v="$(from_env_file "$1")"
+  printf '%s' "$v"
+}
+LLM_KEY=""
+for pair in $providers; do
+  name="${pair%%:*}"; var="${pair#*:}"
+  [[ -n "${LLM_PROVIDER:-}" && "$LLM_PROVIDER" != "$name" ]] && continue
+  LLM_KEY="$(key_for "$var")"
+  if [[ -n "$LLM_KEY" ]]; then LLM_PROVIDER="$name"; LLM_KEY_VAR="$var"; break; fi
+done
+if [[ -n "${LLM_PROVIDER:-}" && -z "$LLM_KEY" ]]; then
+  case " $providers " in *" $LLM_PROVIDER:"*) ;; *) { echo "LLM_PROVIDER=$LLM_PROVIDER: use one of ollama, openai, anthropic, gemini, openrouter" >&2; exit 1; } ;; esac
 fi
 k create namespace agentgateway-system --dry-run=client -o yaml | k apply -f - >/dev/null
-if [[ -n "${OLLAMA_API_KEY:-}" ]]; then
-  k create secret generic ollama-secret -n agentgateway-system \
-    --from-literal=Authorization="$OLLAMA_API_KEY" --dry-run=client -o yaml | k apply -f - >/dev/null
-  echo "Secret agentgateway-system/ollama-secret written from OLLAMA_API_KEY"
+if [[ -n "$LLM_KEY" ]]; then
+  k create secret generic llm-secret -n agentgateway-system \
+    --from-literal=Authorization="$LLM_KEY" --dry-run=client -o yaml | k apply -f - >/dev/null
+  echo "provider $LLM_PROVIDER: Secret agentgateway-system/llm-secret written from $LLM_KEY_VAR${LLM_MODEL:+, model $LLM_MODEL}"
 else
-  echo "OLLAMA_API_KEY is not set: the Platform installs, but no agent can reach a model until you run this again with the key"
+  LLM_PROVIDER="${LLM_PROVIDER:-ollama}"
+  echo "no provider key found (shell or $ENV_FILE): the Platform installs, but no agent can reach a model"
+  echo "until you run this again with one of: OLLAMA_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY, GEMINI_API_KEY, OPENROUTER_API_KEY"
 fi
+unset LLM_KEY
 
 step "4/4 root Application -> $PLATFORM_REPO_URL ($PLATFORM_REPO_REVISION)"
 k apply -f - <<YAML
@@ -109,6 +131,8 @@ spec:
         - { name: repoURL, value: "$PLATFORM_REPO_URL" }
         - { name: targetRevision, value: "$PLATFORM_REPO_REVISION" }
         - { name: localGitea, value: "${LOCAL_GITEA:-false}" }
+        - { name: model.provider, value: "$LLM_PROVIDER" }
+        - { name: model.name, value: "${LLM_MODEL:-}" }
   syncPolicy:
     automated: { prune: true, selfHeal: true }
     retry: { limit: 10, backoff: { duration: 10s, factor: 2, maxDuration: 2m } }

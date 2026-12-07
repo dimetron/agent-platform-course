@@ -85,7 +85,9 @@ spec:
       valuesObject:
         crds:
           enabled: true
-  {{- include "platform.sync" (dict "prune" false) | nindent 2 }}
+  # prune is on: a cert-manager upgrade drops resources (v1.21 removed a Role), and a leftover would keep this
+  # Application OutOfSync, which holds every later wave. Delete=false above still protects the CRDs.
+  {{- include "platform.sync" (dict "prune" true) | nindent 2 }}
 ---
 # metrics-server: kubectl top and resource metrics for the kagent UI. The manifest is kagent's own addon,
 # read from the kagent repository at the pinned tag; nothing is copied into this repo.

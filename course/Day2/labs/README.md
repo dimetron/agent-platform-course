@@ -1,10 +1,19 @@
 # Day 2 labs: Substrate internals, own harness on ADK Go, workflows
 
-> **Status: UNTESTED draft 2026-11-15, revised 2026-11-27** to match ADR-0001, 0008, 0010, 0017. Stack per ADR-0008 (accepted): kagent v1.0.1, fork v1.0.0, agentgateway v1.7.0, kind v0.33.0 + node v1.37.0 (fallback kind v0.31.0 + node v1.35.0). `AGENTS.md` still says alpha14 until `PROPOSAL-2026-11-27-ga-pin.md` is written.
+> **Status: UNTESTED draft 2026-11-15, revised 2026-11-27** to match ADR-0001, 0008, 0010, 0017. Stack per ADR-0008 (accepted): kagent v1.0.1, fork v1.0.1, agentgateway v1.8.1, kind v0.33.0 + node v1.37.0 (fallback kind v0.31.0 + node v1.35.0). `AGENTS.md` still says alpha14 until `PROPOSAL-2026-11-27-ga-pin.md` is written.
 > Ukrainian: [README.uk.md](README.uk.md). Lecture: [../Lecture.md](../Lecture.md). Deck: [../slides.html](../slides.html).
 > Evidence labels: `documented`, `observed` (read in source or in a registry), `inferred`, `[UNVERIFIED]`. Nothing here ran on a cluster. Output blocks are labelled **expected** and are not recordings, except where a block says "observed locally".
 
 `platform.sh`, `versions.env`, checker scripts and CI do **not** exist. Nothing below calls them. The **course adapters for the book's chapters do not exist either** ("not built; UNTESTED", see L2.1).
+
+## Update 2026-12-07 — Part B of L2.3 and L2.4 (ADR-0020)
+
+[ADR-0020](../../../docs/adr/0020-adk-workflows-thread-days-2-to-4.md) puts an ADK block in every Day. Two labs get a **Part B**, described as **partly code, partly design** (`UNTESTED`): the lab code uses ADK Go `v2.9.0`, while kagent v1.0.1's managed harness links `v2.6.0`:
+
+- **L2.3 Part B:** code (`agent.go`) for a function tool, one `before_tool` guard and a state write; the MCP toolset is design.
+- **L2.4 Part B:** code for an LLM node (`CLASSIFIER=llm`) that replaces `classify`; the iterative refinement loop and the tool node are design. It is the only Day 2 step that needs a model for a local run.
+
+Part A of both is unchanged. Lecture sections 5 and 8 are the background.
 
 ## Update 2026-12-04 — what the first recorded run changes for Day 2
 
@@ -23,11 +32,11 @@ Day 1's Production install ran once on the target pin (Local deploy, macOS arm64
 |---|---|---|---|---|
 | [L2.1](L2.1-trace-revision/README.md) | **Book chapters 3-5** (WorkerPool, ActorTemplate, golden Tag; capacity, router, 503, parking; snapshot fidelity, Suspend, Pause, forks) through adapters, then the same objects under a kagent Agent | yes | about 90 min `[UNVERIFIED]` | replaces the old trace-only L2.1 (ADR-0017). Part A is **not runnable until the adapters are built**; part B (the trace scripts) is |
 | [L2.2](L2.2-harness-and-template/README.md) | A custom `Harness` and a shared `AgentTemplate`; sessions pinned to revisions | yes | 45 min | course-authored, kept |
-| [L2.3](L2.3-byo-harness-adk-go/README.md) | A `byo` harness in ADK Go: build, digest-pin, deploy | yes + registry | 60-90 min | course-authored, kept; chat needs the Day 1 gateway; Ready check does not |
-| [L2.4](L2.4-workflow-graph/README.md) | ADK Go workflow graph: routing + parallel + HITL, run locally. **Preview** | **no** | 30 min | course-authored, kept; accepted inside the fixed Day, preview status |
+| [L2.3](L2.3-byo-harness-adk-go/README.md) | A `byo` harness in ADK Go: build, digest-pin, deploy | yes + registry | 60-90 min, plus Part B (code and design) | course-authored, kept; chat needs the Day 1 gateway; Ready check does not. **Part B (added 2026-12-07, UNTESTED, design only):** MCP toolset, a `before_tool` guard, session state |
+| [L2.4](L2.4-workflow-graph/README.md) | ADK Go workflow graph: routing + parallel + HITL, run locally. **Preview** | **no** (Part B needs a model for a local run) | 30 min, plus Part B (code and design) | course-authored, kept; accepted inside the fixed Day, preview status. **Part B (added 2026-12-07, UNTESTED, design only):** LLM node replaces `classify`, a refinement loop, an optional tool node |
 | [L2.5](L2.5-pi-go-byo/README.md) | Bonus: pi-go as `byo` (sketch) | yes | open | course-authored, kept; `[UNVERIFIED]` sketch, not a lab to grade |
 
-L2.4 and the Go build in L2.3 work without a cluster; do them first if the cluster is not ready.
+L2.4 Part A and the Go build in L2.3 work without a cluster; do them first if the cluster is not ready. Order before Day 3: L2.1, L2.2, L2.3 (Part A, then read Part B), L2.4 (Part A, then read Part B). L2.5 is optional.
 
 ## Day 2 start state (everything is already running, ADR-0001)
 
@@ -36,12 +45,12 @@ Day 2 installs nothing. The start state is what Day 1 left, installed through Ar
 | Item | How to check | Source |
 |---|---|---|
 | Platform pods Ready: kagent, Substrate (`ate-system`: `ate-api-server`, `ate-controller`, `atelet`, `atenet-router`, `atenet-egress`), agentgateway, the shared S3 store | `kubectl get pods -n ate-system` and `-n kagent` | ADR-0001, ADR-0009 |
-| kagent v1.0.1 with fork v1.0.0. Whether this pair runs on node v1.37.0 is not yet observed; the fallback is the book's kind v0.31.0 + node v1.35.0 | `kubectl get nodes -o wide`, `kagent version` | ADR-0008 amendment, `[UNVERIFIED]` |
+| kagent v1.0.1 with fork v1.0.1. Whether this pair runs on node v1.37.0 is not yet observed; the fallback is the book's kind v0.31.0 + node v1.35.0 | `kubectl get nodes -o wide`, `kagent version` | ADR-0008 amendment, `[UNVERIFIED]` |
 | Snapshots in the shared S3 store, bucket `ate-snapshots` (RustFS is the leading candidate) | the store's own tooling; no course command chosen yet | ADR-0010, `[UNVERIFIED]` |
 | WorkerPool `kagent-default` and Harnesses `kagent-default`, `codex-default`, `claude-default` | `kubectl get workerpools.ate.dev,harnesses -n kagent` | `observed` kagent `configuration-and-compilation.md`; whether the Argo-installed Platform creates the same objects is `[UNVERIFIED]` |
 | ModelConfig `default-model-config` | `kubectl get modelconfig -n kagent` | `observed` |
 | (L2.3 chat only) agentgateway from Day 1, reachable by a full DNS name | `kubectl get svc -A \| grep agentgateway` | Day 1 |
-| (L2.1 part A) a `kubectl-ate` that reports fork v1.0.0 and a credential plus access policy | `kubectl ate --help`, `kubectl ate get atespaces` | `[UNVERIFIED]` on the Argo-installed Platform |
+| (L2.1 part A) a `kubectl-ate` that reports fork v1.0.1 and a credential plus access policy | `kubectl ate --help`, `kubectl ate get atespaces` | `[UNVERIFIED]` on the Argo-installed Platform |
 
 There is **no skip-ahead install** on Day 2. If a Day 1 checkpoint failed, repair it against Day 1's checkpoints. The old path (clone kagent, `setup-kind.sh`, `kagent install`) is removed because it builds a second cluster.
 
@@ -94,10 +103,11 @@ Deleting a Harness that Agents still reference leaves those Agents not Ready; de
 | `Agent` = template + `harnessRef`; Harness never embedded | `observed` | kagent v1.0.1 `go/api/v1alpha3/agent_types.go` |
 | `byo` needs digest-pinned `workload.image` and `workload.command` | `observed` | `harness_types.go` CEL rules |
 | Harness has no status; the Agent reports revisions, `workloadImage`, conditions | `observed` | `configuration-and-compilation.md`, `agent_types.go` |
-| Substrate 7 Actor states (enum); a separate Pause command not found, but the glossary defines Pause as a local-snapshot operation: unresolved | `observed` (states), `[UNVERIFIED]` (Pause) | fork v1.0.0 `api/ateapi/v1/ateapi.proto` L880-887; `GLOSSARY.md` |
+| Substrate 7 Actor states (enum); a separate Pause command not found, but the glossary defines Pause as a local-snapshot operation: unresolved | `observed` (states), `[UNVERIFIED]` (Pause) | fork v1.0.1 `api/ateapi/v1/ateapi.proto` L880-887; `GLOSSARY.md` |
 | Manifests decode strictly into the v1.0.1 Go types | `observed locally` 2026-11-15 | scratch test in `$TMPDIR`; CEL rules and admission **not** exercised |
 | `go build` / `go vet` of L2.3, `go test` and a console run of L2.4 | `observed locally` 2026-11-15 | scratch copies, Go 1.27.4, see each lab |
 | Book chapters 3-5: objects, commands, checkpoints | `documented` (book README and verifier, commit `e655c83`); chapter 4 and 5 commands `inferred` | `research/notes/BOOK-EXAMPLES-DEEP-DIVE-2026-11-27.md` |
 | Book adapters | not built; UNTESTED | — |
 | Book labs run against an existing Substrate as shipped | no (hard-wired cluster, names, images, platform values) | deep dive section 5, `observed` in code |
+| Part B of L2.3 and L2.4: steps and expected results | design, `UNTESTED`; LLM node, tool, guard and state are code with offline tests (`observed locally`); loop, tool node and MCP are design; names read in ADK Go `v2.9.0` and kagent `v1.0.1` source | 2026-12-07; no cluster run |
 | Everything that needs a cluster | `[UNVERIFIED]` | no cluster in this session |

@@ -1,4 +1,4 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # L3.3: re-point the kagent registration from the server (L3.2) to the gateway. The Secret now carries the agent's own
 # Keycloak access token (service client agent-svc, role mcp-user), as a full header value "Bearer <jwt>".
 #   TOKEN=$(../get-token.sh agent-svc)

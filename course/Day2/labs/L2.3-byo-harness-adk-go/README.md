@@ -1,6 +1,7 @@
 # L2.3 A `byo` harness in ADK Go: build, digest-pin, deploy
 
-> **Status: UNTESTED draft 2026-11-15** — kagent v1.0.1 / agentgateway v1.7.0 (ADR-0008 stack, accepted 2026-11-27; revised 2026-11-27). Ukrainian: [README.uk.md](README.uk.md). Index: [../README.md](../README.md).
+> **Part B added 2026-12-07 (ADR-0020): code for the tool, guard and state in `agent.go`; MCP is design; UNTESTED.** Part A below is unchanged.
+> **Status: UNTESTED draft 2026-11-15** — kagent v1.0.1 / agentgateway v1.8.1 (ADR-0008 stack, accepted 2026-11-27; revised 2026-11-27). Ukrainian: [README.uk.md](README.uk.md). Index: [../README.md](../README.md).
 > What was run: `go build` and `go vet` of `main.go` in a scratch copy (Go 1.27.4, 2026-11-15), `observed locally`. The image build, the registry push, the cluster apply and every chat are **not run**.
 
 ## Goal
@@ -26,7 +27,7 @@ Write the loop yourself (a Go ADK agent), package it as an image, pin it by dige
 | File | Purpose |
 |---|---|
 | `main.go` | the agent: bootstrap → `llmagent` over an OpenAI-compatible endpoint → `adka2a` executor → `app.New` |
-| `go.mod`, `go.sum` | `google.golang.org/adk/v2 v2.6.0`, `a2a-go/v2 v2.7.0`, `replace` to a kagent v1.0.1 checkout |
+| `go.mod`, `go.sum` | `google.golang.org/adk/v2 v2.9.0`, `a2a-go/v2 v2.8.0` (raised from kagent's `v2.7.0` by ADK v2.9.0), `replace` to a kagent v1.0.1 checkout |
 | `Dockerfile` | two stages, both base images pinned by digest |
 | `build-push.sh` | `docker buildx build --push` to `localhost:5001`, prints `IMAGE_REF=...@sha256:...` |
 | `harness-and-agent.yaml` | Harness `adk-go-byo` + Agent `adk-go-byo` (image is a placeholder on purpose) |
@@ -34,7 +35,7 @@ Write the loop yourself (a Go ADK agent), package it as an image, pin it by dige
 
 ### Version note
 
-The facts note lists ADK Go `v2.5.0` as "what kagent links". At kagent v1.0.1 `go/go.mod` actually requires `google.golang.org/adk/v2 v2.6.0` and `a2a-go/v2 v2.7.0` (`observed` 2026-11-15). This lab uses those: because `go.mod` replaces `kagent/go` with the checkout, Go's minimal version selection raises ADK Go to `v2.6.0` even if you write `v2.5.0` (the standalone L2.4 stays on `v2.5.0`, which also compiles). Use the version your kagent tag uses; mixing is unsupported.
+The facts note lists ADK Go `v2.5.0` as "what kagent links". At kagent v1.0.1 `go/go.mod` actually requires `google.golang.org/adk/v2 v2.6.0` and `a2a-go/v2 v2.7.0` (`observed` 2026-11-15). kagent's own managed harness links those. The lab code was moved to ADK Go `v2.9.0` on 2026-12-07 (`observed locally`: builds and vets against the v1.0.1 checkout; Go `>= 1.26.10`); whether an image built so talks to the v1.0.1 controller is `[UNVERIFIED]`. Older text: because `go.mod` replaces `kagent/go` with the checkout, Go's minimal version selection raises ADK Go to `v2.6.0` even if you write `v2.5.0` (the standalone L2.4 stays on `v2.5.0`, which also compiles). Use the version your kagent tag uses; mixing is unsupported.
 
 ## Steps
 
@@ -54,7 +55,7 @@ ln -s "$KAGENT_SRC" ../_kagent          # go.mod: replace github.com/kagent-dev/
 go build -o /dev/null . && go vet .
 ```
 
-**Observed locally (scratch copy, 2026-11-15):** both commands exit 0 with no output. This proves the code compiles against kagent v1.0.1 and ADK Go v2.6.0. It proves nothing about behaviour.
+**Observed locally (scratch copy, 2026-11-15):** both commands exit 0 with no output. This proves the code compiles against kagent v1.0.1 and ADK Go v2.9.0 (2026-12-07; v2.6.0 on 2026-11-15). It proves nothing about behaviour.
 
 ### 3. Build and push; read the digest
 
@@ -99,7 +100,7 @@ The agent reads `OPENAI_BASE_URL` from `Harness.spec.env` and holds no key; agen
 2. Wait for the turn to settle and the Actor to suspend (the controller does it; there is no public Session suspend control), or delete the worker pod.
 3. `kagent agent invoke --session <ID> --task "What is my name?"`
 
-If `ADKAgentConfig.session_db_url` is set by the compiler for a BYO Harness, the sqlite session store on `/data` (a DurableDir) survives suspend and the agent remembers. If not, `main.go` logs "no session_db_url" and uses in-memory sessions, and the answer is lost on replacement. **Which case you get is `[UNVERIFIED]`**; read the container log (`kubectl ate logs actor ...` or the worker pod) for the line `durable session store` vs `no session_db_url`. Mixing the ADK executor with kagent's TaskStore, HITL and snapshot resume is `[UNVERIFIED]` too.
+The compiler sets `session_db_url` for BYO Harnesses too (`observed` in source: `go/core/internal/translator/adkconfig/builder.go:93`). If it is used, the sqlite session store on `/data` (a DurableDir) survives suspend and the agent remembers. If not, `main.go` logs "no session_db_url" and uses in-memory sessions, and the answer is lost on replacement. **Which case you get is `[UNVERIFIED]`**; read the container log (`kubectl ate logs actor ...` or the worker pod) for the line `durable session store` vs `no session_db_url`. Mixing the ADK executor with kagent's TaskStore, HITL and snapshot resume is `[UNVERIFIED]` too.
 
 ## Checkpoint
 
@@ -107,6 +108,66 @@ If `ADKAgentConfig.session_db_url` is set by the compiler for a BYO Harness, the
 - `IMAGE_REF` ends in `@sha256:` and 64 hex characters.
 - Agent `adk-go-byo` `Ready=True` and `status.workloadImage` equals your digest.
 - You can answer: what does `app.New` give a BYO author, and why must the controller and image versions match?
+
+## Part B (UNTESTED, added 2026-12-07): a function tool, a before-tool guard, session state; MCP stays design
+
+> **Code exists for the tool, the guard and the state write; the MCP toolset (B1) is design only.** The code is `agent.go` in this folder, built on ADK Go `v2.9.0`. `observed locally` 2026-12-07 (Go 1.27.4): it builds and vets against the kagent v1.0.1 checkout, and `agent_test.go` passes with a scripted fake model. It was **not** run on a cluster and with a real model: everything is UNTESTED (ADR-0020). Background: [Lecture](../../Lecture.md) sections 5.2, 5.4 and 5.5.
+
+**Goal.** Extend the Part A agent with the three things block 5 teaches: a tool, one guard in a `before_tool` callback, and State that should survive a suspend.
+
+**Version, once.** kagent v1.0.1's managed harness links ADK Go `v2.6.0`; this lab's own ADK code uses `v2.9.0`. Building `main.go` this way lifts `a2a-go/v2` from `v2.7.0` to `v2.8.0` in the lab's `go.mod`. Whether a `byo` image built so talks correctly to the v1.0.1 controller at run time is `[UNVERIFIED]`.
+
+### What the code does (`agent.go`)
+
+| Piece | Name in the code | ADK Go API |
+|---|---|---|
+| function tool | `describe_namespace`, canned data, no cluster access | `functiontool.New` |
+| state write | key `last_namespace`, set inside the tool | `ctx.State().Set` |
+| before-tool guard | `blockNamespaces`: rejects `kube-system`, `kagent`, `agentgateway-system` by returning a map with `error` | `llmagent.BeforeToolCallback` in `llmagent.Config.BeforeToolCallbacks` |
+| switch | `DEMO_TOOLS=off` gives the plain Part A agent | `newLoop` |
+
+`main.go` builds the agent through `newLoop`. Rebuild, push, read the new digest, `./apply.sh` (Part A steps 3 and 4). Offline check: `go test ./...` runs `TestToolRunsAndWritesState`, `TestBeforeToolRejectsBlockedNamespace` and `TestDemoToolsOffGivesPlainAgent` against a scripted fake model.
+
+### B1. Add an MCP toolset (design only: no code)
+
+The Platform has no MCP server for this lab. With any Streamable HTTP MCP server reachable by a **full DNS name**, the change would be:
+
+```go
+mcp, _ := mcptoolset.New(mcptoolset.Config{Endpoint: os.Getenv("MCP_URL")}) // MCP_URL: a literal in Harness.spec.env
+// llmagent.Config{..., Toolsets: []tool.Toolset{mcp}}
+```
+
+Env values are literals only: no token in `Harness.spec.env`. Whether egress from a `byo` image to that server is allowed is `[UNVERIFIED]`. Day 3 puts this hop behind agentgateway with the caller's identity. **Expected (design):** the model's tool list shows the server's tools, and a call is a function-call event followed by a function-response event (lecture 5.4).
+
+### B2. The guard
+
+Ask the agent to describe `default`: the tool runs and answers with the canned summary. Ask for `kube-system`.
+
+**Expected (design, matches the unit test):** the tool is skipped, the model receives `{"error": "namespace ... is blocked by policy ..."}` as the tool's answer and tells you so. Set `DEMO_TOOLS=off` in `Harness.spec.env` and the agent has no tool at all.
+
+**Say it in one sentence:** the guard stopped the model, not a caller. Anything else in the pod can still do what the tool does. Authorization is the gateway's job (Day 3).
+
+### B3. State that survives a suspend
+
+`describe_namespace` writes `last_namespace`. Two turns on one Session, with the Actor suspended between them (the controller does it at the task boundary); log or ask the agent for the last namespace.
+
+**Expected (design).** If the compiler's `session_db_url` is used (`observed` in source: `go/core/internal/translator/adkconfig/builder.go:93`), the value is still there after the suspend, because the sqlite file is on `/data`. If the container log says `no session_db_url`, it is gone: in-memory sessions. The value's type after a restore from sqlite is `[UNVERIFIED]`. A key with the `user:` prefix would be per Session unless the call carries an authenticated user name (`observed`: `server/adka2a/v2/metadata.go`), `[UNVERIFIED]` in behaviour.
+
+### Part B checkpoint
+
+- `go test ./...` passes; the blocked namespace gets the error map and the allowed one the summary.
+- You can say why the guard is not authorization.
+- You know whether `last_namespace` survived the suspend, and which log line told you.
+
+### Part B evidence
+
+| Claim | Label | Source | Run result |
+|---|---|---|---|
+| `agent.go` builds and vets against kagent v1.0.1 with ADK Go v2.9.0; `agent_test.go` passes with a fake model | `observed locally` | 2026-12-07, Go 1.27.4 | pass (scratch) |
+| A `before_tool` result skips the tool; the model sees the error as the result | `observed` in source and in the unit test | `internal/llminternal/base_flow.go` `callTool` (v2.9.0) | `[ ]` on a cluster |
+| An image built with ADK v2.9.0 and a2a-go v2.8.0 works with the v1.0.1 controller | `[UNVERIFIED]` | none | `[ ]` |
+| State survives suspend with the compiler's `session_db_url` | `[UNVERIFIED]` | `builder.go:93` (URL set), no run | `[ ]` |
+| MCP tools reach the model from a `byo` image through egress | `[UNVERIFIED]` | none, no code | `[ ]` |
 
 ## Troubleshooting
 
@@ -126,7 +187,7 @@ If `ADKAgentConfig.session_db_url` is set by the compiler for a BYO Harness, the
 
 | Claim | Label | Source | Run result |
 |---|---|---|---|
-| `main.go` compiles against kagent v1.0.1 + ADK Go v2.6.0 | `observed locally` | `go build`, `go vet` 2026-11-15 | pass (scratch) |
+| `main.go` compiles against kagent v1.0.1 + ADK Go v2.9.0 | `observed locally` | `go build`, `go vet` 2026-12-07 (v2.6.0 on 2026-11-15) | pass (scratch) |
 | `byo` CRD rules (digest + command) | `observed` | `harness_types.go` | `[ ]` |
 | Base image digests | `observed` | `docker buildx imagetools inspect` 2026-11-15 | `[ ]` re-read when rebuilding |
 | Image runs, `/readyz`, golden snapshot | `[UNVERIFIED]` | — | `[ ]` |

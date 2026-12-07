@@ -5,11 +5,20 @@
 package main
 
 import (
+	"context"
 	"errors"
+	"fmt"
+	"iter"
+	"strings"
 	"testing"
+
+	"google.golang.org/genai"
 
 	"google.golang.org/adk/v2/agent"
 	"google.golang.org/adk/v2/agent/llmagent"
+	"google.golang.org/adk/v2/model"
+	"google.golang.org/adk/v2/runner"
+	"google.golang.org/adk/v2/session"
 	"google.golang.org/adk/v2/workflow"
 )
 
@@ -18,7 +27,7 @@ func fn(name string) *workflow.FunctionNode {
 }
 
 func TestLabGraphIsValid(t *testing.T) {
-	if _, err := newAgent(); err != nil {
+	if _, err := newAgent(nil); err != nil {
 		t.Fatalf("lab graph rejected: %v", err)
 	}
 }
@@ -69,5 +78,100 @@ func TestUnreachableNodeIsRejected(t *testing.T) {
 	})
 	if err == nil {
 		t.Fatal("unreachable nodes accepted")
+	}
+}
+
+// --- Part B: the LLM classifier variant, driven by a fake model (no network) ---
+
+// fakeModel is a model.LLM that always answers with the same text and counts the calls.
+type fakeModel struct {
+	reply string
+	calls int
+}
+
+func (*fakeModel) Name() string                     { return "fake" }
+func (*fakeModel) Capabilities() model.Capabilities { return model.Capabilities{} }
+func (f *fakeModel) GenerateContent(_ context.Context, _ *model.LLMRequest, _ bool) iter.Seq2[*model.LLMResponse, error] {
+	f.calls++
+	return func(yield func(*model.LLMResponse, error) bool) {
+		yield(&model.LLMResponse{Content: genai.NewContentFromText(f.reply, genai.RoleModel)}, nil)
+	}
+}
+
+// runGraph sends one user message through the LLM variant and returns the node names that produced events
+// plus all event outputs rendered as text.
+func runGraph(t *testing.T, llm model.LLM, msg string) (nodes map[string]bool, outputs string) {
+	t.Helper()
+	root, err := newAgent(llm)
+	if err != nil {
+		t.Fatalf("newAgent(llm): %v", err)
+	}
+	r, err := runner.New(runner.Config{
+		AppName:           "l24",
+		Agent:             root,
+		SessionService:    session.InMemoryService(),
+		AutoCreateSession: true,
+	})
+	if err != nil {
+		t.Fatalf("runner.New: %v", err)
+	}
+	nodes = map[string]bool{}
+	var sb strings.Builder
+	for ev, err := range r.Run(t.Context(), "u", "s", genai.NewContentFromText(msg, genai.RoleUser), agent.RunConfig{}) {
+		if err != nil {
+			t.Fatalf("run: %v", err)
+		}
+		if ev == nil {
+			continue
+		}
+		if ev.NodeInfo != nil {
+			nodes[ev.NodeInfo.Path] = true
+		}
+		fmt.Fprintf(&sb, "%s|%v|%v\n", ev.Author, ev.Output, ev.Routes)
+	}
+	return nodes, sb.String()
+}
+
+func TestLLMGraphIsValid(t *testing.T) {
+	if _, err := newAgent(&fakeModel{reply: "OTHER"}); err != nil {
+		t.Fatalf("LLM variant rejected: %v", err)
+	}
+}
+
+// The fake model says BUG although the text mentions an invoice: the route follows the model, not the keywords.
+func TestLLMClassifierDrivesTheRoute(t *testing.T) {
+	fm := &fakeModel{reply: "BUG"}
+	_, out := runGraph(t, fm, "refund for invoice 42")
+	if fm.calls == 0 {
+		t.Fatal("the LLM node never called the model")
+	}
+	if !strings.Contains(out, "bug queue: refund for invoice 42") {
+		t.Fatalf("want the BUG branch, got events:\n%s", out)
+	}
+	if strings.Contains(out, "policy:") {
+		t.Fatalf("REFUND branch ran as well:\n%s", out)
+	}
+}
+
+func TestLLMClassifierRefundBranch(t *testing.T) {
+	_, out := runGraph(t, &fakeModel{reply: "REFUND"}, "please help")
+	if !strings.Contains(out, "policy:") || !strings.Contains(out, "history:") {
+		t.Fatalf("want both parallel checks on the REFUND branch, got:\n%s", out)
+	}
+}
+
+// A model that ignores the one-word contract falls through to OTHER.
+func TestLLMClassifierOffScriptFallsToOther(t *testing.T) {
+	_, out := runGraph(t, &fakeModel{reply: "Sure! This looks like a billing question."}, "hello")
+	if !strings.Contains(out, "general queue: hello") {
+		t.Fatalf("want the OTHER branch, got:\n%s", out)
+	}
+}
+
+func TestNormalizeKey(t *testing.T) {
+	for in, want := range map[string]string{"REFUND": "REFUND", " bug. ": "BUG", "`Other`": "OTHER", "banana": "OTHER", "": "OTHER"} {
+		if got := normalizeKey(in); got != want {
+			t.Errorf("normalizeKey(%q) = %q, want %q", in, got, want)
+		}
 	}
 }

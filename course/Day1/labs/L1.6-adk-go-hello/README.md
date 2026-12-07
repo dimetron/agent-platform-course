@@ -1,6 +1,6 @@
 # L1.6 — The same agent in ADK Go
 
-**Status: UNTESTED, updated 2026-11-27.** Pins (ADR-0008): kagent `v1.0.1` / agentgateway `v1.7.0` / fork `v1.0.0`; kind `v0.33.0` + node `v1.37.0`. Ukrainian: [README.uk.md](README.uk.md).
+**Status: UNTESTED, updated 2026-11-27.** Pins (ADR-0008): kagent `v1.0.1` / agentgateway `v1.8.1` / fork `v1.0.1`; kind `v0.33.0` + node `v1.37.0`. Ukrainian: [README.uk.md](README.uk.md).
 
 > **Role: unchanged, optional.** It is the last item of Day 1 and no later Day depends on it. It only needs a reachable gateway: your Platform's gateway through a port-forward, or the standalone gateway from L1.3 Part A. The lock-file pin is ADK Go `v2.6.0` (what kagent v1.0.1 links, `observed`). The code on disk still targets `v2.5.0` and will move to `v2.6.0`; `go.mod` is not edited yet.
 

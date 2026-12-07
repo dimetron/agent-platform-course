@@ -1,6 +1,6 @@
 # L3.3 — Keycloak: налаштування чинного realm, перевірка JWT, авторизація кожного інструмента за claim
 
-> Переклад з `README.md` (джерело: англійська). **НЕ ПЕРЕВІРЕНО (UNTESTED), переписано 2026-11-27** відповідно до ADR-0001, ADR-0004 і ADR-0008 — kagent `v1.0.1` / agentgateway `v1.7.0` / Keycloak `26.8.2`. Наступна лаба на тому самому gateway: [L3.6 credential brokering](../L3.6-credential-brokering/README.uk.md) (workload identity поруч із цією human identity).
+> Переклад з `README.md` (джерело: англійська). **НЕ ПЕРЕВІРЕНО (UNTESTED), переписано 2026-11-27** відповідно до ADR-0001, ADR-0004 і ADR-0008 — kagent `v1.0.1` / agentgateway `v1.8.1` / Keycloak `26.8.2`. Наступна лаба на тому самому gateway: [L3.6 credential brokering](../L3.6-credential-brokering/README.uk.md) (workload identity поруч із цією human identity).
 
 ## Тут нічого не встановлюється
 Keycloak працює з Day 1: Keycloak Operator, встановлений через ArgoCD (ADR-0004), його PostgreSQL — на CloudNativePG (ADR-0005). Day 3 лише **налаштовує** його. `keycloak/install.sh` (простий Deployment, realm із ConfigMap, написаний для чернетки 2026-11-15) **замінений встановленням Keycloak через operator на Platform** (ADR-0004). Він лишається в теці як довідка; не запускайте його на Platform.

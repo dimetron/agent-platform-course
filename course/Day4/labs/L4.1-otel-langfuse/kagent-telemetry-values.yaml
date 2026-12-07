@@ -1,4 +1,4 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # kagent chart values: controller telemetry (config.telemetry) and agent runtime defaults
 # (config.runtimeDefaults.telemetry). Keys: docs/architecture/telemetry.md at v1.0.1 (documented).
 # Signals are separate; an absent signal is off. HTTP endpoints would need the signal path; gRPC does not.

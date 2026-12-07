@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # L4.1 step 4: reference collector from kagent v1.0.1 + the Langfuse overlay.
 # KAGENT_SRC: a checkout of kagent-dev/kagent at tag v1.0.1 (for examples/observability/collector-values.yaml).
 set -euo pipefail

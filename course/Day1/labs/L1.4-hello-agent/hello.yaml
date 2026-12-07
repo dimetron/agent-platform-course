@@ -1,4 +1,4 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # Day 1 hello agent: ModelConfig -> agentgateway (in-cluster) + Agent on the default Harness kagent-default.
 # Shapes: GA facts note (observed in kagent v1.0.1 docs/architecture/configuration-and-compilation.md,
 # go/api/v1alpha3/modelconfig_types.go). The Harness is NOT written here: kagent install created kagent-default.

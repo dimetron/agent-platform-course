@@ -1,6 +1,6 @@
 # L2.1 Book chapters 3-5 on the Platform's Substrate, then the same objects under a kagent Agent
 
-> **Status: UNTESTED, revised 2026-11-27.** Replaces the trace-only L2.1 of 2026-11-15 (ADR-0017). Stack per ADR-0008: kagent v1.0.1, fork v1.0.0, kind v0.33.0 + node v1.37.0 (fallback v0.31.0 + v1.35.0). Ukrainian: [README.uk.md](README.uk.md). Index: [../README.md](../README.md).
+> **Status: UNTESTED, revised 2026-11-27.** Replaces the trace-only L2.1 of 2026-11-15 (ADR-0017). Stack per ADR-0008: kagent v1.0.1, fork v1.0.1, kind v0.33.0 + node v1.37.0 (fallback v0.31.0 + v1.35.0). Ukrainian: [README.uk.md](README.uk.md). Index: [../README.md](../README.md).
 > **Part A cannot run yet: the course adapters are not built; UNTESTED.** Part B (the trace scripts in this folder) needs only the Platform.
 > The folder keeps its old name because the scripts of part B live here.
 
@@ -18,7 +18,7 @@ Michael Levan's `Agentic-AI-The-Hard-Way` (https://github.com/AdminTurnedDevOps/
 ## Prerequisites
 
 - Day 2 start state ([../README.md](../README.md)): the Platform is running; **you install nothing** (ADR-0001). Snapshots go to the shared S3 store, bucket `ate-snapshots` (ADR-0010).
-- `git`, `kubectl`, `jq`, a `kubectl-ate` that reports fork v1.0.0, a credential and an access policy for it (`[UNVERIFIED]` on the Argo-installed Platform).
+- `git`, `kubectl`, `jq`, a `kubectl-ate` that reports fork v1.0.1, a credential and an access policy for it (`[UNVERIFIED]` on the Argo-installed Platform).
 - Part A also needs the book's three demo images (agent, webapp, source-control) built and pushed by digest. The book publishes none (`observed`, deep dive 7.1). Where the course publishes them is not decided.
 
 ```bash

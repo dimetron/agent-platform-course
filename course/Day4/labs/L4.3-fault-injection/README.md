@@ -1,6 +1,6 @@
 # L4.3 — fault injection and the debugging runbook
 
-> Українською: [README.uk.md](README.uk.md). **Status: UNTESTED draft, revised 2026-11-27 to ADR-0002, 0009, 0013.** kagent v1.0.1 / agentgateway v1.7.0 (ADR-0008). Time: about 2 h. Destructive only to your own Platform: you break the Platform you will keep, so restore after every drill, through Git where the change is in the Platform repo (ArgoCD self-heal may revert a manual edit; that is itself a finding).
+> Українською: [README.uk.md](README.uk.md). **Status: UNTESTED draft, revised 2026-11-27 to ADR-0002, 0009, 0013.** kagent v1.0.1 / agentgateway v1.8.1 (ADR-0008). Time: about 2 h. Destructive only to your own Platform: you break the Platform you will keep, so restore after every drill, through Git where the change is in the Platform repo (ArgoCD self-heal may revert a manual edit; that is itself a finding).
 
 **Goal.** Break the platform in six (or more) controlled ways, find each failure in a **documented signal** (not by guessing), and write the result into the runbook table.
 

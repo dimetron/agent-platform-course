@@ -1,6 +1,6 @@
 # Demo — two agents, two providers, one platform (A2A)
 
-> Українською: [README.uk.md](README.uk.md). **Status: UNTESTED draft, revised 2026-11-27.** kagent v1.0.1 / agentgateway v1.7.0 (ADR-0008). **Optional extension.** The Day 4 final demo is now the hosted platform with the Client apps (ADR-0007; see `Lecture.md` section 5); this two-provider relay is kept as a cut-list extra, ~10 min. Both providers must be reached through agentgateway (Day 3); the agents run on your Platform and their traces go to your self-hosted Langfuse (ADR-0006).
+> Українською: [README.uk.md](README.uk.md). **Status: UNTESTED draft, revised 2026-11-27.** kagent v1.0.1 / agentgateway v1.8.1 (ADR-0008). **Optional extension.** The Day 4 final demo is now the hosted platform with the Client apps (ADR-0007; see `Lecture.md` section 5); this two-provider relay is kept as a cut-list extra, ~10 min. Both providers must be reached through agentgateway (Day 3); the agents run on your Platform and their traces go to your self-hosted Langfuse (ADR-0006).
 
 **What it shows.** One kagent installation runs an OpenAI-backed agent and an Anthropic-backed agent. Each is addressable as an A2A endpoint (`/agents/{namespace}/{name}`, `documented`), and in Langfuse the two traces differ by `gen_ai.provider.name`.
 

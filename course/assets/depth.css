@@ -224,7 +224,10 @@ body.nav-idle #help { opacity: 0; }
     radial-gradient(ellipse 36% 32% at 100% 100%, var(--neon-gold), transparent 70%),
     linear-gradient(135deg, var(--neon-a) 0%, var(--neon-base) 42%, var(--neon-b) 72%, var(--neon-c) 100%);
 }
-body.js-motion .depth .slide.lead.active::after, body.js-motion .depth .slide.divider.active::after { animation: floor-run 3.2s linear infinite; }
+/* One major cell (200px) in 10s: a minor line reaches the viewer every 2.5s. At 3.2s the far lines, which are
+   thinner than a pixel in perspective, flickered. The motion stays on background-position, not on a transform,
+   so the distance mask on the same pseudo-element stays still; the slide holds the display's frame rate. */
+body.js-motion .depth .slide.lead.active::after, body.js-motion .depth .slide.divider.active::after { animation: floor-run 10s linear infinite; }
 @keyframes floor-run {
   from { background-position: 0 100%, 50% 100%, 50% 100%, 50% 100%, 50% 100%; }
   to   { background-position: 0 100%, 50% calc(100% + 200px), 50% 100%, 50% calc(100% + 200px), 50% 100%; }

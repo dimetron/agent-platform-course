@@ -1,5 +1,5 @@
-# One Gateway, one backend (Ollama Cloud), one route. The provider key lives only in the Secret ollama-secret
-# (key "Authorization"), which the bootstrap creates from your shell. It is never in Git.
+# One Gateway, one backend (the provider bootstrap.sh chose), one route. The provider key lives only in the
+# Secret llm-secret (key "Authorization"), which the bootstrap creates from your shell. It is never in Git.
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
@@ -23,21 +23,30 @@ spec:
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayBackend
 metadata:
-  name: ollama-cloud
+  name: llm
   namespace: agentgateway-system
+  annotations:
+    platform/provider: {{ .Values.model.provider }}
 spec:
   ai:
     provider:
-      # Ollama Cloud speaks the OpenAI API, so the provider type is "openai" with another host.
-      openai: {}
-      host: {{ .Values.model.host }}
+      # Ollama Cloud and OpenRouter speak the OpenAI API: provider type "openai" with another host.
+      {{ .Values.model.type }}: {}
+      {{- with .Values.model.host }}
+      host: {{ . }}
       port: 443
+      {{- end }}
+      {{- with .Values.model.pathPrefix }}
+      pathPrefix: {{ . }}
+      {{- end }}
   policies:
     auth:
       secretRef:
         name: {{ .Values.model.secretName }}
+    {{- with .Values.model.host }}
     tls:
-      sni: {{ .Values.model.host }}
+      sni: {{ . }}
+    {{- end }}
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
@@ -57,5 +66,5 @@ spec:
       backendRefs:
         - group: agentgateway.dev
           kind: AgentgatewayBackend
-          name: ollama-cloud
+          name: llm
           namespace: agentgateway-system

@@ -1,4 +1,4 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # A small tool-using agent for the eval gate, plus a Harness that stamps the eval-set id on every span.
 # Agent/Harness shapes: kagent v1.0.1 docs/architecture/configuration-and-compilation.md and go/api/v1alpha3.
 # Replace MCP_SERVER_NAME and the tool name `get-sum` with the Day 3 (L3.2) MCP server and one of its tools;

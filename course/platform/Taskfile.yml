@@ -24,7 +24,7 @@ tasks:
     cmds: [./bootstrap/install-kubectl-ate.sh]
 
   up:
-    desc: Create the kind cluster and start the Production install (OLLAMA_API_KEY from your shell)
+    desc: Create the kind cluster and start the Production install (provider key from your shell or .env)
     cmds: ['CLUSTER={{.CLUSTER}} ./bootstrap/bootstrap.sh']
 
   status:

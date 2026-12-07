@@ -1,4 +1,4 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # Standalone agentgateway config with header-driven fault injection on the LLM route. One gateway, one switch:
 # the request header `x-chaos` (set by a ModelConfig's defaultHeaders) picks the fault. No header = normal traffic.
 # Evidence (observed at v1.7.0): examples/fault-injection/{config.yaml,README.md} - `directResponse.conditional[]`

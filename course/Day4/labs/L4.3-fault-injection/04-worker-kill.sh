@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # L4.3: kill the worker pod that hosts an actor, then read the signals. Destructive for running sessions only.
 # [UNVERIFIED] worker pod names/namespace/labels at this stack: list first, then pick one.
 set -uo pipefail

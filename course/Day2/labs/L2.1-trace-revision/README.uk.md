@@ -1,7 +1,7 @@
 # L2.1 Розділи 3-5 книги на Substrate Platform, потім ті самі об'єкти під kagent Agent
 
 > Переклад з `README.md` (англійська, джерело). Технічні терміни, код, команди, шляхи та імена CRD/полів лишаються англійською.
-> **Статус: НЕ ПЕРЕВІРЕНО (UNTESTED), оновлено 2026-11-27.** Замінює L2.1 лише з trace від 2026-11-15 (ADR-0017). Стек за ADR-0008: kagent v1.0.1, fork v1.0.0, kind v0.33.0 + node v1.37.0 (fallback v0.31.0 + v1.35.0). English: [README.md](README.md). Індекс: [../README.uk.md](../README.uk.md).
+> **Статус: НЕ ПЕРЕВІРЕНО (UNTESTED), оновлено 2026-11-27.** Замінює L2.1 лише з trace від 2026-11-15 (ADR-0017). Стек за ADR-0008: kagent v1.0.1, fork v1.0.1, kind v0.33.0 + node v1.37.0 (fallback v0.31.0 + v1.35.0). English: [README.md](README.md). Індекс: [../README.uk.md](../README.uk.md).
 > **Частина A поки не може запускатись: course adapters не побудовані; UNTESTED.** Частині B (скрипти trace у цій папці) потрібна лише Platform.
 > Папка зберігає стару назву, бо тут лежать скрипти частини B.
 
@@ -19,7 +19,7 @@
 ## Prerequisites
 
 - Стартовий стан Дня 2 ([../README.uk.md](../README.uk.md)): Platform працює; **ви нічого не встановлюєте** (ADR-0001). Snapshots ідуть у спільний S3 store, bucket `ate-snapshots` (ADR-0010).
-- `git`, `kubectl`, `jq`, `kubectl-ate`, що звітує fork v1.0.0, credential і access policy до нього (`[UNVERIFIED]` на Platform, встановленій через Argo).
+- `git`, `kubectl`, `jq`, `kubectl-ate`, що звітує fork v1.0.1, credential і access policy до нього (`[UNVERIFIED]` на Platform, встановленій через Argo).
 - Частині A також потрібні три demo-образи книги (agent, webapp, source-control), зібрані й запушені за digest. Книга не публікує жодного (`observed`, deep dive 7.1). Де їх публікує курс — не вирішено.
 
 ```bash

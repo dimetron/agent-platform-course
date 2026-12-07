@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # Install Keycloak 26.8.2 on kind with the `course` realm. All secrets are generated here, kept only in the cluster.
 set -euo pipefail
 cd "$(dirname "$0")"

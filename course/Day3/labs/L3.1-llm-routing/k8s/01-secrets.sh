@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # Create provider Secrets from environment variables. Values never touch a file or the repo.
 # Secret key `Authorization` is the default key AgentgatewayBackend `auth.secretRef` reads (v1.7.0 types).
 set -euo pipefail

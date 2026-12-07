@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # Two Secrets from ONE random token. Nothing is written to disk.
 #   course-tools-token : raw token, mounted as MCP_AUTH_TOKEN into the MCP server pod.
 #   course-tools-auth  : the full header value "Bearer <token>", read by RemoteMCPServer.headersFrom.

@@ -1,5 +1,5 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
-# agentgateway v1.7.0 standalone, LLM mode. Shape copied from examples/llm-basic/config.yaml @ v1.7.0 (observed).
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
+# agentgateway v1.8.1 standalone, LLM mode. Shape copied from examples/llm-basic/config.yaml @ v1.7.0 (observed).
 # Clients send the model name "gpt-4.1-mini" to http://localhost:4000/v1/...; the gateway holds the key.
 # The key is read from the environment: export OPENAI_API_KEY before starting the gateway.
 config:

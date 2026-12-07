@@ -1,6 +1,6 @@
 # L3.4 — EgressPolicy, SandboxTemplate and the sandbox CLI
 
-**UNTESTED, updated 2026-11-27** — kagent `v1.0.1` (pin: ADR-0008, accepted 2026-11-27); fork `v1.0.0`. Runs on the Platform from Day 1; installs nothing (ADR-0001). Next lab on the same egress gateway: [L3.6 credential brokering](../L3.6-credential-brokering/README.md). Ukrainian: [README.uk.md](README.uk.md).
+**UNTESTED, updated 2026-11-27** — kagent `v1.0.1` (pin: ADR-0008, accepted 2026-11-27); fork `v1.0.1`. Runs on the Platform from Day 1; installs nothing (ADR-0001). Next lab on the same egress gateway: [L3.6 credential brokering](../L3.6-credential-brokering/README.md). Ukrainian: [README.uk.md](README.uk.md).
 
 ## Goal
 Extension point 2 of 3: `SandboxTemplate` (an environment on Substrate), and the network rule that governs it, `EgressPolicy`. Default is deny: a standalone sandbox has no egress. Time: 45 min.

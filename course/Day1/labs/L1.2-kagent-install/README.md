@@ -1,6 +1,6 @@
 # L1.2 — The Simple install (`kagent install`): the fallback
 
-**Status: UNTESTED, updated 2026-11-27.** Pins (ADR-0008): kagent `v1.0.1` / agentgateway `v1.7.0` / fork `v1.0.0`; kind `v0.33.0` + node `v1.37.0`. Ukrainian: [README.uk.md](README.uk.md).
+**Status: UNTESTED, updated 2026-11-27.** Pins (ADR-0008): kagent `v1.0.1` / agentgateway `v1.8.1` / fork `v1.0.1`; kind `v0.33.0` + node `v1.37.0`. Ukrainian: [README.uk.md](README.uk.md).
 
 > **Role changed.** The content of this lab is kept unchanged for a new role: it is the **Simple install** (ADR-0002). It is shown briefly in the lecture and is the **fallback when the Production install sync fails** ([L1.1](../L1.1-kind-cluster/README.md)). It is never used for daily use. It replaces only kagent, Substrate and its database (a bundled PostgreSQL, `postgres:18-alpine`, "not for production", ADR-0005). ArgoCD keeps syncing every other Application (Keycloak, CNPG, the S3 store, the Collector, Langfuse, agentevals, the runner) from the same Platform repo (ADR-0019). Do **not** run it while ArgoCD still syncs its own kagent and Substrate Applications (`inferred`: two Substrate installs would collide; `[UNVERIFIED]`).
 > Homework: rebuild the Production install before Day 3. Wiring kagent to Keycloak with the same values on either path is `[UNVERIFIED]`.

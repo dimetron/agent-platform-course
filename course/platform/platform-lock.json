@@ -1,40 +1,40 @@
 {
   "lockDate": "2026-12-07",
   "kind": { "version": "v0.33.0", "nodeImage": "kindest/node:v1.37.0" },
-  "argocd": { "version": "v3.6.3" },
+  "argocd": { "version": "v3.6.4" },
   "keycloak": { "version": "26.8.2" },
   "kubectlAte": {
-    "version": "v1.0.0",
+    "version": "v1.0.1",
     "sha256": {
-      "darwin-amd64": "2ba6f850fc9ad6a459369b18401b5a738db259389b21c4ccc28bc8440a848ce1",
-      "darwin-arm64": "0869a8a441ad2fef3e7ad9be9222ff7fbdc38d8c820c948b2b81337854b1ab67",
-      "linux-amd64": "ee4e98780aa37453c2086e8d83b061d5780a97fdc4ac50849cc013aa5e58535a",
-      "linux-arm64": "a934f7be9df842be4e120d383e16ce8dcfe9dc42c4ae990eeb141437e66dfade"
+      "darwin-amd64": "9e148631e6186726d13118050b0a8605899b06a25e410ec73619372d30b1bfc7",
+      "darwin-arm64": "43e59f0397b7755607207aa823d84f3913aacb59884ce96730955a9b1a286935",
+      "linux-amd64": "455a3c465e9473575083cb54d5646eac0ba6f299f8e1b7e42077a3997c17afaa",
+      "linux-arm64": "e3973b4fffd1a509beec322cae4bdfc63b9dc9057bcd9ce858565bb9436d5b32"
     }
   },
   "charts": {
     "kagentCrds":      { "repo": "ghcr.io/kagent-dev/kagent/helm",    "chart": "kagent-crds",       "version": "1.0.1",  "ociDigest": "sha256:6fda1c3d10ebc67b7e38dc8361700aebbe5ee73fcc205c5fd2cc2de9e1b85eeb" },
     "kagent":          { "repo": "ghcr.io/kagent-dev/kagent/helm",    "chart": "kagent",            "version": "1.0.1",  "ociDigest": "sha256:1c491dde742b91acd8056786177279d3ba8d61fc2c314f6dce66d00ea4bfe9c1" },
-    "substrateCrds":   { "repo": "ghcr.io/kagent-dev/substrate/helm", "chart": "substrate-crds",    "version": "1.0.0",  "ociDigest": "sha256:2d1b331c4774dcb88d2d5ebcb017b294a43b4bfb5abeca719534bbc73c14c8d4" },
-    "substratePodcert":{ "repo": "ghcr.io/kagent-dev/substrate/helm", "chart": "substrate-podcert", "version": "1.0.0",  "ociDigest": "sha256:b21ec973ad28c9a417ce7167269bdf403a338ce96ff72cd422b5da987f9247cd" },
-    "substrateAtelet": { "repo": "ghcr.io/kagent-dev/substrate/helm", "chart": "substrate-atelet",  "version": "1.0.0",  "ociDigest": "sha256:d1f92b24afe45c34b87f56446fb450f46c3e13869951df475867c7096ddf403f" },
-    "substrate":       { "repo": "ghcr.io/kagent-dev/substrate/helm", "chart": "substrate",         "version": "1.0.0",  "ociDigest": "sha256:2098ad8f79e8d00ffe5647286745ed1bf65531ce0b930175d83c8645345ac546" },
-    "agentgatewayCrds":{ "repo": "cr.agentgateway.dev/charts",        "chart": "agentgateway-crds", "version": "v1.7.0", "ociDigest": "sha256:946b739c0fcda4d47a72d1589d184b6fd507772e733cbedf02789bafd0468064" },
-    "agentgateway":    { "repo": "cr.agentgateway.dev/charts",        "chart": "agentgateway",      "version": "v1.7.0", "ociDigest": "sha256:40340d639e35206317c934e9af3e29575cf7c5377b2940679732baac6e108c15" },
+    "substrateCrds":   { "repo": "ghcr.io/kagent-dev/substrate/helm", "chart": "substrate-crds",    "version": "1.0.1",  "ociDigest": "sha256:3ed670bacd5680ecbcafc9d4a6c95ef90a20f96568b1ba621d0c9c7e411eb084" },
+    "substratePodcert":{ "repo": "ghcr.io/kagent-dev/substrate/helm", "chart": "substrate-podcert", "version": "1.0.1",  "ociDigest": "sha256:366b0431ed99cd4ff74f49cb7746329a722c9f8ec9ce0ab4d0670817b34deb80" },
+    "substrateAtelet": { "repo": "ghcr.io/kagent-dev/substrate/helm", "chart": "substrate-atelet",  "version": "1.0.1",  "ociDigest": "sha256:233e1ed8f74a202abca851c43adee88849482d8ce37760b8be65f4d96fbc8ca3" },
+    "substrate":       { "repo": "ghcr.io/kagent-dev/substrate/helm", "chart": "substrate",         "version": "1.0.1",  "ociDigest": "sha256:336c12f7f265e1b6400529eb1ef69c8d0765872d810f18f97525c66d2ba90f86" },
+    "agentgatewayCrds":{ "repo": "cr.agentgateway.dev/charts",        "chart": "agentgateway-crds", "version": "v1.8.1", "ociDigest": "sha256:52711651d4afe72d690bc2c500094054a0a63f665ccc85b50b76062487d4d408" },
+    "agentgateway":    { "repo": "cr.agentgateway.dev/charts",        "chart": "agentgateway",      "version": "v1.8.1", "ociDigest": "sha256:cd6f775d60e421c877823c51b4b07bfedefae35d5c62eee0a40431794ba4f03a" },
     "cnpg":            { "repo": "https://cloudnative-pg.github.io/charts", "chart": "cloudnative-pg", "version": "0.29.2", "appVersion": "1.30.2" },
-    "certManager":     { "repo": "quay.io/jetstack/charts",           "chart": "cert-manager",      "version": "v1.20.2" },
+    "certManager":     { "repo": "quay.io/jetstack/charts",           "chart": "cert-manager",      "version": "v1.21.3" },
     "clickhouseOperator": { "repo": "ghcr.io/clickhouse",             "chart": "clickhouse-operator-helm", "version": "0.0.8" },
     "langfuse":        { "repo": "https://langfuse.github.io/langfuse-k8s", "chart": "langfuse",    "version": "2.3.2",  "appVersion": "4.88.0" },
     "otelCollector":   { "repo": "https://open-telemetry.github.io/opentelemetry-helm-charts", "chart": "opentelemetry-collector", "version": "0.184.3", "appVersion": "0.166.0" }
   },
   "images": {
-    "workerGvisor": "ghcr.io/kagent-dev/substrate/ateworker-gvisor:v1.0.0",
-    "tools": "alpine/k8s:1.37.0",
+    "workerGvisor": "ghcr.io/kagent-dev/substrate/ateworker-gvisor:v1.0.1",
+    "tools": "alpine/k8s:1.37.3",
     "postgres": "ghcr.io/cloudnative-pg/postgresql:18.1",
     "gitea": "docker.gitea.com/gitea:28.4.0-rootless",
     "oauth2Proxy": "quay.io/oauth2-proxy/oauth2-proxy:v7.15.6"
   },
-  "gatewayApi": { "version": "v1.6.0" },
+  "gatewayApi": { "version": "v1.7.0" },
   "metricsServer": { "repo": "https://github.com/kagent-dev/kagent.git", "path": "contrib/addons", "file": "metrics-server.yaml", "revision": "v1.0.1", "image": "registry.k8s.io/metrics-server/metrics-server:v0.7.2" },
   "access": { "hostPort": 8080, "nodePort": 30080, "realm": "platform" }
 }

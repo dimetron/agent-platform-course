@@ -194,7 +194,7 @@ harnesses="$(k get harnesses -n kagent -o jsonpath='{.items[*].metadata.name}' |
 base="$(k get modelconfig default-model-config -n kagent -o jsonpath='{.spec.openAI.baseUrl}' 2>/dev/null)"
 [[ "$base" == *agentgateway-proxy.agentgateway-system* ]] && record PASS 5-modelconfig "default-model-config calls $base" || record FAIL 5-modelconfig "baseUrl: ${base:-absent}"
 check 5-gateway "Gateway agentgateway-proxy is Programmed" k wait --for=condition=Programmed gateway/agentgateway-proxy -n agentgateway-system --timeout=180s
-check 5-backend "AgentgatewayBackend ollama-cloud is Accepted" k wait --for=condition=Accepted agentgatewaybackend/ollama-cloud -n agentgateway-system --timeout=60s
+check 5-backend "AgentgatewayBackend llm is Accepted" k wait --for=condition=Accepted agentgatewaybackend/llm -n agentgateway-system --timeout=60s
 
 # ---------------------------------------------------------------- 5b. identity and the way in
 step "5b Keycloak, SSO and the UIs on http://<name>.localhost:$PORT"
@@ -298,8 +298,10 @@ else
     record FAIL 6-session "$(tail -n 2 "$WORK/session.err" | tr '\n' ' ' | cut -c1-300)"
   fi
   # The chat runs when the cluster holds the provider key (bootstrap.sh writes it from OLLAMA_API_KEY or ENV_FILE).
-  if ! k get secret ollama-secret -n agentgateway-system >/dev/null 2>&1; then
-    record SKIP 6-chat "no Secret ollama-secret (OLLAMA_API_KEY was not given to the bootstrap): the model call was not tested"
+  provider="$(k get agentgatewaybackend llm -n agentgateway-system -o jsonpath='{.metadata.annotations.platform/provider}' 2>/dev/null)"
+  record INFO 6-provider "model provider: ${provider:-unknown}, model $(k get modelconfig -n kagent -o jsonpath='{.items[0].spec.model}' 2>/dev/null)"
+  if ! k get secret llm-secret -n agentgateway-system >/dev/null 2>&1; then
+    record SKIP 6-chat "no Secret llm-secret (no provider key was given to the bootstrap): the model call was not tested"
   elif [[ -n "$sid" ]]; then
     reply="$(kagent_cli agent invoke --session "$sid" --task "Reply with exactly this word and nothing else: $CODEWORD" 2>&1)"
     printf '%s\n' "$reply" > "$WORK/chat.txt"

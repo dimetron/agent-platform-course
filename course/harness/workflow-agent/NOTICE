@@ -1,0 +1,28 @@
+Course workflow-agent harness
+=============================
+
+This folder contains code that is NOT part of the MIT-licensed course material. It is licensed
+under the Apache License 2.0 (see LICENSE in this folder).
+
+Source of the vendored and derived code
+---------------------------------------
+  Repository : https://github.com/dimetron/kagent
+               (a fork of https://github.com/kagent-dev/kagent)
+  Branch     : feat/adk-declarative-workflows
+  Commit     : 5e0ffea3a901ba0325a8c47525772e5237b6d24f (5e0ffea3)
+  Licence    : Apache License 2.0
+  Copyright  : the kagent authors and contributors of the repository above
+
+Files derived from it
+---------------------
+  internal/declarative/**                 from go/adk/pkg/declarative/**
+  cmd/workflow-agent/main.go              from go/adk/examples/declarative/main.go
+  cmd/workflow-agent/main_test.go         from go/adk/examples/declarative/main_test.go (heavily rewritten)
+  examples/llm-router.yaml                from go/adk/examples/workflow/llm-router/agent-system.yaml
+  examples/writer-critics.yaml            from go/adk/examples/workflow/writer-critics/agent-system.yaml
+  examples/anti/*.yaml                    from go/adk/examples/workflowpatterns/anti/*.yaml
+  LICENSE                                 the Apache-2.0 text of the repository above
+
+The branch's source files carry no per-file copyright header, so none was removed. Every
+modification is listed in CHANGES.md. The upstream project is kagent-dev/kagent (Apache-2.0); this
+harness compiles against its module github.com/kagent-dev/kagent/go at tag v1.0.1.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 #
 # Build the BYO image and push it to the kind local registry; print the digest-pinned reference.
 # Usage:  KAGENT_SRC=$HOME/src/kagent-v1.0.1 ./build-push.sh

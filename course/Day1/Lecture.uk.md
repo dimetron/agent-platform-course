@@ -33,7 +33,7 @@
 | Нижче було `[UNVERIFIED]` або «не побудовано» | Тепер |
 |---|---|
 | Platform repo, lock-файл, команда bootstrap | існують: [`course/platform/`](../platform/README.uk.md), `platform-lock.json`, `bootstrap/bootstrap.sh` (`observed` у прогоні) |
-| Kubernetes 1.37 з kagent `v1.0.1` і форком `v1.0.0`; feature gates | працює зі звичайною конфігурацією kind, без gates (`observed` у прогоні) |
+| Kubernetes 1.37 з kagent `v1.0.1` і форком `v1.0.0`; feature gates | працює зі звичайною конфігурацією kind, без gates (`observed` у прогонах на fork `v1.0.0`; fork `v1.0.1`, pin з 2026-12-07, пройшов на оновленому кластері) |
 | Job для pools Substrate під ArgoCD (ADR-0009) | працює як Sync hook Job у власному Application на wave 1, з in-cluster credentials (`observed` у прогоні) |
 | kagent і Substrate на CloudNativePG (ADR-0005) | працюють із `clientCertificate(s).enabled: false` і рядками підключення з паролем, `sslmode=require` (`observed` у прогоні); `verify-full` лишається `[UNVERIFIED]` |
 | Назви namespaces Platform | `argocd`, `kagent`, `ate-system`, `podcertificate-controller-system`, `cnpg-system`, `agentgateway-system` (`observed`) |
@@ -59,9 +59,9 @@
 | Компонент | Версія | Докази |
 |---|---|---|
 | kagent | `v1.0.1` | `documented` (ADR-0008); тег прочитано в `GA-STACK-FACTS-2026-11-15` |
-| Agent Substrate (fork kagent) | `kagent-dev/substrate v1.0.0` | `documented` (ADR-0008); `observed` у `go/go.mod` kagent |
-| agentgateway | `v1.7.0` | `documented` (ADR-0008) |
-| kind | ціль `v0.33.0`, вузол `kindest/node:v1.37.0` | `documented` (поправка ADR-0008); **ніхто не запускав kagent `v1.0.1` + fork `v1.0.0` на 1.37** |
+| Agent Substrate (fork kagent) | `kagent-dev/substrate v1.0.1` | `documented` (ADR-0008); `observed` у `go/go.mod` kagent |
+| agentgateway | `v1.8.1` | `documented` (поправка ADR-0008 2026-12-07) |
+| kind | ціль `v0.33.0`, вузол `kindest/node:v1.37.0` | `documented` (поправка ADR-0008); `observed` на 1.37 зі звичайним kind-конфігом: fork `v1.0.0` з нуля (2026-12-04, 2026-12-06); fork `v1.0.1` на оновленому кластері, не з нуля (2026-12-07) |
 | запасний kind | `v0.31.0`, вузол `v1.35.0`, плюс feature gates Pod Certificate | `observed` у `setup-kind.sh` і `kind.yaml` книги; застосовується, якщо перший dry run на 1.37 не вдасться |
 | Решта (cert-manager, CNPG, Keycloak, S3 store, Langfuse, agentevals, OTel Collector, CI runner, ADK Go) | один **lock-файл** у template repo | `documented` (поправка ADR-0008); файлу немає; версії прийдуть із `PROPOSAL-2026-11-27-ga-pin.md` |
 
@@ -376,13 +376,13 @@ YAML `Agent` покриває типовий випадок. Код потріб
 
 - Усе **UNTESTED**: жодного запуску не зафіксовано. Очікувані виводи — `inferred`.
 - Template repo, dev container, lock-файл, адаптери, команда bootstrap, hook Job і всі імена namespace Platform не побудовані. Будь-яка команда, не показана буквально, — `[UNVERIFIED]`.
-- kagent `v1.0.1` із fork `v1.0.0` на Kubernetes 1.37 ніколи не запускався; запасний варіант — kind `v0.31.0` + вузол `v1.35.0` + gates.
+- kagent `v1.0.1` із fork `v1.0.1` на Kubernetes 1.37 запускався лише на оновленому кластері (2026-12-07, install test 51 PASS), ніколи з нуля; запасний варіант — kind `v0.31.0` + вузол `v1.35.0` + gates.
 - Чи може chart kagent використовувати зовнішню (CNPG) базу без `kagent install`, чи підтримує CNPG `verify-full` із клієнтськими сертифікатами Pod Certificate і чи працює PreSync Job із in-cluster credentials — `[UNVERIFIED]` (ADR-0005, 0009, 0017).
 - Розмір машини Codespace і те, чи вміщається вся Platform, не виміряно (ADR-0003: 8-core — робоче припущення). Timing Day 1 не виміряно.
 - **Правило fallback (ADR-0019):** Simple install замінює лише kagent, Substrate і його базу, тож Keycloak, Langfuse і runner усе одно приходять з ArgoCD. Перебудова Production install до Day 3 — домашнє завдання. Підключення kagent до Keycloak з тими самими values на обох шляхах — `[UNVERIFIED]`.
 - Скрипти лаб на диску (`create-cluster.sh`, `kind-config.yaml`, `install.sh`) досі кодують дизайн 2026-11-15 (вузол `v1.35.0`, без `proxy_arp`, `kagent install`); для Production install вони застаріли.
 - Версія ADK Go: pin у lock-файлі — `v2.6.0` (kagent v1.0.1 її лінкує, `observed`). `v2.5.0` ще на диску, приклади перейдуть на `v2.6.0`; останній тег `v2.7.1` — `[UNVERIFIED]`.
-- agentgateway: версія chart `v1.7.0` на `cr.agentgateway.dev`, джерело standalone-бінарника і поле auth в `AgentgatewayBackend` (`secretRef` чи `key`) — `[UNVERIFIED]`.
+- agentgateway: версія chart `v1.8.1` на `cr.agentgateway.dev`, джерело standalone-бінарника і поле auth в `AgentgatewayBackend` (`secretRef` чи `key`) — `[UNVERIFIED]`.
 
 ## Джерела
 

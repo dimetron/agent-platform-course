@@ -1,6 +1,6 @@
 # Day 1 labs — index
 
-**Status: L1.1 PARTLY TESTED 2026-12-06 (Local deploy); every other lab UNTESTED.** What to install first: [PREREQUISITES](../PREREQUISITES.md). Rewritten 2026-11-27 to match ADR-0001, 0002, 0003, 0008 (as amended) and 0009. Pins: kagent `v1.0.1` / fork `kagent-dev/substrate v1.0.0` / agentgateway `v1.7.0`; kind `v0.33.0` with node `v1.37.0` (fallback kind `v0.31.0` + node `v1.35.0` + Pod Certificate feature gates, never run). The lock file `course/platform/platform-lock.json` pins the rest of what is built.
+**Status: L1.1 PARTLY TESTED 2026-12-06 (Local deploy); every other lab UNTESTED.** What to install first: [PREREQUISITES](../PREREQUISITES.md). Rewritten 2026-11-27 to match ADR-0001, 0002, 0003, 0008 (as amended) and 0009. Pins: kagent `v1.0.1` / fork `kagent-dev/substrate v1.0.1` / agentgateway `v1.8.1`; kind `v0.33.0` with node `v1.37.0` (fallback kind `v0.31.0` + node `v1.35.0` + Pod Certificate feature gates, never run). The lock file `course/platform/platform-lock.json` pins the rest of what is built.
 Ukrainian: [README.uk.md](README.uk.md). Lecture: [../Lecture.md](../Lecture.md). Slide and diagram changes: [../SLIDE-TODO-2026-11-27.md](../SLIDE-TODO-2026-11-27.md).
 
 > **Partly built.** The Platform repo seed, the lock file, the bootstrap command and the Substrate bootstrap Job exist in `course/platform/` and ran once (2026-12-04). The dev container, the adapters and six Platform components do not exist. Some lab folders still hold 2026-11-15 helper scripts that encode the old design (`L1.1-kind-cluster/create-cluster.sh`, `L1.2-kagent-install/install.sh`, `L1.3-agentgateway/kubernetes/install.sh`). Where a step needs something that does not exist it is written as `[UNVERIFIED]`. An "expected output" is `inferred` unless it says `observed`.
@@ -77,7 +77,7 @@ Versions are pinned. The "latest" shortcut of any installer is never used. In a 
 | helm | `v3.18.x` | `[UNVERIFIED]` (old CI-era number); the lock file will decide |
 | git, a GitHub account | any recent | needed for the Platform repo |
 | kagent CLI | `v1.0.1`; **only a client** in the Production install, and the installer in the Simple install | `documented` |
-| `kubectl-ate` | `v1.0.0`; installed by `course/platform/bootstrap/install-kubectl-ate.sh` with a checksum. Also used by the bootstrap Job | `observed` 2026-12-06 (darwin-arm64) |
+| `kubectl-ate` | `v1.0.1`; installed by `course/platform/bootstrap/install-kubectl-ate.sh` with a checksum. Also used by the bootstrap Job | `observed` 2026-12-06 (darwin-arm64) |
 | Go | `>= 1.26.6`; **required**: the agents of this course are written in Go with ADK | `observed` in `go.mod`; the host ran `1.27.4` |
 | Task | `v3.54.0`, optional: short names for the scripts (`course/platform/Taskfile.yml`) | `observed` 2026-12-06 |
 | jq, curl | any recent | |

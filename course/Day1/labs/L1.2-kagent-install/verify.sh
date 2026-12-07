@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # Lab helper (read-only): shows the pieces L1.2 expects after kagent install.
 set -u
 echo "--- namespaces ---";            kubectl get ns kagent ate-system

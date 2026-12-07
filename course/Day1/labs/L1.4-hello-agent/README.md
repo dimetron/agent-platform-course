@@ -1,8 +1,10 @@
 # L1.4 — Hello `Agent` through the gateway
 
-**Status: UNTESTED, updated 2026-11-27.** Pins (ADR-0008): kagent `v1.0.1` / agentgateway `v1.7.0` / fork `v1.0.0`; kind `v0.33.0` + node `v1.37.0`. Ukrainian: [README.uk.md](README.uk.md).
+**Status: UNTESTED, updated 2026-11-27.** Pins (ADR-0008): kagent `v1.0.1` / agentgateway `v1.8.1` / fork `v1.0.1`; kind `v0.33.0` + node `v1.37.0`. Ukrainian: [README.uk.md](README.uk.md).
 
 > **Role changed (small).** Same objects, new delivery and a new last step: in the Production install the manifest is committed to your Platform repo and ArgoCD syncs it (`inferred` from ADR-0002; the path inside the template is `[UNVERIFIED]`), and you finish by finding the request as a **trace in Langfuse** (ADR-0006). `kubectl apply -f hello.yaml` stays as the fallback and as the way to do it on the Simple-install cluster. `hello.yaml` still references the Harness `kagent-default` and the gateway Service of the 2026-11-15 design; check both against what the Platform repo creates (`[UNVERIFIED]`).
+
+> **Update 2026-12-07.** The Platform's gateway already has one `AgentgatewayBackend` named `llm`, for the model provider chosen at bootstrap (Ollama Cloud, OpenAI, Anthropic, Google AI Studio or OpenRouter; [Platform README](../../../platform/README.md)), and the Secret `llm-secret`. Superseded in this lab: any text that treats OpenAI as the only provider or names another backend or Secret, and the model name in `hello.yaml` (use the default model of your provider, or `LLM_MODEL`). The Agent still calls the gateway only. The rest of the text is not rewritten.
 
 ## Goal
 Create an `Agent` that runs as a Substrate actor in a gVisor sandbox, whose model calls go through agentgateway, and chat with it from the CLI and the UI.

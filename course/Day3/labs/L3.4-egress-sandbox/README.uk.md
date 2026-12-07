@@ -1,6 +1,6 @@
 # L3.4 — EgressPolicy, SandboxTemplate і CLI sandbox
 
-> Переклад з `README.md` (джерело: англійська). **НЕ ПЕРЕВІРЕНО (UNTESTED), оновлено 2026-11-27** — kagent `v1.0.1` (pin: ADR-0008, прийнято 2026-11-27); fork `v1.0.0`. Працює на Platform з Day 1; нічого не встановлює (ADR-0001). Наступна лаба на тому самому egress gateway: [L3.6 credential brokering](../L3.6-credential-brokering/README.uk.md).
+> Переклад з `README.md` (джерело: англійська). **НЕ ПЕРЕВІРЕНО (UNTESTED), оновлено 2026-11-27** — kagent `v1.0.1` (pin: ADR-0008, прийнято 2026-11-27); fork `v1.0.1`. Працює на Platform з Day 1; нічого не встановлює (ADR-0001). Наступна лаба на тому самому egress gateway: [L3.6 credential brokering](../L3.6-credential-brokering/README.uk.md).
 
 ## Мета
 Точка розширення 2 з 3: `SandboxTemplate` (середовище на Substrate) і мережеве правило для нього — `EgressPolicy`. За замовчуванням заборонено все: standalone sandbox не має egress. Час: 45 хв.

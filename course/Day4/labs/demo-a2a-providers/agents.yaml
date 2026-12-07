@@ -1,4 +1,4 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # Two Agents on two model providers. The point of the demo: each Agent has its own ModelConfig, so one platform runs
 # an OpenAI agent and an Anthropic agent side by side; both speak the same A2A endpoint shape (/agents/{ns}/{name}).
 # Secrets: create them from env vars, never from files in the repo:

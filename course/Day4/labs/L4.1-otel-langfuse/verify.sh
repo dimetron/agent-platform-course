@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # L4.1 checkpoint helper: is each hop of the signal path alive? Read-only.
 set -uo pipefail
 echo "== langfuse pods";            kubectl -n langfuse get pods

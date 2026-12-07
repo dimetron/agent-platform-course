@@ -2,7 +2,7 @@
 
 > Переклад з `README.md` (англійською). Версії, команди та код ідентичні.
 
-**Статус: ЧАСТКОВО ПЕРЕВІРЕНО 2026-12-06 (Local deploy, macOS arm64); Codespace — UNTESTED.** Pins: kagent `v1.0.1` / fork `v1.0.0` / agentgateway `v1.7.0`; kind `v0.33.0` + вузол `v1.37.0`. English: [README.md](README.md). Записаний прогін: DRY-RUN-GA-2026-12-06. Перш ніж почати: [PREREQUISITES](../../PREREQUISITES.uk.md).
+**Статус: ЧАСТКОВО ПЕРЕВІРЕНО 2026-12-06 (Local deploy, macOS arm64); Codespace — UNTESTED.** Pins: kagent `v1.0.1` / fork `v1.0.1` / agentgateway `v1.8.1`; kind `v0.33.0` + вузол `v1.37.0`. English: [README.md](README.md). Записаний прогін: [DRY-RUN-GA-2026-12-06](../../../../research/dry-runs/DRY-RUN-GA-2026-12-06.uk.md). Перш ніж почати: [PREREQUISITES](../../PREREQUISITES.uk.md).
 
 > **Що довів записаний прогін:** частини A–D нижче, разом із трьома входами через SSO. **Чого не довів:** виклик моделі (його зроблено окремо, на запущеному кластері), частину E як checkpoint, Langfuse, agentevals і CI runner. cert-manager, OTel Collector, Langfuse, agentevals і runner **ще не входять до Platform repo**, тож ця лаба не може їх встановити.
 >
@@ -15,7 +15,7 @@
 
 ```bash
 cd course/platform
-export OLLAMA_API_KEY=...        # only in your shell or in .env (see .env.example); never a file in Git
+export OPENAI_API_KEY=...        # or OLLAMA_API_KEY, ANTHROPIC_API_KEY, GEMINI_API_KEY, OPENROUTER_API_KEY: one is enough; only in your shell or in .env (see .env.example); never a file in Git
 ./bootstrap/bootstrap.sh         # the same as: task up
 ```
 
@@ -23,9 +23,9 @@ export OLLAMA_API_KEY=...        # only in your shell or in .env (see .env.examp
 
 1. `kind create cluster --name platform` на `kindest/node:v1.37.0` з [`kind/kind-config.yaml`](../../../platform/kind/kind-config.yaml). **Feature gates немає**: Kubernetes 1.37 надає `ClusterTrustBundle` і `PodCertificateRequest` у `certificates.k8s.io/v1`. Конфігурація відображає порт `8080` вашої машини (лише `127.0.0.1`) у кластер.
 2. `docker exec <node> sysctl -w net.ipv4.conf.all.proxy_arp=1` на кожному вузлі. Це потрібно для трафіку між pod у gVisor, а kind цього не вмикає.
-3. ArgoCD `v3.6.3` із трьома змінами: перевірка здоров'я для `Application` (щоб sync wave чекала на Applications попередньої wave), перевірки здоров'я для об'єктів Keycloak Operator і налаштування SSO (Dex питає Keycloak; група `platform-admins` — адміністратори ArgoCD).
+3. ArgoCD `v3.6.4` із трьома змінами: перевірка здоров'я для `Application` (щоб sync wave чекала на Applications попередньої wave), перевірки здоров'я для об'єктів Keycloak Operator і налаштування SSO (Dex питає Keycloak; група `platform-admins` — адміністратори ArgoCD).
 4. **Gitea** у namespace `gitea` і надсилання до неї вашої робочої теки. ArgoCD читає Platform repo з цієї Gitea.
-5. Secret `ollama-secret` у `agentgateway-system` з `OLLAMA_API_KEY`. Без ключа Platform однаково встановиться, але жоден агент не дістанеться до моделі.
+5. Secret `llm-secret` у `agentgateway-system` з ключа одного провайдера (його обирає `LLM_PROVIDER`; інакше перший знайдений ключ у порядку Ollama Cloud, OpenAI, Anthropic, Gemini, OpenRouter; див. [README Platform](../../../platform/README.uk.md)). Без ключа Platform однаково встановиться, але жоден агент не дістанеться до моделі.
 6. Кореневий `Application` з назвою `platform`, що вказує на `apps/` у Platform repo.
 
 З власним репозиторієм замість Gitea: `PLATFORM_REPO_URL=https://github.com/<you>/<repo>.git ./bootstrap/bootstrap.sh` (`[UNVERIFIED]`: не запускали).
@@ -47,7 +47,7 @@ kubectl --context kind-platform get applications -n argocd -w      # or: task wa
 | 4 | `substrate-atelet` | DaemonSet `atelet` |
 | 5 | `substrate` | `ate-api-server`, `ate-controller`, `ate-idp-server`, `atenet-router`, `atenet-egress`, RustFS і bucket `ate-snapshots` |
 | 6 | `kagent`, `agentgateway` | контролер і UI kagent, oauth2-proxy перед UI, WorkerPool `kagent-default`, три Harness; контролер gateway |
-| 7 | `agentgateway-routes`, `ingress` | Gateway `agentgateway-proxy`, backend і маршрут до Ollama Cloud, UI agentgateway за oauth2-proxy; Gateway `platform-ingress` з одним маршрутом на кожен UI |
+| 7 | `agentgateway-routes`, `ingress` | Gateway `agentgateway-proxy`, backend `llm` і маршрут до обраного провайдера моделі, UI agentgateway за oauth2-proxy; Gateway `platform-ingress` з одним маршрутом на кожен UI |
 
 У записаному прогоні всі 20 Applications були `Synced` і `Healthy` через 282 с від старту, на швидкому з'єднанні з 12 CPU і з більшістю образів у кеші. Ваш час буде інший, а перший прогін завантажує кілька гігабайтів; Codespace ніколи не вимірювали.
 
@@ -136,7 +136,7 @@ modelconfig/default-model-config    OpenAI     gpt-oss:120b
 ## Докази
 | Пункт | Статус |
 |---|---|
-| kind `v0.33.0` + вузол `v1.37.0`, без feature gates, з kagent `v1.0.1` і форком `v1.0.0` | observed у двох прогонах (2026-12-04 і 2026-12-06, macOS arm64) |
+| kind `v0.33.0` + вузол `v1.37.0`, без feature gates, з kagent `v1.0.1` і форком `v1.0.0` | observed у двох прогонах (2026-12-04 і 2026-12-06, macOS arm64); fork `v1.0.1`, pin з 2026-12-07, пройшов на оновленому кластері |
 | `proxy_arp=1` на кожному вузлі через `docker exec` | observed у прогоні; наслідок його відсутності не перевіряли |
 | ArgoCD app-of-apps, 8 waves, 20 Applications Synced і Healthy | observed у прогоні (2026-12-06) |
 | Gitea в кластері як Platform repo; надсилання через `push-to-gitea.sh` | observed у прогоні |
@@ -147,6 +147,7 @@ modelconfig/default-model-config    OpenAI     gpt-oss:120b
 | `http://<name>.localhost:8080` з хоста | observed на macOS; Linux, WSL2 і Codespace [UNVERIFIED] |
 | Тестовий Agent у стані Ready (golden snapshot) і створена Session | observed у прогоні |
 | Виклик моделі через gateway до Ollama Cloud | observed один раз (2026-12-06, checkpoint `6-chat` на запущеному кластері); не в прогоні з нуля; tool calling не перевіряли |
+| Виклик моделі через gateway до решти чотирьох провайдерів | observed 2026-12-07 на запущеному кластері (один короткий чат на кожного): Google AI Studio і OpenRouter відповіли; OpenAI (немає кредитів, HTTP 429) і Anthropic (недійсний тестовий ключ, HTTP 401) досягнуті, але відповідь не спостерігали; тест встановлення з ними не перезапускали |
 | Автентифікація контролера kagent (`trusted-proxy`) | не запускали: контролер досі приймає неавтентифіковані виклики |
 | Platform repo на GitHub (`PLATFORM_REPO_URL`) | [UNVERIFIED]: не запускали |
 | Запасний варіант: kind `v0.31.0` + вузол `v1.35.0` + gates (`kind/kind-config-1.35.yaml`) | documented (ADR-0008); файл написано, не запускали |

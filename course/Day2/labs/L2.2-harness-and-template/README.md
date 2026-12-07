@@ -1,6 +1,6 @@
 # L2.2 A custom Harness and a shared AgentTemplate; sessions pinned to revisions
 
-> **Status: UNTESTED draft 2026-11-15** — kagent v1.0.1 / agentgateway v1.7.0 (ADR-0008 stack, accepted 2026-11-27; revised 2026-11-27). Ukrainian: [README.uk.md](README.uk.md). Index: [../README.md](../README.md).
+> **Status: UNTESTED draft 2026-11-15** — kagent v1.0.1 / agentgateway v1.8.1 (ADR-0008 stack, accepted 2026-11-27; revised 2026-11-27). Ukrainian: [README.uk.md](README.uk.md). Index: [../README.md](../README.md).
 
 ## Goal
 

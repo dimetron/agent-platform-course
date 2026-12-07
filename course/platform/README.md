@@ -16,7 +16,7 @@ This folder is what a learner's **Platform repo** contains. ArgoCD installs the 
 | 4 | `substrate-atelet` | the node agent |
 | 5 | `substrate` | the Substrate control plane, its gateways and RustFS (bucket `ate-snapshots`) |
 | 6 | `kagent`, `agentgateway` | kagent with the WorkerPool `kagent-default`, the three default Harnesses and oauth2-proxy in front of its UI; the gateway controller |
-| 7 | `agentgateway-routes`, `ingress` | the Gateway `agentgateway-proxy`, the route to Ollama Cloud and the agentgateway UI behind oauth2-proxy; the Gateway `platform-ingress` with one route per UI |
+| 7 | `agentgateway-routes`, `ingress` | the Gateway `agentgateway-proxy`, the backend `llm` with its route to the chosen model provider, and the agentgateway UI behind oauth2-proxy; the Gateway `platform-ingress` with one route per UI |
 
 Before ArgoCD, `bootstrap.sh` installs **Gitea** in the cluster and pushes this working tree to it. ArgoCD reads the Platform repo from there, unless you set `PLATFORM_REPO_URL`.
 
@@ -45,20 +45,42 @@ Two things to know:
 - **Pods cannot use the `.localhost` address.** Inside the cluster Keycloak is `http://keycloak-service.keycloak.svc:8080`. Tokens always carry the public issuer `http://keycloak.localhost:8080/realms/platform`; oauth2-proxy and Dex are configured with both addresses.
 - **The kagent controller itself still accepts unauthenticated calls** (`config.server.auth.mode: insecure`). SSO protects the UI path only. Switching the controller to `trusted-proxy` and closing the direct path with a NetworkPolicy is a Day 3 step; it was not run, because the kagent CLI at `v1.0.1` has no way to send a token.
 
-## The model: Ollama Cloud through the gateway
+## The model: one provider through the gateway
 
-Every agent calls `http://agentgateway-proxy.agentgateway-system.svc.cluster.local/v1`. The gateway adds the key and forwards to `ollama.com:443`, which speaks the OpenAI API. That is why the `ModelConfig` says provider `OpenAI` and names no Secret.
+Every agent calls `http://agentgateway-proxy.agentgateway-system.svc.cluster.local/v1`. kagent always speaks the OpenAI chat API to the gateway. The gateway adds the key and forwards to the provider; for Anthropic and Gemini it also translates the request. That is why the `ModelConfig` says provider `OpenAI` and names no Secret. The gateway has one `AgentgatewayBackend` named `llm` (annotation `platform/provider`), for the provider chosen at bootstrap, and one route to it.
 
-| Setting | Value | Where |
-|---|---|---|
-| Model | `gpt-oss:120b` | `apps/values.yaml`, `model.name` |
-| API format | `chatCompletions` | `apps/values.yaml`, `model.apiFormat` |
-| Host | `ollama.com` | `apps/values.yaml`, `model.host` |
-| Key | Secret `ollama-secret` in `agentgateway-system`, from `OLLAMA_API_KEY` in your shell | `bootstrap.sh` |
+| Provider | `LLM_PROVIDER` | Key variable | Default model | Host |
+|---|---|---|---|---|
+| Ollama Cloud | `ollama` | `OLLAMA_API_KEY` | `gpt-oss:120b` | `ollama.com` |
+| OpenAI | `openai` | `OPENAI_API_KEY` | `gpt-5.4-mini` | OpenAI's own |
+| Anthropic | `anthropic` | `ANTHROPIC_API_KEY` | `claude-haiku-5-5` (`[UNVERIFIED]`) | Anthropic's own |
+| Google AI Studio | `gemini` | `GEMINI_API_KEY` | `gemini-2.5-flash` | Google's own |
+| OpenRouter | `openrouter` | `OPENROUTER_API_KEY` | `openai/gpt-oss-120b` | `openrouter.ai`, path prefix `/api/v1` |
 
-Another model of Ollama Cloud: change `model.name`, then `task push`. The list: `curl -s https://ollama.com/api/tags | jq -r '.models[].name'`. The key can also come from an env file: `ENV_FILE=/path/to/.env ./bootstrap/bootstrap.sh`, or a `.env` in this folder (see `.env.example`; Git ignores it and `push-to-gitea.sh` leaves it out). Only `OLLAMA_API_KEY` is read from the file.
+The table is `model.providers` in `apps/values.yaml`. Ollama Cloud has no free tier (the cheapest plan is $20 a month); the other four bill per use.
 
-Observed 2026-12-06: with the key, a test Agent answered with the codeword through the gateway (checkpoint `6-chat`); without a key the same request gets Ollama Cloud's `401 Unauthorized`. Tool calling and streaming were not tested.
+**Which provider is used.** `LLM_PROVIDER` picks one. Without it, `bootstrap.sh` takes the first key it finds, in the order of the table above: first in your shell, then in the env file (`ENV_FILE=/path/to/.env`, default `.env` in this folder; see `.env.example`; Git ignores it and `push-to-gitea.sh` leaves it out). `LLM_MODEL` overrides the default model. The key goes to the Secret `llm-secret` (key `Authorization`) in `agentgateway-system` and is never in Git. Without any key the Platform installs, but no agent can reach a model.
+
+```bash
+LLM_PROVIDER=gemini ./bootstrap/bootstrap.sh        # or: LLM_PROVIDER=gemini task up
+LLM_PROVIDER=openai LLM_MODEL=gpt-5.4 ./bootstrap/bootstrap.sh
+```
+
+Another model of the same provider: set `LLM_MODEL` and run the bootstrap again (or change `model.name`, then `task push`). Another provider: run the bootstrap again with its key and `LLM_PROVIDER`.
+
+Observed 2026-12-06 (Ollama Cloud): with the key, a test Agent answered with the codeword through the gateway (checkpoint `6-chat`); without a key the same request gets Ollama Cloud's `401 Unauthorized`. Tool calling and streaming were not tested.
+
+Observed 2026-12-07 on the running kind cluster `platform` (macOS arm64), one short chat per provider through the gateway:
+
+| Provider | Result |
+|---|---|
+| Ollama Cloud | HTTP 200, answered |
+| Google AI Studio | HTTP 200, answered |
+| OpenRouter | HTTP 200, answered |
+| OpenAI | the route reached OpenAI; the test account had no credits (HTTP 429 `insufficient_quota`): an answer was **not** observed |
+| Anthropic | the route reached Anthropic; the test key was invalid (HTTP 401 `invalid x-api-key`): an answer was **not** observed |
+
+The default model IDs of OpenAI, Google and OpenRouter were seen in each provider's model list on 2026-12-07; `claude-haiku-5-5` was not checked (`[UNVERIFIED]`). The full install test was not re-run after this change; its last run (50 PASS) used Ollama Cloud.
 
 ## Layout
 
@@ -77,7 +99,8 @@ Observed 2026-12-06: with the key, a test Agent answered with the codeword throu
 
 ```bash
 # from this folder; tools: ../Day1/PREREQUISITES.md
-export OLLAMA_API_KEY=...            # optional: without it the Platform installs, but no agent can reach a model
+export OPENAI_API_KEY=...            # or OLLAMA_API_KEY, ANTHROPIC_API_KEY, GEMINI_API_KEY, OPENROUTER_API_KEY; optional: without a key the Platform installs, but no agent can reach a model
+# LLM_PROVIDER=gemini                # pick the provider when more than one key is set
 ./bootstrap/bootstrap.sh             # or: task up
 kubectl --context kind-platform get applications -n argocd -w     # or: task watch
 ```
@@ -90,7 +113,7 @@ The whole install is checked by [`../Day1/labs/e2e/test-day1-install.sh`](../Day
 
 ## Rules
 
-- The provider key reaches the cluster from your shell (`ollama-secret` in `agentgateway-system`). It is never in Git.
+- The provider key reaches the cluster from your shell (`llm-secret` in `agentgateway-system`). It is never in Git.
 - Database passwords, OIDC client secrets, cookie secrets and the learner's password are made inside the cluster by Jobs. They are never in Git.
 - Never delete the CA pool Secrets to "fix" a sync: every identity they signed stops working. Rotation is a Day 4 topic.
 - The realm is created once. `KeycloakRealmImport` does not update an existing realm (ADR-0004), so a later change to `components/keycloak/templates/realm.yaml` has no effect on a running Platform.
@@ -101,6 +124,6 @@ The whole install is checked by [`../Day1/labs/e2e/test-day1-install.sh`](../Day
 
 - Bootstrap steps: `solo-io/substrate-book-src` `scripts/setup-kind.sh` (Apache-2.0), rewritten as a Job.
 - `components/postgres/files/kagent-setup.sql`: kagent `v1.0.1` `go/core/pkg/postgressetup/setup.sql` (Apache-2.0), unmodified.
-- `components/postgres/files/substrate-setup.sql`: `kagent-dev/substrate` `v1.0.0` `pkg/postgressetup/setup.sql` (Apache-2.0), unmodified.
+- `components/postgres/files/substrate-setup.sql`: `kagent-dev/substrate` `v1.0.1` `pkg/postgressetup/setup.sql` (Apache-2.0), unmodified (unchanged since `v1.0.0`).
 - Keycloak Operator: `keycloak/keycloak-k8s-resources` at `26.8.2`, used as a kustomize remote base (ADR-0004).
 - oauth2-proxy in front of the kagent UI: the subchart that the kagent chart `1.0.1` ships; settings follow kagent's `docs/architecture/oidc-proxy-authentication.md`.

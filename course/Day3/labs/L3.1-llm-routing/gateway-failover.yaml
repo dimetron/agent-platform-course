@@ -1,6 +1,6 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # L3.1 part B (standalone, route form): priority groups + health eviction = failover.
-# Field paths read in agentgateway v1.7.0 schema/config.md:
+# Field paths read in agentgateway v1.8.1 schema/config.md:
 #   binds[].listeners[].routes[].backends[].ai.groups[].providers[].{name, provider, policies.backendAuth, policies.health}
 # Group order is priority: group 0 is preferred, group 1 is used when group 0 providers are evicted.
 # [UNVERIFIED] on a run: (1) that a 401/429 from the primary also counts as unhealthy (set unhealthyExpression below);

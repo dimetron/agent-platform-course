@@ -1,6 +1,6 @@
 # L3.2 — A Go MCP server, registered without a fork
 
-**UNTESTED, updated 2026-11-27** — kagent `v1.0.1` / agentgateway `v1.7.0` (pin: ADR-0008, accepted 2026-11-27). Runs on the Platform from Day 1 (ADR-0001); installs nothing. Ukrainian: [README.uk.md](README.uk.md).
+**UNTESTED, updated 2026-11-27** — kagent `v1.0.1` / agentgateway `v1.8.1` (pin: ADR-0008, accepted 2026-11-27). Runs on the Platform from Day 1 (ADR-0001); installs nothing. Ukrainian: [README.uk.md](README.uk.md).
 
 ## Goal
 Extension point 1 of 3: `RemoteMCPServer` (tools). Build a Streamable HTTP MCP server in Go, ship it as an image **by digest**, register it with `headersFrom` so the platform injects `Authorization` (the agent never sees it), and expose only two of three tools to the agent. Time: 60 min.

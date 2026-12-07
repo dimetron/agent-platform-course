@@ -1,6 +1,6 @@
 # L3.5 — A2A client through the gateway, with its own token
 
-**UNTESTED, updated 2026-11-27** — kagent `v1.0.1` / agentgateway `v1.7.0` (pin: ADR-0008, accepted 2026-11-27). Runs on the Platform from Day 1 (ADR-0001); installs nothing. Ukrainian: [README.uk.md](README.uk.md).
+**UNTESTED, updated 2026-11-27** — kagent `v1.0.1` / agentgateway `v1.8.1` (pin: ADR-0008, accepted 2026-11-27). Runs on the Platform from Day 1 (ADR-0001); installs nothing. Ukrainian: [README.uk.md](README.uk.md).
 
 ## Goal
 Clients (web UI, CLI, mobile app) reach agents over A2A through the gateway, carrying **their own** token. They never use control-plane credentials, never reach the Actor or an agent port. Time: 45 min.

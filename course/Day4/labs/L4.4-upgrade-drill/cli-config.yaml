@@ -1,4 +1,4 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # kagent CLI configuration for the upgrade drill (shape: docs/architecture/process-configuration.md at v1.0.1).
 # `kagent --config cli-config.yaml config validate` checks it. The kagent chart version is NOT set here: the installed
 # CLI binary decides released chart versions; development builds need explicit versions (docs/installation.md).

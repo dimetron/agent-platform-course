@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Day 1 — Platform foundations and the first sandboxed agent</title>
-<!-- UNTESTED draft 2026-11-15, revised 2026-11-27 to docs/adr/ — kagent v1.0.1 / agentgateway v1.7.0 / fork v1.0.0 (ADR-0008); depth theme -->
+<!-- UNTESTED draft 2026-11-15, revised 2026-11-27 to docs/adr/ — kagent v1.0.1 / agentgateway v1.8.1 / fork v1.0.1 (ADR-0008); depth theme -->
 <link rel="stylesheet" href="../assets/deck.css">
 <link rel="stylesheet" href="../assets/depth.css">
 </head>
@@ -15,7 +15,7 @@
 <h1 class="rise" style="--d:.1s">Crash Course: Enterprise Agent Platform on Kubernetes and Agent Substrate</h1>
 <p class="big rise" style="--d:.2s">Day 1: platform foundations and the first sandboxed agent</p>
 <p class="muted rise" style="--d:.3s">Dmytro Rashko, Platform Architect</p>
-<p class="muted small">kagent v1.0.1 · agentgateway v1.7.0 · Substrate fork v1.0.0</p>
+<p class="muted small">kagent v1.0.1 · agentgateway v1.8.1 · Substrate fork v1.0.1</p>
 <aside class="notes">Вітаю на першому дні курсу. Сьогодні: чому агентам потрібен новий substrate, стек, встановлення на kind, перший агент у sandbox і ADK Go. Одразу скажіть: усе UNTESTED, стек — GA-кандидат, очікує затвердження.</aside>
 </section>
 
@@ -88,7 +88,7 @@ kind v0.33.0 · kindest/node:v1.37.0
 kind v0.31.0 · kindest/node:v1.35.0
 featureGates: ClusterTrustBundle, ClusterTrustBundleProjection,
               PodCertificateRequest</code></pre><div class="caption">labs/L1.1-kind-cluster · proxy_arp from the book's setup-kind.sh:38</div><p class="muted small">gVisor pods on one node reach each other through proxy ARP. Whether 1.37 still needs the gates is <span class="warn">[UNVERIFIED]</span>.</p>
-<aside class="notes">Pin з ADR-0008: ціль kind v0.33.0 з node v1.37.0, запасний варіант — комбінація, яку перевірила книга (kind v0.31.0, node v1.35.0 і три feature gates). proxy_arp ставиться на кожному вузлі, як у setup-kind.sh книги. kagent v1.0.1 з fork v1.0.0 на 1.37 ще ніхто не запускав — це перший dry run.</aside>
+<aside class="notes">Pin з ADR-0008: ціль kind v0.33.0 з node v1.37.0, запасний варіант — комбінація, яку перевірила книга (kind v0.31.0, node v1.35.0 і три feature gates). proxy_arp ставиться на кожному вузлі, як у setup-kind.sh книги. kagent v1.0.1 з fork v1.0.0 на 1.37 запускали з нуля (2026-12-04, 2026-12-06), з fork v1.0.1 — на оновленому кластері (2026-12-07), з нуля ще ні.</aside>
 </section>
 
 <section class="slide diagram">
@@ -191,7 +191,7 @@ spec:
 
 <section class="slide">
 <h2><code>kubectl ate</code>: see the Actors behind a kagent Agent</h2><table><tr><th>Command</th><th>Shows</th></tr><tr><td><code>kubectl ate get actors -A</code></td><td>every Actor: STATE, template, worker pod, VERSION</td></tr><tr><td><code>kubectl ate get workers</code></td><td>worker capacity: ACTORS allocated/capacity</td></tr><tr><td><code>kubectl ate get actor-templates -A</code></td><td>templates and their golden tag</td></tr><tr><td><code>kubectl ate get tags -A</code></td><td>snapshot tags: scope, state, fidelity</td></tr><tr><td><code>kubectl ate logs actor NAME -a kagent</code></td><td>logs, only while the Actor is running</td></tr></table><p class="small muted">Read-only. Actors are not CRDs: <code>kubectl get actor</code> returns nothing.</p>
-<aside class="notes">Це клієнт Substrate API, а не kagent. kubectl ate читає control plane Substrate (PostgreSQL), а не etcd, тому звичайний kubectl get actor нічого не покаже. Ставиться скриптом install-kubectl-ate.sh з pinned v1.0.0 і SHA-256. Кожна Session у kagent - це один Actor в atespace kagent. Усі п’ять команд тільки читають; suspend, resume і delete на цьому слайді не показуємо. Команди observed 2026-12-07 на kind-кластері platform (macOS arm64); logs actor у цьому прогоні не запускали - [UNVERIFIED], але команда є в help і в документації fork v1.0.0. Без --token-file CLI працює як спільний ServiceAccount ate-client і друкує про це Warning - це нормально для курсу.</aside>
+<aside class="notes">Це клієнт Substrate API, а не kagent. kubectl ate читає control plane Substrate (PostgreSQL), а не etcd, тому звичайний kubectl get actor нічого не покаже. Ставиться скриптом install-kubectl-ate.sh з pinned v1.0.1 і SHA-256. Кожна Session у kagent - це один Actor в atespace kagent. Усі п’ять команд тільки читають; suspend, resume і delete на цьому слайді не показуємо. Команди observed 2026-12-07 на kind-кластері platform (macOS arm64); logs actor у цьому прогоні не запускали - [UNVERIFIED], але команда є в help і в документації fork v1.0.1. Без --token-file CLI працює як спільний ServiceAccount ate-client і друкує про це Warning - це нормально для курсу.</aside>
 </section>
 
 <section class="slide lab">
@@ -232,7 +232,7 @@ a, _ := llmagent.New(llmagent.Config{
 </section>
 
 <section class="slide caveat">
-<h2>What is not proven</h2><ul><li>The Production install has never been run</li><li>Not built yet: the template repo, the dev container, the lock file, the pool hook Job</li><li>kagent v1.0.1 + fork v1.0.0 on Kubernetes 1.37: <span class="warn">[UNVERIFIED]</span> (fallback: 1.35)</li><li>kagent with an external CNPG database; Keycloak wiring: <span class="warn">[UNVERIFIED]</span></li><li>Sync time from prebuilds; Codespace size: not measured</li><li>CRDs are v1alpha3: fields may change</li></ul>
+<h2>What is not proven</h2><ul><li>The Production install has never been run</li><li>Not built yet: the template repo, the dev container, the lock file, the pool hook Job</li><li>kagent v1.0.1 + fork v1.0.1 on Kubernetes 1.37: run on an upgraded cluster only (2026-12-07), <span class="warn">[UNVERIFIED]</span> from scratch</li><li>kagent with an external CNPG database; Keycloak wiring: <span class="warn">[UNVERIFIED]</span></li><li>Sync time from prebuilds; Codespace size: not measured</li><li>CRDs are v1alpha3: fields may change</li></ul>
 <aside class="notes">Єдиний caveat-слайд. Скажіть чесно: нічого не запускалось, а Production install — це target design. Якщо щось не спрацює у вас — це цінна знахідка для курсу. ADK Go: lock-файл фіксує v2.6.0, приклади на диску ще на v2.5.0.</aside>
 </section>
 

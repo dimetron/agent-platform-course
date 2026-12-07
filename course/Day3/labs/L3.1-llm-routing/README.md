@@ -1,6 +1,6 @@
 # L3.1 — Multi-provider routing and failover in agentgateway
 
-**UNTESTED, updated 2026-11-27** — kagent `v1.0.1` / agentgateway `v1.7.0` (pin: ADR-0008, accepted 2026-11-27). Runs on the Platform from Day 1 (ADR-0001); installs nothing. Ukrainian: [README.uk.md](README.uk.md).
+**UNTESTED, updated 2026-11-27** — kagent `v1.0.1` / agentgateway `v1.8.1` (pin: ADR-0008, accepted 2026-11-27). Runs on the Platform from Day 1 (ADR-0001); installs nothing. Ukrainian: [README.uk.md](README.uk.md).
 
 ## Goal
 One model endpoint for all agents; the gateway holds the provider keys, maps aliases to models and fails over when a provider is unhealthy. Time: 45 min.

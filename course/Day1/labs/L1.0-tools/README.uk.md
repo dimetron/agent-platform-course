@@ -2,7 +2,7 @@
 
 > Переклад з `README.md` (англійською). Версії, команди та код ідентичні.
 
-**Статус: `check-tools.sh` запущено 2026-12-06 (macOS arm64, Local deploy); шлях через Codespace — UNTESTED.** Повний список із командами встановлення: [PREREQUISITES](../../PREREQUISITES.uk.md). Pins: kagent `v1.0.1` / fork `v1.0.0` / agentgateway `v1.7.0`; kind `v0.33.0` + вузол `v1.37.0`. English: [README.md](README.md).
+**Статус: `check-tools.sh` запущено 2026-12-06 (macOS arm64, Local deploy); шлях через Codespace — UNTESTED.** Повний список із командами встановлення: [PREREQUISITES](../../PREREQUISITES.uk.md). Pins: kagent `v1.0.1` / fork `v1.0.1` / agentgateway `v1.8.1`; kind `v0.33.0` + вузол `v1.37.0`. English: [README.md](README.md).
 
 > **Роль змінилась.** Раніше ця лаба була «встановити інструменти на ноутбук». Тепер це «отримати **Learner environment**, що може запустити всю Platform»: **Codespace** (dev container із prebuild) або **Local deploy** (ваша машина). Обидва доступні лише на localhost (ADR-0003). **Ще не побудовано:** dev container. Lock-файл — це `course/platform/platform-lock.json`, а `check-tools.sh` оновлено 2026-12-06 під Production install.
 

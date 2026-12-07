@@ -31,7 +31,7 @@ Still not built: cert-manager, the OTel Collector, Langfuse, agentevals, the CI 
 | Was `[UNVERIFIED]` or "not built" below | Now |
 |---|---|
 | The Platform repo, the lock file, the bootstrap command | exist: [`course/platform/`](../platform/README.md), `platform-lock.json`, `bootstrap/bootstrap.sh` (`observed` in a run) |
-| Kubernetes 1.37 with kagent `v1.0.1` and fork `v1.0.0`; feature gates | works with a plain kind config, no gates (`observed` in a run) |
+| Kubernetes 1.37 with kagent `v1.0.1` and fork `v1.0.0`; feature gates | works with a plain kind config, no gates (`observed` in runs on fork `v1.0.0`; fork `v1.0.1`, the pin since 2026-12-07, ran on an upgraded cluster) |
 | The Substrate pool Job under ArgoCD (ADR-0009) | works as a Sync hook Job in its own Application at wave 1, with in-cluster credentials (`observed` in a run) |
 | kagent and Substrate on CloudNativePG (ADR-0005) | work with `clientCertificate(s).enabled: false` and password connection strings, `sslmode=require` (`observed` in a run); `verify-full` stays `[UNVERIFIED]` |
 | Platform namespace names | `argocd`, `kagent`, `ate-system`, `podcertificate-controller-system`, `cnpg-system`, `agentgateway-system` (`observed`) |
@@ -57,9 +57,9 @@ Time on the test host: bootstrap 73 s, everything Synced and Healthy after 217 s
 | Component | Version | Evidence |
 |---|---|---|
 | kagent | `v1.0.1` | `documented` (ADR-0008); tag read in `GA-STACK-FACTS-2026-11-15` |
-| Agent Substrate (kagent fork) | `kagent-dev/substrate v1.0.0` | `documented` (ADR-0008); `observed` in kagent `go/go.mod` |
-| agentgateway | `v1.7.0` | `documented` (ADR-0008) |
-| kind | target `v0.33.0`, node `kindest/node:v1.37.0` | `documented` (ADR-0008 amendment); **nobody has run kagent `v1.0.1` + fork `v1.0.0` on 1.37** |
+| Agent Substrate (kagent fork) | `kagent-dev/substrate v1.0.1` | `documented` (ADR-0008); `observed` in kagent `go/go.mod` |
+| agentgateway | `v1.8.1` | `documented` (ADR-0008 amendment 2026-12-07) |
+| kind | target `v0.33.0`, node `kindest/node:v1.37.0` | `documented` (ADR-0008 amendment); `observed` on 1.37 with a plain kind config: fork `v1.0.0` from scratch (2026-12-04, 2026-12-06); fork `v1.0.1` on an upgraded cluster, not from scratch (2026-12-07) |
 | kind fallback | `v0.31.0`, node `v1.35.0`, plus the Pod Certificate feature gates | `observed` in the book's `setup-kind.sh` and `kind.yaml`; used if the first dry run fails on 1.37 |
 | Everything else (cert-manager, CNPG, Keycloak, S3 store, Langfuse, agentevals, OTel Collector, CI runner, ADK Go) | one **lock file** in the template repo | `documented` (ADR-0008 amendment); the file does not exist; the versions come with `PROPOSAL-2026-11-27-ga-pin.md` |
 
@@ -374,13 +374,13 @@ Finish L1.0 to L1.5 (L1.6 optional). Bring: the hello `Agent` manifest committed
 
 - Everything is **UNTESTED**: no run is recorded. Expected outputs are `inferred`.
 - The template repo, dev container, lock file, adapters, bootstrap command, hook Job and every Platform namespace name are not built. Any command not shown literally is `[UNVERIFIED]`.
-- kagent `v1.0.1` with fork `v1.0.0` on Kubernetes 1.37 has never been run; the fallback is kind `v0.31.0` + node `v1.35.0` + gates.
+- kagent `v1.0.1` with fork `v1.0.1` on Kubernetes 1.37 ran only on an upgraded cluster (2026-12-07, install test 51 PASS), never from scratch; the fallback is kind `v0.31.0` + node `v1.35.0` + gates.
 - Whether kagent's chart can use an external (CNPG) database without `kagent install`, whether CNPG supports `verify-full` with Pod Certificate client certificates, and whether the PreSync Job works with in-cluster credentials are `[UNVERIFIED]` (ADR-0005, 0009, 0017).
 - Codespace machine size and whether the whole Platform fits are unmeasured (ADR-0003: 8-core is a working assumption). Day 1 timing is unmeasured.
 - **Fallback rule (ADR-0019):** the Simple install replaces only kagent, Substrate and its database, so Keycloak, Langfuse and the runner still come from ArgoCD. Rebuilding the Production install before Day 3 is homework. Wiring kagent to Keycloak with the same values on either path is `[UNVERIFIED]`.
 - The lab scripts on disk (`create-cluster.sh`, `kind-config.yaml`, `install.sh`) still encode the 2026-11-15 design (node `v1.35.0`, no `proxy_arp`, `kagent install`); they are stale for the Production install.
 - ADK Go version: the lock-file pin is `v2.6.0` (kagent v1.0.1 links it, `observed`). `v2.5.0` is still on disk and the samples will move to `v2.6.0`; latest tag `v2.7.1` is `[UNVERIFIED]`.
-- agentgateway: chart version `v1.7.0` on `cr.agentgateway.dev`, standalone binary source and the `AgentgatewayBackend` auth field (`secretRef` vs `key`) are `[UNVERIFIED]`.
+- agentgateway: chart version `v1.8.1` on `cr.agentgateway.dev`, standalone binary source and the `AgentgatewayBackend` auth field (`secretRef` vs `key`) are `[UNVERIFIED]`.
 
 ## Sources
 

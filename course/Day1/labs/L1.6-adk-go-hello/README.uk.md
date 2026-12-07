@@ -2,7 +2,7 @@
 
 > Переклад з `README.md` (англійською). Версії, команди та код ідентичні.
 
-**Статус: UNTESTED (НЕ ПЕРЕВІРЕНО), оновлено 2026-11-27.** Pins (ADR-0008): kagent `v1.0.1` / agentgateway `v1.7.0` / fork `v1.0.0`; kind `v0.33.0` + вузол `v1.37.0`. English: [README.md](README.md).
+**Статус: UNTESTED (НЕ ПЕРЕВІРЕНО), оновлено 2026-11-27.** Pins (ADR-0008): kagent `v1.0.1` / agentgateway `v1.8.1` / fork `v1.0.1`; kind `v0.33.0` + вузол `v1.37.0`. English: [README.md](README.md).
 
 > **Роль: без змін, необов'язкова.** Це останній пункт Day 1, і жоден пізніший Day від неї не залежить. Їй потрібен лише доступний gateway: gateway вашої Platform через port-forward або standalone gateway з L1.3 Частина A. Pin у lock-файлі — ADK Go `v2.6.0` (її лінкує kagent v1.0.1, `observed`). Код на диску досі націлений на `v2.5.0` і перейде на `v2.6.0`; `go.mod` ще не змінено.
 

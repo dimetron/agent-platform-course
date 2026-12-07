@@ -2,7 +2,7 @@
 
 > Переклад з `README.md` (англійською). Версії, команди та код ідентичні.
 
-**Статус: UNTESTED (НЕ ПЕРЕВІРЕНО), оновлено 2026-11-27.** Pins (ADR-0008): kagent `v1.0.1` / agentgateway `v1.7.0` / fork `v1.0.0`; kind `v0.33.0` + вузол `v1.37.0`. English: [README.md](README.md).
+**Статус: UNTESTED (НЕ ПЕРЕВІРЕНО), оновлено 2026-11-27.** Pins (ADR-0008): kagent `v1.0.1` / agentgateway `v1.8.1` / fork `v1.0.1`; kind `v0.33.0` + вузол `v1.37.0`. English: [README.md](README.md).
 
 > **Роль: без змін.** Змінилась лише інфраструктура під нею: історія розмови тепер живе в CNPG `Cluster` (ADR-0005), а snapshots ідуть у S3 store Platform, bucket `ate-snapshots` (ADR-0010). Цитована нижче документація kagent описує kagent `v1.0.1`; що вона чинна для Platform, встановленої через ArgoCD із зовнішньою базою, — `[UNVERIFIED]`. Для операції Substrate вживайте термін **Suspend**; **Pause** — інша, локальна операція snapshot (GLOSSARY).
 

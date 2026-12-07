@@ -4,10 +4,18 @@ targetRevision: HEAD
 # Versions come from ../platform-lock.json (the root Application lists it as a values file).
 # True when bootstrap.sh installed Gitea in the cluster; adds the route gitea.localhost.
 localGitea: false
-# The model every agent calls through the gateway: Ollama Cloud, over its OpenAI-compatible API.
-# The key comes from OLLAMA_API_KEY in your shell (bootstrap.sh writes the Secret); it is never in Git.
+# The model every agent calls through the gateway. bootstrap.sh sets "provider" from the key you give it
+# (OLLAMA_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY, GEMINI_API_KEY or OPENROUTER_API_KEY) and writes the key
+# to the Secret llm-secret; the key is never in Git. "name" overrides the provider's default model.
+# kagent always speaks the OpenAI chat API to the gateway; the gateway translates for Anthropic and Gemini.
 model:
-  host: ollama.com
-  name: gpt-oss:120b
+  provider: ollama
+  name: ""
   apiFormat: chatCompletions
-  secretName: ollama-secret
+  secretName: llm-secret
+  providers:
+    ollama:     { type: openai,    host: ollama.com,   model: "gpt-oss:120b" }
+    openai:     { type: openai,                        model: gpt-5.4-mini }
+    anthropic:  { type: anthropic,                     model: claude-haiku-5-5 }
+    gemini:     { type: gemini,                        model: gemini-2.5-flash }
+    openrouter: { type: openai,    host: openrouter.ai, pathPrefix: /api/v1, model: openai/gpt-oss-120b }

@@ -2,7 +2,7 @@
 
 > Переклад з `README.md` (англійською). Версії, команди та код ідентичні.
 
-**Статус: UNTESTED (НЕ ПЕРЕВІРЕНО), оновлено 2026-11-27.** Pins (ADR-0008): kagent `v1.0.1` / agentgateway `v1.7.0` / fork `v1.0.0`; kind `v0.33.0` + вузол `v1.37.0`. English: [README.md](README.md).
+**Статус: UNTESTED (НЕ ПЕРЕВІРЕНО), оновлено 2026-11-27.** Pins (ADR-0008): kagent `v1.0.1` / agentgateway `v1.8.1` / fork `v1.0.1`; kind `v0.33.0` + вузол `v1.37.0`. English: [README.md](README.md).
 
 > **Роль змінилась.** Зміст цієї лаби збережено без змін для нової ролі: це **Simple install** (ADR-0002). Він коротко показується в лекції і є **запасним варіантом, коли sync Production install не вдається** ([L1.1](../L1.1-kind-cluster/README.uk.md)). Для щоденного використання він не застосовується. Він замінює лише kagent, Substrate і його базу (вбудований PostgreSQL, `postgres:18-alpine`, «не для production», ADR-0005). ArgoCD і далі синхронізує всі інші Application (Keycloak, CNPG, S3 store, Collector, Langfuse, agentevals, runner) з того самого Platform repo (ADR-0019). **Не** запускайте його, поки ArgoCD ще синхронізує власні Application kagent і Substrate (`inferred`: дві інсталяції Substrate конфліктуватимуть; `[UNVERIFIED]`).
 > Домашнє завдання: перебудувати Production install до Day 3. Підключення kagent до Keycloak з тими самими values на обох шляхах — `[UNVERIFIED]`.

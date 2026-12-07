@@ -1,4 +1,4 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 #
 # Two Agents, one shared AgentTemplate (template.ref), one custom Harness (harnessRef).
 # Each Agent compiles into its own revision, ActorTemplate and golden snapshot.

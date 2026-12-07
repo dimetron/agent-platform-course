@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 #
 # Render harness-and-agent.yaml with the digest-pinned image and apply it.
 # Usage:  IMAGE_REF=localhost:5001/day2-adk-byo@sha256:<64 hex> ./apply.sh

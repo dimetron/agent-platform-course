@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # Lab helper: curl test against the standalone gateway on localhost:4000. No key is sent by the client.
 set -euo pipefail
 BASE="${GATEWAY_URL:-http://localhost:4000}"

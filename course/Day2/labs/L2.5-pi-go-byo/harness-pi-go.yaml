@@ -1,4 +1,4 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 #
 # SKETCH, [UNVERIFIED]: pi-go v0.4.0 as a byo Harness on kagent v1.0.1. Nothing here was built or run.
 # Shape follows the byo contract observed in kagent v1.0.1 (same as L2.3); the pi-go specifics come from

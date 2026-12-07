@@ -1,6 +1,6 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # L3.3 (standalone variant): JWT validation + per-tool authorization by claim.
-# Shape copied from agentgateway v1.7.0 examples/mcp-authorization/config.yaml (observed): mcp.port, mcp.policies.{jwtAuth,mcpAuthorization.rules[]},
+# Shape copied from agentgateway v1.8.1 examples/mcp-authorization/config.yaml (observed): mcp.port, mcp.policies.{jwtAuth,mcpAuthorization.rules[]},
 # mcp.targets[].mcp.host. CEL variables seen there: mcp.tool.name, jwt.sub, jwt.<nested>.<claim>.
 # Rules are alternatives: a call is allowed when ANY rule is true (the example's three rules each grant one tool).
 # [UNVERIFIED] on a run: (1) `jwt.realm_access.roles.exists(r, r == "...")` over a Keycloak list claim;

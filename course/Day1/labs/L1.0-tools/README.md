@@ -1,6 +1,6 @@
 # L1.0 — Learner environment and tools
 
-**Status: `check-tools.sh` ran on 2026-12-06 (macOS arm64, Local deploy); the Codespace path is UNTESTED.** The full list with install commands: [PREREQUISITES](../../PREREQUISITES.md). Pins: kagent `v1.0.1` / fork `v1.0.0` / agentgateway `v1.7.0`; kind `v0.33.0` + node `v1.37.0`. Ukrainian: [README.uk.md](README.uk.md).
+**Status: `check-tools.sh` ran on 2026-12-06 (macOS arm64, Local deploy); the Codespace path is UNTESTED.** The full list with install commands: [PREREQUISITES](../../PREREQUISITES.md). Pins: kagent `v1.0.1` / fork `v1.0.1` / agentgateway `v1.8.1`; kind `v0.33.0` + node `v1.37.0`. Ukrainian: [README.uk.md](README.uk.md).
 
 > **Role changed.** This lab used to be "install tools on a laptop". It is now "get a **Learner environment** that can run the whole Platform": a **Codespace** (prebuilt dev container) or a **Local deploy** (your machine). Both reach the Platform on localhost only (ADR-0003). **Not built yet:** the dev container. The lock file is `course/platform/platform-lock.json`, and `check-tools.sh` was updated on 2026-12-06 for the Production install.
 

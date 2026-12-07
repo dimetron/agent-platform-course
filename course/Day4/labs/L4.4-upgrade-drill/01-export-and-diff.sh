@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # L4.4 steps 1-2: export two installation recipes with `kagent install --dry-run --output-dir` and diff them.
 # Facts (docs/installation.md at v1.0.1): dry-run needs helm and chart access, NOT kubectl, a kubeconfig or an API key
 # value; the output dir must not exist; the export contains install.sh, README.md and values/<release>.yaml per release;

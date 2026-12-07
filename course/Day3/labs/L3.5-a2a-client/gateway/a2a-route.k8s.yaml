@@ -1,6 +1,6 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # L3.5 (Kubernetes variant). In Kubernetes mode A2A is selected on the SERVICE: appProtocol agentgateway.dev/a2a
-# (agentgateway v1.7.0 controller/pkg/agentgateway/translator/testdata/backends/a2a.yaml, observed).
+# (agentgateway v1.8.1 controller/pkg/agentgateway/translator/testdata/backends/a2a.yaml, observed).
 # We do not edit the kagent controller Service. Instead, an AgentgatewayBackend of type `a2a` (host + port, observed in
 # agentgateway_backend_types.go) points at it, and an HTTPRoute exposes /agents/ through the Gateway.
 # [UNVERIFIED] everything about this path on a run: Service name `kagent-controller`, port 8083, streaming through the proxy,

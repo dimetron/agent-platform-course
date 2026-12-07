@@ -1,4 +1,4 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # L3.3 part 2: the chart installs NO NetworkPolicy, and `trusted-proxy` trusts unverified JWT claims
 # (oidc-proxy-authentication.md, "Trust boundary"). Restrict who may reach the UI and the controller.
 # Needs a CNI that enforces NetworkPolicy (kind's default kindnet does not: [UNVERIFIED] for your cluster; use Calico or Cilium to see it work).

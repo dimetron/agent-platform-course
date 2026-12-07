@@ -1,4 +1,4 @@
-# UNTESTED draft 2026-11-27 — kagent v1.0.1 / fork v1.0.0 / agentgateway v1.7.0 (ADR-0008). Nothing here was run.
+# UNTESTED draft 2026-11-27 — kagent v1.0.1 / fork v1.0.1 / agentgateway v1.8.1 (ADR-0008). Nothing here was run.
 # L3.4, language-specific variant (Go): the same shape as 10-egresspolicy-pypi.yaml + 21-sandboxtemplate-with-egress.yaml,
 # with the image and the package origins of Go. Field shape observed in kagent v1.0.1 docs/architecture/sandboxes.md,
 # egress-policies.md and the v1alpha3 types (see the header of 20-sandboxtemplate.yaml).

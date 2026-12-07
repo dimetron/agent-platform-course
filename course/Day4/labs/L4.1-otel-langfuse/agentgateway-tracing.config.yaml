@@ -1,4 +1,4 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # Standalone agentgateway config: traces to the collector, an LLM route and an A2A pass-through route.
 # Keys observed in schema/config.md and examples/llm-telemetry at v1.7.0: config.tracing.{otlpEndpoint,otlpProtocol,
 # randomSampling,clientSampling,fields}. clientSampling defaults to true: a request that arrives with a sampled

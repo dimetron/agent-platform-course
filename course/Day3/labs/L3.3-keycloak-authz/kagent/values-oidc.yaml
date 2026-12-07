@@ -1,4 +1,4 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # L3.3 part 2: SSO for the kagent UI with oauth2-proxy + Keycloak. Values taken from kagent v1.0.1
 # docs/architecture/oidc-proxy-authentication.md and helm/kagent/values.yaml (observed). Lab overrides are marked.
 # Create the Secret first (client-id, client-secret, cookie-secret): see ./create-oidc-secret.sh

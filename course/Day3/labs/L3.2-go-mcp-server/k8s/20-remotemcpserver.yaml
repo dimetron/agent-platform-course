@@ -1,4 +1,4 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # L3.2: register the server with kagent. Direct form (no gateway yet).
 # Fields observed in kagent v1.0.1 go/api/v1alpha3/remotemcpserver_types.go: description (required), protocol, url,
 # headersFrom[{name, valueFrom{type, name, key}}], timeout.

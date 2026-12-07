@@ -1,0 +1,54 @@
+# UNTESTED draft 2026-12-07 - kagent v1.0.1 / agentgateway v1.8.1 (ADR-0008 stack). Never applied.
+#
+# The workflow-agent image as a byo Harness, plus an Agent that uses it. The AgentSystem document is the one
+# baked into the image at build time (examples/llm-router.yaml unless build-push.sh was given another).
+# Shapes follow course/Day2/labs/L2.3-byo-harness-adk-go/harness-and-agent.yaml (observed in kagent v1.0.1
+# go/api/v1alpha3: harness_types.go, runtime_types.go, agenttemplate_types.go):
+#   - byo needs BOTH workload.image (sha256 digest) and workload.command
+#   - Harness.spec.env entries are literal name/value only, no secret-backed env, no volumes
+#   - Agent.spec.template.inline.modelConfig is optional for byo; here it is the model every model name in the
+#     document resolves to (the Platform's gateway-backed ModelConfig). No provider key anywhere.
+# Placeholder REPLACE_IMAGE_REF is replaced by apply.sh. The raw file is NOT valid on purpose: the image
+# placeholder fails the digest pattern, so you cannot apply a tag by accident.
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Harness
+metadata:
+  name: workflow-agent
+spec:
+  byo: {}
+  workload:
+    image: REPLACE_IMAGE_REF
+    command: ["/workflow-agent"]
+  env:
+    # Optional. Pick another document baked into the image without a rebuild:
+    # - name: WORKFLOW_DOCUMENT
+    #   value: /etc/workflow/examples/writer-critics.yaml
+    #
+    # Optional. Answer every model call with the offline stub (smoke test of the graph, no model call at all):
+    # - name: WORKFLOW_STUB_MODEL
+    #   value: "true"
+    #
+    # Only when the Agent has no modelConfig: an OpenAI-compatible endpoint. Must be a full DNS name.
+    # - name: OPENAI_BASE_URL
+    #   value: http://agentgateway-proxy.agentgateway-system.svc.cluster.local/v1
+    - name: WORKFLOW_ENABLE_BASH      # explicit, so the choice is visible: documents may not use the bash tool
+      value: "false"
+  substrate:
+    workerPoolRef:
+      name: kagent-default         # the WorkerPool kagent install creates (helm: substrateWorkerPool.name)
+    snapshotPolicy:
+      location: s3://ate-snapshots/kagent/   # chart default for harnesses.snapshotLocation
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: workflow-agent
+spec:
+  template:
+    inline:
+      description: Declarative workflow agent (adk.declarative/v0.2 document baked into the image)
+      modelConfig:
+        name: default-model-config    # created by the Platform; points at agentgateway
+  harnessRef:
+    name: workflow-agent

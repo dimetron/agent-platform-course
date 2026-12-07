@@ -1,9 +1,10 @@
 # L2.4 ADK Go workflow graph: routing + parallel + HITL, run locally
 
 > Переклад з `README.md` (англійська, джерело). Технічні терміни, код, команди, шляхи та імена CRD/полів лишаються англійською.
-> **Статус: НЕ ПЕРЕВІРЕНО (UNTESTED), чернетка 2026-11-15** — kagent v1.0.1 / agentgateway v1.7.0 (стек ADR-0008, accepted 2026-11-27; оновлено 2026-11-27). English: [README.md](README.md). Індекс: [../README.uk.md](../README.uk.md).
+> **Частину B додано 2026-12-07 (ADR-0020): код LLM node (`CLASSIFIER=llm`); цикл і tool node — дизайн; UNTESTED.** Частина A нижче не змінилась і моделі не потребує.
+> **Статус: НЕ ПЕРЕВІРЕНО (UNTESTED), чернетка 2026-11-15** — kagent v1.0.1 / agentgateway v1.8.1 (стек ADR-0008, accepted 2026-11-27; оновлено 2026-11-27). English: [README.md](README.md). Індекс: [../README.uk.md](../README.uk.md).
 > Без кластера, моделі й мережі під час запуску. Завантаження Go-модулів один раз потребує мережі.
-> ADK Go `v2.5.0` на диску: pin у lock-файлі — `v2.6.0` (її лінкує kagent v1.0.1), тож ця самостійна лаба на одну minor-версію позаду і перейде на `v2.6.0` (`go.mod` ще не змінено) (на v2.6.0 теж проходить). Що запускалось: `go vet`, `go test` (5 тестів) і piped-сесія console у scratch-копії (Go 1.27.4, 2026-11-15), `observed locally`. Це локальний запуск автора, **не** записаний dry run: мітка курсу лишається UNTESTED.
+> ADK Go `v2.9.0` від 2026-12-07 (керований harness kagent v1.0.1 лінкує `v2.6.0`; власний код цієї лаби використовує `v2.9.0`). Що запускалось: `go vet`, `go test` (5 тестів) і piped-сесія console у scratch-копії (Go 1.27.4, 2026-11-15), `observed locally`. Це локальний запуск автора, **не** записаний dry run: мітка курсу лишається UNTESTED.
 
 > **Preview.** Прийнята в межах фіксованого Дня 2, але позначена як preview: API ADK workflow, правила валідатора і локальний дизайн `adk.declarative/v0.2` ще можуть змінитись. Авторська лаба курсу, незалежна від Platform (без інсталяції, без кластера).
 
@@ -36,7 +37,7 @@ flowchart LR
 ### 1. Run
 
 ```bash
-go mod tidy          # go.mod pins google.golang.org/adk/v2 v2.5.0 (will move to v2.6.0)
+go mod tidy          # go.mod pins google.golang.org/adk/v2 v2.9.0
 go vet ./... && go test ./...
 go run . console
 ```
@@ -89,11 +90,67 @@ Agent -> refund issued
 
 Додайте умовне ребро `LoopBack` з `approve` до `prepare`, коли відповідь `retry`. Потрібен route на вузлі, що вирішує; тримайте його умовним, інакше валідатор відхилить цикл.
 
-## Checkpoint
+## Checkpoint (Part A)
 
 - `go test ./...` проходить; запуск console надрукував `refund issued` після `yes`.
 - Ви можете назвати чотири помилки валідатора і два правила, які маєте перевіряти самі.
 - Ви можете сказати, чому цей граф ще не працює на керованому harness kagent.
+
+## Part B (UNTESTED, додано 2026-12-07): LLM node замінює `classify`; цикл і tool node лишаються дизайном
+
+> **Код є для LLM node; refinement loop і tool node — лише дизайн.** `main.go` на ADK Go `v2.9.0`. `observed locally` 2026-12-07 (Go 1.27.4): `go test` проходить (5 тестів частини A і 5 нових, що використовують fake model). Проти gateway Platform зі справжньою моделлю **не** запускали: усе UNTESTED (ADR-0020). Контекст: [Lecture](../../Lecture.uk.md), розділи 8.1 і 8.2. Частина A не змінилась, а без `CLASSIFIER` працює офлайн-граф.
+
+**Мета.** Замінити keyword `classify` на LLM node, потім прочитати, як два шаблони, яких немає в частині A (router з LLM-міткою, iterative refinement loop), його розширили б. **Версія:** код лаб курсу використовує ADK Go `v2.9.0`; керований harness kagent v1.0.1 лінкує `v2.6.0`.
+
+**Потрібна модель.** Єдиний крок Дня 2, що її потребує. `CLASSIFIER=llm` будує `openaimodel` на `OPENAI_BASE_URL` (типово gateway Platform, `http://agentgateway-proxy.agentgateway-system.svc.cluster.local/v1`) з `MODEL_NAME` (типово `gpt-5-mini`). API-ключ не читається: його додає gateway. З ноутбука цей URL не резолвиться; доступ до gateway (port-forward або вхід `*.localhost:8080`) — `[UNVERIFIED]`.
+
+### B1. Router: LLM node замінює `classify` (код)
+
+```bash
+CLASSIFIER=llm OPENAI_BASE_URL=<gateway url> go run . console
+```
+
+З `CLASSIFIER=llm` `classify` — це `single_turn` LLM agent node (`llmagent.ModeSingleTurn`, `workflow.NewAgentNode`), зареєстрований у `workflowagent.Config.SubAgents`. Вузол-функція `route_key` (`normalizeKey`) відображає слово моделі на `REFUND`, `BUG` або `OTHER` і ставить `Event.Routes`. **Відповідь не за сценарієм іде в `OTHER`.** Три ребра `StringRoute` і решта графа — з частини A.
+
+**Очікується (дизайн для живого запуску):** входи частини A доходять до тих самих трьох гілок; неоднозначний (`my invoice page crashed`) може відрізнятись між запусками, бо модель — єдина недетермінована частина. **Офлайн (observed locally автором коду лаби):** тести `TestLLMGraphIsValid`, `TestLLMClassifierDrivesTheRoute`, `TestLLMClassifierRefundBranch`, `TestLLMClassifierOffScriptFallsToOther` і `TestNormalizeKey` проходять з fake `model.LLM`.
+
+### B2. Iterative refinement loop на гілці bug (лише дизайн: коду немає)
+
+Замініть `handle_bug` циклом: `draft_reply` (LLM node), потім `review` (LLM node або функція). Якщо `review` каже `REVISE`, **умовне** зворотне ребро повертає до `draft_reply`; на `DONE` або коли лічильник дійшов до 3, другий route веде в `bug_done`, власний термінал.
+
+```go
+// review emits Routes = []string{"REVISE"} or {"DONE"}; a counter in State bounds the loop
+edges = append(edges,
+    workflow.Edge{From: review, To: draft, Route: workflow.StringRoute("REVISE")},
+    workflow.Edge{From: review, To: bugDone, Route: workflow.StringRoute("DONE")})
+```
+
+Ліміт ваш: рахуйте ітерації в State (`ctx.State()`), віддавайте `DONE` на 3, задайте `NodeConfig.Timeout` на LLM-вузлах. У ADK немає sentinel-помилки для вичерпаного циклу. Від ADK v2.7 запуск ще й обмежений 500 викликами моделі (`RunConfig.MaxLLMCalls`, `ADK_MAX_LLM_CALLS`); не покладайтеся на це як на свій ліміт. **Очікується (дизайн):** валідатор приймає граф, бо зворотне ребро умовне; безумовне відхиляється з `ErrUnconditionalCycle` (частина A, крок 3).
+
+### B3. Необов'язково: tool node (лише дизайн: коду не додавали)
+
+```go
+lookup, _ := functiontool.New(functiontool.Config{Name: "lookup_invoice", Description: "Look up an invoice"}, lookupInvoice)
+lookupNode, _ := workflow.NewNamedToolNode("lookup_invoice", lookup, workflow.NodeConfig{})
+```
+
+**Очікується (дизайн):** вузол виконується без виклику моделі; його вихід — результат tool і стає входом `prepare`.
+
+### Part B checkpoint
+
+- `go test ./...` проходить; з `CLASSIFIER=llm` ті самі три входи доходять до тих самих трьох гілок, а відповідь не за сценарієм іде в `OTHER`.
+- Ви можете сказати, чому мітку нормалізують у коді, перш ніж вона стає route.
+- Ви можете сказати, у котрому з чотирьох шаблонів вирішує код, модель чи людина.
+
+### Part B evidence
+
+| Claim | Label | Source | Run result |
+|---|---|---|---|
+| LLM node, `route_key`, fallback: тести проходять з fake model на ADK v2.9.0 | `observed locally` | `go test`, 2026-12-07, Go 1.27.4 | pass (scratch) |
+| `NewAgentNode` запускає агента `single_turn` за замовчуванням як вузол графа | `observed` | `workflow/agent_node.go`, `agent/llmagent/llmagent.go` (v2.9.0) | не запускали наживо |
+| Живий запуск через gateway Platform класифікує коректно | `[UNVERIFIED]` | немає | `[ ]` |
+| Умовне зворотне ребро проходить валідатор; безумовне відхиляється | `observed` (правило), `[UNVERIFIED]` (цей граф, коду немає) | `workflow/validation.go` | `[ ]` |
+| `NewNamedToolNode` обгортає function tool | `observed` | `workflow/tool_node.go` (v2.9.0) | коду немає |
 
 ## Troubleshooting
 

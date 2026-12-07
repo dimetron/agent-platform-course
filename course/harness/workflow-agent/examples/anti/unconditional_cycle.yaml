@@ -1,0 +1,15 @@
+# Source: github.com/dimetron/kagent (a fork of github.com/kagent-dev/kagent),
+#         branch feat/adk-declarative-workflows, commit 5e0ffea3, file go/adk/examples/workflowpatterns/anti/unconditional_cycle.yaml
+# License: Apache-2.0. Copied unchanged except for this header; see ../NOTICE and ../CHANGES.md.
+apiVersion: adk.declarative/v0.2
+kind: AgentSystem
+agents:
+  - name: unconditional_cycle
+    agent_class: Workflow
+    nodes:
+      - { id: first, type: function, function: clean }
+      - { id: second, type: function, function: upper }
+    edges:
+      - { from: START, to: first }
+      - { from: first, to: second }
+      - { from: second, to: first }

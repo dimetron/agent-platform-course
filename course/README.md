@@ -1,6 +1,6 @@
 # Course drafts by Day
 
-**Status:** draft, updated 2026-11-27 to the ADRs in `docs/adr/`, which override this folder and `PLAN.md`. All labs **UNTESTED**. Stack (ADR-0008): kagent `v1.0.1`, fork `kagent-dev/substrate v1.0.0`, agentgateway `v1.7.0`, kind `v0.33.0` with node `v1.37.0` (fallback: kind `v0.31.0` with node `v1.35.0`). The dated pin proposal is still to be written. Slide and diagram changes are pending: see `DayN/SLIDE-TODO-2026-11-27.md`.
+**Status:** draft, updated 2026-11-27 to the ADRs in [`docs/adr/`](../docs/adr/), which override this folder and `PLAN.md`. All labs **UNTESTED**. Stack (ADR-0008): kagent `v1.0.1`, fork `kagent-dev/substrate v1.0.1`, agentgateway `v1.8.1`, kind `v0.33.0` with node `v1.37.0` (fallback: kind `v0.31.0` with node `v1.35.0`). The dated pin proposal is still to be written. Slide and diagram changes are pending: see `DayN/SLIDE-TODO-2026-11-27.md`.
 **Ukrainian:** [README.uk.md](README.uk.md).
 
 Start with [PLAN.md](PLAN.md): research summary, skills review, materials review, Day table, file contract and open questions. Facts behind the labs: GA-STACK-FACTS-2026-11-15.

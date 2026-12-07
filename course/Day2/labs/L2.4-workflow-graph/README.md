@@ -1,8 +1,9 @@
 # L2.4 ADK Go workflow graph: routing + parallel + HITL, run locally
 
-> **Status: UNTESTED draft 2026-11-15** — kagent v1.0.1 / agentgateway v1.7.0 (ADR-0008 stack, accepted 2026-11-27; revised 2026-11-27). Ukrainian: [README.uk.md](README.uk.md). Index: [../README.md](../README.md).
+> **Part B added 2026-12-07 (ADR-0020): code for the LLM node (`CLASSIFIER=llm`); loop and tool node are design; UNTESTED.** Part A below is unchanged and needs no model.
+> **Status: UNTESTED draft 2026-11-15** — kagent v1.0.1 / agentgateway v1.8.1 (ADR-0008 stack, accepted 2026-11-27; revised 2026-11-27). Ukrainian: [README.uk.md](README.uk.md). Index: [../README.md](../README.md).
 > No cluster, no model, no network at run time. Go module download needs the network once.
-> ADK Go `v2.5.0` on disk: the lock-file pin is `v2.6.0` (kagent v1.0.1 links it), so this standalone lab is one minor behind and will move to `v2.6.0` (`go.mod` not edited yet) (it also passes on v2.6.0). What was run: `go vet`, `go test` (5 tests) and a piped console session in a scratch copy (Go 1.27.4, 2026-11-15), `observed locally`. This is the author's local run, **not** a recorded dry run: the course label stays UNTESTED.
+> ADK Go `v2.9.0` since 2026-12-07 (kagent v1.0.1's managed harness links `v2.6.0`; this lab's own code uses `v2.9.0`). What was run: `go vet`, `go test` (5 tests) and a piped console session in a scratch copy (Go 1.27.4, 2026-11-15), `observed locally`. This is the author's local run, **not** a recorded dry run: the course label stays UNTESTED.
 
 > **Preview.** Accepted inside the fixed Day 2 but marked preview: the ADK workflow API, the validator rules and the local `adk.declarative/v0.2` design may still change. It is course-authored and independent of the Platform (no install, no cluster).
 
@@ -35,7 +36,7 @@ flowchart LR
 ### 1. Run
 
 ```bash
-go mod tidy          # go.mod pins google.golang.org/adk/v2 v2.5.0 (will move to v2.6.0)
+go mod tidy          # go.mod pins google.golang.org/adk/v2 v2.9.0
 go vet ./... && go test ./...
 go run . console
 ```
@@ -88,11 +89,67 @@ Conditional routing into a join is the nastiest: the join waits for a predecesso
 
 Add a `LoopBack` conditional edge from `approve` to `prepare` when the reply is `retry`. You need a route on a node that decides; keep it conditional or the validator rejects the cycle.
 
-## Checkpoint
+## Checkpoint (Part A)
 
 - `go test ./...` passes; the console run printed `refund issued` after `yes`.
 - You can name the four validator errors and the two rules you must enforce yourself.
 - You can say why this graph does not run on the managed kagent harness yet.
+
+## Part B (UNTESTED, added 2026-12-07): an LLM node replaces `classify`; the loop and the tool node stay design
+
+> **Code exists for the LLM node; the refinement loop and the tool node are design only.** `main.go` on ADK Go `v2.9.0`. `observed locally` 2026-12-07 (Go 1.27.4): `go test` passes (the 5 Part A tests and 5 new ones, which use a fake model). It was **not** run against the Platform gateway with a real model: everything is UNTESTED (ADR-0020). Background: [Lecture](../../Lecture.md) sections 8.1 and 8.2. Part A is unchanged, and `CLASSIFIER` unset gives the offline graph.
+
+**Goal.** Replace the keyword `classify` with an LLM node, then read how the two patterns Part A lacks (router with an LLM label, iterative refinement loop) would extend it. **Version:** the course's lab code uses ADK Go `v2.9.0`; kagent v1.0.1's managed harness links `v2.6.0`.
+
+**Needs a model.** The only Day 2 step that does. `CLASSIFIER=llm` builds `openaimodel` at `OPENAI_BASE_URL` (default: the Platform gateway, `http://agentgateway-proxy.agentgateway-system.svc.cluster.local/v1`) with `MODEL_NAME` (default `gpt-5-mini`). No API key is read: the gateway injects it. From your laptop that URL does not resolve; reaching the gateway (port-forward or the `*.localhost:8080` entry point) is `[UNVERIFIED]`.
+
+### B1. Router: an LLM node replaces `classify` (code)
+
+```bash
+CLASSIFIER=llm OPENAI_BASE_URL=<gateway url> go run . console
+```
+
+With `CLASSIFIER=llm`, `classify` is a `single_turn` LLM agent node (`llmagent.ModeSingleTurn`, `workflow.NewAgentNode`), registered in `workflowagent.Config.SubAgents`. A function node `route_key` (`normalizeKey`) maps the model's word onto `REFUND`, `BUG` or `OTHER` and sets `Event.Routes`. **An off-script reply falls to `OTHER`.** The three `StringRoute` edges and the rest of the graph are Part A's.
+
+**Expected (design for a live run):** the Part A inputs reach the same three branches; an ambiguous one (`my invoice page crashed`) may differ between runs, because the model is the only non-deterministic part. **Offline (observed locally by the lab-code author):** the tests `TestLLMGraphIsValid`, `TestLLMClassifierDrivesTheRoute`, `TestLLMClassifierRefundBranch`, `TestLLMClassifierOffScriptFallsToOther` and `TestNormalizeKey` pass with a fake `model.LLM`.
+
+### B2. Iterative refinement loop on the bug branch (design only: no code)
+
+Replace `handle_bug` by a loop: `draft_reply` (LLM node) then `review` (LLM node or function). If `review` says `REVISE`, a **conditional** back-edge returns to `draft_reply`; on `DONE`, or when a counter reaches 3, a second route leaves to `bug_done`, a terminal of its own.
+
+```go
+// review emits Routes = []string{"REVISE"} or {"DONE"}; a counter in State bounds the loop
+edges = append(edges,
+    workflow.Edge{From: review, To: draft, Route: workflow.StringRoute("REVISE")},
+    workflow.Edge{From: review, To: bugDone, Route: workflow.StringRoute("DONE")})
+```
+
+The bound is yours: count iterations in State (`ctx.State()`), route `DONE` at 3, set `NodeConfig.Timeout` on the LLM nodes. ADK has no sentinel error for an exhausted loop. Since ADK v2.7 a run is also capped at 500 model calls (`RunConfig.MaxLLMCalls`, `ADK_MAX_LLM_CALLS`); do not rely on it as your bound. **Expected (design):** the validator accepts the graph because the back-edge is conditional; an unconditional one is rejected with `ErrUnconditionalCycle` (Part A, step 3).
+
+### B3. Optional: a tool node (design only: no code was added)
+
+```go
+lookup, _ := functiontool.New(functiontool.Config{Name: "lookup_invoice", Description: "Look up an invoice"}, lookupInvoice)
+lookupNode, _ := workflow.NewNamedToolNode("lookup_invoice", lookup, workflow.NodeConfig{})
+```
+
+**Expected (design):** the node runs with no model call; its output is the tool result and becomes the input of `prepare`.
+
+### Part B checkpoint
+
+- `go test ./...` passes; with `CLASSIFIER=llm` the same three inputs reach the same three branches, and an off-script reply goes to `OTHER`.
+- You can say why the label is normalised in code before it becomes a route.
+- You can say which of the four patterns decide with the code, the model or the human.
+
+### Part B evidence
+
+| Claim | Label | Source | Run result |
+|---|---|---|---|
+| LLM node, `route_key`, off-script fallback: tests pass with a fake model on ADK v2.9.0 | `observed locally` | `go test`, 2026-12-07, Go 1.27.4 | pass (scratch) |
+| `NewAgentNode` runs an agent `single_turn` by default as a graph node | `observed` | `workflow/agent_node.go`, `agent/llmagent/llmagent.go` (v2.9.0) | not run live |
+| A live run through the Platform gateway classifies correctly | `[UNVERIFIED]` | none | `[ ]` |
+| A conditional back-edge passes the validator; an unconditional one is rejected | `observed` (rule), `[UNVERIFIED]` (this graph, no code) | `workflow/validation.go` | `[ ]` |
+| `NewNamedToolNode` wraps a function tool | `observed` | `workflow/tool_node.go` (v2.9.0) | no code |
 
 ## Troubleshooting
 

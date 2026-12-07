@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 #
 # Create a second WorkerPool, day2-pool, by copying the spec of the pool 'kagent install' made.
 # Why a copy: workerImage and the worker ServiceAccount are install-specific; copying avoids guessing them.

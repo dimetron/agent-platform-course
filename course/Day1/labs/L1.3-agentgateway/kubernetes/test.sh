@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # Lab helper: port-forwards the in-cluster gateway and sends one chat request without a client key.
 set -euo pipefail
 kubectl -n agentgateway-system port-forward svc/agentgateway-proxy 8090:80 >/dev/null &

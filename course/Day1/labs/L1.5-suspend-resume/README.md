@@ -1,6 +1,6 @@
 # L1.5 — Observe idle suspend and resume
 
-**Status: UNTESTED, updated 2026-11-27.** Pins (ADR-0008): kagent `v1.0.1` / agentgateway `v1.7.0` / fork `v1.0.0`; kind `v0.33.0` + node `v1.37.0`. Ukrainian: [README.uk.md](README.uk.md).
+**Status: UNTESTED, updated 2026-11-27.** Pins (ADR-0008): kagent `v1.0.1` / agentgateway `v1.8.1` / fork `v1.0.1`; kind `v0.33.0` + node `v1.37.0`. Ukrainian: [README.uk.md](README.uk.md).
 
 > **Role: unchanged.** Only the plumbing under it changed: conversation history now lives in a CNPG `Cluster` (ADR-0005), and snapshots go to the Platform's S3 store, bucket `ate-snapshots` (ADR-0010). The kagent docs quoted below describe kagent `v1.0.1`; that they hold for a Platform installed through ArgoCD with an external database is `[UNVERIFIED]`. Use the term **Suspend** for the Substrate operation; **Pause** is a different, local snapshot operation (GLOSSARY).
 

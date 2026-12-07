@@ -1,6 +1,6 @@
 # L1.1 — Cluster, ArgoCD and the Production install
 
-**Status: PARTLY TESTED 2026-12-06 (Local deploy, macOS arm64); the Codespace is UNTESTED.** Pins: kagent `v1.0.1` / fork `v1.0.0` / agentgateway `v1.7.0`; kind `v0.33.0` + node `v1.37.0`. Ukrainian: [README.uk.md](README.uk.md). Recorded run: DRY-RUN-GA-2026-12-06. Before you start: [PREREQUISITES](../../PREREQUISITES.md).
+**Status: PARTLY TESTED 2026-12-06 (Local deploy, macOS arm64); the Codespace is UNTESTED.** Pins: kagent `v1.0.1` / fork `v1.0.1` / agentgateway `v1.8.1`; kind `v0.33.0` + node `v1.37.0`. Ukrainian: [README.uk.md](README.uk.md). Recorded run: [DRY-RUN-GA-2026-12-06](../../../../research/dry-runs/DRY-RUN-GA-2026-12-06.md). Before you start: [PREREQUISITES](../../PREREQUISITES.md).
 
 > **What the recorded run proved:** Parts A to D below, including the three SSO logins. **What it did not prove:** a model call (done separately, on the running cluster), Part E as a checkpoint, Langfuse, agentevals and the CI runner. cert-manager, the OTel Collector, Langfuse, agentevals and the runner are **not in the Platform repo yet**, so this lab cannot install them.
 >
@@ -13,7 +13,7 @@ A kind cluster in your Learner environment, and ArgoCD installing the Platform f
 
 ```bash
 cd course/platform
-export OLLAMA_API_KEY=...        # only in your shell or in .env (see .env.example); never a file in Git
+export OPENAI_API_KEY=...        # or OLLAMA_API_KEY, ANTHROPIC_API_KEY, GEMINI_API_KEY, OPENROUTER_API_KEY: one is enough; only in your shell or in .env (see .env.example); never a file in Git
 ./bootstrap/bootstrap.sh         # the same as: task up
 ```
 
@@ -21,9 +21,9 @@ The script does the only imperative steps of the Platform (`observed`, 77 s in t
 
 1. `kind create cluster --name platform` on `kindest/node:v1.37.0` with [`kind/kind-config.yaml`](../../../platform/kind/kind-config.yaml). **No feature gates**: Kubernetes 1.37 serves `ClusterTrustBundle` and `PodCertificateRequest` from `certificates.k8s.io/v1`. The config maps port `8080` of your machine (`127.0.0.1` only) into the cluster.
 2. `docker exec <node> sysctl -w net.ipv4.conf.all.proxy_arp=1` on each node. gVisor pod-to-pod traffic needs it and kind does not set it.
-3. ArgoCD `v3.6.3`, with three changes: a health check for `Application` (so a sync wave waits for the Applications of the wave before it), health checks for the Keycloak Operator's objects, and the SSO settings (Dex asks Keycloak; the group `platform-admins` is ArgoCD admin).
+3. ArgoCD `v3.6.4`, with three changes: a health check for `Application` (so a sync wave waits for the Applications of the wave before it), health checks for the Keycloak Operator's objects, and the SSO settings (Dex asks Keycloak; the group `platform-admins` is ArgoCD admin).
 4. **Gitea** in the namespace `gitea`, and a push of your working tree to it. ArgoCD reads the Platform repo from this Gitea.
-5. The Secret `ollama-secret` in `agentgateway-system` from `OLLAMA_API_KEY`. Without the key the Platform still installs, but no agent can reach a model.
+5. The Secret `llm-secret` in `agentgateway-system` from the key of one provider (`LLM_PROVIDER` picks it; otherwise the first key found, in the order Ollama Cloud, OpenAI, Anthropic, Gemini, OpenRouter; see [the Platform README](../../../platform/README.md)). Without a key the Platform still installs, but no agent can reach a model.
 6. The root `Application` named `platform`, which points at `apps/` in the Platform repo.
 
 With your own repository instead of Gitea: `PLATFORM_REPO_URL=https://github.com/<you>/<repo>.git ./bootstrap/bootstrap.sh` (`[UNVERIFIED]`: not run).
@@ -45,7 +45,7 @@ kubectl --context kind-platform get applications -n argocd -w      # or: task wa
 | 4 | `substrate-atelet` | the `atelet` DaemonSet |
 | 5 | `substrate` | `ate-api-server`, `ate-controller`, `ate-idp-server`, `atenet-router`, `atenet-egress`, RustFS and the bucket `ate-snapshots` |
 | 6 | `kagent`, `agentgateway` | kagent controller and UI, oauth2-proxy in front of the UI, the WorkerPool `kagent-default`, three Harnesses; the gateway controller |
-| 7 | `agentgateway-routes`, `ingress` | the Gateway `agentgateway-proxy`, backend and route to Ollama Cloud, the agentgateway UI behind oauth2-proxy; the Gateway `platform-ingress` with one route per UI |
+| 7 | `agentgateway-routes`, `ingress` | the Gateway `agentgateway-proxy`, the backend `llm` and route to the chosen model provider, the agentgateway UI behind oauth2-proxy; the Gateway `platform-ingress` with one route per UI |
 
 In the recorded run all 20 Applications were `Synced` and `Healthy` 282 s after the start, on a fast connection with 12 CPUs and most images already cached. Your time will differ, and a first run downloads several gigabytes; a Codespace was never measured.
 
@@ -134,7 +134,7 @@ A screenshot of ArgoCD at `http://argocd.localhost:8080`, signed in as `learner`
 ## Evidence
 | Item | Status |
 |---|---|
-| kind `v0.33.0` + node `v1.37.0`, no feature gates, with kagent `v1.0.1` and fork `v1.0.0` | observed in two runs (2026-12-04 and 2026-12-06, macOS arm64) |
+| kind `v0.33.0` + node `v1.37.0`, no feature gates, with kagent `v1.0.1` and fork `v1.0.0` | observed in two runs (2026-12-04 and 2026-12-06, macOS arm64); fork `v1.0.1`, the pin since 2026-12-07, ran on an upgraded cluster |
 | `proxy_arp=1` per node via `docker exec` | observed in a run; the effect of leaving it out was not tested |
 | ArgoCD app-of-apps, 8 waves, 20 Applications Synced and Healthy | observed in a run (2026-12-06) |
 | Gitea in the cluster as the Platform repo; push with `push-to-gitea.sh` | observed in a run |
@@ -145,6 +145,7 @@ A screenshot of ArgoCD at `http://argocd.localhost:8080`, signed in as `learner`
 | `http://<name>.localhost:8080` from the host | observed on macOS; Linux, WSL2 and Codespace [UNVERIFIED] |
 | Test Agent Ready (golden snapshot) and a Session created | observed in a run |
 | A model call through the gateway to Ollama Cloud | observed once (2026-12-06, checkpoint `6-chat` on the running cluster); not in a from-scratch run; tool calling not tested |
+| A model call through the gateway to the other four providers | observed 2026-12-07 on the running cluster (one short chat each): Google AI Studio and OpenRouter answered; OpenAI (no credits, HTTP 429) and Anthropic (invalid test key, HTTP 401) were reached but no answer was observed; the install test was not re-run with them |
 | kagent controller authentication (`trusted-proxy`) | not run: the controller still accepts unauthenticated calls |
 | Platform repo on GitHub (`PLATFORM_REPO_URL`) | [UNVERIFIED]: not run |
 | Fallback: kind `v0.31.0` + node `v1.35.0` + gates (`kind/kind-config-1.35.yaml`) | documented (ADR-0008); the file was written, never run |

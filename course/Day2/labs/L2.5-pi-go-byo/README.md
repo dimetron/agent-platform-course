@@ -1,6 +1,6 @@
 # L2.5 Bonus: pi-go v0.4.0 as a `byo` harness (sketch)
 
-> **Status: UNTESTED draft 2026-11-15, sketch, `[UNVERIFIED]`** — kagent v1.0.1 / agentgateway v1.7.0 (ADR-0008 stack, accepted 2026-11-27; revised 2026-11-27). Ukrainian: [README.uk.md](README.uk.md). Index: [../README.md](../README.md).
+> **Status: UNTESTED draft 2026-11-15, sketch, `[UNVERIFIED]`** — kagent v1.0.1 / agentgateway v1.8.1 (ADR-0008 stack, accepted 2026-11-27; revised 2026-11-27). Ukrainian: [README.uk.md](README.uk.md). Index: [../README.md](../README.md).
 > Nothing here was built, pushed or applied. It is a map for a stretch exercise, not a graded lab.
 
 ## Goal

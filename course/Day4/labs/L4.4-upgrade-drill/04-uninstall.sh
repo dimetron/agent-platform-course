@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # L4.4 step 5: tear the platform down with `kagent uninstall`. Destructive. Run only on the lab cluster.
 # Order the CLI follows (go/core/pkg/install/uninstall.go at v1.0.1, observed):
 #   1 SandboxTemplates (the controller finalizes them, so first)   2 `kagent` release (holds the WorkerPool)

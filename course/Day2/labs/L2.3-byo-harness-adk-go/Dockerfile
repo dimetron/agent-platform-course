@@ -13,7 +13,7 @@ COPY --from=kagent /go /src/_kagent/go
 WORKDIR /src/byo
 COPY go.mod go.sum ./
 RUN go mod download
-COPY main.go ./
+COPY *.go ./
 ARG TARGETARCH
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=${TARGETARCH} go build -trimpath -ldflags="-s -w" -o /out/day2-adk-byo .
 

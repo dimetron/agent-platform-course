@@ -1,6 +1,6 @@
 # L3.6 — Credential brokering at the egress gateway: Secret, then Actor JWT, then 401 → 201 → 403
 
-**UNTESTED, new 2026-11-27 (ADR-0017).** The **course adapter that runs this against the Platform's Substrate is not built.** Nothing below was run on the Platform. The step results come from the book's own recorded run on its own cluster (`documented`, not `observed` by us). Ukrainian: [README.uk.md](README.uk.md). Pins: ADR-0008 (kagent `v1.0.1`, fork `v1.0.0`, agentgateway `v1.7.0`).
+**UNTESTED, new 2026-11-27 (ADR-0017).** The **course adapter that runs this against the Platform's Substrate is not built.** Nothing below was run on the Platform. The step results come from the book's own recorded run on its own cluster (`documented`, not `observed` by us). Ukrainian: [README.uk.md](README.uk.md). Pins: ADR-0008 (kagent `v1.0.1`, fork `v1.0.1`, agentgateway `v1.8.1`).
 
 Sits next to [L3.3](../L3.3-keycloak-authz/README.md) on purpose: L3.3 is **human** identity (a Keycloak JWT, validated by the course's agentgateway); L3.6 is **workload** identity (the Actor JWT, minted by Substrate and injected at the egress gateway). Time: about 45 min `inferred`.
 

@@ -1,4 +1,4 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # L3.4: an environment ("tools image") on Substrate, WITHOUT egress policies first: a standalone sandbox has no allowed egress by default.
 # Shape observed in kagent v1.0.1 docs/architecture/sandboxes.md and sandboxtemplate_types.go:
 #   spec.workload.image (digest required), spec.env[] (literal values only), spec.substrate.workerPoolRef.name,

@@ -1,5 +1,8 @@
 # Wave 6: kagent and agentgateway. Wave 7: the model route, the agentgateway UI and the way in from the browser.
 {{- $issuer := printf "http://keycloak.localhost:%v/realms/%s" .Values.access.hostPort .Values.access.realm }}
+{{- $llm := index .Values.model.providers .Values.model.provider | default dict }}
+{{- if not $llm }}{{ fail (printf "model.provider %q is not one of %v" .Values.model.provider (keys .Values.model.providers | sortAlpha)) }}{{ end }}
+{{- $modelName := .Values.model.name | default $llm.model }}
 {{- $otlp := "http://otel-opentelemetry-collector.observability.svc.cluster.local:4317" }}
 {{- $issuerSvc := printf "http://keycloak-service.keycloak.svc:8080/realms/%s" .Values.access.realm }}
 apiVersion: argoproj.io/v1alpha1
@@ -47,7 +50,7 @@ spec:
           default: openAI
           openAI:
             provider: OpenAI
-            model: {{ .Values.model.name | quote }}
+            model: {{ $modelName | quote }}
             apiKeySecretRef: ""
             apiKeySecretKey: ""
             config:
@@ -100,8 +103,9 @@ spec:
       valuesObject:
         oauth2ProxyImage: {{ .Values.images.oauth2Proxy }}
         model:
-          host: {{ .Values.model.host }}
+          provider: {{ .Values.model.provider }}
           secretName: {{ .Values.model.secretName }}
+          {{- toYaml $llm | nindent 10 }}
         realm: {{ .Values.access.realm }}
   {{- include "platform.sync" (dict "prune" true) | nindent 2 }}
 ---

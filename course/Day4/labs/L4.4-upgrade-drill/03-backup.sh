@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # L4.4 step 4: what to save BEFORE changing anything. Declarative state only; the database is the open question.
 # [UNVERIFIED] bundled PostgreSQL pod/Service names and credentials: the bundled database is for development only
 # (postgres:18-alpine, not for production). Course rule: after a version move, plan on a FRESH database.

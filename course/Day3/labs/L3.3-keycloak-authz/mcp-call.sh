@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # Minimal MCP-over-HTTP caller. Usage: ./mcp-call.sh URL TOKEN METHOD [PARAMS_JSON]
 # Does initialize (+ notifications/initialized) first and passes Mcp-Session-Id when the server returns one.
 set -euo pipefail

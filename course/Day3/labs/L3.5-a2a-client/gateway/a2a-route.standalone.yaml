@@ -1,6 +1,6 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # L3.5 (standalone variant): put kagent's public A2A endpoint behind agentgateway with client JWT validation.
-# `a2a: {}` route policy and the binds shape: agentgateway v1.7.0 examples/traffic-a2a/config.yaml (observed).
+# `a2a: {}` route policy and the binds shape: agentgateway v1.8.1 examples/traffic-a2a/config.yaml (observed).
 # kagent side (observed in docs/architecture/a2a-transports.md): GET  /agents/{namespace}/{name}/.well-known/agent-card.json
 #                                                                POST /agents/{namespace}/{name}   (JSON-RPC, incl. streaming)
 # Controller HTTP port: 8083. Streaming responses must not be buffered (kagent docs); whether `a2a: {}` or maxBufferSize is

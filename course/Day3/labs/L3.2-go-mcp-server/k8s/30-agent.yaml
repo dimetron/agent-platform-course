@@ -1,4 +1,4 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # L3.2: least privilege at the agent. The server offers three tools; the AgentTemplate exposes two.
 # AgentTemplate.spec.tools[].mcp{server{kind,name}, tools[]} and Agent.spec{template.ref, harnessRef} observed in kagent v1.0.1.
 # `tools` omitted or empty would expose EVERY server tool. purge-cache is deliberately left out.

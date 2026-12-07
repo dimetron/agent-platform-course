@@ -1,6 +1,6 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # L3.1 part A (standalone, simple form): one endpoint, model aliases.
-# Shape copied from agentgateway v1.7.0 examples/llm-basic/config.yaml (observed). Run it with the agentgateway binary:
+# Shape copied from agentgateway v1.8.1 examples/llm-basic/config.yaml (observed). Run it with the agentgateway binary:
 #   export OPENAI_API_KEY=...   ANTHROPIC_API_KEY=...        (env only; never put keys in this file)
 #   agentgateway -f gateway-aliases.yaml
 # The alias `smart` is what kagent's ModelConfig will name. Re-pointing `smart` to another provider needs no kagent change.

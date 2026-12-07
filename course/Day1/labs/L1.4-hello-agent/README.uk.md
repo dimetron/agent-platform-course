@@ -2,9 +2,11 @@
 
 > Переклад з `README.md` (англійською). Версії, команди та код ідентичні.
 
-**Статус: UNTESTED (НЕ ПЕРЕВІРЕНО), оновлено 2026-11-27.** Pins (ADR-0008): kagent `v1.0.1` / agentgateway `v1.7.0` / fork `v1.0.0`; kind `v0.33.0` + вузол `v1.37.0`. English: [README.md](README.md).
+**Статус: UNTESTED (НЕ ПЕРЕВІРЕНО), оновлено 2026-11-27.** Pins (ADR-0008): kagent `v1.0.1` / agentgateway `v1.8.1` / fork `v1.0.1`; kind `v0.33.0` + вузол `v1.37.0`. English: [README.md](README.md).
 
 > **Роль змінилась (незначно).** Ті самі об'єкти, нова доставка і новий останній крок: у Production install маніфест комітиться у ваш Platform repo, а ArgoCD його синхронізує (`inferred` з ADR-0002; шлях усередині template `[UNVERIFIED]`), і ви завершуєте пошуком запиту як **trace у Langfuse** (ADR-0006). `kubectl apply -f hello.yaml` лишається як fallback і як спосіб для кластера Simple install. `hello.yaml` досі посилається на Harness `kagent-default` і Service gateway з дизайну 2026-11-15; звірте обидва з тим, що створює Platform repo (`[UNVERIFIED]`).
+
+> **Оновлення 2026-12-07.** У gateway Platform уже є один `AgentgatewayBackend` з ім'ям `llm` для провайдера моделі, обраного під час bootstrap (Ollama Cloud, OpenAI, Anthropic, Google AI Studio або OpenRouter; [README Platform](../../../platform/README.uk.md)), і Secret `llm-secret`. У цій лабі замінено: будь-який текст, що вважає OpenAI єдиним провайдером або називає інший backend чи Secret, і назву моделі в `hello.yaml` (беріть модель за замовчуванням вашого провайдера або `LLM_MODEL`). Agent, як і раніше, викликає лише gateway. Решту тексту не переписували.
 
 ## Мета
 Створити `Agent`, що працює як актор Substrate у sandbox gVisor, чиї виклики моделі йдуть через agentgateway, і поспілкуватись з ним з CLI та UI.

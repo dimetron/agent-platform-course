@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
+# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # L3.3 checkpoint. Prereqs: Keycloak port-forward on localhost:8080 and the gateway reachable at $GW.
 #   kubectl -n agentgateway-system port-forward deployment/agentgateway-proxy 8088:80   -> GW=http://localhost:8088/mcp   (Kubernetes variant)
 #   or the standalone gateway                                                            -> GW=http://localhost:3000/mcp
