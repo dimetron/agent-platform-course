@@ -37,7 +37,7 @@
 ## Передумови
 
 - Стан Day 1: повна Platform працює у вашому Learner environment (Local deploy або Codespace) зі свого Platform repo через ArgoCD: kind `v0.33.0` / node `v1.37.0`, kagent, Agent Substrate, agentgateway, Keycloak з realm `course`, CNPG, S3-сховище, Langfuse. Day 3 **нічого не встановлює**. Якщо компонента бракує, виправте Platform repo і виконайте sync; не ставте вручну.
-- Інструменти: `kubectl`, `helm >= 3.12`, `jq`, `openssl`, `curl`; для L3.2 `docker` (buildx), `crane` і Go `1.27.3`+; для standalone-варіантів binary `agentgateway` `v1.8.1` (за потреби зберіть з тега).
+- Інструменти: `kubectl`, `helm >= 3.12`, `jq`, `openssl`, `curl`; для L3.2 `docker` (buildx), `crane` і Go `1.27.5`+; для standalone-варіантів binary `agentgateway` `v1.8.1` (за потреби зберіть з тега).
 - Секрети лише через змінні середовища або Kubernetes Secrets. Паролі та client secrets Keycloak походять із налаштування Keycloak на Platform і живуть тільки в кластері. Усе з позначкою `DEV ONLY` / `LAB ONLY` не використовуйте повторно.
 
 ## Нічого встановлювати: перевірте, що лишила Day 1

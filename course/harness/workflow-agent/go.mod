@@ -1,7 +1,7 @@
 // UNTESTED on the Platform. Built locally 2026-12-07 against kagent v1.0.1 and ADK Go v2.9.0.
 module example.invalid/course/workflow-agent
 
-go 1.27.3
+go 1.27.5
 
 require (
 	github.com/a2aproject/a2a-go/v2 v2.8.0
@@ -11,7 +11,7 @@ require (
 	github.com/modelcontextprotocol/go-sdk v1.8.0
 	github.com/openai/openai-go/v3 v3.99.0
 	github.com/stretchr/testify v1.12.1
-	google.golang.org/adk/v2 v2.9.0
+	google.golang.org/adk/v2 v2.9.1
 	google.golang.org/genai v1.77.0
 	sigs.k8s.io/yaml v1.6.0
 )

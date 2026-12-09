@@ -15,7 +15,7 @@
 ```bash
 REGISTRY=ghcr.io/<you> ./build-push.sh
 ```
-`Dockerfile` фіксує builder за digest (`golang:1.27.3@sha256:e519...`) і видає образ `scratch` під UID 65532. Substrate вимагає digest для Harness і SandboxTemplate; те саме правило застосовуємо до власного Deployment.
+`Dockerfile` фіксує builder за digest (`golang:1.27.5@sha256:6db9523e...`) і видає образ `scratch` під UID 65532. Substrate вимагає digest для Harness і SandboxTemplate; те саме правило застосовуємо до власного Deployment.
 
 ## Частина 3 — кластер
 ```bash

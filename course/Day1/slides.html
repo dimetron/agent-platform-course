@@ -221,8 +221,8 @@ kagent-default  WORKER_STATE_ACTIVE  0/1000</code></pre><p><strong>Read:</strong
         API: openaimodel.APIChatCompletions})
 a, _ := llmagent.New(llmagent.Config{
     Name: "day1_hello", Model: m,
-    Tools: []tool.Tool{clusterTool}})</code></pre><div class="caption">labs/L1.6-adk-go-hello/main.go (error handling omitted)</div><p class="small">The sample compiles on ADK Go v2.5.0 and was never run; the lock file pins v2.6.0.</p>
-<aside class="notes">Спрощений уривок main.go (без обробки помилок). BaseURL вказує на gateway, ключа в процесі немає. Компіляція пройшла 2026-11-15, запуску не було. Зверніть увагу: kagent v1.0.1 лінкує v2.6.0.</aside>
+    Tools: []tool.Tool{clusterTool}})</code></pre><div class="caption">labs/L1.6-adk-go-hello/main.go (error handling omitted)</div><p class="small">The sample compiles on ADK Go v2.9.1 with Go 1.27.5 (go build, go vet); it was not run.</p>
+<aside class="notes">Спрощений уривок main.go (без обробки помилок). BaseURL вказує на gateway, ключа в процесі немає. Компіляція з ADK Go v2.9.1 і Go 1.27.5 пройшла 2026-12-09, запуску не було. kagent v1.0.1 для свого керованого harness лінкує v2.6.0.</aside>
 </section>
 
 <section class="slide">

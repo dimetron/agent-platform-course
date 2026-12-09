@@ -51,7 +51,7 @@
 <div class="layer"><strong>Keycloak</strong> <span>26.8.2 · through the Keycloak Operator</span></div>
 <div class="layer"><strong>kind</strong> <span>v0.33.0 · node v1.37.0 · fallback v0.31.0 / v1.35.0</span></div>
 </div>
-<p class="caption">ADR-0008 (accepted 2026-11-27) · ADR-0001: Day 3 configures what ArgoCD runs · Go 1.27.3</p>
+<p class="caption">ADR-0008 (accepted 2026-11-27) · ADR-0001: Day 3 configures what ArgoCD runs · Go 1.27.5</p>
 <aside class="notes">Версії SDK — ті, що лінкує сам kagent; ADK Go у v1.0.1 — v2.6.0; він потрібен у розділі 4d (workflow). Чесно: AGENTS.md і PROPOSAL-2026-11-27-ga-pin.md ще не вирівняні з ADR — не кажіть</aside>
 </section>
 <section class="slide divider">
@@ -447,7 +447,7 @@ call_tool ─ok──────→ report_ok
 <h2>One SandboxTemplate per language</h2>
 <table><tr><th>Language</th><th>Image, by digest</th><th>EgressPolicy origins</th></tr>
 <tr><td>Python</td><td><code>python:3.13-slim@sha256:e48f…</code></td><td><code>pypi.org</code>, <code>files.pythonhosted.org</code></td></tr>
-<tr><td>Go</td><td><code>golang:1.27.3@sha256:e519…</code></td><td><code>proxy.golang.org</code>, <code>sum.golang.org</code></td></tr>
+<tr><td>Go</td><td><code>golang:1.27.5@sha256:6db9…</code></td><td><code>proxy.golang.org</code>, <code>sum.golang.org</code></td></tr>
 <tr><td>Java</td><td><code>eclipse-temurin:25-jdk@sha256:ce2e…</code></td><td><code>repo.maven.apache.org</code></td></tr></table>
 <pre><code>kind: EgressPolicy            # go-modules
 spec:
@@ -455,7 +455,7 @@ spec:
 ---
 kind: SandboxTemplate         # go-tools
 spec:
-  workload: {image: golang:1.27.3@sha256:e519…}
+  workload: {image: golang:1.27.5@sha256:6db9…}
 <span class="hl">  egressPolicyRefs: [{name: go-modules}]</span></code></pre><p class="caption">L3.4 · 21 (Python), 22 (Go), 23 (Java) · a standalone sandbox has no egress until a policy is referenced</p>
 <aside class="notes">Один шаблон на мову: образ за digest і рівно ті origin, з яких ця мова тягне пакети. Python — pypi.org і files.pythonhosted.org; Go — proxy.golang.org і sum.golang.org (типові GOPROXY і GOSUMDB); Java — repo.maven.apache.org (Maven Central). За замовчуванням standalone sandbox не має жодного egress. Приватний proxy чи mirror замінює ці origin. Digest-и для Go і Java отримано crane digest 2026-11-27</aside>
 </section>

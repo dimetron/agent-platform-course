@@ -67,7 +67,7 @@ Never run its `scripts/setup-kind.sh`. Details, the adapter override list and th
 
 | Tool | Why | Check |
 |---|---|---|
-| Go `1.27.3` or newer | kagent v1.0.1 `go/go.mod` declares `go 1.27.3`; the BYO image compiles against it | `go version` |
+| Go `1.27.5` or newer | the lab `go.mod` files declare `go 1.27.5` (the Go security release of 2026-12-08); kagent v1.0.1 itself declares `go 1.27.3` | `go version` |
 | Docker with `buildx` | L2.3 builds one image and pushes it to the local registry | `docker buildx version` |
 | `ko` | optional alternative to Docker. **Not required and not used in the labs.** If you use it, you must still push to the registry and read the **digest**, because a `byo` image must be digest-pinned | `ko version` |
 | kubectl / jq / git | inspection, scripts, cloning the book (kind itself is Day 1) | `kubectl version --client` |

@@ -177,7 +177,7 @@ mcp, _ := mcptoolset.New(mcptoolset.Config{Endpoint: os.Getenv("MCP_URL")}) // M
 
 | Symptom | Likely cause |
 |---|---|
-| `go: ... requires go >= 1.27.3` | оновіть Go; kagent v1.0.1 заявляє 1.27.3 |
+| `go: ... requires go >= 1.27.5` | оновіть Go; `go.mod` лаби заявляє 1.27.5 |
 | `replace ../_kagent/go: no such file` | немає symlink з кроку 2 |
 | `buildx` не знаходить контекст `kagent` | запускайте `build-push.sh`, а не голий `docker build`; він передає `--build-context kagent=...` |
 | Apply відхилено: патерн image | використано тег; використайте digest |

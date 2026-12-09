@@ -15,7 +15,7 @@ Expected (observed locally): HTTP `401` without a token; `tools/list` returns `e
 ```bash
 REGISTRY=ghcr.io/<you> ./build-push.sh     # buildx push, crane digest, renders k8s/.rendered/10-deployment.yaml
 ```
-The `Dockerfile` pins the builder by digest (`golang:1.27.3@sha256:e519...`) and ships a `scratch` image running as UID 65532. Substrate requires digest-pinned images for Harness and SandboxTemplate workloads; we apply the same rule to our own Deployment.
+The `Dockerfile` pins the builder by digest (`golang:1.27.5@sha256:6db9523e...`) and ships a `scratch` image running as UID 65532. Substrate requires digest-pinned images for Harness and SandboxTemplate workloads; we apply the same rule to our own Deployment.
 
 ## Part 3 — cluster
 ```bash

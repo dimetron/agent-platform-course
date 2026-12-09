@@ -24,7 +24,7 @@ Versions are pinned. Never use an installer's `latest` shortcut.
 | Tool | Version | Install | Used for |
 |---|---|---|---|
 | Docker | current Docker Desktop or Engine | [docs.docker.com/get-docker](https://docs.docker.com/get-docker/) | runs the cluster |
-| Go | `>= 1.26.6` | [go.dev/dl](https://go.dev/dl/) | the agents of this course are written in Go with ADK; it also installs kind and Task below |
+| Go | `>= 1.27.5` | [go.dev/dl](https://go.dev/dl/) | the agents of this course are written in Go with ADK; it also installs kind and Task below. 1.27.5 carries the Go security fixes of 2026-12-08 |
 | kind | `v0.33.0` | `go install sigs.k8s.io/kind@v0.33.0` | the cluster |
 | kubectl | `v1.37.x` | [kubernetes.io/docs/tasks/tools](https://kubernetes.io/docs/tasks/tools/) (choose `v1.37`) | everything |
 | git, jq, curl | any recent | your package manager (`brew install jq`, `apt install jq`) | the bootstrap script |

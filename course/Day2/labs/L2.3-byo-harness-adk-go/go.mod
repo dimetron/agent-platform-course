@@ -1,12 +1,12 @@
 // UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
 module example.invalid/day2-adk-byo
 
-go 1.27.3
+go 1.27.5
 
 require (
 	github.com/a2aproject/a2a-go/v2 v2.8.0
 	github.com/kagent-dev/kagent/go v0.0.0
-	google.golang.org/adk/v2 v2.9.0
+	google.golang.org/adk/v2 v2.9.1
 	google.golang.org/genai v1.77.0
 )
 

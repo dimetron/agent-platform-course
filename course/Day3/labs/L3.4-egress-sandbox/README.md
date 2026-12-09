@@ -61,7 +61,7 @@ The Python template is one of three. Each pairs an image, pinned by digest, with
 | Language | Files | Image | EgressPolicy origins |
 |---|---|---|---|
 | Python | `10-egresspolicy-pypi.yaml`, `21-sandboxtemplate-with-egress.yaml` | `python:3.13-slim` | `https://pypi.org`, `https://files.pythonhosted.org` |
-| Go | `22-sandboxtemplate-go.yaml` | `golang:1.27.3` | `https://proxy.golang.org`, `https://sum.golang.org` (the `GOPROXY` and `GOSUMDB` defaults) |
+| Go | `22-sandboxtemplate-go.yaml` | `golang:1.27.5` | `https://proxy.golang.org`, `https://sum.golang.org` (the `GOPROXY` and `GOSUMDB` defaults) |
 | Java | `23-sandboxtemplate-java.yaml` | `eclipse-temurin:25-jdk` | `https://repo.maven.apache.org` (Maven Central) |
 
 A private proxy or mirror replaces these origins.

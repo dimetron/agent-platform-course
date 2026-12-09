@@ -1,12 +1,12 @@
-# kagent v1.0.1 / ADK Go v2.9.0. Built and run on the kind platform 2026-12-07 (README, "Build and deploy"); the registry is a lab-local one.
+# kagent v1.0.1 / ADK Go v2.9.1, Go 1.27.5 (bumped 2026-12-09; the image that ran on kind on 2026-12-07 used ADK v2.9.0 and Go 1.27.3).
 #
 # Build:  see build-push.sh (docker buildx build --build-context kagent=$KAGENT_SRC ...)
 #   KAGENT_SRC = a checkout of kagent tag v1.0.1; its ./go module is the replace target in go.mod.
 # Base images are pinned by digest, the same ones course/Day2/labs/L2.3-byo-harness-adk-go uses
-# (read from the registries on 2026-11-15, observed; they are multi-arch index digests, re-read them if you rebuild later):
-#   golang:1.27.3                    sha256:e519d3b0a5b285e5aa53ab9eef02bc6bbb9cb04608389b743a136a9ce75f0d1e
+# (golang re-read 2026-12-09 for Go 1.27.5, distroless 2026-11-15; they are multi-arch index digests, re-read them if you rebuild later):
+#   golang:1.27.5                    sha256:6db9523eb7ed8157357b9730693b4f860d7b087b22b3beda68c31f222a90f3c4
 #   gcr.io/distroless/static:nonroot sha256:aafe993665bf6200db38a02c11a9351e782a84b6a45e7f33b6695638c88e3931
-FROM golang:1.27.3@sha256:e519d3b0a5b285e5aa53ab9eef02bc6bbb9cb04608389b743a136a9ce75f0d1e AS build
+FROM golang:1.27.5@sha256:6db9523eb7ed8157357b9730693b4f860d7b087b22b3beda68c31f222a90f3c4 AS build
 WORKDIR /src/workflow-agent
 # go.mod has "replace github.com/kagent-dev/kagent/go => ./_kagent/go".
 COPY --from=kagent /go ./_kagent/go

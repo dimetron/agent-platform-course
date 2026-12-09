@@ -176,7 +176,7 @@ Ask the agent to describe `default`: the tool runs and answers with the canned s
 
 | Symptom | Likely cause |
 |---|---|
-| `go: ... requires go >= 1.27.3` | upgrade Go; kagent v1.0.1 declares 1.27.3 |
+| `go: ... requires go >= 1.27.5` | upgrade Go; the lab's `go.mod` declares 1.27.5 |
 | `replace ../_kagent/go: no such file` | step 2 symlink missing |
 | `buildx` cannot find `kagent` context | run `build-push.sh`, not a bare `docker build`; it passes `--build-context kagent=...` |
 | Apply rejected: image pattern | a tag was used; use the digest |

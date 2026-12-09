@@ -26,7 +26,7 @@ Docker Desktop: пам'ять задається в **Settings → Resources**. 
 | Інструмент | Версія | Встановлення | Для чого |
 |---|---|---|---|
 | Docker | поточний Docker Desktop або Engine | [docs.docker.com/get-docker](https://docs.docker.com/get-docker/) | запускає кластер |
-| Go | `>= 1.26.6` | [go.dev/dl](https://go.dev/dl/) | агенти цього курсу написані на Go з ADK; ним же встановлюються kind і Task нижче |
+| Go | `>= 1.27.5` | [go.dev/dl](https://go.dev/dl/) | агенти цього курсу написані на Go з ADK; ним же встановлюються kind і Task нижче. 1.27.5 містить виправлення безпеки Go від 2026-12-08 |
 | kind | `v0.33.0` | `go install sigs.k8s.io/kind@v0.33.0` | кластер |
 | kubectl | `v1.37.x` | [kubernetes.io/docs/tasks/tools](https://kubernetes.io/docs/tasks/tools/) (оберіть `v1.37`) | усе |
 | git, jq, curl | будь-які свіжі | ваш менеджер пакетів (`brew install jq`, `apt install jq`) | bootstrap-скрипт |

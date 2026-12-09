@@ -1,0 +1,139 @@
+# Build the course's own byo images and publish them to GHCR, so learners pull a digest instead of
+# running a registry in kind (the atelet pulls the image itself and cannot reach a host-side registry).
+#
+# Source of truth: tools/public-repo/.github/workflows/byo-images.yml in the course working repo;
+# tools/publish-public-repo.sh copies it into the public learner repo. Edit it there, not here.
+#
+# Images (multi-arch, linux/amd64 and linux/arm64):
+#   ghcr.io/<owner>/agent-platform-course/day2-adk-byo     course/Day2/labs/L2.3-byo-harness-adk-go
+#   ghcr.io/<owner>/agent-platform-course/workflow-agent   course/harness/workflow-agent
+# Both compile against kagent v1.0.1 (go.mod replaces github.com/kagent-dev/kagent/go with a checkout of that tag),
+# ADK Go v2.9.1 and Go 1.27.5. A Harness must reference the digest the job summary prints, never a tag.
+#
+# New GHCR packages are private: make each one public once (package settings) so a cluster can pull it without a secret.
+name: byo-images
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - course/Day2/labs/L2.3-byo-harness-adk-go/**
+      - course/harness/workflow-agent/**
+      - .github/workflows/byo-images.yml
+  pull_request:
+    paths:
+      - course/Day2/labs/L2.3-byo-harness-adk-go/**
+      - course/harness/workflow-agent/**
+      - .github/workflows/byo-images.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: byo-images-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  KAGENT_REF: v1.0.1   # must match the kagent controller the Platform runs
+
+jobs:
+  build:
+    name: ${{ matrix.image }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: day2-adk-byo
+            context: course/Day2/labs/L2.3-byo-harness-adk-go
+            kagent_link: course/Day2/labs/_kagent        # go.mod: replace ... => ../_kagent/go
+          - image: workflow-agent
+            context: course/harness/workflow-agent
+            kagent_link: course/harness/workflow-agent/_kagent   # go.mod: replace ... => ./_kagent/go
+    steps:
+      - name: Check out the course
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Check out kagent ${{ env.KAGENT_REF }}
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          repository: kagent-dev/kagent
+          ref: ${{ env.KAGENT_REF }}
+          path: _kagent-src
+          persist-credentials: false
+
+      - name: Set up Go from go.mod
+        uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version-file: ${{ matrix.context }}/go.mod
+          cache-dependency-path: ${{ matrix.context }}/go.sum
+
+      - name: Vet and test
+        working-directory: ${{ matrix.context }}
+        run: |
+          ln -sfn "$GITHUB_WORKSPACE/_kagent-src" "$GITHUB_WORKSPACE/${{ matrix.kagent_link }}"
+          go vet ./...
+          go test ./... -count=1
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+
+      - name: Log in to GHCR
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Image name and tags
+        id: meta
+        uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5.10.0
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/agent-platform-course/${{ matrix.image }}
+          tags: |
+            type=sha,format=short
+            type=ref,event=branch
+            type=raw,value=kagent-${{ env.KAGENT_REF }}-adk-v2.9.1,enable=${{ github.ref == 'refs/heads/main' }}
+          labels: |
+            org.opencontainers.image.title=${{ matrix.image }}
+            org.opencontainers.image.description=kagent byo harness from the agent-platform-course (${{ matrix.context }})
+
+      - name: Build and push
+        id: build
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: ${{ matrix.context }}
+          build-contexts: kagent=_kagent-src
+          platforms: linux/amd64,linux/arm64
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          provenance: mode=max
+          sbom: true
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+
+      - name: Digest-pinned reference
+        if: github.event_name != 'pull_request'
+        run: |
+          ref="ghcr.io/${{ github.repository_owner }}/agent-platform-course/${{ matrix.image }}@${{ steps.build.outputs.digest }}"
+          echo "IMAGE_REF=$ref"
+          {
+            echo "### ${{ matrix.image }}"
+            echo
+            echo "Use this as the Harness \`workload.image\` (apply.sh takes it as IMAGE_REF):"
+            echo
+            echo '```'
+            echo "$ref"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

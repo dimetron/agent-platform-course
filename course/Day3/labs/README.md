@@ -35,7 +35,7 @@ Dependency order: L3.2 → L3.3 → L3.5, and L3.2 + L3.3 part 1 → L3.7. L3.1,
 ## Prerequisites
 
 - Day 1 state: the full Platform is running in your Learner environment (Local deploy or Codespace) from your Platform repo through ArgoCD: kind `v0.33.0` / node `v1.37.0`, kagent, Agent Substrate, agentgateway, Keycloak with the `course` realm, CNPG, the S3 store, Langfuse. Day 3 installs **nothing**. If a component is missing, fix your Platform repo and sync; do not install by hand.
-- Tools: `kubectl`, `helm >= 3.12`, `jq`, `openssl`, `curl`; for L3.2 `docker` (buildx) and `crane` (or `docker buildx imagetools inspect`) and Go `1.27.3`+; for standalone variants the `agentgateway` binary at `v1.7.0` (build from the tag if needed).
+- Tools: `kubectl`, `helm >= 3.12`, `jq`, `openssl`, `curl`; for L3.2 `docker` (buildx) and `crane` (or `docker buildx imagetools inspect`) and Go `1.27.5`+; for standalone variants the `agentgateway` binary at `v1.7.0` (build from the tag if needed).
 - Secrets only through env vars or Kubernetes Secrets. Passwords and client secrets for Keycloak come from the Platform's Keycloak setup and live only in the cluster. Anything labelled `DEV ONLY` or `LAB ONLY` must not be reused.
 
 ## Nothing to install: check what Day 1 left running

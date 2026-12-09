@@ -63,7 +63,7 @@
 | запасний kind | `v0.31.0`, вузол `v1.35.0`, плюс feature gates Pod Certificate | `observed` у `setup-kind.sh` і `kind.yaml` книги; застосовується, якщо перший dry run на 1.37 не вдасться |
 | Решта (cert-manager, CNPG, Keycloak, S3 store, Langfuse, agentevals, OTel Collector, CI runner, ADK Go) | один **lock-файл** у template repo | `documented`; файлу немає; версії прийдуть із `PROPOSAL-2026-11-27-ga-pin.md` |
 
-Keycloak `26.8.2` — версія з ADR-0004. ADK Go: pin у lock-файлі — `v2.6.0`, версія, яку лінкує kagent v1.0.1. `labs/L1.6-adk-go-hello` на диску досі націлена на `v2.5.0`; приклади перейдуть на `v2.6.0` (ще не зроблено; `go.mod` не змінено). Усі API — `api.kagent.dev/v1alpha3`: GA-реліз, але alpha-версія API, поля ще можуть змінитись.
+Keycloak `26.8.2` — версія з ADR-0004. ADK Go: власний код курсу використовує `v2.9.1` з Go `1.27.5`; kagent v1.0.1 лінкує `v2.6.0` для свого керованого harness. Усі API — `api.kagent.dev/v1alpha3`: GA-реліз, але alpha-версія API, поля ще можуть змінитись.
 
 ## Learning outcomes
 
@@ -355,7 +355,7 @@ stateDiagram-v2
 
 ## 9. Той самий агент на ADK Go (необов'язково, лаба L1.6)
 
-YAML `Agent` покриває типовий випадок. Код потрібен для власних tools, workflow-графів і власного runtime. `labs/L1.6-adk-go-hello/main.go` будує `llmagent` з `openaimodel.ClientConfig{BaseURL, API}`, спрямованим на gateway, одним `functiontool` і ADK launcher. Він скомпілювався проти `google.golang.org/adk/v2 v2.5.0`; ніколи не запускався. Pin у lock-файлі — `v2.6.0`; приклад перейде на нього (`go.mod` ще не змінено). На Day 2 той самий код стає `byo` Harness.
+YAML `Agent` покриває типовий випадок. Код потрібен для власних tools, workflow-графів і власного runtime. `labs/L1.6-adk-go-hello/main.go` будує `llmagent` з `openaimodel.ClientConfig{BaseURL, API}`, спрямованим на gateway, одним `functiontool` і ADK launcher. Він компілюється проти `google.golang.org/adk/v2 v2.9.1` з Go `1.27.5`; ніколи не запускався. На Day 2 той самий код стає `byo` Harness.
 
 ## Checkpoints (що показати до Day 2)
 
@@ -379,7 +379,7 @@ YAML `Agent` покриває типовий випадок. Код потріб
 - Розмір машини Codespace і те, чи вміщається вся Platform, не виміряно. Timing Day 1 не виміряно.
 - **Правило fallback:** Simple install замінює лише kagent, Substrate і його базу, тож Keycloak, Langfuse і runner усе одно приходять з ArgoCD. Перебудова Production install до Day 3 — домашнє завдання. Підключення kagent до Keycloak з тими самими values на обох шляхах.
 - Скрипти лаб на диску (`create-cluster.sh`, `kind-config.yaml`, `install.sh`) досі кодують дизайн 2026-11-15 (вузол `v1.35.0`, без `proxy_arp`, `kagent install`); для Production install вони застаріли.
-- Версія ADK Go: pin у lock-файлі — `v2.6.0`. `v2.5.0` ще на диску, приклади перейдуть на `v2.6.0`; останній тег `v2.7.1`.
+- Версія ADK Go: власний код курсу використовує `v2.9.1` (реліз 2026-12-09); kagent v1.0.1 лінкує `v2.6.0`.
 - agentgateway: версія chart `v1.8.1` на `cr.agentgateway.dev`, джерело standalone-бінарника і поле auth в `AgentgatewayBackend` (`secretRef` чи `key`).
 
 ## Джерела
@@ -397,5 +397,5 @@ Upstream (прочитано за тегами, 2026-11-15 і 2026-11-27):
 - [kagent v1.0.1](https://github.com/kagent-dev/kagent/tree/v1.0.1): `docs/architecture/{installation,configuration-and-compilation,runtime-and-lifecycle,a2a-gateway}.md`
 - [agentgateway v1.7.0](https://github.com/agentgateway/agentgateway/tree/v1.7.0) <!-- pin:evidence -->
 - [kagent-dev/substrate v1.0.0](https://github.com/kagent-dev/substrate/tree/v1.0.0) <!-- pin:evidence -->
-- [google/adk-go v2.5.0](https://github.com/google/adk-go/tree/v2.5.0)
+- [google/adk-go v2.9.1](https://github.com/google/adk-go/releases/tag/v2.9.1)
 - `solo-io/substrate-book-src` на зафіксованому commit: `scripts/setup-kind.sh`, `scripts/runtime-lock.json`

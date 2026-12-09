@@ -1,9 +1,9 @@
 // Day 1 / L1.6 - ADK Go hello agent whose model calls go through agentgateway.
-// in a scratch module on 2026-11-15 (Go 1.27.4). A successful build is not a TESTED run.
+// on 2026-12-09 (Go 1.27.5). A successful build is not a TESTED run.
 //
 // Derived from google/adk-go v2.5.0 examples/openai/completions/main.go (see demos/day1/adk-go/hello-via-gateway).
-// NOTE: kagent v1.0.1 go/go.mod links google.golang.org/adk/v2 v2.6.0 (observed), not v2.5.0. This lab keeps v2.5.0
-// because that is the version the sample was compiled against; the course choice is open (PLAN.md question 2).
+// NOTE: kagent v1.0.1 go/go.mod links google.golang.org/adk/v2 v2.6.0 (observed) for its managed harness; the course's
+// own ADK code uses v2.9.1 (ADR-0020, amended 2026-12-09).
 //
 // What this shows:
 //   - openaimodel.ClientConfig.BaseURL points the OpenAI client at agentgateway instead of api.openai.com.

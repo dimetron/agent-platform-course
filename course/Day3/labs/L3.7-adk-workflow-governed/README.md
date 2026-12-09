@@ -16,7 +16,7 @@ Yesterday's workflow graph (Day 2, L2.4) meets today's controls. After this lab 
 ## Prerequisites
 
 - L3.2 (the MCP server and its three tools), L3.3 part 1 (Keycloak roles and the gateway rules: `echo` for all, `get-sum` for `mcp-user`, `purge-cache` for `mcp-admin`), L2.4 (the workflow graph) and L2.3 (a `byo` Harness) from Day 2.
-- Go `1.27.3` or newer. Part 1 needs no cluster, no key and no network once the modules are cached.
+- Go `1.27.5` or newer. Part 1 needs no cluster, no key and no network once the modules are cached.
 
 ## The graph
 

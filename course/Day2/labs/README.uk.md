@@ -68,7 +68,7 @@ git -C "$HOME/src/substrate-book-src" checkout e655c83
 
 | Tool | Навіщо | Check |
 |---|---|---|
-| Go `1.27.3` або новіший | `go/go.mod` kagent v1.0.1 заявляє `go 1.27.3`; BYO-образ компілюється з ним | `go version` |
+| Go `1.27.5` або новіший | файли `go.mod` лаб заявляють `go 1.27.5` (випуск безпеки Go від 2026-12-08); сам kagent v1.0.1 заявляє `go 1.27.3` | `go version` |
 | Docker з `buildx` | L2.3 збирає один image і пушить у локальний registry | `docker buildx version` |
 | `ko` | опційна альтернатива Docker. **Не потрібен і не використовується в лабах.** Якщо використаєте, все одно треба push у registry і прочитати **digest**, бо `byo` image має бути digest-pinned | `ko version` |
 | kubectl / jq / git | інспекція, скрипти, клонування книги (сам kind — День 1) | `kubectl version --client` |

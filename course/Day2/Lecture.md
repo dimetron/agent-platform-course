@@ -24,7 +24,7 @@ ADR-0020 (accepted 2026-12-07): an audit found about 50 of 720 live minutes on A
 - **Block 8, ADK Workflows, grows from 25 to 30 min:** an LLM node, a tool node, four patterns by who decides the next step, "Where this goes next". Section 8.
 - **Shrunk:** compilation pipeline 20 to 15, Substrate objects 40 to 30, isolation classes plus sessions 20 to 10, harness types and the `byo` contract 25 to 15, shared vs isolated 10 to 5. Wrap-up grows from 5 to 10.
 - **Nothing was deleted.** What no longer fits live sits under a **Reading, not shown live** heading in the same section. It is pre-reading, sent before the session.
-- **Versions, once:** kagent v1.0.1's managed harness links ADK Go `v2.6.0`; the course's own ADK code (L2.3, L2.4) uses `v2.9.0`. A `byo` image built with `v2.9.0` (which lifts `a2a-go` to `v2.8.0`) **was observed working with the v1.0.1 controller once, on 2026-12-07**, for the Day 4 workflow harness (one run, one machine, an upgraded cluster; `research/dry-runs/LAB-RUN-workflow-agent-2026-12-07.md`); this day's own L2.3 image is still not run. Update 2026-12-07 on registries: the Platform has no registry, and the atelet pulls the image itself over plain http only for `localhost` and RFC 1918 addresses, so an image name must be a registry Service ClusterIP (`localhost:5001` and `*.svc.cluster.local` names failed); L2.3 stays build-only until the course provides one.
+- **Versions, once:** kagent v1.0.1's managed harness links ADK Go `v2.6.0`; the course's own ADK code (L2.3, L2.4) uses `v2.9.1` (from `v2.9.0` on 2026-12-09: builds and offline tests pass; not yet run on the Platform). A `byo` image built with `v2.9.0` (which lifts `a2a-go` to `v2.8.0`) **was observed working with the v1.0.1 controller once, on 2026-12-07**, for the Day 4 workflow harness (one run, one machine, an upgraded cluster; `research/dry-runs/LAB-RUN-workflow-agent-2026-12-07.md`); this day's own L2.3 image is still not run. Update 2026-12-07 on registries: the Platform has no registry, and the atelet pulls the image itself over plain http only for `localhost` and RFC 1918 addresses, so an image name must be a registry Service ClusterIP (`localhost:5001` and `*.svc.cluster.local` names failed); L2.3 stays build-only until the course provides one.
 - **Evidence:** every ADK Go name in sections 5 and 8 was read in the `v2.9.0` source on 2026-12-07. Lab code now exists for L2.3 Part B (function tool, guard, state: `agent.go`) and L2.4 Part B (`CLASSIFIER=llm`); both built and passed offline tests locally (`observed locally`), not on a cluster or with a real model. The MCP toolset, the refinement loop and the tool node are design only.
 
 ## Stack
@@ -39,8 +39,8 @@ ADR-0008 (accepted 2026-11-27) fixes the GA stack. It was amended on 2026-12-07 
 | kind | `v0.33.0`, node `kindest/node:v1.37.0` | ADR-0008 amendment. **Fallback** if the first dry run fails on 1.37: kind `v0.31.0` + node `v1.35.0` (the book's validated pair). |
 | Substrate book examples | `solo-io/substrate-book-src` at commit `e655c83`, Apache-2.0 | ADR-0017. Tracks fork v1.0.0. Used through course adapters (section 3.1), never through its `setup-kind.sh` <!-- pin:evidence --> |
 | S3 store | bucket `ate-snapshots`, RustFS leading candidate | ADR-0010. One store for Substrate snapshots and Langfuse. |
-| ADK Go | the course's own ADK code (L2.3, L2.4, Day 1 L1.6) uses `v2.9.0` since 2026-12-07; kagent v1.0.1's managed harness links `v2.6.0` | the lock-file pin is `v2.6.0`. A `byo` image built with `v2.9.0` lifts `a2a-go` to `v2.8.0`: observed talking to the v1.0.1 controller once on 2026-12-07 (Day 4 workflow harness, not an L2.3 image). Go `>= 1.26.10` |
-| Go toolchain | `1.27.3`+ | declared by kagent v1.0.1 `go/go.mod` |
+| ADK Go | the course's own ADK code (L2.3, L2.4, Day 1 L1.6) uses `v2.9.1` since 2026-12-09 (`v2.9.0` from 2026-12-07); kagent v1.0.1's managed harness links `v2.6.0` | the lock-file pin is `v2.6.0`. A `byo` image built with `v2.9.0` lifts `a2a-go` to `v2.8.0`: observed talking to the v1.0.1 controller once on 2026-12-07 (Day 4 workflow harness, not an L2.3 image). Go `>= 1.26.10` |
+| Go toolchain | `1.27.5`+ | declared by the course `go.mod` files (Go security release of 2026-12-08); kagent v1.0.1 `go/go.mod` declares `1.27.3` |
 | pi-go | `v0.4.0` | — |
 | Workflows module (M-W) | **preview** | accepted inside the fixed Day 2; PROPOSAL-2026-11-04 is the background; ADK workflow API and `adk.declarative/v0.2` may still change |
 
@@ -640,7 +640,7 @@ Labs before Day 3: L2.1 (Book chapters 3-5 through adapters, then the kagent tra
 - Book numbers (960 Mi, 5 s budget) are the book's lab values.
 - **Pause:** glossary term vs earlier "no Pause at v1.0.0" reading: unresolved.
 - **Levan's repos:** no licence; cited only.
-- **ADK Go version:** the managed harness of kagent v1.0.1 links `v2.6.0`; the course's own ADK code uses `v2.9.0`; the pairing at run time was `observed` once on 2026-12-07 for the Day 4 workflow harness (not for an L2.3 image).
+- **ADK Go version:** the managed harness of kagent v1.0.1 links `v2.6.0`; the course's own ADK code uses `v2.9.1` (`v2.9.0` until 2026-12-09); the pairing at run time was `observed` once on 2026-12-07 for the Day 4 workflow harness (not for an L2.3 image).
 - **API stability:** all kagent CRDs are `v1alpha3` even in a GA release.
 - **Substrate numbers** (density, resume latency) are the project's claims, not measurements.
 - **ADK internals (section 5)** and **LLM and tool nodes (section 8)** are read from `v2.9.0` source, not run. The code sketches were not compiled. Whether an OpenAI-compatible client sends no key when none is set is `inferred`.

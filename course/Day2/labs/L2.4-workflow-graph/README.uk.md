@@ -156,7 +156,7 @@ lookupNode, _ := workflow.NewNamedToolNode("lookup_invoice", lookup, workflow.No
 
 | Symptom | Cause |
 |---|---|
-| `go: ... requires go >= 1.27.3` | старий toolchain |
+| `go: ... requires go >= 1.27.5` | старий toolchain |
 | console показує web URL або виходить | використовуйте `go run . console`; є інші режими launcher |
 | текст запрошення з'являється двічі | console друкує запит і pending-стан; очікувано |
 | `ErrDuplicateNodeName` | імена вузлів мають бути унікальні; ім'я agent-вузла — ім'я агента |

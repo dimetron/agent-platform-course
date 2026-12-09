@@ -61,7 +61,7 @@ Time on the test host: bootstrap 73 s, everything Synced and Healthy after 217 s
 | kind fallback | `v0.31.0`, node `v1.35.0`, plus the Pod Certificate feature gates | `observed` in the book's `setup-kind.sh` and `kind.yaml`; used if the first dry run fails on 1.37 |
 | Everything else (cert-manager, CNPG, Keycloak, S3 store, Langfuse, agentevals, OTel Collector, CI runner, ADK Go) | one **lock file** in the template repo | `documented`; the file does not exist; the versions come with `PROPOSAL-2026-11-27-ga-pin.md` |
 
-Keycloak `26.8.2` is the version named in ADR-0004. ADK Go: the lock-file pin is `v2.6.0`, the version kagent v1.0.1 links. `labs/L1.6-adk-go-hello` on disk still targets `v2.5.0`; the samples will move to `v2.6.0` (not done yet; `go.mod` is unchanged). Every API is `api.kagent.dev/v1alpha3`: GA release, alpha API version, fields may still change.
+Keycloak `26.8.2` is the version named in ADR-0004. ADK Go: the course's own code uses `v2.9.1` with Go `1.27.5`; kagent v1.0.1 links `v2.6.0` for its managed harness. Every API is `api.kagent.dev/v1alpha3`: GA release, alpha API version, fields may still change.
 
 ## Learning outcomes
 
@@ -351,7 +351,7 @@ Why it still exists on Day 1: when the sync fails live, a learner can still reac
 
 ## 9. The same agent in ADK Go (optional, lab L1.6)
 
-An `Agent` YAML covers the common case. Code is for custom tools, workflow graphs and your own runtime. `labs/L1.6-adk-go-hello/main.go` builds an `llmagent` with `openaimodel.ClientConfig{BaseURL, API}` pointed at the gateway, one `functiontool`, and the ADK launcher. It compiled against `google.golang.org/adk/v2 v2.5.0`; it was never run. The lock-file pin is `v2.6.0`; the sample will move to it (`go.mod` not edited yet). On Day 2 the same code becomes a `byo` Harness.
+An `Agent` YAML covers the common case. Code is for custom tools, workflow graphs and your own runtime. `labs/L1.6-adk-go-hello/main.go` builds an `llmagent` with `openaimodel.ClientConfig{BaseURL, API}` pointed at the gateway, one `functiontool`, and the ADK launcher. It compiles against `google.golang.org/adk/v2 v2.9.1` with Go `1.27.5`; it was never run. On Day 2 the same code becomes a `byo` Harness.
 
 ## Checkpoints (what you show before Day 2)
 
@@ -381,5 +381,5 @@ Upstream (read at tags, 2026-11-15 and 2026-11-27):
 - [kagent v1.0.1](https://github.com/kagent-dev/kagent/tree/v1.0.1): `docs/architecture/{installation,configuration-and-compilation,runtime-and-lifecycle,a2a-gateway}.md`
 - [agentgateway v1.7.0](https://github.com/agentgateway/agentgateway/tree/v1.7.0) <!-- pin:evidence -->
 - [kagent-dev/substrate v1.0.0](https://github.com/kagent-dev/substrate/tree/v1.0.0) <!-- pin:evidence -->
-- [google/adk-go v2.5.0](https://github.com/google/adk-go/tree/v2.5.0)
+- [google/adk-go v2.9.1](https://github.com/google/adk-go/releases/tag/v2.9.1)
 - `solo-io/substrate-book-src` at the pinned commit: `scripts/setup-kind.sh`, `scripts/runtime-lock.json`
