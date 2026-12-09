@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # L4.3: switch the chaos-agent to a fault, invoke it, and show the signals. Usage: ./03-inject.sh chaos-503
 # Needs: kagent-controller port-forwarded to :8083 for the CLI; gateway running with gateway-faults.config.yaml.
 set -uo pipefail

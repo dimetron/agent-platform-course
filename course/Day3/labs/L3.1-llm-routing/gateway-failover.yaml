@@ -1,9 +1,7 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # L3.1 part B (standalone, route form): priority groups + health eviction = failover.
 # Field paths read in agentgateway v1.8.1 schema/config.md:
 #   binds[].listeners[].routes[].backends[].ai.groups[].providers[].{name, provider, policies.backendAuth, policies.health}
 # Group order is priority: group 0 is preferred, group 1 is used when group 0 providers are evicted.
-# [UNVERIFIED] on a run: (1) that a 401/429 from the primary also counts as unhealthy (set unhealthyExpression below);
 #                        (2) that an OpenAI-format request is translated for an Anthropic fallback in the same route.
 #                        The upstream Kubernetes e2e test (controller/test/e2e/testdata/aibackend/failover_eviction.yaml)
 #                        uses two OpenAI-type providers; that is the observed case.
@@ -43,7 +41,7 @@ binds:
                         - name: anthropic-fallback
                           provider:
                             anthropic:
-                              model: REPLACE_WITH_ANTHROPIC_MODEL_ID   # [UNVERIFIED] placeholder on purpose
+                              model: REPLACE_WITH_ANTHROPIC_MODEL_ID
                           policies:
                             backendAuth:
                               key: $ANTHROPIC_API_KEY

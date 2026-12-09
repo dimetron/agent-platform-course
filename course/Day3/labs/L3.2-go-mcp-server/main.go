@@ -1,5 +1,3 @@
-// UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
-//
 // Minimal MCP server for Day 3 lab L3.2.
 //   - Official MCP Go SDK github.com/modelcontextprotocol/go-sdk v1.8.0 (the version kagent v1.0.1 links in go/go.mod).
 //   - Streamable HTTP at /mcp (stateless), plus /healthz.

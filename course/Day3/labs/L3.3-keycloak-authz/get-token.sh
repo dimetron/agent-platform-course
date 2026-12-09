@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # Print an access token. Usage: ./get-token.sh alice|bob|agent-svc     (needs the Keycloak port-forward on localhost:8080)
 # alice and bob use the LAB-ONLY password grant of client course-cli; agent-svc uses client_credentials.
 set -euo pipefail

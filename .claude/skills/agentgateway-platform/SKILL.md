@@ -1,13 +1,11 @@
----
 name: agentgateway-platform
 description: Install, configure or debug agentgateway in the Platform under course/platform (the gateway-api-crds, agentgateway-crds, agentgateway, agentgateway-routes and ingress ArgoCD Applications). Use when changing the model provider or route, the provider key, the tracing policy, the admin UI behind oauth2-proxy, the browser entry point http://<name>.localhost:8080, or when adding a route for a new UI.
----
 
 # agentgateway in the Platform
 
-Source: the files below, ADR-0008, ADR-0011, ADR-0012 (no Istio, no other ingress controller) and the recorded runs `research/dry-runs/DRY-RUN-GA-2026-12-04.md` and `-12-06.md`. For testing routes, MCP and policies in a lab use `course-lab-testing` (`references/agentgateway.md`); this skill is the install. Fields of agentgateway CRDs that this repo does not use are not described here: read the CRD (`kubectl explain`) or the chart at the version in `platform-lock.json`.
+For testing routes, MCP and policies in a lab use `course-lab-testing` (`references/agentgateway.md`); this skill is the install. Fields of agentgateway CRDs that this repo does not use are not described here: read the CRD (`kubectl explain`) or the chart at the version in `platform-lock.json`.
 
-Status: `observed` on 2026-12-06 with agentgateway `v1.7.0` and Gateway API `v1.6.0`: both Gateways Programmed, the backend Accepted, one model call to Ollama Cloud, three browser sign-ins. If `platform-lock.json` names newer versions (a move to agentgateway `v1.8.1` and Gateway API `v1.7.0` is proposed in `research/proposals/PROPOSAL-2026-12-07-pin-bump.md`), no recorded run exists on them. Other providers than Ollama Cloud, and the tracing policy, are `UNTESTED`. `AGENTS.md` wins on pins.
+Pin since 2026-12-07: agentgateway `v1.8.1` and Gateway API `v1.7.0`. Status: `observed` on 2026-12-06 with agentgateway `v1.7.0` and Gateway API `v1.6.0`: both Gateways Programmed, the backend Accepted, one model call to Ollama Cloud, three browser sign-ins. On the new pins, `observed` 2026-12-07: install test PASS 51, the model call and the gateway span in Langfuse. CRD field paths and examples quoted below were read at `v1.7.0`. `AGENTS.md` wins on pins.
 
 ## How it is installed here
 
@@ -41,7 +39,7 @@ Two Gateways on one controller:
 3. **`host` and `pathPrefix` have no default in the component** (`components/agentgateway/values.yaml`): a default would leak into providers that use their own endpoint. Set them per provider in `apps/values.yaml` only.
 4. **Ollama Cloud and OpenRouter are `type: openai` with another host.** They speak the OpenAI API; do not invent a provider type.
 5. **A route for a new UI goes in `components/ingress/values.yaml` (`routes`)**, not in a new Gateway. The HTTPRoute is created in the Service's own namespace, so that namespace must exist and the `ingress` Application needs no ReferenceGrant.
-6. **`*.localhost` is for the browser only** (`observed` 2026-12-06: in a pod `x.localhost` resolves to `::1`). Pods call Services. oauth2-proxy therefore runs with `--skip-oidc-discovery` and names the public login URL and the Service token and key URLs separately.
+6. **`*.localhost` is for the browser only**. Pods call Services. oauth2-proxy therefore runs with `--skip-oidc-discovery` and names the public login URL and the Service token and key URLs separately.
 7. **The admin UI has no login of its own and listens on localhost by default.** Opening it to the pod network is safe only with the NetworkPolicy beside it; keep both in the same file. The UI is read-only in this mode.
 8. **The Gateway API version is written in two places:** `components/gateway-api/kustomization.yaml` and `gatewayApi.version` in the lock file. kustomize cannot read the lock file; change both together.
 9. **A cross-namespace `backendRef` needs a ReferenceGrant in the target namespace.** The tracing policy is the one case today.
@@ -49,8 +47,8 @@ Two Gateways on one controller:
 
 ## Known failures
 
-- **Model call returns the provider's own 401:** the route, host and TLS work, the key is wrong or missing (`observed` 2026-12-06 before the key was set). Check `llm-secret` exists; never print it.
-- **`AgentgatewayBackend llm` not Accepted** (`inferred`, not seen): `model.type` is not a provider type the pinned CRD knows. Read the condition's message: `kubectl describe agentgatewaybackend llm -n agentgateway-system`.
+- **Model call returns the provider's own 401:** the route, host and TLS work, the key is wrong or missing. Check `llm-secret` exists; never print it.
+- **`AgentgatewayBackend llm` not Accepted**: `model.type` is not a provider type the pinned CRD knows. Read the condition's message: `kubectl describe agentgatewaybackend llm -n agentgateway-system`.
 - **`http://<name>.localhost:8080` refuses the connection:** `platform-ingress` is not Programmed, or the kind cluster was created without the port mapping (`kind/kind-config.yaml`), or another process holds 8080.
 - **`agentgateway.localhost` login loop:** Secret `agentgateway-ui-oauth2-proxy` missing or the realm client secret changed (`keycloak-sso`).
 - **No gateway span in Langfuse:** policy `tracing` not Accepted (ReferenceGrant missing, wrong Service name) or the collector is down (`otel-collector`).

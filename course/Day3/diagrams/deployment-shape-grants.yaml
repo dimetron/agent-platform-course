@@ -1,5 +1,4 @@
 # Day 3 · §4 — Agent deployment shape (2/2): who grants the token, and which signals flow back.
-# UNTESTED draft 2026-11-15. Source: Dmytro Rashko's own "Agent deployment shape" diagram (2026-11-15); labels kept as drawn.
 # Standards: OIDC; ID-JAG = draft-ietf-oauth-identity-assertion-authz-grant-06 (research/identity/2026-11-15-cross-app-access-id-jag.md);
 #  EMA = MCP extension io.modelcontextprotocol/enterprise-managed-authorization; RFC 7523 JWT bearer grant; UMA 2.0 grant + permission ticket (Kantara);
 #  AuthZEN (OpenID Foundation, PEP -> PDP API); SSF / CAEP (OpenID Shared Signals); SCIM (RFC 7643/7644); OTel.

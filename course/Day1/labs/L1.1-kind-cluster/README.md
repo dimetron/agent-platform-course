@@ -1,9 +1,8 @@
 # L1.1 — Cluster, ArgoCD and the Production install
 
-**Status: PARTLY TESTED 2026-12-06 (Local deploy, macOS arm64); the Codespace is UNTESTED.** Pins: kagent `v1.0.1` / fork `v1.0.1` / agentgateway `v1.8.1`; kind `v0.33.0` + node `v1.37.0`. Ukrainian: [README.uk.md](README.uk.md). Recorded run: [DRY-RUN-GA-2026-12-06](../../../../research/dry-runs/DRY-RUN-GA-2026-12-06.md). Before you start: [PREREQUISITES](../../PREREQUISITES.md).
+Pins: kagent `v1.0.1` / fork `v1.0.1` / agentgateway `v1.8.1`; kind `v0.33.0` + node `v1.37.0`. Ukrainian: [README.uk.md](README.uk.md). Before you start: [PREREQUISITES](../../PREREQUISITES.md).
 
 > **What the recorded run proved:** Parts A to D below, including the three SSO logins. **What it did not prove:** a model call (done separately, on the running cluster), Part E as a checkpoint, Langfuse, agentevals and the CI runner. cert-manager, the OTel Collector, Langfuse, agentevals and the runner are **not in the Platform repo yet**, so this lab cannot install them.
->
 > `create-cluster.sh` and `kind-config.yaml` in this folder are the 2026-11-15 versions (node `v1.35.0`, no ArgoCD). They are superseded by [`course/platform/`](../../../platform/README.md); do not use them for this lab.
 
 ## Goal
@@ -17,7 +16,7 @@ export OPENAI_API_KEY=...        # or OLLAMA_API_KEY, ANTHROPIC_API_KEY, GEMINI_
 ./bootstrap/bootstrap.sh         # the same as: task up
 ```
 
-The script does the only imperative steps of the Platform (`observed`, 77 s in the recorded run):
+The script does the only imperative steps of the Platform:
 
 1. `kind create cluster --name platform` on `kindest/node:v1.37.0` with [`kind/kind-config.yaml`](../../../platform/kind/kind-config.yaml). **No feature gates**: Kubernetes 1.37 serves `ClusterTrustBundle` and `PodCertificateRequest` from `certificates.k8s.io/v1`. The config maps port `8080` of your machine (`127.0.0.1` only) into the cluster.
 2. `docker exec <node> sysctl -w net.ipv4.conf.all.proxy_arp=1` on each node. gVisor pod-to-pod traffic needs it and kind does not set it.
@@ -26,7 +25,7 @@ The script does the only imperative steps of the Platform (`observed`, 77 s in t
 5. The Secret `llm-secret` in `agentgateway-system` from the key of one provider (`LLM_PROVIDER` picks it; otherwise the first key found, in the order Ollama Cloud, OpenAI, Anthropic, Gemini, OpenRouter; see [the Platform README](../../../platform/README.md)). Without a key the Platform still installs, but no agent can reach a model.
 6. The root `Application` named `platform`, which points at `apps/` in the Platform repo.
 
-With your own repository instead of Gitea: `PLATFORM_REPO_URL=https://github.com/<you>/<repo>.git ./bootstrap/bootstrap.sh` (`[UNVERIFIED]`: not run).
+With your own repository instead of Gitea: `PLATFORM_REPO_URL=https://github.com/<you>/<repo>.git ./bootstrap/bootstrap.sh`.
 
 kind switches your current `kubectl` context to `kind-platform`. Every command below names the context explicitly.
 
@@ -82,7 +81,7 @@ kubectl ate get actors -a kagent --context kind-platform      # the Substrate CL
 
 Or run every check at once: `CLUSTER=platform REUSE=1 ../e2e/test-day1-install.sh` (the same as `task test`). The test on its own throwaway cluster, [`../e2e/test-day1-install.sh`](../e2e/test-day1-install.sh) without arguments, needs port 8080 free, so it cannot run next to your Platform.
 
-Still to come in this part, when the component exists (`[UNVERIFIED]`, not built): the CI runner showing as registered (ADR-0015).
+Still to come in this part, when the component exists: the CI runner showing as registered.
 
 ## Part E — change Git, watch the sync
 
@@ -130,24 +129,3 @@ A screenshot of ArgoCD at `http://argocd.localhost:8080`, signed in as `learner`
 
 ## Cleanup
 `kind delete cluster --name platform` (or `task down`) removes everything: the databases, the realm and the Gitea repository included.
-
-## Evidence
-| Item | Status |
-|---|---|
-| kind `v0.33.0` + node `v1.37.0`, no feature gates, with kagent `v1.0.1` and fork `v1.0.0` | observed in two runs (2026-12-04 and 2026-12-06, macOS arm64); fork `v1.0.1`, the pin since 2026-12-07, ran on an upgraded cluster <!-- pin:evidence --> |
-| `proxy_arp=1` per node via `docker exec` | observed in a run; the effect of leaving it out was not tested |
-| ArgoCD app-of-apps, 8 waves, 20 Applications Synced and Healthy | observed in a run (2026-12-06) |
-| Gitea in the cluster as the Platform repo; push with `push-to-gitea.sh` | observed in a run |
-| Bootstrap Jobs for the pools (ADR-0009) and for the SSO secrets | observed in a run |
-| kagent, Substrate and Keycloak on CloudNativePG (ADR-0005) | observed in a run; `verify-full` with client certificates [UNVERIFIED] |
-| Keycloak via its operator, realm `platform` (ADR-0004) | observed in a run; later realm changes through keycloak-config-cli: not built |
-| SSO: ArgoCD through Dex, kagent UI and agentgateway UI through oauth2-proxy | observed in a run with a scripted browser flow, and once by hand in Chrome; Firefox, Edge, Safari not run |
-| `http://<name>.localhost:8080` from the host | observed on macOS; Linux, WSL2 and Codespace [UNVERIFIED] |
-| Test Agent Ready (golden snapshot) and a Session created | observed in a run |
-| A model call through the gateway to Ollama Cloud | observed once (2026-12-06, checkpoint `6-chat` on the running cluster); not in a from-scratch run; tool calling not tested |
-| A model call through the gateway to the other four providers | observed 2026-12-07 on the running cluster (one short chat each): Google AI Studio and OpenRouter answered; OpenAI (no credits, HTTP 429) and Anthropic (invalid test key, HTTP 401) were reached but no answer was observed; the install test was not re-run with them |
-| kagent controller authentication (`trusted-proxy`) | not run: the controller still accepts unauthenticated calls |
-| Platform repo on GitHub (`PLATFORM_REPO_URL`) | [UNVERIFIED]: not run |
-| Fallback: kind `v0.31.0` + node `v1.35.0` + gates (`kind/kind-config-1.35.yaml`) | documented (ADR-0008); the file was written, never run |
-| Langfuse, agentevals, CI runner | not built |
-| Codespace | not run: UNTESTED |

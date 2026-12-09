@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # L4.2 step 3: score a recorded trace against the eval set. The exit code is the gate.
 # Flags observed in agentevals v0.13.0 src/agentevals/cli.py: -e/--eval-set, -m/--metric, -t/--threshold,
 # --trajectory-match-type EXACT|IN_ORDER|ANY_ORDER, -o/--output table|json|summary, -f/--format jaeger-json|otlp-json,

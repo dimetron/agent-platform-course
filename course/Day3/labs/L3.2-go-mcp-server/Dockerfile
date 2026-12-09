@@ -1,8 +1,8 @@
 # UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
 # L3.2: build the MCP server as a static binary in a scratch image, run as a non-root numeric user.
-# Builder image is pinned by digest (golang:1.27.3, resolved with `crane digest golang:1.27.3` on 2026-11-15; re-resolve before use).
+# Builder image is pinned by digest (golang:1.27.5, resolved with `crane digest golang:1.27.5` on 2026-12-09; re-resolve before use).
 # Build:  docker buildx build --platform linux/amd64 -t REGISTRY/course-tools-mcp:0.1.0 --push .   (see build-push.sh)
-FROM golang:1.27.3@sha256:e519d3b0a5b285e5aa53ab9eef02bc6bbb9cb04608389b743a136a9ce75f0d1e AS build
+FROM golang:1.27.5@sha256:6db9523eb7ed8157357b9730693b4f860d7b087b22b3beda68c31f222a90f3c4 AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download

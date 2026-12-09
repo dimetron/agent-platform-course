@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # L4.2 offline path (no cluster): the sample traces and eval set that ship in the agentevals repo at v0.13.0.
 # Command from the agentevals README (observed). Shows a passing run, then a forced failure with a wrong tool name.
 set -uo pipefail

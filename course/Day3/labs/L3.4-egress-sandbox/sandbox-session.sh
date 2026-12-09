@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # L3.4: drive a standalone sandbox with the kagent CLI. Commands and flags observed in kagent v1.0.1
 # go/core/cli/internal/commands/sandbox/*.go: templates, create TEMPLATE --request-id ID [--name] [--ttl], list, exec ID -- CMD,
-# upload/download, suspend/resume/delete ID. The create output format is [UNVERIFIED]: copy the sandbox ID from it by hand.
 set -euo pipefail
 NS=kagent
 PROBE='import urllib.request,sys

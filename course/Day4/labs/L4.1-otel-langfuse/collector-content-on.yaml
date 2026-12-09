@@ -1,4 +1,3 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # Optional THIRD -f file: lets prompts and tool payloads reach Langfuse. Privacy decision: use synthetic prompts only.
 # Needs captureContent: true in kagent (kagent-telemetry-values.yaml, commented line). The reference collector says
 # to remove `transform/genai_content` from the pipelines when capture is on (telemetry.md, Reference collector).

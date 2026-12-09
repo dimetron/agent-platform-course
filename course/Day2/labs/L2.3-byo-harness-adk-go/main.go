@@ -1,5 +1,3 @@
-// UNTESTED draft 2026-11-15 (Part B split into agent.go 2026-12-07; ADK Go v2.9.0) — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
-//
 // Day 2 / L2.3 - a custom ADK Go agent packaged as a kagent `byo` Harness.
 //
 // Adapted from demos/day2/adk-go/byo-harness/main.go (alpha14). Changes for kagent v1.0.1:
@@ -9,7 +7,6 @@
 //   - The session store follows ADKAgentConfig.session_db_url (sqlite on the actor's DurableDir)
 //     like go/adk/cmd/main.go does; without it the code falls back to in-memory state.
 //
-// Open points, all [UNVERIFIED] (nothing here was run):
 //   - Mixing adka2a.NewExecutor with kagent's TaskStore, HITL continuations and snapshot resume is
 //     not proven. kagent's own Go runtime uses a2a.NewKAgentExecutor instead.
 //   - Whether this image's model calls are allowed through the Substrate egress policy.

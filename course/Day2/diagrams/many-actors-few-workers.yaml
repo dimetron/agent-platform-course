@@ -1,12 +1,10 @@
 # Day 2 · slides 10 and 11 — many Actors on few Workers, and what happens when the Worker is full (book Ch 4).
-# UNTESTED draft 2026-11-27 — kagent v1.0.1 / fork v1.0.1 (ADR-0008). Nothing here was run; book numbers are the book lab's, not ours.
 # Sources:
 #  course/Day2/Lecture.md §3.3 (agents idle most of the time; WorkerPool = pre-started worker pods of one sandbox class; capacity is
 #    Workers x limits, not Actors; request parking holds requests while an Actor resumes)
 #  course/Day2/Lecture.md §3.1 Ch 4 (book verifier: Worker capacity 960 Mi, one 512 MiB Actor fills it; a direct resume of a second Actor
 #    fails ResourceExhausted; the router returns 503 after the parking budget, 5 s in the book lab; suspending the first Actor frees capacity)
 #  GLOSSARY.md — Actor, Worker, WorkerPool, Suspend
-# Left off on purpose: density and latency figures (10x, <500 ms resume) — project claims, not measured, [UNVERIFIED].
 title: {text: "Many Actors, few Workers: full means 503.", highlight: ["full", "means", "503."], at: 0}
 punchline: {text: "A full Worker parks the request, then answers 503. Suspend frees it.", underline: "Suspend frees it.", at: 12.6, size: 36}
 hold: 3

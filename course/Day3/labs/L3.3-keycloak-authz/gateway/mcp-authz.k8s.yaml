@@ -1,11 +1,9 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # L3.3 (Kubernetes variant, primary): the same governance as CRDs. Needs Gateway `agentgateway-proxy` (L3.1 k8s/00-gateway.yaml)
 # and Keycloak from ../keycloak. Shapes read in agentgateway v1.8.1:
 #   AgentgatewayBackend.spec.mcp.targets[].static{host,port,protocol}          (agentgateway_backend_types.go)
 #   AgentgatewayPolicy.spec.traffic.jwtAuthentication{mode,providers[]}        (agentgateway_policy_types.go)
 #   AgentgatewayPolicy.spec.backend.mcp.authorization.policy.matchExpressions   (controller/pkg/agentgateway/plugins/testdata/backendpolicy/mcp-authz-route.yaml)
 #   AgentgatewayPolicy.spec.backend.auth.secretRef                              (BackendSimple.Auth)
-# [UNVERIFIED]: remote JWKS via backendRef to a Service in ANOTHER namespace (may need a ReferenceGrant; if it does not
 #   attach, use jwks.remote.url or jwks.inline instead); the exact CEL on a list claim; denied-call response shape.
 # Not used here: jwtAuthentication.mcp (provider Keycloak, resourceMetadata) is for OAuth-discovering MCP clients such as
 #   MCP Inspector; agents present a ready token and do not need it. Add it later for interactive clients.

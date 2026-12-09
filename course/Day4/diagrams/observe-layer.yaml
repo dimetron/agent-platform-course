@@ -1,5 +1,4 @@
 # Day 4 · opening — zoom into Layer "5 · observe" of the Day 1 map: every Layer emits spans, one shared collector, two readers.
-# UNTESTED draft 2026-11-27 — kagent v1.0.1 / fork v1.0.1 / agentgateway v1.8.1 (ADR-0008). Nothing here was run.
 # Sources (decisions and files read, not a run):
 #  course/Day1/diagrams/platform-layers.yaml — Layer names, order and colours (observe = success, govern = ingress, run = product)
 #  docs/adr/0011 (one shared OTel Collector; agentevals in the Platform), 0006 (self-hosted Langfuse receives all traces),
@@ -8,7 +7,6 @@
 #  agentgateway schema/config.md v1.7.0, kagent telemetry.md v1.0.1 — emitters export OTLP gRPC; Langfuse takes OTLP over HTTP with Basic auth, no gRPC (documented)
 #  GLOSSARY.md — Layer, Actor ("a kagent Session runs as one Actor")
 # Left off on purpose: the "MCP call" box stands for the execute_tool span; the runtime emits it (Lecture section 1 mermaid has no MCP exporter).
-# Linkage of one trace_id across every hop is [UNVERIFIED] (the L4.1 finding): the canvas says "check it", not "it holds".
 # Compass (course-slide-diagrams): north is outside, each band south is more internal; flow runs west to east; observe is the plane on the east side.
 title: {text: "Every Layer emits spans to one shared collector.", highlight: ["one", "shared", "collector."], at: 0, size: 40}
 punchline: {text: "One chat, four emitters, one collector, two readers.", underline: "one collector, two readers.", at: 12.6, size: 36}

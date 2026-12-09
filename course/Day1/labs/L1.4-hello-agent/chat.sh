@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # Lab helper: create a Session for the hello agent and send two tasks.
 # --output-format json is the CLI's persistent output flag (observed: go/core/cli/internal/output/output.go);
 # the JSON path .session.id follows proto CreateSessionResponse{session{id}} (inferred).

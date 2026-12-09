@@ -1,12 +1,10 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
-#
 # The ADK Go agent from main.go as a byo Harness plus an Agent that uses it.
 # observed in kagent v1.0.1 go/api/v1alpha3 (harness_types.go, runtime_types.go, agent_types.go):
 #   - byo needs BOTH workload.image (sha256 digest) and workload.command (CEL rules)
 #   - Harness env entries are literal name/value only; there is no secret-backed env
 #   - Harness has no status; readiness and the pinned image are reported on the Agent
 #   - Agent.spec.template.inline.modelConfig is optional for byo
-# Placeholders are replaced by apply.sh. The raw file is NOT valid on purpose: the image
+# Placeholders (image, gateway URL, model, resource name) are replaced by apply.sh. The raw file is NOT valid on purpose: the image
 # placeholder fails the digest pattern, so you cannot apply a tag by accident.
 ---
 apiVersion: api.kagent.dev/v1alpha3
@@ -22,7 +20,7 @@ spec:
     - name: OPENAI_BASE_URL        # read by main.go; must be a full DNS name (egress is DNS-based)
       value: REPLACE_GATEWAY_URL
     - name: MODEL_NAME
-      value: gpt-5-mini
+      value: REPLACE_MODEL_NAME
   substrate:
     workerPoolRef:
       name: kagent-default         # the WorkerPool kagent install creates (helm: substrateWorkerPool.name)
@@ -41,3 +39,15 @@ spec:
         You are a concise assistant. Answer in two sentences or fewer.
   harnessRef:
     name: adk-go-byo
+  # A byo Harness has no ModelConfig, so nothing grants the runtime access to the gateway. Without this
+  # EgressPolicy the model call fails: "dial tcp: lookup agentgateway-proxy... no such host" (observed 2026-12-07).
+  egressPolicyRefs:
+    - name: adk-go-byo-gateway
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: EgressPolicy
+metadata:
+  name: adk-go-byo-gateway
+spec:
+  destinations:
+    - origin: REPLACE_GATEWAY_ORIGIN   # scheme + host (+ port) of GATEWAY_URL, no path

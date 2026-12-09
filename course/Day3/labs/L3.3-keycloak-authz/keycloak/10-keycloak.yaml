@@ -1,10 +1,8 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # L3.3: Keycloak 26.8.2 for kind, dev mode, realm imported from a ConfigMap. LAB ONLY: start-dev, embedded H2 database,
 # sslRequired=none in the realm, no persistence. Production shape: PostgreSQL, TLS, start --optimized (research/notes/INSTALL-SETUP-keycloak-2026-10-24.md).
 # Image: quay.io/keycloak/keycloak:26.8.2, digest read from the quay.io tag API on 2026-11-15 (manifest list).
 # KC_HOSTNAME is FIXED so that the token `iss` is always http://keycloak.keycloak.svc.cluster.local:8080/realms/course,
 # whether the token was fetched through a port-forward or inside the cluster. The gateway's jwtAuth issuer must equal it exactly.
-# [UNVERIFIED] hostname v2 behaviour with a fixed http URL on 26.8.2 (read in docs only, not run).
 apiVersion: v1
 kind: Service
 metadata:

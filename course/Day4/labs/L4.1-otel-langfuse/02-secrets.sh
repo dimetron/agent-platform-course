@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # L4.1 step 2: generate Langfuse headless-init credentials and the collector's Basic auth header.
 # Nothing is written to disk; values live in two Kubernetes Secrets. Do not echo them.
 set -euo pipefail

@@ -1,4 +1,4 @@
-# UNTESTED draft 2026-12-07 - kagent v1.0.1 / agentgateway v1.8.1 (ADR-0008 stack). Never applied.
+# kagent v1.0.1 / agentgateway v1.8.1 (ADR-0008 stack). Applied 2026-12-07 on the kind platform with names prefixed wf- and a ClusterIP image reference; see README.
 #
 # The workflow-agent image as a byo Harness, plus an Agent that uses it. The AgentSystem document is the one
 # baked into the image at build time (examples/llm-router.yaml unless build-push.sh was given another).

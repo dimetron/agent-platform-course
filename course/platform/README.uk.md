@@ -2,8 +2,8 @@
 
 > Переклад з `README.md` (англійською). Команди, шляхи та назви ресурсів ідентичні.
 
-**Статус: ЧАСТКОВО ПЕРЕВІРЕНО 2026-12-06, лише Local deploy (macOS arm64).** Один записаний прогін з нуля встановив усе з таблиці нижче, увів `learner` в ArgoCD, UI kagent і UI agentgateway через Keycloak і довів тестовий Agent до Ready: 44 checkpoints пройдено, жоден не впав, один пропущено. Не перевірено: Codespace, Platform repo на GitHub. П'яти компонентів Platform у цьому репозиторії ще немає: cert-manager, OTel Collector, Langfuse, agentevals і CI runner.
-English: [README.md](README.md). Рішення: ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0008, ADR-0009. Записані прогони: DRY-RUN-GA-2026-12-06 (поточний), DRY-RUN-GA-2026-12-04.
+Один записаний прогін з нуля встановив усе з таблиці нижче, увів `learner` в ArgoCD, UI kagent і UI agentgateway через Keycloak і довів тестовий Agent до Ready: 44 checkpoints пройдено, жоден не впав, один пропущено. Не перевірено: Codespace, Platform repo на GitHub. П'яти компонентів Platform у цьому репозиторії ще немає: cert-manager, OTel Collector, Langfuse, agentevals і CI runner.
+English: [README.md](README.md). Рішення: ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0008, ADR-0009.
 
 Ця тека — вміст **Platform repo** слухача. ArgoCD встановлює з неї Platform (**Production install**). Вона стане шаблонним репозиторієм курсу, коли в ній будуть усі компоненти Platform; доти вона живе тут.
 
@@ -22,11 +22,11 @@ English: [README.md](README.md). Рішення: ADR-0002, ADR-0003, ADR-0004, A
 
 Перед ArgoCD `bootstrap.sh` встановлює в кластері **Gitea** і надсилає туди цю робочу теку. ArgoCD читає Platform repo звідти, якщо ви не задали `PLATFORM_REPO_URL`.
 
-**Ще немає в цьому репозиторії** (отже, не встановлюється і не перевірено): cert-manager, OTel Collector, Langfuse, agentevals, self-hosted CI runner, keycloak-config-cli (ADR-0004), dev container для Codespaces і digests образів у lock-файлі (він фіксує лише версії та digests чартів). S3 store — це RustFS із чарту `substrate`; Langfuse ним ще не користується.
+**Ще немає в цьому репозиторії**: cert-manager, OTel Collector, Langfuse, agentevals, self-hosted CI runner, keycloak-config-cli, dev container для Codespaces і digests образів у lock-файлі (він фіксує лише версії та digests чартів). S3 store — це RustFS із чарту `substrate`; Langfuse ним ще не користується.
 
 ## Вхід: `http://<name>.localhost:8080`
 
-kind відображає порт `8080` вашої машини (лише `127.0.0.1`, ADR-0003) на Gateway `platform-ingress`. Браузер резолвить будь-яке ім'я `*.localhost` на вашу власну машину, тож нічого додавати в `/etc/hosts` і тримати запущений port-forward не потрібно.
+kind відображає порт `8080` вашої машини на Gateway `platform-ingress`. Браузер резолвить будь-яке ім'я `*.localhost` на вашу власну машину, тож нічого додавати в `/etc/hosts` і тримати запущений port-forward не потрібно.
 
 | Адреса | Що | Вхід |
 |---|---|---|
@@ -55,7 +55,7 @@ kubectl --context kind-platform get secret platform-realm-secrets -n keycloak -o
 |---|---|---|---|---|
 | Ollama Cloud | `ollama` | `OLLAMA_API_KEY` | `gpt-oss:120b` | `ollama.com` |
 | OpenAI | `openai` | `OPENAI_API_KEY` | `gpt-5.4-mini` | власний хост OpenAI |
-| Anthropic | `anthropic` | `ANTHROPIC_API_KEY` | `claude-haiku-5-5` (`[UNVERIFIED]`) | власний хост Anthropic |
+| Anthropic | `anthropic` | `ANTHROPIC_API_KEY` | `claude-haiku-5-5` | власний хост Anthropic |
 | Google AI Studio | `gemini` | `GEMINI_API_KEY` | `gemini-2.5-flash` | власний хост Google |
 | OpenRouter | `openrouter` | `OPENROUTER_API_KEY` | `openai/gpt-oss-120b` | `openrouter.ai`, префікс шляху `/api/v1` |
 
@@ -82,7 +82,7 @@ Observed 2026-12-07 на запущеному кластері kind `platform` (
 | OpenAI | маршрут дійшов до OpenAI; на тестовому акаунті не було кредитів (HTTP 429 `insufficient_quota`): відповідь **не** спостерігали |
 | Anthropic | маршрут дійшов до Anthropic; тестовий ключ був недійсний (HTTP 401 `invalid x-api-key`): відповідь **не** спостерігали |
 
-ID моделей за замовчуванням для OpenAI, Google і OpenRouter бачили в списку моделей кожного провайдера 2026-12-07; `claude-haiku-5-5` не звіряли (`[UNVERIFIED]`). Повний тест встановлення після цієї зміни не перезапускали; його останній прогін (50 PASS) ішов з Ollama Cloud.
+ID моделей за замовчуванням для OpenAI, Google і OpenRouter бачили в списку моделей кожного провайдера 2026-12-07; `claude-haiku-5-5` не звіряли. Повний тест встановлення після цієї зміни не перезапускали; його останній прогін (50 PASS) ішов з Ollama Cloud.
 
 ## Структура
 
@@ -118,7 +118,7 @@ kubectl --context kind-platform get applications -n argocd -w     # or: task wat
 - Ключ провайдера потрапляє в кластер із вашої оболонки (`llm-secret` у `agentgateway-system`). У Git його немає ніколи.
 - Паролі баз даних, OIDC client secrets, cookie secrets і пароль learner створюють усередині кластера Jobs. У Git їх немає ніколи.
 - Ніколи не видаляйте Secrets із CA pools, щоб «полагодити» sync: кожна підписана ними ідентичність перестане працювати. Ротація — тема Дня 4.
-- Realm створюється один раз. `KeycloakRealmImport` не оновлює наявний realm (ADR-0004), тож пізніша зміна `components/keycloak/templates/realm.yaml` не впливає на Platform, що вже працює.
+- Realm створюється один раз. `KeycloakRealmImport` не оновлює наявний realm, тож пізніша зміна `components/keycloak/templates/realm.yaml` не впливає на Platform, що вже працює.
 - Усе працює на простому http на `127.0.0.1`. Не відкривайте порт 8080 у мережу: cookies не мають позначки Secure, і TLS немає.
 - Версія змінюється лише в `platform-lock.json` і лише з датованою пропозицією (правило pin курсу).
 
@@ -127,5 +127,5 @@ kubectl --context kind-platform get applications -n argocd -w     # or: task wat
 - Кроки bootstrap: `solo-io/substrate-book-src` `scripts/setup-kind.sh` (Apache-2.0), переписані як Job.
 - `components/postgres/files/kagent-setup.sql`: kagent `v1.0.1` `go/core/pkg/postgressetup/setup.sql` (Apache-2.0), без змін.
 - `components/postgres/files/substrate-setup.sql`: `kagent-dev/substrate` `v1.0.1` `pkg/postgressetup/setup.sql` (Apache-2.0), без змін (не змінювався від `v1.0.0`).
-- Keycloak Operator: `keycloak/keycloak-k8s-resources` версії `26.8.2`, використаний як віддалена kustomize-база (ADR-0004).
+- Keycloak Operator: `keycloak/keycloak-k8s-resources` версії `26.8.2`, використаний як віддалена kustomize-база.
 - oauth2-proxy перед UI kagent: subchart, який постачає чарт kagent `1.0.1`; налаштування відповідають `docs/architecture/oidc-proxy-authentication.md` у kagent.

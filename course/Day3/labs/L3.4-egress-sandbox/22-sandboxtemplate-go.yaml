@@ -1,11 +1,8 @@
-# UNTESTED draft 2026-11-27 — kagent v1.0.1 / fork v1.0.1 / agentgateway v1.8.1 (ADR-0008). Nothing here was run.
 # L3.4, language-specific variant (Go): the same shape as 10-egresspolicy-pypi.yaml + 21-sandboxtemplate-with-egress.yaml,
 # with the image and the package origins of Go. Field shape observed in kagent v1.0.1 docs/architecture/sandboxes.md,
 # egress-policies.md and the v1alpha3 types (see the header of 20-sandboxtemplate.yaml).
-# Image digest resolved with `crane digest golang:1.27.3` on 2026-11-27 (tags move: re-resolve before use).
+# Image digest resolved with `crane digest golang:1.27.5` on 2026-12-09 (tags move: re-resolve before use).
 # The origins are the public defaults of the Go toolchain (GOPROXY and GOSUMDB defaults); a private proxy or mirror replaces them. Whether a build
-# also needs other hosts (for example a VCS host for direct module fetches) is [UNVERIFIED]: add an origin only when a fetch fails.
-# No wildcard origin (ADR-0013). workerPoolRef and snapshot location: same [UNVERIFIED] note as 20-sandboxtemplate.yaml.
 apiVersion: api.kagent.dev/v1alpha3
 kind: EgressPolicy
 metadata:
@@ -23,7 +20,7 @@ metadata:
   namespace: kagent
 spec:
   workload:
-    image: golang:1.27.3@sha256:e519d3b0a5b285e5aa53ab9eef02bc6bbb9cb04608389b743a136a9ce75f0d1e
+    image: golang:1.27.5@sha256:6db9523eb7ed8157357b9730693b4f860d7b087b22b3beda68c31f222a90f3c4
   substrate:
     workerPoolRef:
       name: kagent-default

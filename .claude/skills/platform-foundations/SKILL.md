@@ -1,13 +1,11 @@
----
 name: platform-foundations
 description: Install, configure or debug the base of the Platform under course/platform - the kind cluster, ArgoCD itself, the in-cluster Gitea, the root Application, and the namespaces, cert-manager and metrics-server ArgoCD Applications. Use when changing bootstrap.sh, the kind config, platform-lock.json, the namespace list, cert-manager or metrics-server, or when the install stops before any component comes up.
----
 
 # Platform foundations
 
-Source: the files below, ADR-0002 (Production install from Day 1), ADR-0003 (Local deploy and Codespace, localhost only), ADR-0008 (pins) and the recorded runs `research/dry-runs/DRY-RUN-GA-2026-12-04.md` and `-12-06.md`. The rules for writing Applications (waves, hooks, prune, health checks) are the `argocd-platform` skill; this skill is what is installed before and underneath the components. `AGENTS.md` wins on pins.
+The rules for writing Applications (waves, hooks, prune, health checks) are the `argocd-platform` skill; this skill is what is installed before and underneath the components. `AGENTS.md` wins on pins.
 
-Status: the bootstrap, Gitea and the root Application were `observed` on 2026-12-04 and 2026-12-06 (macOS arm64, Local deploy). `cert-manager` and `metrics-server` joined later and have no recorded run: `UNTESTED`. The runs used ArgoCD `v3.6.3`; if `platform-lock.json` names newer versions (ArgoCD `v3.6.4` and cert-manager `v1.21.3` are proposed in `research/proposals/PROPOSAL-2026-12-07-pin-bump.md`), no recorded run exists on them. A Codespace and the Kubernetes 1.35 fallback were never run.
+Status: the bootstrap, Gitea and the root Application were `observed` on 2026-12-04 and 2026-12-06 (macOS arm64, Local deploy). `cert-manager` and `metrics-server` joined later and were first run on 2026-12-07 (upgraded cluster). The runs of 2026-12-04 and 2026-12-06 used ArgoCD `v3.6.3`. Pins since 2026-12-07: ArgoCD `v3.6.4`, cert-manager `v1.21.3`, Gateway API `v1.7.0`, tools image `alpine/k8s:1.37.3`; the install test passed 51 checks on them on an upgraded cluster, never from scratch. A Codespace and the Kubernetes 1.35 fallback were never run.
 
 ## What is installed, and by whom
 
@@ -33,14 +31,14 @@ Day-to-day commands are tasks in `course/platform/Taskfile.yml`: `task up`, `sta
 1. **`platform-lock.json` is the one place for versions.** Charts, images, ArgoCD, kind and the host port are read from it by `bootstrap.sh` and by the app-of-apps (as a Helm values file). Two versions cannot be read from it and are written twice: the Gateway API tag (`components/gateway-api/kustomization.yaml`) and the Keycloak operator `?ref=` (`components/keycloak-operator/kustomization.yaml`).
 2. **A namespace exists in exactly one place:** `components/namespaces/namespaces.yaml`, and every Application has `CreateNamespace=false`. Two exceptions are created by `bootstrap.sh` because they are needed before ArgoCD syncs: `argocd` and `agentgateway-system` (for the key), plus `gitea`. A new component adds its namespace to the file first.
 3. **A namespace's labels are part of the install.** `kagent` carries `ate.dev/api-access: "true"`; without it the Substrate API's NetworkPolicy shuts kagent out.
-4. **Sync waves between Applications wait only because of the health check in `argocd-cm-patch.yaml`** (`observed` 2026-12-04). It also reports an Application `Progressing` until it is `Synced`. Do not remove it when editing the patch.
+4. **Sync waves between Applications wait only because of the health check in `argocd-cm-patch.yaml`**. It also reports an Application `Progressing` until it is `Synced`. Do not remove it when editing the patch.
 5. **The ArgoCD ConfigMaps are patched once and owned by nobody.** A change to `argocd-cm-patch.yaml` reaches a running cluster only when `bootstrap.sh` runs again; it is not an Application.
-6. **Every download has a timeout** (`observed` 2026-12-06: one without it hung for over ten minutes; `kubectl apply -f https://...` timed out on TLS twice on 2026-12-04). `curl --connect-timeout 15 --max-time 120`, then `kubectl apply -f <file>`.
+6. **Every download has a timeout** (`kubectl apply -f https://...` timed out on TLS twice on 2026-12-04). `curl --connect-timeout 15 --max-time 120`, then `kubectl apply -f <file>`.
 7. **Gitea is a mirror of the working tree, not a history.** `push-to-gitea.sh` force-pushes one new commit and leaves out `.git`, `bin` and `.env`. After any edit under `course/platform`, `task push`, or ArgoCD keeps the old tree.
 8. **ArgoCD reads Gitea without a credential** (a public repo inside the cluster) at `http://gitea.gitea.svc.cluster.local:3000/platform/platform.git`. Gitea is not on SSO and has no Actions runner.
 9. **One Platform cluster per machine.** Host port 8080 is part of every issuer and redirect URL; the install test fails fast when the port is taken.
 10. **kind changes the current kubectl context.** `bootstrap.sh` does not put it back; every command in the skills names `--context kind-platform`.
-11. **cert-manager has no issuer and no certificate of ours.** Do not write a lab as if TLS for the UIs exists; the entry point is plain http on localhost (ADR-0003).
+11. **cert-manager has no issuer and no certificate of ours.** Do not write a lab as if TLS for the UIs exists; the entry point is plain http on localhost.
 12. **metrics-server comes from another repository at a tag.** A kagent pin move changes that manifest too; read it before the move.
 
 ## Known failures

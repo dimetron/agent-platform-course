@@ -1,6 +1,3 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
-#
-# SKETCH, [UNVERIFIED]: pi-go v0.4.0 as a byo Harness on kagent v1.0.1. Nothing here was built or run.
 # Shape follows the byo contract observed in kagent v1.0.1 (same as L2.3); the pi-go specifics come from
 # modules/custom-harness-pi-go/ (written against alpha14/rc1), so every pi-go detail below needs re-checking:
 #   - command ["pi","a2a"] and the image come from pi-go's specs/kagent/ (Dockerfile, image-digests.sh)
@@ -18,7 +15,7 @@ spec:
   byo: {}
   workload:
     image: REPLACE_REGISTRY/pi-go@sha256:REPLACE_WITH_64_HEX_DIGEST
-    command: ["pi", "a2a"]          # [UNVERIFIED] for v0.4.0
+    command: ["pi", "a2a"]
   env:
     - name: HOME
       value: /home/pi

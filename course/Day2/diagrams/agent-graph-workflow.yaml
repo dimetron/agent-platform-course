@@ -1,5 +1,4 @@
 # Day 2 · L2.4 — the workflow graph: an exclusive route, a fan-out, a join, and a human step.
-# UNTESTED draft 2026-11-27 (preview content: ADK Go Workflows) — ADK Go v2.6.0 pin, sample on v2.5.0 (ADR-0008). Nothing was run.
 # Style: agent-graph (.claude/skills/course-agent-graph-diagrams/SKILL.md): hexagon = a node that runs code,
 #   diamond = a gateway (control flow decided by edges; the join is the one gateway that is also a node), ring = an event.
 # Sources (read, not run):

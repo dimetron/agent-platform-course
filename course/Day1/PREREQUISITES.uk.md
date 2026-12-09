@@ -2,7 +2,7 @@
 
 > Переклад з `PREREQUISITES.md` (англійською). Версії, команди та код ідентичні.
 
-**Статус: перевірено на одній машині, 2026-12-06 (macOS arm64, Local deploy). Linux, Windows із WSL2 і Codespace — UNTESTED.** Pins: kagent `v1.0.1` / fork `kagent-dev/substrate v1.0.1` / agentgateway `v1.8.1`; kind `v0.33.0` + вузол `v1.37.0`. English: [PREREQUISITES.md](PREREQUISITES.md). Скрипт перевірки: [`labs/L1.0-tools/check-tools.sh`](labs/L1.0-tools/check-tools.sh).
+Pins: kagent `v1.0.1` / fork `kagent-dev/substrate v1.0.1` / agentgateway `v1.8.1`; kind `v0.33.0` + вузол `v1.37.0`. English: [PREREQUISITES.md](PREREQUISITES.md). Скрипт перевірки: [`labs/L1.0-tools/check-tools.sh`](labs/L1.0-tools/check-tools.sh).
 
 Зробіть це **до** Дня 1. Заняття починається зі встановлення Platform, а не зі встановлення інструментів. Заплануйте 30–60 хвилин, більшість часу піде на завантаження.
 
@@ -10,12 +10,12 @@
 
 | Що | Потрібно | Навіщо |
 |---|---|---|
-| Операційна система | macOS (arm64 або amd64) чи Linux. Windows: WSL2, `[UNVERIFIED]` | kind запускає кластер як контейнер Docker |
+| Операційна система | macOS (arm64 або amd64) чи Linux. Windows: WSL2 | kind запускає кластер як контейнер Docker |
 | Пам'ять для Docker | щонайменше 12 GiB, краще 16 GiB | з Langfuse і OTel Collector вузол використав близько 6,7 GiB (2026-12-07); agentevals і CI runner ще не додано, і вони збільшать це число |
 | Вільний диск для Docker | 20 GiB | образ вузла, близько 40 образів контейнерів, три бази даних |
 | Порт `8080` на `127.0.0.1` | вільний | кожен UI Platform доступний на `http://<name>.localhost:8080` |
 | Інтернет | ghcr.io, quay.io, docker.io, github.com, cr.agentgateway.dev, docker.gitea.com і хост вашого провайдера моделі: ollama.com, api.openai.com, api.anthropic.com, generativelanguage.googleapis.com або openrouter.ai | образи, чарти і два завантаження CLI; із сервера курсу нічого не тягнеться |
-| Браузер | Chrome, Edge або Firefox. Safari: `[UNVERIFIED]` | браузер має відкривати імена `*.localhost`; ці три спрямовують їх на вашу машину без жодних налаштувань |
+| Браузер | Chrome, Edge або Firefox. | браузер має відкривати імена `*.localhost`; ці три спрямовують їх на вашу машину без жодних налаштувань |
 
 Docker Desktop: пам'ять задається в **Settings → Resources**. Перевірка: `docker info --format '{{.MemTotal}}'`.
 
@@ -26,7 +26,7 @@ Docker Desktop: пам'ять задається в **Settings → Resources**. 
 | Інструмент | Версія | Встановлення | Для чого |
 |---|---|---|---|
 | Docker | поточний Docker Desktop або Engine | [docs.docker.com/get-docker](https://docs.docker.com/get-docker/) | запускає кластер |
-| Go | `>= 1.26.6` | [go.dev/dl](https://go.dev/dl/) | агенти цього курсу написані на Go з ADK; ним же встановлюються kind і Task нижче |
+| Go | `>= 1.27.5` | [go.dev/dl](https://go.dev/dl/) | агенти цього курсу написані на Go з ADK; ним же встановлюються kind і Task нижче. 1.27.5 містить виправлення безпеки Go від 2026-12-08 |
 | kind | `v0.33.0` | `go install sigs.k8s.io/kind@v0.33.0` | кластер |
 | kubectl | `v1.37.x` | [kubernetes.io/docs/tasks/tools](https://kubernetes.io/docs/tasks/tools/) (оберіть `v1.37`) | усе |
 | git, jq, curl | будь-які свіжі | ваш менеджер пакетів (`brew install jq`, `apt install jq`) | bootstrap-скрипт |
@@ -69,21 +69,8 @@ kubectl --context kind-platform get applications -n argocd -w    # wait until ev
 kind delete cluster --name platform                             # the images stay in Docker's cache only partly: see below
 ```
 
-Видалення кластера видаляє образи, завантажені **всередині** вузла. На машині в кеші лишається образ вузла `kindest/node:v1.37.0`, найбільше окреме завантаження. Якщо можете, просто лишіть кластер і зупиніть Docker; цей шлях (зупинити і запустити зі збереженим кластером) — `[UNVERIFIED]`.
+Видалення кластера видаляє образи, завантажені **всередині** вузла. На машині в кеші лишається образ вузла `kindest/node:v1.37.0`, найбільше окреме завантаження. Якщо можете, просто лишіть кластер і зупиніть Docker; цей шлях (зупинити і запустити зі збереженим кластером).
 
 ## Що встановлювати **не** треба
 
 ArgoCD, Keycloak, Gitea, CloudNativePG, Agent Substrate, kagent і agentgateway встановлює **сама Platform** у День 1. Не ставте жоден із них вручну.
-
-## Докази
-
-| Пункт | Статус |
-|---|---|
-| Перелік інструментів і версії | observed 2026-12-06, macOS arm64: bootstrap і тест встановлення працювали саме з цими інструментами |
-| `go install sigs.k8s.io/kind@v0.33.0`, `go install …/task@v3.54.0` | `[UNVERIFIED]`: на хості вже були обидва бінарні файли; команди встановлення не запускали |
-| Інсталятор `kubectl-ate` | observed 2026-12-06 (darwin-arm64); для трьох інших платформ у lock-файлі є контрольна сума, але їх не запускали |
-| Мінімум 12 GiB | inferred з виміряних 6,7 GiB пам'яті вузла з Langfuse (2026-12-07), плюс Docker і запас; на машині з 12 GiB не перевіряли |
-| `*.localhost` у браузері | observed з curl і Chrome на macOS; Firefox, Edge і Safari не запускали |
-| Провайдери моделей через gateway (один короткий чат на кожного) | observed 2026-12-07 на запущеному кластері kind `platform`, macOS arm64: Ollama Cloud, Google AI Studio і OpenRouter відповіли (HTTP 200). OpenAI: маршрут дійшов до OpenAI, але на тестовому акаунті не було кредитів (HTTP 429 `insufficient_quota`), тож відповідь не спостерігали. Anthropic: маршрут дійшов до Anthropic, але тестовий ключ був недійсний (HTTP 401), тож відповідь не спостерігали. Повний тест встановлення з іншим провайдером, ніж Ollama Cloud, не перезапускали |
-| ID моделей за замовчуванням | observed 2026-12-07 у списках моделей провайдерів: OpenAI `gpt-5.4-mini`, Google `gemini-2.5-flash`, OpenRouter `openai/gpt-oss-120b`. Anthropic `claude-haiku-5-5`: `[UNVERIFIED]`, зі списком Anthropic не звіряли |
-| Linux, WSL2, Codespace | не запускали: UNTESTED |

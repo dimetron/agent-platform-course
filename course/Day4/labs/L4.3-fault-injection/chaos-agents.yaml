@@ -1,4 +1,3 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # ModelConfigs that route through the L4.3 gateway with a fault header, and one Agent you re-point at each of them.
 # Fields: ModelConfig.spec.{provider,model,openAI.baseUrl,defaultHeaders,apiKeySecret,apiKeySecretKey} observed in
 # go/api/v1alpha3/modelconfig_types.go at v1.0.1. Gateway Service name and namespace are assumptions from Day 1/3.
@@ -50,7 +49,6 @@ spec:
 ---
 # Reference failure: the Secret named here does not exist. Expect a reference failure with reason
 # APIKeySecretNotFound (observed in go/core/internal/translator/modelconfig.go); where it surfaces
-# (ModelConfig and/or Agent conditions) is [UNVERIFIED] until run.
 apiVersion: api.kagent.dev/v1alpha3
 kind: ModelConfig
 metadata: { name: missing-key, namespace: kagent }

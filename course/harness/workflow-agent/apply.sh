@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# UNTESTED draft 2026-12-07 - kagent v1.0.1 / ADK Go v2.9.0. Never run.
+# kagent v1.0.1 / ADK Go v2.9.0. The baked-document path ran on 2026-12-07 (kind platform, with a wf- renamed copy of the manifest); the ConfigMap path (DOCUMENT_FILE) was not run.
 #
 # Render manifests/harness-and-agent.yaml with the digest-pinned image and apply it.
 # Usage:  IMAGE_REF=localhost:5001/workflow-agent@sha256:<64 hex> ./apply.sh

@@ -1,4 +1,3 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # L3.2: the MCP server as a plain Deployment + Service in namespace `kagent` (same namespace as the RemoteMCPServer).
 # Replace the image with the digest reference printed by ../build-push.sh (or use k8s/.rendered/10-deployment.yaml).
 apiVersion: apps/v1

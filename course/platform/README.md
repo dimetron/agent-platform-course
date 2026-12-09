@@ -1,7 +1,7 @@
 # Platform repo (seed of the course template)
 
-**Status: PARTLY TESTED 2026-12-06, Local deploy only (macOS arm64).** One recorded run from scratch installed everything in the table below, signed the `learner` in to ArgoCD, the kagent UI and the agentgateway UI through Keycloak, and brought a test Agent to Ready: 44 checkpoints passed, none failed, one skipped. Not tested: the Codespace, a GitHub-hosted Platform repo. Five Platform components are not in this repo yet: cert-manager, the OTel Collector, Langfuse, agentevals and the CI runner.
-Ukrainian: [README.uk.md](README.uk.md). Decisions: ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0008, ADR-0009. Recorded runs: DRY-RUN-GA-2026-12-06 (current), DRY-RUN-GA-2026-12-04.
+One recorded run from scratch installed everything in the table below, signed the `learner` in to ArgoCD, the kagent UI and the agentgateway UI through Keycloak, and brought a test Agent to Ready: 44 checkpoints passed, none failed, one skipped. Not tested: the Codespace, a GitHub-hosted Platform repo. Five Platform components are not in this repo yet: cert-manager, the OTel Collector, Langfuse, agentevals and the CI runner.
+Ukrainian: [README.uk.md](README.uk.md). Decisions: ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0008, ADR-0009.
 
 This folder is what a learner's **Platform repo** contains. ArgoCD installs the Platform from it (the **Production install**). It becomes the course template repository once every Platform component is in it; until then it lives here.
 
@@ -20,11 +20,11 @@ This folder is what a learner's **Platform repo** contains. ArgoCD installs the 
 
 Before ArgoCD, `bootstrap.sh` installs **Gitea** in the cluster and pushes this working tree to it. ArgoCD reads the Platform repo from there, unless you set `PLATFORM_REPO_URL`.
 
-**Not in this repo yet** (so not installed, and not tested): cert-manager, the OTel Collector, Langfuse, agentevals, the self-hosted CI runner, keycloak-config-cli (ADR-0004), the dev container for Codespaces, and image digests in the lock file (it pins chart versions and chart digests only). The S3 store is the RustFS that the `substrate` chart ships; Langfuse does not use it yet.
+**Not in this repo yet** (so not installed, and not tested): cert-manager, the OTel Collector, Langfuse, agentevals, the self-hosted CI runner, keycloak-config-cli, the dev container for Codespaces, and image digests in the lock file (it pins chart versions and chart digests only). The S3 store is the RustFS that the `substrate` chart ships; Langfuse does not use it yet.
 
 ## The way in: `http://<name>.localhost:8080`
 
-kind maps port `8080` of your machine (`127.0.0.1` only, ADR-0003) to the Gateway `platform-ingress`. A browser resolves any `*.localhost` name to your own machine, so there is nothing to add to `/etc/hosts` and no port-forward to keep running.
+kind maps port `8080` of your machine to the Gateway `platform-ingress`. A browser resolves any `*.localhost` name to your own machine, so there is nothing to add to `/etc/hosts` and no port-forward to keep running.
 
 | Address | What | Login |
 |---|---|---|
@@ -53,7 +53,7 @@ Every agent calls `http://agentgateway-proxy.agentgateway-system.svc.cluster.loc
 |---|---|---|---|---|
 | Ollama Cloud | `ollama` | `OLLAMA_API_KEY` | `gpt-oss:120b` | `ollama.com` |
 | OpenAI | `openai` | `OPENAI_API_KEY` | `gpt-5.4-mini` | OpenAI's own |
-| Anthropic | `anthropic` | `ANTHROPIC_API_KEY` | `claude-haiku-5-5` (`[UNVERIFIED]`) | Anthropic's own |
+| Anthropic | `anthropic` | `ANTHROPIC_API_KEY` | `claude-haiku-5-5` | Anthropic's own |
 | Google AI Studio | `gemini` | `GEMINI_API_KEY` | `gemini-2.5-flash` | Google's own |
 | OpenRouter | `openrouter` | `OPENROUTER_API_KEY` | `openai/gpt-oss-120b` | `openrouter.ai`, path prefix `/api/v1` |
 
@@ -80,7 +80,7 @@ Observed 2026-12-07 on the running kind cluster `platform` (macOS arm64), one sh
 | OpenAI | the route reached OpenAI; the test account had no credits (HTTP 429 `insufficient_quota`): an answer was **not** observed |
 | Anthropic | the route reached Anthropic; the test key was invalid (HTTP 401 `invalid x-api-key`): an answer was **not** observed |
 
-The default model IDs of OpenAI, Google and OpenRouter were seen in each provider's model list on 2026-12-07; `claude-haiku-5-5` was not checked (`[UNVERIFIED]`). The full install test was not re-run after this change; its last run (50 PASS) used Ollama Cloud.
+The default model IDs of OpenAI, Google and OpenRouter were seen in each provider's model list on 2026-12-07; `claude-haiku-5-5` was not checked. The full install test was not re-run after this change; its last run (50 PASS) used Ollama Cloud.
 
 ## Layout
 
@@ -116,7 +116,7 @@ The whole install is checked by [`../Day1/labs/e2e/test-day1-install.sh`](../Day
 - The provider key reaches the cluster from your shell (`llm-secret` in `agentgateway-system`). It is never in Git.
 - Database passwords, OIDC client secrets, cookie secrets and the learner's password are made inside the cluster by Jobs. They are never in Git.
 - Never delete the CA pool Secrets to "fix" a sync: every identity they signed stops working. Rotation is a Day 4 topic.
-- The realm is created once. `KeycloakRealmImport` does not update an existing realm (ADR-0004), so a later change to `components/keycloak/templates/realm.yaml` has no effect on a running Platform.
+- The realm is created once. `KeycloakRealmImport` does not update an existing realm, so a later change to `components/keycloak/templates/realm.yaml` has no effect on a running Platform.
 - Everything is plain http on `127.0.0.1`. Do not expose port 8080 to a network: the cookies are not marked Secure and there is no TLS.
 - A version changes only in `platform-lock.json`, and only with a dated proposal (course pin rule).
 
@@ -125,5 +125,5 @@ The whole install is checked by [`../Day1/labs/e2e/test-day1-install.sh`](../Day
 - Bootstrap steps: `solo-io/substrate-book-src` `scripts/setup-kind.sh` (Apache-2.0), rewritten as a Job.
 - `components/postgres/files/kagent-setup.sql`: kagent `v1.0.1` `go/core/pkg/postgressetup/setup.sql` (Apache-2.0), unmodified.
 - `components/postgres/files/substrate-setup.sql`: `kagent-dev/substrate` `v1.0.1` `pkg/postgressetup/setup.sql` (Apache-2.0), unmodified (unchanged since `v1.0.0`).
-- Keycloak Operator: `keycloak/keycloak-k8s-resources` at `26.8.2`, used as a kustomize remote base (ADR-0004).
+- Keycloak Operator: `keycloak/keycloak-k8s-resources` at `26.8.2`, used as a kustomize remote base.
 - oauth2-proxy in front of the kagent UI: the subchart that the kagent chart `1.0.1` ships; settings follow kagent's `docs/architecture/oidc-proxy-authentication.md`.

@@ -1,5 +1,3 @@
-# UNTESTED draft 2026-12-07 - kagent v1.0.1 / agentgateway v1.8.1 (ADR-0008 stack). Never applied.
-#
 # The same image, but the AgentSystem document comes from a ConfigMap through the stock AgentTemplate field
 # systemPromptFrom. kagent v1.0.1 resolves the ConfigMap key at reconcile and places its text, verbatim, in the
 # agent instruction of /config/config.json (go/core/internal/translator/compiler.go:292-296 and template.go:29-43; verbatim because

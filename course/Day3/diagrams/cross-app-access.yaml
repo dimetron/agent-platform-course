@@ -1,12 +1,10 @@
 # Day 3 · §4 — Cross-App Access (XAA / ID-JAG): the IdP mints a per-app grant; agentgateway runs both exchanges.
-# UNTESTED draft 2026-11-15 — agentgateway v1.8.1 / Keycloak 26.8.2 (GA candidate, pending approval)
 # Sources (documented, not run):
 #  research/identity/2026-11-15-cross-app-access-id-jag.md §1-§5
 #  https://oauth.net/cross-app-access/ ; draft-ietf-oauth-identity-assertion-authz-grant-06 (RFC 8693 exchange, RFC 7523 jwt-bearer grant)
 #  agentgateway v1.8.1 controller/api/v1alpha1/agentgateway/agentgateway_policy_types.go L1586-1635 (backend.auth.crossAppAccess)
 #  https://www.keycloak.org/securing-apps/identity-assertion-jwt-authorization-grant (Receiver only, feature identity-assertion-jwt, experimental)
 #  https://github.com/keycloak/keycloak/issues/48818 (issuer side, open)
-# Off the diagram ([UNVERIFIED]): whether the caller's ID token reaches the gateway through kagent.
 title: {text: "Cross-App Access: the IdP mints a per-app grant", highlight: ["per-app", "grant"], at: 0, size: 38}
 punchline: {text: "The enterprise IdP mediates app-to-app access. No second consent screen.", underline: "No second consent screen.", at: 12.0, size: 32}
 hold: 3

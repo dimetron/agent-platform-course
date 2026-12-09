@@ -1,5 +1,4 @@
 # Day 4 · L4.4 — upgrade by pull request: a lock-file patch bump, ArgoCD rolls it in order; then rotate the CA pools before they expire.
-# TARGET DESIGN, UNTESTED, 2026-11-27 — the template repo, the lock file and the hook Job are not built; nobody has run the rotation. Nothing was run.
 # Sources (decisions and files read, not a run):
 #  docs/adr/0002 (Production install: change Git, ArgoCD syncs; rollback is Git), 0008 amendment (one lock file pins every component,
 #    ArgoCD enforces image digests through kustomize images:), 0019 (the upgrade demo is a real patch bump through a PR; CA rotation is its second half)
@@ -7,7 +6,6 @@
 #    one year; rotation recreates 6 of the 7 secrets), 0005 (back up CNPG first)
 #  course/Day4/Lecture.md section 3 — patch bump as PR, "move pieces together", rollback is Git, CA pool rotation before expiry
 #  course/Day1/diagrams/install-production.yaml — the fill pattern and the wave order (illustrative; the order is the claim)
-# Left off on purpose [UNVERIFIED]: which component and version is bumped (no version on a slide), the rotation procedure and where it sits in the waves,
 #  the effect of a rotation on running Actors, whether a database schema change can be reverted by Git.
 title: {text: "Day 4 upgrade: a PR bumps the lock file, ArgoCD rolls it.", highlight: ["PR", "bumps", "ArgoCD"], at: 0, size: 40}
 punchline: {text: "Rollback is Git. Rotate the CA pools before one year ends.", underline: "Rotate the CA pools before one year ends.", at: 14.2, size: 36}

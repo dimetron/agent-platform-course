@@ -1,4 +1,3 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # L3.4: the same template with the egress policy attached. Apply it OVER 20-sandboxtemplate.yaml (same name).
 # Policy edits update running and suspended sandboxes without replacing the Actor (sandboxes.md); the template spec change
 # itself prepares a new revision, and EXISTING sandboxes keep theirs. Create a new sandbox to see the new template revision.

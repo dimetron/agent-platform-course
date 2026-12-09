@@ -5,7 +5,7 @@
   "registrationAllowed": false,
   "accessTokenLifespan": 900,
   "attributes": {
-    "course.status": "UNTESTED draft 2026-11-15 - kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval). LAB ONLY: sslRequired=none; use external or all anywhere real."
+    "course.status": "LAB ONLY: sslRequired=none; use external or all anywhere real."
   },
   "roles": {
     "realm": [

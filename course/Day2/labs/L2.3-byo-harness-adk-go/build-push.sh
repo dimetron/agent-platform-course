@@ -1,13 +1,21 @@
 #!/usr/bin/env bash
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
+# Run 2026-12-07 on kind platform, macOS arm64 (see README, Part A steps 3 and 4).
 #
-# Build the BYO image and push it to the kind local registry; print the digest-pinned reference.
+# Build the BYO image and push it to a registry; print the digest-pinned reference.
 # Usage:  KAGENT_SRC=$HOME/src/kagent-v1.0.1 ./build-push.sh
-# Needs: docker with buildx, the registry from kagent's scripts/kind/setup-kind.sh on localhost:5001.
+#         REGISTRY=localhost:30500 PULL_REGISTRY=<registry Service ClusterIP> KAGENT_SRC=... ./build-push.sh
+# Needs: docker with buildx and a registry you can push to.
+#
+# Two names for one registry (observed 2026-12-07): the Substrate atelet pulls the image itself, from inside its own
+# pod, so "localhost" there is the atelet pod, not the node. REGISTRY is the name you PUSH to (reachable from your
+# host); PULL_REGISTRY is the name the atelet PULLS from (reachable from the atelet pod). The digest is the same.
+# The atelet speaks plain http only to localhost and RFC 1918 addresses (a Service ClusterIP qualifies, a
+# *.svc.cluster.local name does not). The IMAGE_REF printed at the end uses PULL_REGISTRY.
 set -euo pipefail
 
 : "${KAGENT_SRC:?set KAGENT_SRC to a checkout of kagent tag v1.0.1}"
-REGISTRY="${REGISTRY:-localhost:5001}"
+REGISTRY="${REGISTRY:-localhost:5001}"                 # where this script pushes (host side)
+PULL_REGISTRY="${PULL_REGISTRY:-$REGISTRY}"            # where the atelet pulls the same image (cluster side)
 IMAGE="${IMAGE:-day2-adk-byo}"
 TAG="${TAG:-l2-3}"          # a tag is only a handle for the push; the Harness uses the digest
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -32,4 +40,4 @@ docker buildx build \
 # The digest the Harness must carry. 'imagetools inspect' reads it from the registry.
 DIGEST="$(docker buildx imagetools inspect "$REGISTRY/$IMAGE:$TAG" --format '{{json .Manifest}}' | sed -n 's/.*"digest": *"\(sha256:[a-f0-9]\{64\}\)".*/\1/p' | head -1)"
 [ -n "$DIGEST" ] || { echo "could not read digest" >&2; exit 1; }
-echo "IMAGE_REF=$REGISTRY/$IMAGE@$DIGEST"
+echo "IMAGE_REF=$PULL_REGISTRY/$IMAGE@$DIGEST"

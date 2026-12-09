@@ -1,13 +1,11 @@
----
 name: argocd-platform
 description: Apply Argo CD best practices when changing the Platform under course/platform. Use when adding or changing an ArgoCD Application or a Platform component, reviewing the app-of-apps, sync waves, hooks or secrets, replacing a hook Job with an operator, or when asked "does this follow Argo CD best practices".
----
 
 # Argo CD in the Platform
 
 Source of the rules: `references/best-practices.md` (official docs, `stable`, read 2026-12-07). The repo's own constraints win where they differ: `AGENTS.md`, ADR-0002, ADR-0008 (pins), ADR-0009 (Substrate bootstrap). Read the newest `review/ARGOCD-BEST-PRACTICES-REVIEW-*.md` for the current state of the Platform against these rules.
 
-Never change a pin, add a component or replace a decided mechanism without a dated proposal and Dmytro's approval. Everything here is `UNTESTED` until a recorded run says otherwise.
+Never change a pin, add a component or replace a decided mechanism without a dated proposal and Dmytro's approval.
 
 ## Which skill covers which Application
 
@@ -73,12 +71,12 @@ A hook Job is the last resort. Before writing one, check the table. Versions are
 | A value derived from other secrets (DSN, `Basic base64(pk:sk)`) | `ExternalSecret` `target.template` | - |
 | Copy a Secret to another namespace | ESO `SecretStore` with the `kubernetes` provider (`remoteNamespace`) + `ExternalSecret`, or `PushSecret` | - |
 | A database, a schema, a login role | CloudNativePG `Database` (`schemas`) and `Cluster.spec.managed.roles` (`passwordSecret` is `kubernetes.io/basic-auth`, `inRoles`) | Default privileges (`ALTER DEFAULT PRIVILEGES`) and `REVOKE` have no CR: a SQL-only Job without `kubectl` is acceptable |
-| Realm, clients, users | Keycloak Operator `Keycloak` + `KeycloakRealmImport` (import once) | Day-2 realm changes need `keycloak-config-cli` (ADR-0004); not built |
+| Realm, clients, users | Keycloak Operator `Keycloak` + `KeycloakRealmImport` (import once) | Day-2 realm changes need `keycloak-config-cli`; not built |
 | Restart a Deployment when a Secret or ConfigMap changes | Stakater Reloader 2.2.21 annotation; or the Helm chart's checksum annotation | - |
-| Argo CD's own config (`argocd-cm`, `-rbac-cm`, `-cmd-params-cm`) | Values of the `argo/argo-cd` chart (10.20.2 = Argo CD v3.6.3) or a kustomize overlay, applied once by the bootstrap and then owned by an `argocd` Application | The very first install (Argo cannot install itself) |
+| Argo CD's own config (`argocd-cm`, `-rbac-cm`, `-cmd-params-cm`) | Values of the `argo/argo-cd` chart (10.20.2 = Argo CD v3.6.3 when read; the pin is now v3.6.4, check the chart version in `platform-lock.json`) or a kustomize overlay, applied once by the bootstrap and then owned by an `argocd` Application | The very first install (Argo cannot install itself) |
 | Git server for the Platform repo | Gitea chart 12.7.0 (`gitea.admin.existingSecret`) | The first apply and the first push (Argo cannot install the server it reads from) |
 | Object-store bucket | Nothing declarative for RustFS was found. Reuse one bucket with prefixes (Langfuse supports per-upload `bucket` and `prefix`), or keep a bucket-init Job like the Substrate chart's own | A single `aws s3api create-bucket` Job, no `kubectl`, with `activeDeadlineSeconds` |
-| Pre-seeded CA pools in Substrate's own format | none: `kubectl-ate admin make-ca-pool` is the only producer (ADR-0009) | Yes, keep the Job; bake the CLI into an image, do not `curl` at run time |
+| Pre-seeded CA pools in Substrate's own format | none: `kubectl-ate admin make-ca-pool` is the only producer | Yes, keep the Job; bake the CLI into an image, do not `curl` at run time |
 | Wait for something outside Git (trust bundles live) | none | Yes: a read-only PostSync/Sync gate Job, bounded |
 | A key from the learner's shell (`OLLAMA_API_KEY`) | none | Yes: `bootstrap.sh` writes it, never Git |
 

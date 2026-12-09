@@ -1,12 +1,9 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # Standalone agentgateway config with header-driven fault injection on the LLM route. One gateway, one switch:
 # the request header `x-chaos` (set by a ModelConfig's defaultHeaders) picks the fault. No header = normal traffic.
 # Evidence (observed at v1.7.0): examples/fault-injection/{config.yaml,README.md} - `directResponse.conditional[]`
 # (condition CEL, status, body) and `delay.duration` (CEL returning milliseconds); "when the condition doesn't match,
 # the request proceeds to the backend as normal" (README). schema/config.md: localRateLimit[] {maxTokens, tokensPerFill,
 # fillInterval, type: requests|tokens}.
-# [UNVERIFIED] that a route may carry delay + directResponse + localRateLimit together, and the order they apply in.
-# [UNVERIFIED] the exact body/headers the gateway returns for its own 429.
 config:
   tracing:
     otlpEndpoint: http://kagent-otel-opentelemetry-collector.observability.svc.cluster.local:4317

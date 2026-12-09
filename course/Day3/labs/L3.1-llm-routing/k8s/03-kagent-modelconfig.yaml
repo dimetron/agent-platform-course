@@ -1,12 +1,9 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # L3.1: point kagent at the gateway. The gateway holds the provider keys; ModelConfig carries none.
 # Fields observed in kagent v1.0.1 go/api/v1alpha3/modelconfig_types.go: spec.provider, spec.model, spec.openAI.baseUrl,
 # spec.openAI.apiFormat. The Service name `agentgateway-proxy` and port 80 are the Gateway from 00-gateway.yaml
 # (Gateway API controllers usually create a Service named after the Gateway: check `kubectl -n agentgateway-system get svc`).
 # The request path depends on apiFormat: chatCompletions -> /v1/chat/completions (the route in 02-failover-backend.yaml).
-# [UNVERIFIED] whether the model origin must also be allowed by an egress rule: kagent infers model destinations from
 # ModelConfig (egress-policies.md says inferred model/MCP access is added automatically).
-# [UNVERIFIED] a keyless ModelConfig: the Substrate placeholder key behaviour with a gateway that ignores Authorization.
 apiVersion: api.kagent.dev/v1alpha3
 kind: ModelConfig
 metadata:

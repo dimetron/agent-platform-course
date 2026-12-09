@@ -4,9 +4,9 @@
 // Build check: go build + go vet passed in a scratch module on 2026-11-15 with Go 1.27.4 (compile only; never run).
 module example.com/day1/hello-via-gateway
 
-go 1.26.10
+go 1.27.5
 
-require google.golang.org/adk/v2 v2.9.0
+require google.golang.org/adk/v2 v2.9.1
 
 require (
 	cloud.google.com/go v0.123.0 // indirect

@@ -1,4 +1,3 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # Egress-denied drill on a standalone sandbox. Sandboxes have no allowed egress by default (docs/architecture/sandboxes.md);
 # an HTTP request denied by policy gets HTTP 403 from the egress enforcement point (Substrate docs/guides/network-egress.md).
 # Step A: apply only the SandboxTemplate, exec curl -> expect 403.  Step B: apply the EgressPolicy and the ref -> expect 200.

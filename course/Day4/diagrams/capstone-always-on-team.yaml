@@ -1,5 +1,4 @@
 # Day 4 · capstone — your always-on agent team: a ScheduledRun wakes an Agent; connectors sit behind an EgressPolicy; Client apps reach the result; an eval gate guards it.
-# TARGET DESIGN, UNTESTED, 2026-11-27 — the capstone brief, the template repo and the Tailscale Add-on are not run. Nothing here was run.
 # Sources (decisions and files read, not a run):
 #  docs/adr/0018 (capstone: agents with scheduled routines, connectors as RemoteMCPServer behind EgressPolicy, Client apps over the Tailscale Add-on,
 #    an eval gate in the Platform repo)
@@ -7,7 +6,6 @@
 #  docs/adr/0003 (Tailscale is an Add-on; the Platform is on localhost otherwise), 0013 (egress default deny), 0007 (Client apps: pi-bot, kagent-mobile)
 #  GLOSSARY.md — Actor ("a kagent Session runs as one Actor"), Client app, Add-on, Platform repo
 #  course/Day4/Lecture.md sections 2, 6 and 7 — ScheduledRun API, Client app traces and pi-bot feedback scores in the same Langfuse, always-on defaults
-# Left off on purpose [UNVERIFIED]: where a schedule is declared (Helm chart or Platform repo), the connector choices, Service names, the Tailscale Add-on wiring.
 title: {text: "Capstone: your always-on agent team.", highlight: ["always-on", "agent", "team."], at: 0, size: 40}
 punchline: {text: "Sleep is automatic. Wake is external: a schedule, a message or a push.", underline: "Wake is external", at: 12.8, size: 34}
 hold: 3

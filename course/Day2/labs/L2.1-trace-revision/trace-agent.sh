@@ -1,9 +1,6 @@
 #!/usr/bin/env bash
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
-#
 # Read-only: print the chain Agent -> Harness -> WorkerPool -> SandboxConfig and the Agent's revision status.
 # Usage:  AGENT=assistant NS=kagent ./trace-agent.sh
-# Every command here only reads. Output formats are [UNVERIFIED] (nothing was run on a cluster).
 set -euo pipefail
 AGENT="${AGENT:-assistant}"
 NS="${NS:-kagent}"

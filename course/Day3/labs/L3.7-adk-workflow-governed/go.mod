@@ -1,10 +1,10 @@
 module example.invalid/day3-adk-workflow-governed
 
-go 1.27.3
+go 1.27.5
 
 require (
 	github.com/modelcontextprotocol/go-sdk v1.8.0
-	google.golang.org/adk/v2 v2.9.0
+	google.golang.org/adk/v2 v2.9.1
 	google.golang.org/genai v1.77.0
 )
 

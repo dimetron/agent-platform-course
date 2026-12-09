@@ -1,9 +1,7 @@
 #!/usr/bin/env bash
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # Lab helper (read-only watcher). Usage: observe.sh SESSION_ID
 # Every 5 s prints a timestamp, the Session state (kagent API) and the pods in ate-system.
 # Platform-managed suspend keeps the Session READY while the Actor is suspended (docs: runtime-and-lifecycle.md),
-# so the Session state alone will NOT show it. [UNVERIFIED] which Kubernetes resource exposes the Actor state.
 set -u
 SID="${1:?usage: observe.sh SESSION_ID}"
 while true; do

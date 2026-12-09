@@ -1,11 +1,9 @@
 # Day 2 · actor states — seven states; Suspend frees the Worker; Pause is an operation, not a state.
-# UNTESTED draft 2026-11-27 — kagent v1.0.1 / fork v1.0.1 (ADR-0008). Nothing here was run.
 # Sources:
 #  GLOSSARY.md — Suspend (saves to a snapshot and frees the Worker), Pause (operation: local snapshot on the same Worker, not an Actor state)
 #  course/Day2/Lecture.md §3.3 — api/ateapi/v1/ateapi.proto L880-887 (the seven states, observed); new Session Actor starts SUSPENDED;
 #    suspend at a task boundary; CRASHED / REVERTING edges documented in fork architecture.md, inferred at v1.0.0
 #  course/Day2/Lecture.md §3.1 — Ch 5: worker deleted gives CRASHED, then revert and resume (instructor demo only)
-# Left off on purpose: any Pause command or flag. Whether a Pause command exists at v1.0.0 is [UNVERIFIED].
 title: {text: "Seven states. Suspend frees the Worker.", highlight: ["Suspend", "frees", "Worker."], at: 0}
 punchline: {text: "Suspend frees the Worker. Pause is an operation, not a state.", underline: "Pause is an operation, not a state.", at: 12.0, size: 36}
 hold: 3
