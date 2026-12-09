@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
-#
 # Read the recent logs of the Substrate components that prepare a golden snapshot.
 # Deployment names come from a Helm fullname helper, so they are discovered, not assumed.
 # Usage:  ./ate-logs.sh [ate-controller|ate-api-server|atelet]   (default: ate-controller)

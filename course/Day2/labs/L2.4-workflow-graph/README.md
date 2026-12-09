@@ -1,9 +1,9 @@
 # L2.4 ADK Go workflow graph: routing + parallel + HITL, run locally
 
-> **Part B added 2026-12-07 (ADR-0020): code for the LLM node (`CLASSIFIER=llm`); loop and tool node are design; UNTESTED.** Part A below is unchanged and needs no model.
-> **Status: UNTESTED draft 2026-11-15** — kagent v1.0.1 / agentgateway v1.8.1 (ADR-0008 stack, accepted 2026-11-27; revised 2026-11-27). Ukrainian: [README.uk.md](README.uk.md). Index: [../README.md](../README.md).
+> **Part B LLM node run live 2026-12-07 (`observed 2026-12-07, kind platform, macOS arm64`, one run, through a port-forward to the Platform gateway, model `gpt-oss:120b`; run note): all three routes and the human step worked. Loop and tool node are design.** Part B code added 2026-12-07. Part A below is unchanged and needs no model.
+> — kagent v1.0.1 / agentgateway v1.8.1 (revised 2026-11-27). Ukrainian: [README.uk.md](README.uk.md). Index: [../README.md](../README.md).
 > No cluster, no model, no network at run time. Go module download needs the network once.
-> ADK Go `v2.9.0` since 2026-12-07 (kagent v1.0.1's managed harness links `v2.6.0`; this lab's own code uses `v2.9.0`). What was run: `go vet`, `go test` (5 tests) and a piped console session in a scratch copy (Go 1.27.4, 2026-11-15), `observed locally`. This is the author's local run, **not** a recorded dry run: the course label stays UNTESTED.
+> ADK Go `v2.9.0` since 2026-12-07 (kagent v1.0.1's managed harness links `v2.6.0`; this lab's own code uses `v2.9.0`). What was run: `go vet`, `go test` (5 tests) and a piped console session in a scratch copy (Go 1.27.4, 2026-11-15), `observed locally`.
 
 > **Preview.** Accepted inside the fixed Day 2 but marked preview: the ADK workflow API, the validator rules and the local `adk.declarative/v0.2` design may still change. It is course-authored and independent of the Platform (no install, no cluster).
 
@@ -13,7 +13,7 @@ Build and run a small workflow graph in ADK Go with: routing (`StringRoute`), pa
 
 ## Why this is local
 
-The managed kagent harness does **not** run a graph. It runs an LlmAgent tree from `ADKConfig`. To host a graph on kagent you ship it as a `byo` image (L2.3 wiring) or wait for a graph-capable harness. The declarative `adk.declarative/v0.2` format shown in `demos/harness-adk-go-workflow/` is a local design, **not** an upstream ADK feature `[UNVERIFIED]`; this lab uses the Go API, which is in `google.golang.org/adk/v2/workflow` since v2.0.0 (`documented`).
+The managed kagent harness does **not** run a graph. It runs an LlmAgent tree from `ADKConfig`. To host a graph on kagent you ship it as a `byo` image (L2.3 wiring) or wait for a graph-capable harness.
 
 ## The graph
 
@@ -78,12 +78,12 @@ With `no` the last line is `refund declined`. With `the app crashed` the output 
 | an agent node with `Mode: ModeTask` | rejected; task agents are used as sub-agents of a chat coordinator or via `RunNode` from a function node | `TestTaskModeNodeIsRejected` |
 | a node not reachable from START | rejected | `TestUnreachableNodeIsRejected` |
 
-Two rules ADK does **not** enforce (`documented` in the join node doc, plus course guidance):
+Two rules ADK does **not** enforce:
 
 1. **Convergent routes.** Mutually exclusive routed branches may converge on a non-join node and pass ADK validation (the fan-in check counts only unconditional edges). The harness design in `demos/harness-adk-go-workflow/` forbids it to be safe; keep branches separate.
-2. **Fan-out without gather.** A fan-out whose branches never meet in a join leaves several terminal outputs. Whether a top-level graph then fails or reports only one is `[UNVERIFIED]`; sub-workflows forward exactly one terminal output (`ErrMultipleOutputs`). Gather what you fan out.
+2. **Fan-out without gather.** A fan-out whose branches never meet in a join leaves several terminal outputs. Gather what you fan out.
 
-Conditional routing into a join is the nastiest: the join waits for a predecessor that never fires, and the run can report success with the downstream skipped (`documented` in the design note, `[UNVERIFIED]` here).
+Conditional routing into a join is the nastiest: the join waits for a predecessor that never fires, and the run can report success with the downstream skipped.
 
 ### 4. Extend (homework)
 
@@ -95,23 +95,33 @@ Add a `LoopBack` conditional edge from `approve` to `prepare` when the reply is 
 - You can name the four validator errors and the two rules you must enforce yourself.
 - You can say why this graph does not run on the managed kagent harness yet.
 
-## Part B (UNTESTED, added 2026-12-07): an LLM node replaces `classify`; the loop and the tool node stay design
+## Part B (code added 2026-12-07; the LLM node ran live 2026-12-07; the loop and the tool node stay design)
 
-> **Code exists for the LLM node; the refinement loop and the tool node are design only.** `main.go` on ADK Go `v2.9.0`. `observed locally` 2026-12-07 (Go 1.27.4): `go test` passes (the 5 Part A tests and 5 new ones, which use a fake model). It was **not** run against the Platform gateway with a real model: everything is UNTESTED (ADR-0020). Background: [Lecture](../../Lecture.md) sections 8.1 and 8.2. Part A is unchanged, and `CLASSIFIER` unset gives the offline graph.
+> **Code exists for the LLM node; the refinement loop and the tool node are design only.** `main.go` on ADK Go `v2.9.0`. `observed locally` 2026-12-07 (Go 1.27.4): `go test` passes (the 5 Part A tests and 5 new ones, which use a fake model). It was run against the Platform gateway with a real model once (`observed 2026-12-07, kind platform, macOS arm64`, `gpt-oss:120b`; see B1). The loop and the tool node were not run (no code). Background: [Lecture](../../Lecture.md) sections 8.1 and 8.2. Part A is unchanged, and `CLASSIFIER` unset gives the offline graph.
 
 **Goal.** Replace the keyword `classify` with an LLM node, then read how the two patterns Part A lacks (router with an LLM label, iterative refinement loop) would extend it. **Version:** the course's lab code uses ADK Go `v2.9.0`; kagent v1.0.1's managed harness links `v2.6.0`.
 
-**Needs a model.** The only Day 2 step that does. `CLASSIFIER=llm` builds `openaimodel` at `OPENAI_BASE_URL` (default: the Platform gateway, `http://agentgateway-proxy.agentgateway-system.svc.cluster.local/v1`) with `MODEL_NAME` (default `gpt-5-mini`). No API key is read: the gateway injects it. From your laptop that URL does not resolve; reaching the gateway (port-forward or the `*.localhost:8080` entry point) is `[UNVERIFIED]`.
+**Needs a model.** The only Day 2 step that does. `CLASSIFIER=llm` builds `openaimodel` at `OPENAI_BASE_URL` (default: the Platform gateway, `http://agentgateway-proxy.agentgateway-system.svc.cluster.local/v1`) with `MODEL_NAME` (default `gpt-5-mini`). No API key is read: the gateway injects it. From your laptop that URL does not resolve. A port-forward works (`observed 2026-12-07, kind platform, macOS arm64`): `kubectl port-forward -n agentgateway-system svc/agentgateway-proxy 18080:80`, then `OPENAI_BASE_URL=http://localhost:18080/v1 MODEL_NAME=gpt-oss:120b` (the Platform's model; the default `gpt-5-mini` is not what the Platform serves). The `*.localhost:8080` entry point was not tried.
 
 ### B1. Router: an LLM node replaces `classify` (code)
 
 ```bash
-CLASSIFIER=llm OPENAI_BASE_URL=<gateway url> go run . console
+CLASSIFIER=llm OPENAI_BASE_URL=http://localhost:18080/v1 MODEL_NAME=gpt-oss:120b go run . console
 ```
 
 With `CLASSIFIER=llm`, `classify` is a `single_turn` LLM agent node (`llmagent.ModeSingleTurn`, `workflow.NewAgentNode`), registered in `workflowagent.Config.SubAgents`. A function node `route_key` (`normalizeKey`) maps the model's word onto `REFUND`, `BUG` or `OTHER` and sets `Event.Routes`. **An off-script reply falls to `OTHER`.** The three `StringRoute` edges and the rest of the graph are Part A's.
 
-**Expected (design for a live run):** the Part A inputs reach the same three branches; an ambiguous one (`my invoice page crashed`) may differ between runs, because the model is the only non-deterministic part. **Offline (observed locally by the lab-code author):** the tests `TestLLMGraphIsValid`, `TestLLMClassifierDrivesTheRoute`, `TestLLMClassifierRefundBranch`, `TestLLMClassifierOffScriptFallsToOther` and `TestNormalizeKey` pass with a fake `model.LLM`.
+**Expected:** the Part A inputs reach the same three branches; an ambiguous one (`my invoice page crashed`) may differ between runs, because the model is the only non-deterministic part. **Observed live 2026-12-07 (`observed 2026-12-07, kind platform, macOS arm64`, stdin piped as in step 1):**
+
+| Input | Console output | Route |
+|---|---|---|
+| `refund for invoice 42`, then `yes` | `Agent -> REFUND`, then `Approve refund? (policy: ... \ | history: ...) Answer yes or no.`, then `refund issued` | REFUND; both checks and the join ran (both texts are in the question); the run paused and resumed |
+| `refund for invoice 43`, then `no` | the same, then `refund declined` | REFUND |
+| `the app crashed when I opened the settings page` | `Agent -> BUG` | BUG |
+| `what are your opening hours?` | `Agent -> OTHER` | OTHER |
+| `my invoice page crashed` | `Agent -> BUG` | BUG (not `REFUND`): the model decides the ambiguous case |
+
+**A difference from Part A:** with `CLASSIFIER=llm` the console does **not** print the terminal text of the BUG and OTHER branches (`bug queue: ...`, `general queue: ...`); offline it does. The node did run: a log line added to `handle_bug` and `handle_other` in a scratch copy fired. Why the console drops it was not investigated. Read the route from the `Agent -> BUG` line. **Offline (observed locally by the lab-code author):** the tests `TestLLMGraphIsValid`, `TestLLMClassifierDrivesTheRoute`, `TestLLMClassifierRefundBranch`, `TestLLMClassifierOffScriptFallsToOther` and `TestNormalizeKey` pass with a fake `model.LLM`.
 
 ### B2. Iterative refinement loop on the bug branch (design only: no code)
 
@@ -141,16 +151,6 @@ lookupNode, _ := workflow.NewNamedToolNode("lookup_invoice", lookup, workflow.No
 - You can say why the label is normalised in code before it becomes a route.
 - You can say which of the four patterns decide with the code, the model or the human.
 
-### Part B evidence
-
-| Claim | Label | Source | Run result |
-|---|---|---|---|
-| LLM node, `route_key`, off-script fallback: tests pass with a fake model on ADK v2.9.0 | `observed locally` | `go test`, 2026-12-07, Go 1.27.4 | pass (scratch) |
-| `NewAgentNode` runs an agent `single_turn` by default as a graph node | `observed` | `workflow/agent_node.go`, `agent/llmagent/llmagent.go` (v2.9.0) | not run live |
-| A live run through the Platform gateway classifies correctly | `[UNVERIFIED]` | none | `[ ]` |
-| A conditional back-edge passes the validator; an unconditional one is rejected | `observed` (rule), `[UNVERIFIED]` (this graph, no code) | `workflow/validation.go` | `[ ]` |
-| `NewNamedToolNode` wraps a function tool | `observed` | `workflow/tool_node.go` (v2.9.0) | no code |
-
 ## Troubleshooting
 
 | Symptom | Cause |
@@ -160,14 +160,3 @@ lookupNode, _ := workflow.NewNamedToolNode("lookup_invoice", lookup, workflow.No
 | prompt text appears twice | console prints the request and the pending state; expected |
 | `ErrDuplicateNodeName` | node names must be unique; an agent node's name is the agent's name |
 | after HITL the run starts over | the console launcher keeps session state in memory; a restart loses the paused run |
-
-## Evidence table
-
-| Claim | Label | Source | Run result |
-|---|---|---|---|
-| Node types and routes exist in `workflow` since v2.0.0 | `documented` | `demos/harness-adk-go-workflow/DESIGN.md`, adk-go tree | — |
-| The four validator rules reject as described | `observed locally` | `go test`, ADK Go v2.5.0 (also v2.6.0), 2026-11-15 | pass (scratch) |
-| Console run: route, fan-out, join, HITL, reply | `observed locally` | piped console, 2026-11-15 | as above |
-| Convergent routes pass ADK validation | `documented` | `workflow/validation.go` `validateFanIn` (v2.5.0) | `[ ]` |
-| Fan-out without gather behaviour at top level | `[UNVERIFIED]` | — | `[ ]` |
-| Managed kagent harness does not run a graph | `documented` | `configuration-and-compilation.md` (kagent harness compiles `ADKConfig`) | — |

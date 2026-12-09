@@ -1,4 +1,4 @@
-# UNTESTED draft 2026-12-07 - kagent v1.0.1 / ADK Go v2.9.0. The image was never built.
+# kagent v1.0.1 / ADK Go v2.9.0. Built and run on the kind platform 2026-12-07 (README, "Build and deploy"); the registry is a lab-local one.
 #
 # Build:  see build-push.sh (docker buildx build --build-context kagent=$KAGENT_SRC ...)
 #   KAGENT_SRC = a checkout of kagent tag v1.0.1; its ./go module is the replace target in go.mod.

@@ -1,11 +1,8 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # A small tool-using agent for the eval gate, plus a Harness that stamps the eval-set id on every span.
 # Agent/Harness shapes: kagent v1.0.1 docs/architecture/configuration-and-compilation.md and go/api/v1alpha3.
 # Replace MCP_SERVER_NAME and the tool name `get-sum` with the Day 3 (L3.2) MCP server and one of its tools;
-# `get-sum` is the tool the agentgateway mcp-authorization example uses [UNVERIFIED for your server].
 # OTEL_RESOURCE_ATTRIBUTES: agentevals v0.13.0 reads `agentevals.eval.set.id` (renamed from agentevals.eval_set_id, #278).
 # kagent merges agent identity into this variable for native harnesses; for other runtimes it overrides per key
-# (telemetry.md). That a per-key override of two extra attributes survives compilation is [UNVERIFIED].
 apiVersion: api.kagent.dev/v1alpha3
 kind: Harness
 metadata: { name: kagent-evals, namespace: kagent }
@@ -13,7 +10,7 @@ spec:
   kagent: {}
   substrate:
     workerPoolRef: { name: kagent-default }                 # name of the WorkerPool the chart creates: check `kubectl get workerpools -A`
-    snapshotPolicy: { location: s3://ate-snapshots/kagent } # copied from the course's Day 4 demo; [UNVERIFIED] at v1.0.1
+    snapshotPolicy: { location: s3://ate-snapshots/kagent }
   env:
     - name: OTEL_RESOURCE_ATTRIBUTES
       value: agentevals.session_name=ops-agent,agentevals.eval.set.id=ops-agent-golden

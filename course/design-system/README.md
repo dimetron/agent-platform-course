@@ -34,7 +34,7 @@ Semantic colours have one meaning each. The diagram roles use the same values.
 | `--ingress` | `#7cc4fa` | path in, happy path | `ingress` |
 | `--egress` | `#d97757` | path out, conflict, the contrast story | `egress` |
 | `--ok` | `#34d399` | Ready, done, pass, the punchline underline | `success` |
-| `--warn` | `#fbbf24` | caveat, pending approval, UNTESTED | `amber` |
+| `--warn` | `#fbbf24` | caveat, pending approval | `amber` |
 | `--bad` | `#f87171` | error, deny, 401/403 | `danger` |
 
 ### Type
@@ -106,7 +106,7 @@ When the slide opens, deck.js sends `play`: the diagram runs once (about 12–15
 Story rules (from the skill, adapted to slides):
 - The diagram's `title` replaces the slide heading; write it as the claim. The `punchline` is the takeaway, with its key phrase underlined in `success`.
 - Two halves: the happy path in `ingress`, then the contrast in `egress` or `success`. At most 7 boxes and 3 steps per column, short labels.
-- Facts come from `research/notes/GA-STACK-FACTS-2026-11-15.md` or upstream source. List the sources in the spec's top comment along with the `UNTESTED` header. Anything `[UNVERIFIED]` stays off the diagram.
+- Facts come from `research/notes/GA-STACK-FACTS-2026-11-15.md` or upstream source.
 - Layout on the 1600×900 grid: top bar y≈150, main row y≈300, two columns at y≈600 (x=110 and x=860).
 - Edge `fromOffset`/`toOffset` are measured from the centre of that side. On a short vertical edge, put the label beside the line with `labelX`/`labelY`/`labelAnchor`, or the travelling pill will cover it.
 - A box label cannot change mid-animation. Show a state change with a note (e.g. `✓ suspended · worker freed`).

@@ -1,5 +1,4 @@
 # Day 2 · opening — zoom into Day 1's "3 · run" Layer: kagent above Agent Substrate, state below.
-# UNTESTED draft 2026-11-27 — kagent v1.0.1 / fork v1.0.1 (ADR-0008). Nothing here was run.
 # Sources (decisions and files read, not a run):
 #  course/Day1/diagrams/platform-layers.yaml — Layer colours: 3 · run = product, 2 · state = amber
 #  GLOSSARY.md — Actor (a kagent Session runs as one Actor), ActorTemplate, Golden Tag, WorkerPool, Worker, Suspend
@@ -7,7 +6,6 @@
 #    §3.3 (ate-api state in PostgreSQL: Actors, ActorTemplates, Tags, Workers; Harness points at a pool by substrate.workerPoolRef),
 #    §3.2 (a kagent Session runs as one Actor), §5 (a Session is PostgreSQL state)
 #  docs/adr/0010 (one S3 store, bucket ate-snapshots holds snapshots), 0005 (CNPG PostgreSQL)
-# Left off on purpose: the Pause command at v1.0.0 [UNVERIFIED].
 title: {text: "Zoom into Layer 3: kagent decides, Substrate runs.", highlight: ["Layer", "3:"], at: 0, size: 40}
 punchline: {text: "A Session is one Actor, restored from a Golden Tag onto a Worker.", underline: "one Actor, restored from a Golden Tag", at: 12.6, size: 34}
 hold: 3

@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
-#
 # kubectl explain: let the installed CRD schemas answer "which field exists?" before you write YAML.
 set -euo pipefail
 for path in agent.spec agent.status harness.spec harness.spec.substrate harness.spec.workload \

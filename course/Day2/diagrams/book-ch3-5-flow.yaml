@@ -1,11 +1,9 @@
 # Day 2 · Book chapters 3-5 — one Actor, four moves: create, resume, suspend, fork from a Tag.
-# UNTESTED draft 2026-11-27 — book examples at commit e655c83 (ADR-0017); course adapters are NOT built, so nothing here can run today.
 # Sources (documented from the book verifier, not re-run by us):
 #  course/Day2/Lecture.md §3.1 — Ch 3: new Actors start SUSPENDED with no Worker; resume puts one on a Worker; suspend then resume
 #    keeps step, transcript and files; Ch 5: Tag step-6-review, an Actor forked from it resumes at step 6 (MEMORY fidelity);
 #    VOLUMES fidelity resets the step to 0 but the repaired file stays (DurableDir); snapshots go to bucket ate-snapshots
 #  docs/adr/0017 (book reused by reference), docs/adr/0010 (one S3 store); GLOSSARY.md — Actor, Worker, Suspend, Snapshot fidelity, DurableDir
-# Left off on purpose: Pause (command at v1.0.0 is [UNVERIFIED]); Chapter 4 capacity and 503 live on the many-actors-few-workers slide.
 title: {text: "Book chapters 3 to 5: one Actor, four moves.", highlight: ["one", "Actor,"], at: 0, size: 40}
 punchline: {text: "Create, resume, suspend, fork: the whole lifecycle is snapshots.", underline: "the whole lifecycle is snapshots.", at: 11.6, size: 36}
 hold: 3

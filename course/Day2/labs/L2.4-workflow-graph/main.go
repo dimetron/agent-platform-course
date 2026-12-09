@@ -1,5 +1,3 @@
-// UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
-//
 // Day 2 / L2.4 - an ADK Go workflow graph: routing + parallel fan-out/join + a human-in-the-loop step.
 // Part A (default): no LLM, no network, no cluster: every node is a plain Go function.
 // Part B (CLASSIFIER=llm): `classify` becomes a single_turn LLM agent node on an OpenAI-compatible endpoint

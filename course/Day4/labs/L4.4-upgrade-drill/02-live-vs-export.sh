@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # L4.4 step 3: compare what is deployed with what the export would install. Read-only.
 # `helm get values` shows user-supplied values of the live release; the export holds the merged overrides.
 set -uo pipefail

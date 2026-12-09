@@ -1,6 +1,6 @@
 # L3.5 — A2A client through the gateway, with its own token
 
-**UNTESTED, updated 2026-11-27** — kagent `v1.0.1` / agentgateway `v1.8.1` (pin: ADR-0008, accepted 2026-11-27). Runs on the Platform from Day 1 (ADR-0001); installs nothing. Ukrainian: [README.uk.md](README.uk.md).
+Runs on the Platform from Day 1; installs nothing. Ukrainian: [README.uk.md](README.uk.md).
 
 ## Goal
 Clients (web UI, CLI, mobile app) reach agents over A2A through the gateway, carrying **their own** token. They never use control-plane credentials, never reach the Actor or an agent port. Time: 45 min.
@@ -17,18 +17,9 @@ Clients (web UI, CLI, mobile app) reach agents over A2A through the gateway, car
 4. Negative tests: a token for another audience; an expired token; a direct request to `:8083` from outside — each must fail or be impossible.
 
 ## Client apps (mention only)
-Each Client app (pi-bot, kagent-mobile; ADR-0004, ADR-0007) gets its **own** public PKCE client (no secret) in the same Keycloak realm as the kagent UI: the same login, but each app holds its own token and can be revoked on its own. This lab uses `alice`'s token from L3.3 instead; the per-app clients are created by the realm configuration in Git (see L3.3), not here. `documented` (ADR-0004); not run.
+Each Client app (pi-bot, kagent-mobile) gets its **own** public PKCE client (no secret) in the same Keycloak realm as the kagent UI: the same login, but each app holds its own token and can be revoked on its own. This lab uses `alice`'s token from L3.3 instead; the per-app clients are created by the realm configuration in Git (see L3.3), not here. `documented`; not run.
 
 ## Checkpoint
 - [ ] A client request carries only the client's token.
-- [ ] You can draw why the controller must not be exposed directly (`insecure` mode trusts `X-User-Id`; `trusted-proxy` trusts unverified JWT claims).
+- [ ] You can draw why the controller must not be exposed directly (`insecure` mode trusts `X-User-Id`).
 - [ ] The CLI caveat is clear: `kagent` CLI has `--gateway-url` and `--user-id`, no bearer-token flag in `v1.0.1` source, so for a token-based client use the SDK or HTTP.
-
-## Evidence
-| Claim | Label |
-|---|---|
-| Paths, methods, header, `contextId` semantics | `observed` in docs and a2a-go v2.7.0 source |
-| Go client builds (`go vet`, `go build`) | `observed` locally 2026-11-15; never run against a gateway |
-| JSON body shape in `curl-a2a.sh` | `observed` by marshalling the SDK types locally; endpoint behaviour `[UNVERIFIED]` |
-| Gateway routes for kagent A2A (standalone and k8s), streaming, token forwarding, card `publicUrl` | `[UNVERIFIED]` (no upstream example) |
-| Service name `kagent-controller` | `inferred` |

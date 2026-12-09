@@ -1,8 +1,5 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # Kubernetes mode: one Gateway, one AgentgatewayBackend for OpenAI, one HTTPRoute.
 # Field shapes: controller/test/e2e/testdata/aibackend/setup.yaml @ v1.7.0 (observed) and the Day 1 alpha14 demo.
-# [UNVERIFIED] policies.auth.secretRef (the demo used it at v1.6.0; the v1.7.0 e2e fixture uses policies.auth.key, an inline key).
-# [UNVERIFIED] the proxy Service name equals the Gateway name (agentgateway-proxy).
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:

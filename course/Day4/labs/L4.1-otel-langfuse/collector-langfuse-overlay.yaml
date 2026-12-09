@@ -1,4 +1,3 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # Overlay for kagent's reference collector (examples/observability/collector-values.yaml at v1.0.1, chart
 # opentelemetry-collector 0.175.1, image otel/opentelemetry-collector-contrib:0.162.0).
 # Use it as the SECOND -f file instead of the repo's collector-local.yaml (which prints to `debug`).

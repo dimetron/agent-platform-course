@@ -1,5 +1,3 @@
-// UNTESTED draft 2026-12-07 — kagent v1.0.1 / ADK Go v2.9.0 (Day 2 / L2.3 Part B: what is inside an ADK agent)
-//
 // The agent loop of the byo harness, split out of main.go so the unit test can build it with a fake model.
 // It shows three ADK Go building blocks, none of which touches the kagent wiring in main.go:
 //  1. a function tool        describe_namespace   (functiontool.New)

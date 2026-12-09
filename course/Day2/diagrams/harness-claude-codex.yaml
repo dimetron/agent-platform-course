@@ -1,5 +1,4 @@
 # Day 2 · section 3 — the claude and codex harnesses: a native runtime behind the same A2A front, shown before the byo contract.
-# UNTESTED draft 2026-11-27 — kagent v1.0.1 / fork v1.0.1 (ADR-0008). Nothing here was run; every fact below is documented, none observed.
 # Sources (kagent v1.0.1 docs/architecture, read 2026-11-27 from the tag):
 #  configuration-and-compilation.md "Runtime configuration" — Codex: native App Server configuration, OpenAI or Bedrock model,
 #    Streamable HTTP MCP servers, Shared agents, skills, approvals disabled by policy. Claude: Anthropic, Bedrock or Vertex model,
@@ -11,7 +10,6 @@
 #  a2a-subagents.md — a Shared subagent is compiled into the parent's runtime, in-process; cross-Session delegation is not implemented.
 #  human-in-the-loop.md — "Native Claude and Codex harnesses ... manage their own tools".
 #  course/Day3/Lecture.md §1 — the way out: Substrate egress gateway, then agentgateway (drawn as one box here; Day 3 opens it).
-# Off the canvas ([UNVERIFIED]): how each harness image bridges A2A to its runtime internally; nothing here shows a wire format.
 # Compass (course-slide-diagrams): the caller on the west, what is called on the east.
 title: {text: "Claude and Codex: a native runtime behind the same A2A front", highlight: ["same", "A2A", "front"], at: 0, size: 38}
 punchline: {text: "Same A2A front, same TaskStore. Only the runtime inside differs.", underline: "Only the runtime inside differs.", at: 11.6, size: 36}

@@ -1,12 +1,10 @@
 # Day 4 · L4.2 — the eval gate runs on a self-hosted runner inside your cluster; a nightly ScheduledRun is the second trigger.
-# UNTESTED draft 2026-11-27 — TARGET DESIGN: the in-cluster runner, the template repo and the lock file are not built. Nothing was run.
 # Sources (decisions and files read, not a run):
 #  docs/adr/0015 (GitHub Actions in the Platform repo on a self-hosted runner pod in the cluster; hosted runners cannot reach localhost)
 #  docs/adr/0016 (scores to Langfuse over REST; the LLM judge calls the model through agentgateway)
 #  docs/adr/0003 (Learner environments are reached on localhost only), 0011 (agentevals and the shared collector are in the Platform)
 #  docs/adr/0019 (nightly eval is a ScheduledRun; two triggers, one eval set)
 #  course/Day4/Lecture.md section 2 — eval-gate mermaid, "Two triggers, one eval set", exit code 1 blocks the PR
-# Left off on purpose [UNVERIFIED]: the runner token type, how agentevals writes the scores, whether the judge can use a gateway base URL,
 #  how a scheduled trace is picked up and scored, the exact REST path and every Service name.
 title: {text: "The eval gate runs inside your cluster.", highlight: ["inside", "your", "cluster."], at: 0, size: 40}
 punchline: {text: "The gate runs where the Platform is: inside your cluster.", underline: "inside your cluster.", at: 13.4, size: 36}

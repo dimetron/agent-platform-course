@@ -1,5 +1,4 @@
 # Day 4 · L4.3 — ask in this order: Ready, trace, error.
-# UNTESTED draft, revised 2026-11-27 — kagent v1.0.1 / agentgateway v1.8.1 (ADR-0008).
 # Sources (documented, not run):
 #  course/Day4/Lecture.md section 4 (decision tree); course/Day4/labs/ L4.3 runbook table
 #  docs/adr/0013 (the Platform forbids wildcard * and blocks 169.254.169.254/32: the egress branch note)

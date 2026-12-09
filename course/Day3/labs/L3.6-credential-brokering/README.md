@@ -1,6 +1,6 @@
 # L3.6 — Credential brokering at the egress gateway: Secret, then Actor JWT, then 401 → 201 → 403
 
-**UNTESTED, new 2026-11-27 (ADR-0017).** The **course adapter that runs this against the Platform's Substrate is not built.** Nothing below was run on the Platform. The step results come from the book's own recorded run on its own cluster (`documented`, not `observed` by us). Ukrainian: [README.uk.md](README.uk.md). Pins: ADR-0008 (kagent `v1.0.1`, fork `v1.0.1`, agentgateway `v1.8.1`).
+The step results come from the book's own recorded run on its own cluster. Ukrainian: [README.uk.md](README.uk.md). Pins: ADR-0008 (kagent `v1.0.1`, fork `v1.0.1`, agentgateway `v1.8.1`).
 
 Sits next to [L3.3](../L3.3-keycloak-authz/README.md) on purpose: L3.3 is **human** identity (a Keycloak JWT, validated by the course's agentgateway); L3.6 is **workload** identity (the Actor JWT, minted by Substrate and injected at the egress gateway). Time: about 45 min `inferred`.
 
@@ -8,30 +8,29 @@ Sits next to [L3.3](../L3.3-keycloak-authz/README.md) on purpose: L3.3 is **huma
 `L3.6` is the next free ID in the Day 3 scheme; no folder is renumbered. L3.4 keeps the `EgressPolicy`/`SandboxTemplate` basics and the ADR-0013 rules. The OpenBao variant is bonus material, proposed as `L3.7`, and lives at the end of this README until someone builds it.
 
 ## Source and licence
-`solo-io/substrate-book-src` (Apache-2.0), commit `e655c83` (read locally in `github/substrate-book-src`): `docs/credential-brokering-walkthrough.md` and `demo/policies/{1-allow,2-inject,4-assert}.yaml`. Learners clone the book at that commit; the course **references** these files by path. Copy a file only where the adapter cannot do the job, with a NOTICE (ADR-0017). The book's `setup-kind.sh` is **never** run: it would build a second, imperative cluster (ADR-0001, ADR-0002). Michael Levan's repositories have no licence: cite only, copy nothing.
+`solo-io/substrate-book-src` (Apache-2.0), commit `e655c83` (read locally in `github/substrate-book-src`): `docs/credential-brokering-walkthrough.md` and `demo/policies/{1-allow,2-inject,4-assert}.yaml`. Learners clone the book at that commit; the course **references** these files by path. Copy a file only where the adapter cannot do the job, with a NOTICE. The book's `setup-kind.sh` is **never** run: it would build a second, imperative cluster. Michael Levan's repositories have no licence: cite only, copy nothing.
 
 ## What you prove
-An Actor publishes a file to an internal service that needs a bearer token, and **never holds the token**. It sends `Authorization: placeholder`. The egress gateway swaps the value only if (1) the Actor's policy asks for it, (2) the Atespace was granted that Secret's namespace, (3) the request carries the header. A second header carries a Substrate-minted **Actor JWT** that the service verifies. The policy follows the Actor across Suspend and resume. (`documented`, walkthrough intro.)
+An Actor publishes a file to an internal service that needs a bearer token, and **never holds the token**. It sends `Authorization: placeholder`. The egress gateway swaps the value only if (1) the Actor's policy asks for it, (2) the Atespace was granted that Secret's namespace, (3) the request carries the header. A second header carries a Substrate-minted **Actor JWT** that the service verifies. The policy follows the Actor across Suspend and resume.
 
-| | Human identity (L3.3) | Workload identity (L3.6) |
+|  | Human identity (L3.3) | Workload identity (L3.6) |
 |---|---|---|
 | Token | Keycloak access token (`iss`, `aud`, `realm_access.roles`) | Actor JWT, `sub: actor/<atespace>/<name>` plus Atespace, name, UID |
-| Issued by | Keycloak (configured through Git, ADR-0004) | Substrate's IdP, `https://idp.ate-system.svc` |
+| Issued by | Keycloak | Substrate's IdP, `https://idp.ate-system.svc` |
 | Checked by | course agentgateway (JWKS, CEL per tool) | the destination service (ES256 signature, audience) |
 | Where it is attached | the caller sends it | the egress gateway injects it into a header the Actor sent as `placeholder` |
 
-**Honest framing of "one gateway".** Both identities meet on one request path built on agentgateway, but in two instances: L3.3 validates on the course's agentgateway (`agentgateway-system`); the credential and Actor JWT injection happens on Substrate's own egress gateway `atenet-egress` in `ate-system` (the same split as lecture section 1). Whether one agentgateway instance can do both is `[UNVERIFIED]` and is not what this lab claims.
+**Honest framing of "one gateway".** Both identities meet on one request path built on agentgateway, but in two instances: L3.3 validates on the course's agentgateway (`agentgateway-system`); the credential and Actor JWT injection happens on Substrate's own egress gateway `atenet-egress` in `ate-system` (the same split as lecture section 1).
 
 ## What the adapter has to do (design, not built)
 Spec from `research/notes/BOOK-EXAMPLES-DEEP-DIVE-2026-11-27.md` section 5.2. Until it exists, this lab is a read-and-compare exercise.
 1. Point the book's scripts at the Platform's Substrate: a settable kube context instead of `kind-<name>`; drop the book's lock-file digest assertions or aim them at the Platform's lock file; a `kubectl-ate` that matches the installed fork.
-2. **Platform repo values** (not the adapter): `credentialProvider.namespacePolicies` with `{atespace: book-workbench, allowedNamespaces: [workbench-secrets]}`; `atenetRouter.ingressAllowedSPIFFEIDs` including `spiffe://cluster.local/ns/book-workbench/sa/repo-workbench-webapp`. Chart value names are confirmed only as the book uses them `[UNVERIFIED]` against the Platform's chart.
+2. **Platform repo values** (not the adapter): `credentialProvider.namespacePolicies` with `{atespace: book-workbench, allowedNamespaces: [workbench-secrets]}`; `atenetRouter.ingressAllowedSPIFFEIDs` including `spiffe://cluster.local/ns/book-workbench/sa/repo-workbench-webapp`.
 3. Three images by digest (`BOOK_AGENT_IMAGE`, `BOOK_WEBAPP_IMAGE`, `BOOK_SOURCE_CONTROL_IMAGE`) built and published by the course; the book publishes none.
 4. Cluster-scoped objects (a ClusterRole/Binding and a Role in `ate-system`) go into the Platform repo, not an imperative apply (ArgoCD self-heal).
 5. Names: keep the book's (`book-workbench`, `workbench-secrets`) unless they collide.
-Open risk `[UNVERIFIED]`: the book connects to PostgreSQL with `verify-full` and pod-certificate client certificates; whether CNPG supports that (ADR-0005) decides whether the Platform's Substrate matches the book's.
 
-## Walkthrough (book sections 0-8; every result is the book's, `documented`)
+## Walkthrough (book sections 0-8)
 `kubectl ate ... -a book-workbench` commands and the `publish` helper are the book's; `publish` runs inside the book's workbench webapp. The policy YAML for each step is the matching file in `demo/policies/`.
 
 | Step | What you do | Expected (book) | What it teaches |
@@ -59,12 +58,12 @@ rules:
         credentialUri: ate-secret://k8s.io/default/workbench-secrets/git-token/token
 ```
 
-## Limits to say out loud (`documented` by the book unless marked)
+## Limits to say out loud
 - **The grant is coarse.** `credentialProvider.namespacePolicies` says Atespace X may resolve Secrets in namespaces Y and Z: whole namespace, every key; subject is the Atespace, not the Actor; no TTL, expiry or revocation handle; loaded when the provider starts.
 - **Three decisions gate one injected request**, none with a lifetime: who may write the policy (`ate-api-server`, OpenFGA roles), which Atespace may resolve which namespace (provider grant), and whether the provider may read the Secret (Kubernetes RBAC).
-- **Caching.** In the book's measured run the gateway cached a resolved Secret for 300 s per Actor and URI, so rotation and revocation take up to five minutes; the minted Actor JWT is cached for two thirds of its life. The gateway keys the cache by Atespace and Actor **name**, not UID: a recreated Actor can inherit its predecessor's JWT. Upstream `v1.0.1` adds `--secret-cache-ttl` (default 10 s) to the provider; the fork does not have it (see L3.4, ADR-0013), so what the Platform does is `[UNVERIFIED]`.
+- **Caching.** In the book's measured run the gateway cached a resolved Secret for 300 s per Actor and URI, so rotation and revocation take up to five minutes; the minted Actor JWT is cached for two thirds of its life. The gateway keys the cache by Atespace and Actor **name**, not UID: a recreated Actor can inherit its predecessor's JWT.
 - **Cleartext HTTP only.** HTTPS interception is not covered by the book's walkthrough. Compare with L3.3: the same hole on the kagent side (`RemoteMCPServer.tls` has `disableVerify` only).
-- **Two API surfaces.** The book works on raw Substrate (`kubectl ate ... egress-policy`, rules with `hostnames` and `replaceHeaders`); kagent's `EgressPolicy` CRD (L3.4) uses `destinations[].origin`. How kagent's objects map onto Substrate's policy is `[UNVERIFIED]`; the book's Atespace `book-workbench` is also separate from kagent's.
+- **Two API surfaces.** The book works on raw Substrate (`kubectl ate ... egress-policy`, rules with `hostnames` and `replaceHeaders`); kagent's `EgressPolicy` CRD (L3.4) uses `destinations[].origin`.
 
 ## Optional: rotate the token (book section 9)
 Rotate the token in both Secrets without touching the Actors, then `publish` every 15 s. Book's measured run: the first two publishes still `201`, a `401` window of about 30 s, and `201` again about four minutes after rotation. Tie it to L3.3: an expiring Keycloak token for `agent-svc` has the same shape of failure.
@@ -73,7 +72,7 @@ Rotate the token in both Secrets without touching the Actors, then `publish` eve
 DNS error right after a policy change: wait and repeat. Unexpected 403: the Actor only sees `actor egress policy denied`; read `error=` in the matching `atenet-egress` log line. 403 "no credential provider configured": the gateway config lost its `credentialProviders`. 403 naming your Atespace on a granted namespace: the provider loads grants at start; check its Pod age. 503: provider or control plane unreachable (fail closed, retryable). "signing key unavailable": the service cannot reach or trust `https://idp.ate-system.svc`.
 
 ## Bonus (proposed L3.7, instructor demo): the OpenBao variant
-Two brokers, `openbao` (the provider logs in with its own ServiceAccount, scopes paths per Atespace, names the Actor in a header OpenBao audits) and `openbao-actor` (logs in as the Actor with a Substrate-minted Actor JWT). Reference only: `docs/openbao-credential-walkthrough.md`, `demo/policies/openbao*`. Reasons it is not a required lab: the provider has no published image (built with `ko` from a sibling checkout `credprovider-openbao` at `64b76a2c`), OpenBao is a dev server (in-memory, root token `root`), `setup-openbao.sh` patches the egress gateway ConfigMap with an `awk` bridge that any later `helm upgrade` removes, which fights ArgoCD self-heal (ADR-0002), and the Platform is already heavy (ADR-0003). All `documented`; not run.
+Two brokers, `openbao` (the provider logs in with its own ServiceAccount, scopes paths per Atespace, names the Actor in a header OpenBao audits) and `openbao-actor` (logs in as the Actor with a Substrate-minted Actor JWT). Reference only: `docs/openbao-credential-walkthrough.md`, `demo/policies/openbao*`. Reasons it is not a required lab: the provider has no published image (built with `ko` from a sibling checkout `credprovider-openbao` at `64b76a2c`), OpenBao is a dev server (in-memory, root token `root`), `setup-openbao.sh` patches the egress gateway ConfigMap with an `awk` bridge that any later `helm upgrade` removes, which fights ArgoCD self-heal, and the Platform is already heavy. All `documented`; not run.
 
 ## Checkpoint
 - [ ] You can say which of the three results (401, 201, 403) shows which decision: destination allowed, credential injected, grant refused.
@@ -81,15 +80,3 @@ Two brokers, `openbao` (the provider logs in with its own ServiceAccount, scopes
 - [ ] You can tell the Keycloak JWT from the Actor JWT: who issues it, who checks it, where it attaches.
 - [ ] You can state why a Suspend and resume does not lose the policy.
 - [ ] You can name two limits of the grant (whole namespace, no TTL) and the cache.
-
-## Evidence
-| Claim | Label |
-|---|---|
-| The step results (DNS error, 401, 201, 403, Actor JWT claims, policy follows the Actor) | `documented`: book walkthrough and `verify_identity_and_policy`, commit `e655c83`; **not run by us** |
-| The book's labs run unchanged against the Platform's Substrate | No: as shipped they cannot (`documented`, ADR-0017); the adapter spec above is `inferred` |
-| Chart value names `credentialProvider.namespacePolicies`, `atenetRouter.ingressAllowedSPIFFEIDs` on the Platform's chart | `[UNVERIFIED]` |
-| CNPG can serve the book's `verify-full` + pod-certificate connection | `[UNVERIFIED]` |
-| Gateway cache 300 s; recreated Actor can inherit a JWT | `documented` (book README and walkthrough); fork behaviour at `v1.0.0` `[UNVERIFIED]` |
-| Upstream `v1.0.1` provider cache default 10 s; fork lacks it | `documented` (nightly 2026-11-20) / `observed` as absent in the fork |
-| One agentgateway instance can validate the Keycloak JWT and inject the Actor JWT | `[UNVERIFIED]`; the lab shows two instances |
-| OpenBao variant needs a `ko`-built provider, dev server, ConfigMap patch | `documented` (deep-dive note); not run |

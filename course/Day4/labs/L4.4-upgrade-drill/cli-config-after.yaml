@@ -1,4 +1,3 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # Same as cli-config.yaml plus the change layer. Later values files override earlier ones (Helm values precedence).
 install:
   defaultModelProvider: OpenAI

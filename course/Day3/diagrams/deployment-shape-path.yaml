@@ -1,5 +1,4 @@
 # Day 3 · §4 — Agent deployment shape (1/2): the request path through product slots, each edge labelled with its standard.
-# UNTESTED draft 2026-11-15. Source: Dmytro Rashko's own "Agent deployment shape" diagram (2026-11-15); labels kept as drawn.
 # Standards on the path: MCP, A2A (protocols); RFC 8693 token exchange (embedded STS); "OBO token" = on-behalf-of access token.
 # Dashed / "no settled standard" edges on the original: LLM API, Guardrails (none yet), Registry API.
 # This is a vendor-neutral map, not a description of the course stack; slot-to-product mapping is not drawn.

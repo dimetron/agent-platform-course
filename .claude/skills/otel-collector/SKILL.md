@@ -1,13 +1,11 @@
----
 name: otel-collector
 description: Install, configure or debug the Platform's shared OpenTelemetry Collector under course/platform (the otel-collector ArgoCD Application). Use when changing receivers, processors, exporters or pipelines, adding a component that must send traces, changing the Langfuse exporter or its auth Secret, or when spans do not arrive.
----
 
 # The OTel Collector in the Platform
 
 Source: the files below, ADR-0006 (Langfuse receives all traces) and ADR-0011 (one shared collector, TaskStore spans dropped, content capture). The chart and version are `charts.otelCollector` in `platform-lock.json`; `AGENTS.md` wins on pins. Langfuse itself (ingestion rules, keys, ClickHouse) is the `langfuse-selfhost` skill. Collector settings this repo does not set are not described here: read the chart's `values.yaml` at the pinned version and the collector's own docs.
 
-Status: `UNTESTED`. The Application and its checkpoints (`5c-collector`, `6-trace`) are in the install test, but no dated record in `research/dry-runs/` includes them yet.
+The Application and its checkpoints (`5c-collector`, `6-trace`) are in the install test, but no dated record in `research/dry-runs/` includes them yet.
 
 ## How it is installed here
 
@@ -29,7 +27,7 @@ Who sends today: the kagent controller and every agent runtime (`config.telemetr
 
 ## Add a sender
 
-1. Point it at the Service above: gRPC `:4317` or HTTP `:4318`. Never at Langfuse directly: one collector is the decision (ADR-0011).
+1. Point it at the Service above: gRPC `:4317` or HTTP `:4318`. Never at Langfuse directly: one collector is the decision.
 2. If the sender names the Service from another namespace through a Gateway API `backendRef`, the `ReferenceGrant` in `components/observability/templates/referencegrant.yaml` must list the sender's kind and namespace. A plain OTLP client needs nothing.
 3. If `observability` ever gets a default-deny NetworkPolicy, add an ingress rule for the sender. There is none today.
 4. Add a checkpoint to the install test that counts the sender's spans in Langfuse (the `spans` helper in step 5c).
@@ -37,11 +35,11 @@ Who sends today: the kagent controller and every agent runtime (`config.telemetr
 ## Rules that bite
 
 1. **Langfuse takes OTLP over HTTP only.** The exporter must be `otlphttp`, never `otlp` (gRPC). The exporter appends `/v1/traces` to the base path `/api/public/otel`.
-2. **`x-langfuse-ingestion-version: "4"` must stay** or traces show up minutes late (`documented`, see `langfuse-selfhost`).
+2. **`x-langfuse-ingestion-version: "4"` must stay** or traces show up minutes late.
 3. **The auth header is derived from the Langfuse project keys.** If `langfuse-init` changes, `otlp-langfuse` must be rewritten by the same Job run, and the collector restarted: it reads the Secret into an env var at start.
-4. **`filter/taskstore` drops spans on purpose** (ADR-0011): the per-chunk `TaskStoreService/` RPC spans push a trace past the 10 000-span cap. A "missing" TaskStore span is not a fault. `error_mode: ignore` keeps a bad OTTL match from failing the pipeline.
+4. **`filter/taskstore` drops spans on purpose**: the per-chunk `TaskStoreService/` RPC spans push a trace past the 10 000-span cap. A "missing" TaskStore span is not a fault. `error_mode: ignore` keeps a bad OTTL match from failing the pipeline.
 5. **Content is on the spans** when the sender captures it (kagent `captureContent: true`). The collector does not redact. For sensitive data switch capture off at the sender, or add a processor here and record the decision.
-6. **A null in `config` removes a default of the chart.** `jaeger: null`, `metrics: null` and so on are deliberate: without them the chart's default receiver or pipeline comes back (`inferred` from the chart's merge of `config`; check with `helm template` before removing one).
+6. **A null in `config` removes a default of the chart.** `jaeger: null`, `metrics: null` and so on are deliberate: without them the chart's default receiver or pipeline comes back (check with `helm template` before removing one).
 7. **`memory_limiter` is first in the pipeline** and the container has a 512Mi limit; raise both together.
 8. **Metrics and logs go nowhere.** Adding a pipeline needs a backend and a decision; Langfuse takes traces only.
 

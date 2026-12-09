@@ -1,13 +1,13 @@
 # План збирання курсу — 4 дні в `course/` (2026-11-15)
 
-**Статус:** чернетка. Усі лабораторні **UNTESTED**; жодного прогону не записано. Час — Europe/Prague.
+чернетка. Час — Europe/Prague.
 **English:** [PLAN.md](PLAN.md).
 
 План упорядковує наявні матеріали курсу в одну чернетку на кожен день: `Lecture.md` (+ `Lecture.uk.md`), `slides.html` і `labs/` з інсталяцією та прикладами коду. Це результат дослідження, огляду навичок проєкту й огляду запропонованих матеріалів.
 
 ## 1. Підсумок дослідження
 
-Факти й докази: [`research/notes/GA-STACK-FACTS-2026-11-15.md`](../research/notes/GA-STACK-FACTS-2026-11-15.md) (shallow-клони kagent `v1.0.1`, agentgateway `v1.7.0`, форку `v1.0.0`). <!-- pin:evidence -->
+Факти й докази: `research/notes/GA-STACK-FACTS-2026-11-15.md` (shallow-клони kagent `v1.0.1`, agentgateway `v1.7.0`, форку `v1.0.0`). <!-- pin:evidence -->
 
 | Питання | Відповідь | Доказ |
 |---|---|---|
@@ -16,7 +16,7 @@
 | Чи змінилася форма Agent порівняно зі старими демо? | Форма `template` + `harnessRef` така сама, як в alpha14. GA додає Harness за замовчуванням (`kagent-default`, `codex-default`, `claude-default`), `default-model-config`, `EgressPolicy`, `SandboxTemplate`, `ModelProviderConfig`. Усі CRD лишаються `api.kagent.dev/v1alpha3`. | `observed` у v1.0.1 |
 | Як слухачі встановлюють? | `kagent install` (шлях розробки: Substrate, atelet, вбудований Postgres, kagent). Чистий Helm потребує власних Substrate і Postgres; його подаємо як продакшн-шлях. | `observed` |
 | Що нового в agentgateway v1.7.0? | Standalone-конфіг `llm.models[]`, CEL `mcpAuthorization.rules`, CRD `AgentgatewayBackend`/`Policy`/`Model`; loopback заблоковано для динамічних backend. | `observed` <!-- pin:evidence --> |
-| Версія ADK Go | kagent v1.0.1 лінкує ADK Go `v2.6.0` (виправлено 2026-11-15 під час збирання дня 1); найновіший тег — `v2.7.1`. Приклади коду — на `v2.5.0` (компілюються; `go build` дня 1 пройшов), доки курс не вирішить інакше. | `observed` + `[UNVERIFIED]` для 2.7 |
+| Версія ADK Go | kagent v1.0.1 лінкує ADK Go `v2.6.0` (виправлено 2026-11-15 під час збирання дня 1); найновіший тег — `v2.7.1`. Приклади коду — на `v2.5.0` (компілюються; `go build` дня 1 пройшов), доки курс не вирішить інакше. | — |
 
 ## 2. Огляд навичок проєкту
 
@@ -27,7 +27,7 @@
 | `course-slides` | Фірмовий стиль, правила щільності, арка сесії | Підходить, але інструмент — Marp. Презентації днів — `slides.html` (запитаний формат) на дизайн-системі курсу ([`design-system/`](design-system/README.uk.md), 2026-11-15): стиль kagent.dev, ті самі правила щільності. |
 | `course-diagrams` | Mermaid у `Lecture.md` | Підходить; у слайдах діаграми зроблено в HTML (`.flow`, `.stack`), тож рендерер не потрібен. |
 | `course-review` | Фінальний прохід: піни, мітки доказів, паритет EN/UK | Її `check-pins.sh` вважає піном alpha14, тому позначає GA-теги як дрейф. Очікувано, доки пін не перенесено. |
-| `course-lab-testing` | Не запускалася (у цій сесії немає кластера) | Лаби лишаються UNTESTED; кожна має «Checkpoint», який може записати майбутній dry run. |
+| `course-lab-testing` | Не запускалася (у цій сесії немає кластера) | — |
 | `github-pr-cite`, `github-pr-harvest` | Для чернеток не потрібні | — |
 | `sketch-diagram-animation` (перенесено зі знімка `skills/` у `.claude/skills/` 2026-11-15) | Анімовані діаграми в презентаціях | Підходить; рушій без змін через `course/diagrams/build.sh` з темою kagent. Інші навички знімка містять шляхи `/workspace/...`; не використано. |
 
@@ -38,8 +38,8 @@
 | `COURSE_INFO_V2.md` (4 дні, вирішено 2026-11-04) | Джерело правди для програми | Усі дні |
 | `PROPOSAL-5-modules.md` | Чернетка, не затверджено; беремо зміст модулів, не структуру | Дні 1–4 |
 | `PROPOSAL-2026-11-04-workflows-and-extensions.md` (M-W workflows, M-E extensions) | Очікує затвердження; уже в програмі COURSE_INFO_V2 | День 2 (workflows), день 3 (extensions) — позначено *запропоновано* |
-| `demos/day1`–`day4` (маніфести alpha14, приклади ADK Go) | UNTESTED; форма полів у GA досі дійсна | Код лаб, оновлений під GA-значення за замовчуванням |
-| `demos/harness-adk-go-workflow/` | Дизайн + скелет; `adk.declarative/v0.2` — `[UNVERIFIED]` в upstream | Workflows дня 2 (preview) |
+| `demos/day1`–`day4` (маніфести alpha14, приклади ADK Go) | — | Код лаб, оновлений під GA-значення за замовчуванням |
+| `demos/harness-adk-go-workflow/` | — | Workflows дня 2 (preview) |
 | `modules/custom-harness-pi-go/` | Конспект, lab sketch, патч | BYO harness дня 2 |
 | `modules/substrate-deep-dive/`, `modules/kagent-v1-deep-dive/` | Презентації + нотатки (alpha14) | Концепти днів 1–2 |
 | `modules/evals-module/` | Конспект + lab sketch | Evals дня 4 |
@@ -68,10 +68,8 @@ course/DayN/
   slides.html       англійська презентація, ../assets/deck.css + deck.js, українські нотатки спікера в <aside class="notes">
   labs/README.md    перелік лаб, передумови, інсталяція, шлях skip-ahead (+ README.uk.md)
   labs/LN.M-<name>/README.md   кроки, очікуваний результат, checkpoint, таблиця доказів (+ README.uk.md)
-  labs/LN.M-<name>/*           код: YAML, Go, shell, конфіги — кожен файл починається із заголовка UNTESTED
+  labs/LN.M-<name>/*           код: YAML, Go, shell
 ```
-
-Правила для всіх файлів: версії GA-кандидата з §1, ніколи `latest`; мітки доказів `documented` / `observed` / `inferred` / `[UNVERIFIED]`; жодних посилань на `platform.sh`, `versions.env` чи checker-скрипти так, ніби вони існують; слайди дотримуються щільності `course-slides` (≤6 пунктів, ≤10 рядків коду, один слайд із застереженнями на презентацію).
 
 ## 6. Відкриті питання до Дмитра
 

@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # L3.2 checkpoint script. Part 1 needs only Go; part 2 needs the cluster objects from k8s/.
 set -euo pipefail
 cd "$(dirname "$0")"

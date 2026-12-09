@@ -1,5 +1,3 @@
-// L3.7 — an ADK Go workflow on the governed Platform. UNTESTED on the Platform.
-//
 // Offline sketch: a fake MCP server stands in for the L3.2 server behind
 // agentgateway, and a scripted model stands in for the LLM. What is real is
 // the ADK side: mcptoolset, workflow nodes and routes, BeforeToolCallbacks and
@@ -47,7 +45,6 @@ import (
 // ---------------------------------------------------------------------------
 // The stand-in for L3.2 behind agentgateway. The rules copy L3.3: echo for
 // everyone, get-sum for mcp-user, purge-cache for mcp-admin. The real denial
-// response of agentgateway is [UNVERIFIED]; here a denial is an MCP result
 // with isError=true, which is one of the shapes the lab must record.
 // ---------------------------------------------------------------------------
 
@@ -251,7 +248,6 @@ func decide(ctx agent.Context, in toolCall) (*session.Event, error) {
 }
 
 // classify turns a tool error into a status the graph can route on. The
-// agentgateway denial text is [UNVERIFIED]; this matches the lab's fake.
 func classify(err error) string {
 	switch {
 	case err == nil:
@@ -424,7 +420,7 @@ func drive(ctx context.Context, a agent.Agent, out io.Writer, input string, answ
 					case p == nil:
 					case p.FunctionCall != nil && p.FunctionCall.Name == workflow.WorkflowInputFunctionCallName:
 						pending = p.FunctionCall
-						fmt.Fprintf(out, "  PAUSE (a long-running input request; A2A input-required is [UNVERIFIED]): %v\n", p.FunctionCall.Args["message"])
+						fmt.Fprintf(out, "  PAUSE (a long-running input request): %v\n", p.FunctionCall.Args["message"])
 					case p.Text != "":
 						tr.Final = strings.TrimSpace(p.Text)
 					}

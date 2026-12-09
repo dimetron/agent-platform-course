@@ -1,5 +1,4 @@
 # Day 3 · L3.1 — the traffic path, every arrow labelled with its credential.
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / fork v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # Sources (observed in source, not run):
 #  research/notes/GA-STACK-FACTS-2026-11-15.md — "Found while drafting Day 3" (headersFrom credentials are injected by Substrate's egress path;
 #    agentgateway adds its own upstream token via backendAuth)

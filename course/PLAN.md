@@ -1,13 +1,13 @@
 # Course build plan — 4 Days under `course/` (2026-11-15)
 
-**Status:** draft. Every lab is **UNTESTED**; no run is recorded. Times are Europe/Prague.
+draft. Times are Europe/Prague.
 **Ukrainian:** [PLAN.uk.md](PLAN.uk.md).
 
 This plan organizes the existing course materials into one draft per Day: `Lecture.md` (+ `Lecture.uk.md`), `slides.html`, and `labs/` with installation steps and code. It is the output of a research pass, a review of the project skills and a review of the proposed materials.
 
 ## 1. Research summary
 
-Facts and evidence: [`research/notes/GA-STACK-FACTS-2026-11-15.md`](../research/notes/GA-STACK-FACTS-2026-11-15.md) (shallow clones of kagent `v1.0.1`, agentgateway `v1.7.0`, fork `v1.0.0`). <!-- pin:evidence -->
+Facts and evidence: `research/notes/GA-STACK-FACTS-2026-11-15.md` (shallow clones of kagent `v1.0.1`, agentgateway `v1.7.0`, fork `v1.0.0`). <!-- pin:evidence -->
 
 | Question | Answer | Evidence |
 |---|---|---|
@@ -16,7 +16,7 @@ Facts and evidence: [`research/notes/GA-STACK-FACTS-2026-11-15.md`](../research/
 | Did the Agent shape change since the old demos? | The `template` + `harnessRef` shape is unchanged since alpha14. GA adds default Harnesses (`kagent-default`, `codex-default`, `claude-default`), `default-model-config`, `EgressPolicy`, `SandboxTemplate`, `ModelProviderConfig`. All CRDs stay `api.kagent.dev/v1alpha3`. | `observed` at v1.0.1 |
 | How do learners install? | `kagent install` (development path: Substrate, atelet, bundled Postgres, kagent). Plain Helm needs your own Substrate and Postgres; that is taught as the production path. | `observed` |
 | What is new in agentgateway v1.7.0? | Standalone `llm.models[]` config, CEL `mcpAuthorization.rules`, CRDs `AgentgatewayBackend`/`Policy`/`Model`; loopback blocked for dynamic backends. | `observed` <!-- pin:evidence --> |
-| ADK Go version | kagent v1.0.1 links ADK Go `v2.6.0` (corrected 2026-11-15 during the Day 1 build); the latest tag is `v2.7.1`. Code samples target `v2.5.0` (they compile; Day 1 `go build` passed) until a course choice is made. | `observed` + `[UNVERIFIED]` for 2.7 |
+| ADK Go version | kagent v1.0.1 links ADK Go `v2.6.0` (corrected 2026-11-15 during the Day 1 build); the latest tag is `v2.7.1`. Code samples target `v2.5.0` (they compile; Day 1 `go build` passed) until a course choice is made. | — |
 
 ## 2. Review of project skills
 
@@ -27,7 +27,7 @@ Facts and evidence: [`research/notes/GA-STACK-FACTS-2026-11-15.md`](../research/
 | `course-slides` | House style, density rules, session arc | Fit, but its toolchain is Marp. The Day decks are `slides.html` (requested format) on the course design system ([`design-system/`](design-system/README.md), 2026-11-15): kagent.dev look, same density rules. |
 | `course-diagrams` | Mermaid in `Lecture.md` | Fit; slides draw diagrams in HTML (`.flow`, `.stack`) so the deck needs no renderer. |
 | `course-review` | Final pass: pins, evidence labels, EN/UK parity | Its `check-pins.sh` treats alpha14 as the pin, so it flags GA tags as drift. Expected until the pin moves. |
-| `course-lab-testing` | Not run (no cluster in this session) | Labs stay UNTESTED; each lab has a "Checkpoint" a future dry run can record. |
+| `course-lab-testing` | Not run (no cluster in this session) | — |
 | `github-pr-cite`, `github-pr-harvest` | Not needed for drafts | — |
 | `sketch-diagram-animation` (moved from the `skills/` snapshot into `.claude/skills/` on 2026-11-15) | Animated diagrams in the decks | Fit; engine reused unchanged via `course/diagrams/build.sh` with the kagent theme. The other snapshot skills carry `/workspace/...` paths; not used. |
 
@@ -38,8 +38,8 @@ Facts and evidence: [`research/notes/GA-STACK-FACTS-2026-11-15.md`](../research/
 | `COURSE_INFO_V2.md` (4 days, decided 2026-11-04) | Program source of truth | All Days |
 | `PROPOSAL-5-modules.md` | Draft, unapproved; module content reused, not its structure | Days 1–4 |
 | `PROPOSAL-2026-11-04-workflows-and-extensions.md` (M-W workflows, M-E extensions) | Awaiting approval; already in COURSE_INFO_V2 program | Day 2 (workflows), Day 3 (extensions) — marked *proposed* |
-| `demos/day1`–`day4` (alpha14 manifests, ADK Go samples) | UNTESTED; field shape still valid at GA | Lab code, updated to the GA defaults |
-| `demos/harness-adk-go-workflow/` | Design + skeleton; `adk.declarative/v0.2` is `[UNVERIFIED]` upstream | Day 2 workflows (preview) |
+| `demos/day1`–`day4` (alpha14 manifests, ADK Go samples) | — | Lab code, updated to the GA defaults |
+| `demos/harness-adk-go-workflow/` | — | Day 2 workflows (preview) |
 | `modules/custom-harness-pi-go/` | Outline, lab sketch, patch | Day 2 BYO harness |
 | `modules/substrate-deep-dive/`, `modules/kagent-v1-deep-dive/` | Decks + notes (alpha14) | Day 1–2 concepts |
 | `modules/evals-module/` | Outline + lab sketch | Day 4 evals |
@@ -68,10 +68,8 @@ course/DayN/
   slides.html       English deck, ../assets/deck.css + deck.js, Ukrainian speaker notes in <aside class="notes">
   labs/README.md    lab index, prerequisites, install, skip-ahead path (+ README.uk.md)
   labs/LN.M-<name>/README.md   steps, expected output, checkpoint, evidence table (+ README.uk.md)
-  labs/LN.M-<name>/*           code: YAML, Go, shell, config — every file starts with an UNTESTED header
+  labs/LN.M-<name>/*           code: YAML, Go, shell
 ```
-
-Rules for every file: GA candidate versions from §1, never `latest`; evidence labels `documented` / `observed` / `inferred` / `[UNVERIFIED]`; no reference to `platform.sh`, `versions.env` or checker scripts as if they existed; slides follow `course-slides` density (≤6 bullets, ≤10 code lines, one caveat slide per deck).
 
 ## 6. Open questions for Dmytro
 

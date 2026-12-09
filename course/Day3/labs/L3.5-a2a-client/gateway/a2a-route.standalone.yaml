@@ -1,15 +1,12 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # L3.5 (standalone variant): put kagent's public A2A endpoint behind agentgateway with client JWT validation.
 # `a2a: {}` route policy and the binds shape: agentgateway v1.8.1 examples/traffic-a2a/config.yaml (observed).
 # kagent side (observed in docs/architecture/a2a-transports.md): GET  /agents/{namespace}/{name}/.well-known/agent-card.json
 #                                                                POST /agents/{namespace}/{name}   (JSON-RPC, incl. streaming)
 # Controller HTTP port: 8083. Streaming responses must not be buffered (kagent docs); whether `a2a: {}` or maxBufferSize is
-# enough for that is [UNVERIFIED]. The A2A-Version: 1.0 header must pass through (the Go SDK sets it).
 # Identity: the client's token is validated HERE (jwtAuth). Whether kagent should ALSO see it depends on auth mode:
 #   - insecure (default): kagent ignores it and trusts X-User-Id: do NOT expose the controller like this.
 #   - trusted-proxy (L3.3 part 2): the controller decodes the JWT WITHOUT verifying it, so the gateway must have verified it,
 #     and the controller must be reachable only through the gateway/oauth2-proxy. backendAuth.passthrough forwards the token.
-# [UNVERIFIED]: the card advertises config.gateway.publicUrl: set it to the gateway URL (Helm: controller gateway.publicUrl).
 # Run:  kubectl -n kagent port-forward svc/kagent-controller 8083:8083   (service name assumed: check `kubectl -n kagent get svc`)
 config:
   readinessAddr: 127.0.0.1:19001

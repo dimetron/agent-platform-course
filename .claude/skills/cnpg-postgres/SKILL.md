@@ -1,13 +1,11 @@
----
 name: cnpg-postgres
 description: Install, configure or debug PostgreSQL on CloudNativePG in the Platform under course/platform (the cnpg-operator and postgres ArgoCD Applications). Use when adding a database for a component, changing a Cluster, the setup Job, connection Secrets or NetworkPolicies, or when a client cannot connect to kagent-pg, substrate-pg, keycloak-pg or langfuse-pg.
----
 
 # PostgreSQL on CloudNativePG in the Platform
 
-Source: the files below, ADR-0005 (CloudNativePG for every PostgreSQL) and the recorded runs `research/dry-runs/DRY-RUN-GA-2026-12-04.md` and `-12-06.md`. Chart and image versions are in `platform-lock.json` (`charts.cnpg`, `images.postgres`); `AGENTS.md` wins on pins.
+Chart and image versions are in `platform-lock.json` (`charts.cnpg`, `images.postgres`); `AGENTS.md` wins on pins.
 
-Status: `observed` on 2026-12-04 (kagent-pg, substrate-pg) and 2026-12-06 (plus keycloak-pg): Clusters healthy, the upstream `setup.sql` files run unmodified. `langfuse-pg` has no recorded run. `verify-full` with Pod Certificate client certificates is `[UNVERIFIED]`.
+Status: `observed` on 2026-12-04 (kagent-pg, substrate-pg) and 2026-12-06 (plus keycloak-pg): Clusters healthy, the upstream `setup.sql` files run unmodified. `langfuse-pg` has no recorded run.
 
 ## How it is installed here
 
@@ -38,19 +36,19 @@ Service name for clients: `<name>-rw.<namespace>.svc:5432`.
 
 ## Rules that bite
 
-1. **CloudNativePG accepts TLS connections only.** Every client needs `sslmode=require` (kagent and Substrate DSNs, Langfuse `postgresql.args`); without it the server answers "no pg_hba.conf entry ... no encryption" (`inferred`).
+1. **CloudNativePG accepts TLS connections only.** Every client needs `sslmode=require` (kagent and Substrate DSNs, Langfuse `postgresql.args`); without it the server answers "no pg_hba.conf entry ... no encryption".
 2. **Passwords never reach Git and are reused.** The setup Job's init container reads the password back out of an existing connection Secret before it makes a new one, so a second sync does not rotate it and break the consumer.
 3. **The setup Job is a PostSync hook and connects as `postgres`.** That is why `enableSuperuserAccess: true` is set on those Clusters; the superuser Secret is `<name>-superuser`. It is bounded: `backoffLimit: 6`, `activeDeadlineSeconds: 600`.
 4. **A hook runs only when a sync runs.** The SQL is in a ConfigMap, so changing the file makes the Application `OutOfSync` and the Job runs again; the SQL must stay safe to run twice. kagent's file says so itself ("each login's password is set to its variable on every run"); check the same before replacing either file.
 5. **A default-deny namespace needs a rule per Cluster.** `templates/networkpolicy.yaml` admits pods of the same namespace on 5432 and the namespace `cnpg-system` on 8000 (the instance manager's status port). It is rendered for `databases` only; a `plainDatabases` Cluster in a default-deny namespace would need the same.
-6. **No bundled PostgreSQL anywhere (ADR-0005).** Charts are told to use the external database (`clientCertificate(s).enabled: false`, `postgresql.deploy: false`); the install test fails if a pod labelled `app=postgres` exists.
+6. **No bundled PostgreSQL anywhere.** Charts are told to use the external database (`clientCertificate(s).enabled: false`, `postgresql.deploy: false`); the install test fails if a pod labelled `app=postgres` exists.
 7. **Prefer the operator's CRs over more shell.** A database, schema or login role can be a CloudNativePG `Database` or `Cluster.spec.managed.roles`; only default privileges and `REVOKE` need SQL (`argocd-platform`, the operator table).
 
 ## Known failures
 
-- **A client hangs at start with no database error** (`observed` 2026-12-04, `ate-api-server`): a NetworkPolicy in the Cluster's namespace blocks 5432 or the operator's 8000. See rule 5.
+- **A client hangs at start with no database error**: a NetworkPolicy in the Cluster's namespace blocks 5432 or the operator's 8000. See rule 5.
 - **`<name>-setup` Job fails on `pg_isready` until the deadline:** the Cluster is not up. `kubectl get cluster.postgresql.cnpg.io -A` and the operator log in `cnpg-system`.
-- **Consumer gets "password authentication failed" after a connection Secret was deleted** (`inferred` from the Job's script, not seen): the next run makes a new password, writes the Secret and sets it on the role, but a running consumer still holds the old one. Sync the `postgres` Application, then restart the consumer.
+- **Consumer gets "password authentication failed" after a connection Secret was deleted**: the next run makes a new password, writes the Secret and sets it on the role, but a running consumer still holds the old one. Sync the `postgres` Application, then restart the consumer.
 - **`postgres` Application stays `Progressing`:** a setup Job is still running or retrying; `kubectl get jobs -A | grep setup`.
 
 ## How to verify

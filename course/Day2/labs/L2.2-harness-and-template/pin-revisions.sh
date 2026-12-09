@@ -1,9 +1,6 @@
 #!/usr/bin/env bash
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
-#
 # Show that Sessions stay pinned to the revision they were created on after the AgentTemplate is edited.
 # Usage:  ./pin-revisions.sh        (needs the kagent CLI, kubectl, jq; both Agents Ready)
-# Output formats are [UNVERIFIED]. The Session JSON field is preparedRevision (proto Session.prepared_revision).
 set -euo pipefail
 NS="${NS:-kagent}"
 rev() { kubectl get agent "$1" -n "$NS" -o jsonpath='{.status.latestSuccessfulRevision}'; }

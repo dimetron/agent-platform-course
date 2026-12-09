@@ -1,10 +1,8 @@
 # Day 3 · §2 — Headroom compresses tool results and history before the request reaches agentgateway.
-# UNTESTED draft 2026-11-15 — agentgateway v1.8.1 (GA candidate, pending approval); Headroom v0.44.0 is not a course component.
 # Sources (documented, not run):
 #  research/notes/AGENTGATEWAY-HEADROOM-2026-11-15.md §1-§4
 #  reference/maniak-io/2026-06-22-headroom-agentgateway-mcp-token-stacking.md (single run, n=5 per cell, Enterprise agentgateway, gpt-5.5)
 #  headroomlabs-ai/headroom @ 5023c84 README (proxy mode; OPENAI_TARGET_API_URL upstream)
-# Off the diagram ([UNVERIFIED]): kagent ModelConfig.baseUrl -> Headroom; Anthropic-format traffic through Headroom -> agentgateway.
 title: {text: "Headroom: compress before the gateway", highlight: ["compress"], at: 0, size: 40}
 punchline: {text: "Compression is a trade-off, not a default. Measure it on your own traffic.", underline: "Measure it on your own traffic.", at: 12.0, size: 32}
 hold: 3

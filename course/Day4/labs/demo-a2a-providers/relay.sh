@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # Demo relay: agent A (OpenAI) -> shell -> agent B (Anthropic), each over kagent's A2A path via the CLI.
 # This is NOT agent-to-agent delegation: "dedicated agent tools" (Agent invoking Agent over A2A, own Session) are deferred
 # in kagent v1.0.1 (docs/architecture/a2a-subagents.md). The relay shows two providers, two traces, one platform.

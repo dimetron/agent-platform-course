@@ -9,7 +9,7 @@ Not readable as a page: `resource_hooks` is now a stub that says "This page has 
 
 Source: https://argo-cd.readthedocs.io/en/stable/user-guide/best_practices/ (three sections only).
 
-1. **Separate config from source code.** Keep manifests in their own repo. Reasons given: change config without a build, a clean audit log, one deployable made from several code repos, separate commit access, and no build loop when CI pushes manifests. In this Platform: the Platform repo is separate from the course repo by design (ADR-0002).
+1. **Separate config from source code.** Keep manifests in their own repo. Reasons given: change config without a build, a clean audit log, one deployable made from several code repos, separate commit access, and no build loop when CI pushes manifests. In this Platform: the Platform repo is separate from the course repo by design.
 2. **Leave room for imperativeness.** Not everything has to be in Git. Example: if an HPA owns `replicas`, leave `replicas` out of the manifest. A controller-owned field is not a Git field.
 3. **Make a Git revision truly immutable.** Helm and kustomize can change meaning without a commit of yours when the upstream moves. A remote kustomize base at HEAD is the bad example; a tag or commit SHA (`?ref=v0.11.1`) is the fix.
 
@@ -92,4 +92,4 @@ Source: https://argo-cd.readthedocs.io/en/stable/user-guide/diffing/
 
 ## Pages not fetched
 
-Declarative setup, ApplicationSet, Projects, auto-sync, resource tracking and Argo CD's own Keycloak/Dex pages were not part of this read. Any statement about them in the Platform review is `inferred` or `[UNVERIFIED]`.
+Declarative setup, ApplicationSet, Projects, auto-sync, resource tracking and Argo CD's own Keycloak/Dex pages were not part of this read.

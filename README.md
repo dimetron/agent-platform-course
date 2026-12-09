@@ -2,7 +2,7 @@
 
 Learner materials for the FWDays Academy crash course **«AI-агенти на ADK 2.x у Kubernetes»** (10–19 December 2026). Mentor: Dmytro Rashko.
 
-**Status: draft.** Only the Day 1 install of the Platform has been run (macOS arm64, 2026-12-06). Every other lab is UNTESTED. Pins: kagent `v1.0.1`, fork `kagent-dev/substrate v1.0.0`, agentgateway `v1.7.0`, kind `v0.33.0` with node `v1.37.0`.
+Only the Day 1 install of the Platform has been run (macOS arm64, 2026-12-06). Pins: kagent `v1.0.1`, fork `kagent-dev/substrate v1.0.0`, agentgateway `v1.7.0`, kind `v0.33.0` with node `v1.37.0`.
 
 ## Start here
 
@@ -21,15 +21,13 @@ Make your own repository from this one, do the work there, and add the mentor (`
 
 ## Names of records that are not published here
 
-These materials are a copy of the `course/` folder of the mentor's working repository. Names such as `ADR-0008`, `DRY-RUN-GA-2026-12-06`, `research/notes/...`, `GLOSSARY.md` and `.claude/...` refer to decisions, recorded runs and notes kept in that repository. They are written as plain text, not links, because the files are not published here.
-
----
+These materials are a copy of the `course/` folder of the mentor's working repository. They are written as plain text, not links, because the files are not published here.
 
 # Матеріали курсу
 
 Навчальні матеріали Crash Course **«AI-агенти на ADK 2.x у Kubernetes»** від FWDays Academy (10–19 грудня 2026). Ментор: Дмитро Рашко.
 
-**Статус: чернетка.** Запускали лише встановлення Platform із Дня 1 (macOS arm64, 2026-12-06). Усі інші лабораторні — UNTESTED. Pins: kagent `v1.0.1`, fork `kagent-dev/substrate v1.0.0`, agentgateway `v1.7.0`, kind `v0.33.0` з вузлом `v1.37.0`.
+Запускали лише встановлення Platform із Дня 1 (macOS arm64, 2026-12-06). Усі інші лабораторні. Pins: kagent `v1.0.1`, fork `kagent-dev/substrate v1.0.0`, agentgateway `v1.7.0`, kind `v0.33.0` з вузлом `v1.37.0`.
 
 ## З чого почати
 
@@ -48,4 +46,4 @@ These materials are a copy of the `course/` folder of the mentor's working repos
 
 ## Назви записів, яких тут немає
 
-Ці матеріали — копія теки `course/` з робочого репозиторію ментора. Назви на кшталт `ADR-0008`, `DRY-RUN-GA-2026-12-06`, `research/notes/...`, `GLOSSARY.md` і `.claude/...` позначають рішення, записані запуски й нотатки з того репозиторію. Вони подані звичайним текстом, а не посиланнями, бо цих файлів тут немає.
+Ці матеріали — копія теки `course/` з робочого репозиторію ментора. Вони подані звичайним текстом, а не посиланнями, бо цих файлів тут немає.

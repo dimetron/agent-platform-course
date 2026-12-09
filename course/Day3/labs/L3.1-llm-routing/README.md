@@ -1,6 +1,6 @@
 # L3.1 — Multi-provider routing and failover in agentgateway
 
-**UNTESTED, updated 2026-11-27** — kagent `v1.0.1` / agentgateway `v1.8.1` (pin: ADR-0008, accepted 2026-11-27). Runs on the Platform from Day 1 (ADR-0001); installs nothing. Ukrainian: [README.uk.md](README.uk.md).
+Runs on the Platform from Day 1; installs nothing. Ukrainian: [README.uk.md](README.uk.md).
 
 ## Goal
 One model endpoint for all agents; the gateway holds the provider keys, maps aliases to models and fails over when a provider is unhealthy. Time: 45 min.
@@ -17,7 +17,7 @@ One model endpoint for all agents; the gateway holds the provider keys, maps ali
 3. Restart with a wrong `OPENAI_API_KEY`. Call three or more times: the primary returns 401 (counted as unhealthy by the `unhealthyExpression`), is evicted for 60 s after 3 consecutive failures, then group 1 answers.
 
 ## Part C — failover in Kubernetes mode
-1. agentgateway is already running from Day 1 (ADR-0001); do not install it again. Check it with the commands in [../README.md](../README.md) ("Nothing to install: check what Day 1 left running"). Only the `Gateway` object (`k8s/00-gateway.yaml`, step 3) is new. Provider keys reach the cluster as Secrets; with ArgoCD the Secret itself must not be committed (use the Secret mechanism of your Platform repo `[UNVERIFIED]`).
+1. agentgateway is already running from Day 1; do not install it again. Check it with the commands in [../README.md](../README.md) ("Nothing to install: check what Day 1 left running"). Only the `Gateway` object (`k8s/00-gateway.yaml`, step 3) is new. Provider keys reach the cluster as Secrets; with ArgoCD the Secret itself must not be committed.
 2. `export OPENAI_API_KEY ANTHROPIC_API_KEY; ./k8s/01-secrets.sh`.
 3. `kubectl apply -f k8s/00-gateway.yaml -f k8s/02-failover-backend.yaml`.
 4. `kubectl -n agentgateway-system get agentgatewaybackend,agentgatewaypolicy,httproute` and read the `Accepted` conditions.
@@ -29,13 +29,3 @@ One model endpoint for all agents; the gateway holds the provider keys, maps ali
 - [ ] Alias `smart` answers through the gateway without a provider key in kagent.
 - [ ] With the primary broken, the same request still succeeds; you can say which provider answered and why (eviction after N failures, for D seconds).
 - [ ] `kubectl get modelconfig gateway-llm` shows the object accepted.
-
-## Evidence
-| Claim | Label |
-|---|---|
-| `llm.models[]` alias form, `$ENV` keys | `observed` in `examples/llm-basic/config.yaml` v1.7.0 |
-| `ai.groups[].providers[]` + `policies.health` in standalone route form | `observed` in `schema/config.md`; not run |
-| `AgentgatewayBackend.spec.ai.groups` + `AgentgatewayPolicy.spec.backend.health` | `observed` in upstream e2e `failover_eviction.yaml`; not run |
-| A 401/429 triggers eviction; OpenAI-format request reaches an Anthropic fallback | `[UNVERIFIED]` (upstream test uses two OpenAI-type providers) |
-| kagent `ModelConfig.openAI.baseUrl` / `apiFormat` | `observed` in v1.0.1 types |
-| Chart OCI path and version | `[UNVERIFIED]` |

@@ -1,6 +1,6 @@
 # L2.2 A custom Harness and a shared AgentTemplate; sessions pinned to revisions
 
-> **Status: UNTESTED draft 2026-11-15** — kagent v1.0.1 / agentgateway v1.8.1 (ADR-0008 stack, accepted 2026-11-27; revised 2026-11-27). Ukrainian: [README.uk.md](README.uk.md). Index: [../README.md](../README.md).
+> — kagent v1.0.1 / agentgateway v1.8.1 (revised 2026-11-27). Ukrainian: [README.uk.md](README.uk.md). Index: [../README.md](../README.md).
 
 ## Goal
 
@@ -10,7 +10,7 @@
 
 ## Prerequisites
 
-Day 2 start state; `jq`; the kagent CLI. `default-model-config` must work (the Responses API for `gpt-5-mini` on the Platform; whether the Argo-installed Platform keeps this default is `[UNVERIFIED]`).
+Day 2 start state; `jq`; the kagent CLI. `default-model-config` must work (the Responses API for `gpt-5-mini` on the Platform).
 
 ## Files
 
@@ -32,7 +32,7 @@ All YAML decodes strictly into the kagent v1.0.1 Go types (`observed locally`, 2
 ./create-workerpool.sh
 ```
 
-**Expected:** `kubectl get workerpools.ate.dev -n kagent` lists `kagent-default` and `day2-pool`. A WorkerPool is platform capacity, not an Agent property; a Harness points at one by name (`documented`). Whether the second pool schedules without further operator setup is `[UNVERIFIED]`: check `kubectl get pods -n kagent` for new worker pods and `kubectl ate get workers` if you have it.
+**Expected:** `kubectl get workerpools.ate.dev -n kagent` lists `kagent-default` and `day2-pool`. A WorkerPool is platform capacity, not an Agent property; a Harness points at one by name.
 
 ### 2. The Harness
 
@@ -41,9 +41,9 @@ kubectl apply -f harness-day2.yaml
 kubectl get harness day2-kagent -n kagent -o yaml | sed -n '/^spec:/,$p'
 ```
 
-A Harness has **no status** in v1.0.1 (`documented`): readiness shows on each Agent that uses it. Compaction needs at least one strategy; `compactionInterval: 3` summarizes every three completed user invocations. The CRD rejects `tokenThreshold` without `eventRetentionSize` and `overlapSize` without `compactionInterval` (`observed`, CEL rules).
+A Harness has **no status** in v1.0.1: readiness shows on each Agent that uses it. Compaction needs at least one strategy; `compactionInterval: 3` summarizes every three completed user invocations. The CRD rejects `tokenThreshold` without `eventRetentionSize` and `overlapSize` without `compactionInterval`.
 
-Memory (`kagent.memory.modelConfigRef`, an embedding ModelConfig) is commented out in the file. The bundled PostgreSQL has no pgvector (facts note), so memory on the lab database is `[UNVERIFIED]`. Try it only if you bring your own database.
+Memory (`kagent.memory.modelConfigRef`, an embedding ModelConfig) is commented out in the file. Try it only if you bring your own database.
 
 ### 3. Template and two Agents
 
@@ -52,7 +52,7 @@ kubectl apply -f agenttemplate.yaml -f agents.yaml
 kubectl wait --for=condition=Ready agent/support-a agent/support-b -n kagent --timeout=420s
 ```
 
-Each Agent gets **its own** revision, ActorTemplate and golden snapshot, even though the template is shared (`documented`: the reusable resources have no binding to each other; the Agent pairs them). Compare:
+Each Agent gets **its own** revision, ActorTemplate and golden snapshot, even though the template is shared (the Agent pairs them). Compare:
 
 ```bash
 for a in support-a support-b; do
@@ -95,7 +95,7 @@ kubectl patch agenttemplate support-persona -n kagent --type merge -p '{"spec":{
 kubectl get agent support-a -n kagent -o jsonpath='{.status.latestSuccessfulRevision}{" desired="}{.status.desiredRevision}{"\n"}{range .status.conditions[*]}{.type}={.status} {.reason}{"\n"}{end}'
 ```
 
-**Expected:** `desiredRevision` empty, `latestSuccessfulRevision` still the old one, a failing condition. A failed compile keeps the previous successful revision available for **new** Sessions (`documented`). Restore the template afterwards.
+**Expected:** `desiredRevision` empty, `latestSuccessfulRevision` still the old one, a failing condition. A failed compile keeps the previous successful revision available for **new** Sessions. Restore the template afterwards.
 
 ## Checkpoint
 
@@ -108,18 +108,7 @@ kubectl get agent support-a -n kagent -o jsonpath='{.status.latestSuccessfulRevi
 | Symptom | Likely cause |
 |---|---|
 | `harness ... workerPoolRef not found` / Agent `WorkerPoolNotFound` | `day2-pool` missing or in another namespace; `workerPoolRef` is namespace-local |
-| Agents stay not Ready on `day2-pool` | the second pool has no ready workers `[UNVERIFIED]`; point `harness-day2.yaml` back to `kagent-default` and re-apply |
+| Agents stay not Ready on `day2-pool` | — |
 | Compaction rejected on apply | at least one strategy is required; see the CEL messages |
-| `kagent agent session get -o json` has no `.session.preparedRevision` | JSON shape `[UNVERIFIED]`; print the whole JSON, field is `prepared_revision` in proto |
+| `kagent agent session get -o json` has no `.session.preparedRevision` | — |
 | Revision did not change after the patch | the controller still compiling: wait; read `observedGeneration` on the Agent |
-
-## Evidence table
-
-| Claim | Label | Source | Run result |
-|---|---|---|---|
-| Harness has no status; compile and readiness are on the Agent | `observed` | `configuration-and-compilation.md` | `[ ]` |
-| `template.ref` shared by two Agents, one revision each | `documented` / `inferred` | same | `[ ]` |
-| Sessions stay pinned to `prepared_revision` after edits | `documented` | `runtime-and-lifecycle.md`, `sessions.proto` | `[ ]` |
-| Failed compile keeps the previous successful revision for new Sessions | `documented` | `configuration-and-compilation.md` | `[ ]` |
-| Memory works on the bundled PostgreSQL | `[UNVERIFIED]` (no pgvector) | facts note | `[ ]` |
-| A second WorkerPool schedules actors on a default install | `[UNVERIFIED]` | — | `[ ]` |

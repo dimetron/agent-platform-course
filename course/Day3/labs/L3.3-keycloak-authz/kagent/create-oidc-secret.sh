@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # Secret `kagent-oidc` for oauth2-proxy: client-id, client-secret (from Keycloak), cookie-secret (32 random bytes, base64).
 set -euo pipefail
 SECRET=$(kubectl -n keycloak get secret keycloak-lab -o jsonpath='{.data.kagent-ui-secret}' | base64 -d)

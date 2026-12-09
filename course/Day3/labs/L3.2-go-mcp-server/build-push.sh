@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # Build, push and print the image reference BY DIGEST. Needs: docker (buildx), crane, and a registry you can push to.
 # Usage: REGISTRY=ghcr.io/<you> ./build-push.sh        -> writes k8s/.rendered/ with the digest filled in
 set -euo pipefail

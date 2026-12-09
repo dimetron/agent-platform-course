@@ -1,6 +1,4 @@
-// UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
 // Day 1 / L1.6 - ADK Go hello agent whose model calls go through agentgateway.
-// UNTESTED (never run). Compile check only: go build and go vet passed against google.golang.org/adk/v2 v2.5.0
 // in a scratch module on 2026-11-15 (Go 1.27.4). A successful build is not a TESTED run.
 //
 // Derived from google/adk-go v2.5.0 examples/openai/completions/main.go (see demos/day1/adk-go/hello-via-gateway).

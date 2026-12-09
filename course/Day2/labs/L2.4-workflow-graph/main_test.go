@@ -1,5 +1,3 @@
-// UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
-//
 // Day 2 / L2.4 - graph validation tests. They compile graphs and check what the ADK validator accepts
 // and rejects; they do not run the graph (no model, no network).
 package main

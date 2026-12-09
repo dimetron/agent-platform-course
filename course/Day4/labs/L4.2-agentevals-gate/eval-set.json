@@ -1,7 +1,7 @@
 {
   "eval_set_id": "ops-agent-golden",
   "name": "ops-agent golden set",
-  "description": "UNTESTED draft 2026-11-15 - kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval). Format: agentevals v0.13.0 docs/eval-set-format.md (ADK EvalSet). Tool name get-sum and the wording of final_response are placeholders: re-record from a real golden session (README step 3). The eval-set file field is eval_set_id; the OTel resource attribute is agentevals.eval.set.id.",
+  "description": "Format: agentevals v0.13.0 docs/eval-set-format.md (ADK EvalSet). Tool name get-sum and the wording of final_response are placeholders: re-record from a real golden session (README step 3). The eval-set file field is eval_set_id; the OTel resource attribute is agentevals.eval.set.id.",
   "eval_cases": [
     {
       "eval_id": "sum-two-numbers",

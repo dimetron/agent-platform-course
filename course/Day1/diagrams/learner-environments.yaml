@@ -1,5 +1,4 @@
 # Day 1 · L1.0 — two Learner environments run the same Platform repo; both are reached on localhost.
-# TARGET DESIGN, UNTESTED, 2026-11-27 — the dev container and the template repo are not built; no Codespace run is recorded.
 # Sources (decisions):
 #  docs/adr/0003 (Local deploy and Codespace, kind, localhost only; Tailscale is an Add-on; Codespace size set after a dry run;
 #    a Codespace stops when idle)

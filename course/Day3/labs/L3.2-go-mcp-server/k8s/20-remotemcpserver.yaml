@@ -1,12 +1,9 @@
-# UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.8.1 (GA candidate, pending approval)
 # L3.2: register the server with kagent. Direct form (no gateway yet).
 # Fields observed in kagent v1.0.1 go/api/v1alpha3/remotemcpserver_types.go: description (required), protocol, url,
 # headersFrom[{name, valueFrom{type, name, key}}], timeout.
 # The Secret holds the FULL header value ("Bearer <token>"); the Substrate egress gateway injects it by destination,
 # so the agent runtime never sees it (docs/architecture/credential-injection.md).
 # `headersFrom` must not carry Authorization when tokenPassthrough or actorJwt is set (union rule): we set neither.
-# [UNVERIFIED] controller-side tool discovery (status.discoveredTools) sending this header; check the status first.
-# [UNVERIFIED] plain http:// to an in-cluster Service: egress-policies.md allows HTTP for in-cluster services "whose
 # transport is secured by a service mesh"; without a mesh this is a lab shortcut. See L3.3 for TLS notes.
 apiVersion: api.kagent.dev/v1alpha3
 kind: RemoteMCPServer

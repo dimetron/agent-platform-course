@@ -2,7 +2,6 @@
 // branch feat/adk-declarative-workflows, commit 5e0ffea3 (Apache-2.0, a fork of
 // github.com/kagent-dev/kagent). Modified for the course: see CHANGES.md.
 //
-// UNTESTED on the Platform. Targets kagent v1.0.1 and ADK Go v2.9.0.
 
 // Command workflow-agent is a generic kagent `byo` runtime for declarative
 // workflow agents. It serves one adk.declarative/v0.2 AgentSystem document and

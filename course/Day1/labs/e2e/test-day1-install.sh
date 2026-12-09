@@ -3,7 +3,6 @@
 # -> every checkpoint of labs L1.1, L1.3 and L1.4 as an assertion -> a test Agent that reaches Ready.
 #
 # One run writes one ledger (STATUS<TAB>CHECKPOINT<TAB>DETAIL) and an evidence folder under $WORK.
-# Exit code 0 only when no checkpoint FAILed. SKIP is not a pass: a skipped checkpoint stays UNTESTED.
 #
 #   ./test-day1-install.sh                 # fresh cluster "platform-e2e", deleted at the end
 #   KEEP_CLUSTER=1 ./test-day1-install.sh  # keep the cluster for a look around

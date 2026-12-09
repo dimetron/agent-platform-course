@@ -1,5 +1,4 @@
 # Day 3 · §5b / L3.4 — the Platform's two default egress rules (ADR-0013), and why the fork needs them.
-# UNTESTED draft 2026-11-27 — kagent v1.0.1 / fork kagent-dev/substrate v1.0.1 / upstream substrate v1.0.1 (ADR-0008). Nothing here was run.
 # Sources:
 #  docs/adr/0013 (no EgressPolicy in the Platform repo may allow `*`; a NetworkPolicy blocks 169.254.169.254/32 from every agent namespace;
 #    evidence 2026-11-27: upstream substrate #3881, merged 2026-11-18, cherry-picked as #3969, refuses loopback, link-local and metadata addresses
@@ -7,7 +6,6 @@
 #    no fork PR carries it — observed in github/kagent.dev/substrate/)
 #  course/Day3/Lecture.md §5b (Platform egress rules; the 403 text; the fork result is `inferred`, reach of the metadata server not reproduced on a cluster)
 #  course/Day3/diagrams/traffic-path.yaml — the Actor to egress gateway hop; Lecture §5b — pypi.org origin example (L3.4)
-# Off the canvas ([UNVERIFIED]): whether the NetworkPolicy also stops a dial that starts at the egress gateway, not in the agent namespace.
 title: {text: "Default egress: no *, and no metadata address", highlight: ["no", "metadata", "address"], at: 0, size: 40}
 punchline: {text: "The Platform adds the two rules the fork lacks. Upstream v1.0.1 has one built in.", underline: "the two rules the fork lacks.", at: 12.4, size: 32}
 hold: 3

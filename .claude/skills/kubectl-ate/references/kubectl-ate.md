@@ -1,6 +1,6 @@
 # kubectl-ate reference summary
 
-Source: <https://github.com/agent-substrate/substrate/blob/main/docs/reference/kubectl-ate.md>, upstream `main` at commit `90c70ed99d806e449f2061c81c67e1be0adc6e67`, read 2026-12-07 (Europe/Prague). The course runs the fork `kagent-dev/substrate` tag `v1.0.0`, whose copy of the same file also exists (372 lines against 487 on main). Paraphrased; evidence `documented` unless marked.
+Source: <https://github.com/agent-substrate/substrate/blob/main/docs/reference/kubectl-ate.md>, upstream `main` at commit `90c70ed99d806e449f2061c81c67e1be0adc6e67`, read 2026-12-07 (Europe/Prague). The course pin is the fork `kagent-dev/substrate` tag `v1.0.1` (since 2026-12-07); the copy of this file read here is from tag `v1.0.0`, and it is not re-read at `v1.0.1` (372 lines against 487 on main). Paraphrased; evidence `documented` unless marked.
 
 > "Actors, workers, and actor templates are not Kubernetes CRDs." (fork v1.0.0 wording)
 
@@ -38,7 +38,7 @@ Source: <https://github.com/agent-substrate/substrate/blob/main/docs/reference/k
 | Control-plane-only note | adds CSI drivers and external volume classes | actors, workers, templates |
 | Everything else | same | same |
 
-## What the installed binary lists (`observed` 2026-12-07)
+## What the installed binary lists
 
 `kubectl-ate version v1.0.0 commit=563df06f6be751c101539986896c17c55aa22a9d built=2026-11-06 darwin/arm64`.
 Top level: `admin completion create delete get help logs proxy resume revert suspend top update`.

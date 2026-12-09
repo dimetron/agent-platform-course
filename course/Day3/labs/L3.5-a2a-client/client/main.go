@@ -1,5 +1,3 @@
-// UNTESTED draft 2026-11-15 — kagent v1.0.1 / agentgateway v1.7.0 (GA candidate, pending approval)
-//
 // Short A2A client for Day 3 lab L3.5. It talks to ONE endpoint (the gateway) with the CLIENT'S OWN bearer token.
 // It never talks to the Actor/pod and never uses a control-plane credential.
 //

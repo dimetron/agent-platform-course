@@ -1,4 +1,3 @@
-// UNTESTED draft 2026-12-07 — offline unit tests for agent.go: a fake model, no network, no cluster, no kagent runtime.
 package main
 
 import (
