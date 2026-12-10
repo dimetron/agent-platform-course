@@ -1,0 +1,45 @@
+// The Codespace (and any dev container): Docker inside the container, so kind runs here like on a laptop.
+// Tools: Go from the feature below, the course pins from course/platform (task install), the rest from arkade
+// at fixed versions (.devcontainer/post-create.sh). Then: task up, and open http://<name>.localhost:8080
+// through a local port forward (see README.md, "Codespace").
+{
+  "name": "agent-platform-course",
+  "image": "mcr.microsoft.com/devcontainers/base:2-ubuntu24.04@sha256:7ee7da33a68d997971660d91ecc8372e55a38a777c3c6bd6808daf91928052db",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:4.1.4": { "moby": true },
+    "ghcr.io/devcontainers/features/go:1.4.1": { "version": "1.27.5" }
+  },
+  // The whole Platform uses about 7 GiB of memory and 20 GiB of disk; image pulls want the cores.
+  "hostRequirements": { "cpus": 8, "memory": "32gb", "storage": "64gb" },
+  "remoteUser": "vscode",
+  "remoteEnv": { "PATH": "/home/vscode/.local/bin:${containerEnv:PATH}" },
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "postStartCommand": "bash .devcontainer/post-start.sh",
+  // One port: the Platform's entry point. Forward it to port 8080 on your machine (not another port):
+  // the sign-in redirects name http://keycloak.localhost:8080.
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": { "label": "Platform UIs: http://<name>.localhost:8080", "requireLocalPort": true, "onAutoForward": "notify" }
+  },
+  // Codespaces asks for these when the Codespace is created; one provider key is enough.
+  "secrets": {
+    "OLLAMA_API_KEY": { "description": "Ollama Cloud key (ollama.com, Settings → Keys). One provider key is enough." },
+    "OPENAI_API_KEY": { "description": "OpenAI key, if you use OpenAI instead." },
+    "ANTHROPIC_API_KEY": { "description": "Anthropic key, if you use Anthropic instead." },
+    "GEMINI_API_KEY": { "description": "Google AI Studio key, if you use Gemini instead." },
+    "OPENROUTER_API_KEY": { "description": "OpenRouter key, if you use OpenRouter instead." }
+  },
+  "customizations": {
+    "codespaces": { "openFiles": ["README.md"] },
+    "vscode": {
+      "extensions": [
+        "golang.go",
+        "redhat.vscode-yaml",
+        "ms-kubernetes-tools.vscode-kubernetes-tools",
+        "ms-azuretools.vscode-containers",
+        "task.vscode-task",
+        "anthropic.claude-code"
+      ]
+    }
+  }
+}
