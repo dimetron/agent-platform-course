@@ -71,6 +71,17 @@ kind delete cluster --name platform                             # the images sta
 
 Deleting the cluster deletes the images that were pulled **inside** the node. What stays cached on your machine is the node image `kindest/node:v1.37.0`, which is the largest single download.
 
+## 6. Or: a Codespace instead of your machine
+
+The learner repository has a dev container (`.devcontainer/`). A GitHub Codespace made from it has Docker, Go, kind, kubectl, Task, `kubectl-ate`, the kagent CLI, helm and k9s at the pinned versions, so you skip section 2. The Platform runs in kind inside the Codespace, the same as on a laptop.
+
+1. On GitHub: **Code → Codespaces → New with options**, machine type **8-core** (the dev container asks for 8 cores, 32 GB and 64 GB of disk). Add your provider key when it asks for secrets (for example `OLLAMA_API_KEY`), or set it later under **Settings → Codespaces → Secrets**.
+2. Wait for the setup to finish: it ends with the output of `check-tools.sh`.
+3. In the Codespace terminal: `task up`, then `task status` until every Application is Synced and Healthy.
+4. Open the UIs from **your** machine at `http://<name>.localhost:8080`. The sign-in redirects only work on that address, so port 8080 of the Codespace must arrive at port 8080 of your machine: open the Codespace in VS Code desktop (it forwards port 8080), or run `gh codespace ports forward 8080:8080` on your machine. The `*.app.github.dev` address that the browser version of Codespaces gives does not work for the sign-in.
+
+A Codespace stops when it is idle. When it starts again, the kind cluster is started again too; give it a few minutes. An 8-core Codespace uses the free personal quota of GitHub Codespaces in about 15 hours a month; stop it when you are done (**Codespaces → Stop**).
+
 ## What you do **not** need to install
 
 ArgoCD, Keycloak, Gitea, CloudNativePG, Agent Substrate, kagent and agentgateway are installed **by the Platform** on Day 1. Do not install any of them by hand.

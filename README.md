@@ -43,6 +43,10 @@ The kagent CLI talks to the kagent controller in the cluster; each task opens a 
 
 A cluster with another name: `CLUSTER=<name> task <task>` (the default is `platform`).
 
+## Codespace
+
+Instead of your own machine you can use a GitHub Codespace: **Code → Codespaces → New with options**, machine type 8-core. The dev container installs every tool at its pinned version; then run `task up` in its terminal. Open the UIs at `http://<name>.localhost:8080` from your machine through VS Code desktop or `gh codespace ports forward 8080:8080`. Details: [`course/Day1/PREREQUISITES.md`](course/Day1/PREREQUISITES.md), section 6.
+
 ## Homework
 
 Make your own repository from this one, do the work there, and add the mentor (`dimetron`) as a collaborator. Put each homework in `homework/hwN/` with a `README.md` and the evidence the task names. Never commit keys or passwords; `.env` is ignored by Git. Deadline: 25 December 2026.
@@ -99,6 +103,10 @@ kagent CLI звертається до контролера kagent у класт
 | `task down` | видалити кластер з усіма даними (спершу перепитує) |
 
 Кластер з іншою назвою: `CLUSTER=<name> task <task>` (типово `platform`).
+
+## Codespace
+
+Замість власної машини можна взяти GitHub Codespace: **Code → Codespaces → New with options**, тип машини 8-core. Dev container встановлює всі інструменти закріплених версій; далі виконайте `task up` у його терміналі. UI відкривайте за адресою `http://<name>.localhost:8080` на своїй машині через VS Code desktop або `gh codespace ports forward 8080:8080`. Деталі: [`course/Day1/PREREQUISITES.uk.md`](course/Day1/PREREQUISITES.uk.md), розділ 6.
 
 ## Домашні завдання
 

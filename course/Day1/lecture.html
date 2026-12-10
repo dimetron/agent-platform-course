@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="uk" data-lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 1 — lecture companion · Платформа й перший агент у sandbox</title>
+<link rel="stylesheet" href="../assets/tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--page); color: var(--fg-1); font-family: var(--sans); font-size: 16px; line-height: 1.55; }
+  a { color: var(--tron-cyan); text-underline-offset: 2px; }
+  a:hover { color: var(--fg-0); }
+  code, pre { font-family: var(--code); font-size: 13.5px; }
+  code { color: var(--fg-0); background: var(--card); padding: 1px 5px; border-radius: var(--radius-sm); }
+  pre { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; overflow-x: auto; color: var(--fg-0); margin: 10px 0; }
+  pre code { background: none; padding: 0; }
+  html[data-lang="uk"] .en, html[data-lang="en"] .uk { display: none !important; }
+
+  .top { position: sticky; top: 0; z-index: 5; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 10px 20px; background: color-mix(in srgb, var(--page) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .top h1 { font-family: var(--head); font-size: 17px; margin: 0; color: var(--fg-0); font-weight: 600; }
+  .top .sub { font-family: var(--mono); font-size: 13px; color: var(--fg-2); }
+  .top .sp { flex: 1; }
+  button, .btn { font: 500 13px var(--mono); color: var(--fg-0); background: var(--card); border: 1px solid var(--line-2); border-radius: var(--radius-sm); padding: 5px 10px; cursor: pointer; text-decoration: none; }
+  button:hover, .btn:hover { border-color: var(--neon-blue); }
+  button[aria-pressed="true"] { border-color: var(--neon-mint); color: var(--neon-mint); }
+  #clock { font: 500 14px var(--mono); color: var(--fg-0); min-width: 13ch; text-align: right; }
+  #clock .late { color: var(--bad); } #clock .ok { color: var(--ok); }
+
+  .layout { display: grid; grid-template-columns: 220px minmax(0, 1fr) minmax(360px, 40vw); gap: 24px; padding: 20px; align-items: start; }
+  nav.toc { position: sticky; top: 70px; font-size: 14px; max-height: calc(100vh - 90px); overflow: auto; }
+  nav.toc a { display: block; padding: 4px 8px; border-left: 2px solid var(--line); color: var(--fg-2); text-decoration: none; }
+  nav.toc a:hover, nav.toc a.on { color: var(--fg-0); border-left-color: var(--neon-blue); }
+  nav.toc .t { font-family: var(--mono); font-size: 12px; color: var(--fg-3); margin-right: 6px; }
+  aside.preview { position: sticky; top: 70px; }
+  aside.preview .frame { aspect-ratio: 16 / 9; border: 1px solid var(--line-2); border-radius: var(--radius); overflow: hidden; background: #000; }
+  aside.preview iframe { width: 100%; height: 100%; border: 0; display: block; }
+  aside.preview .bar { display: flex; gap: 8px; align-items: center; margin-top: 8px; font: 13px var(--mono); color: var(--fg-2); }
+  aside.preview .next { margin-top: 12px; font-size: 14px; color: var(--fg-2); }
+  aside.preview .keys { margin-top: 14px; font: 12px var(--mono); color: var(--fg-3); }
+
+  main > section { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 14px; scroll-margin-top: 80px; }
+  main > section.slide { cursor: pointer; }
+  main > section.active { border-color: var(--tron-cyan); box-shadow: 0 0 0 1px var(--tron-cyan); }
+  main > section.divider { background: transparent; border-style: dashed; }
+  main > section.divider h2 { font-size: 22px; }
+  main > section.break { background: transparent; border-style: dashed; text-align: center; color: var(--fg-2); font-family: var(--mono); padding: 8px; }
+  section header { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  section h2 { font-family: var(--head); font-size: 18px; color: var(--fg-0); margin: 0; flex-basis: 100%; line-height: 1.3; }
+  section h3 { font-family: var(--head); font-size: 15px; color: var(--fg-0); margin: 14px 0 6px; }
+  .n { font: 600 13px var(--mono); color: var(--page); background: var(--tron-cyan); border-radius: 3px; padding: 0 7px; }
+  .at, .min { font: 13px var(--mono); color: var(--fg-2); }
+  .kind { font: 12px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--fg-3); border: 1px solid var(--line-2); border-radius: 3px; padding: 0 6px; }
+  .kind.demo { color: var(--neon-mint); border-color: currentColor; }
+  .kind.diagram { color: var(--neon-violet); border-color: currentColor; }
+  .say { margin: 10px 0 4px; color: var(--fg-1); }
+  .say p { margin: 6px 0; }
+  .say ul { margin: 6px 0; padding-left: 20px; }
+  .tip { border-left: 3px solid var(--neon-gold); padding: 4px 10px; margin: 10px 0; color: var(--fg-1); font-size: 15px; }
+  .tip b { color: var(--neon-gold); font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; margin-right: 6px; }
+  ul.links { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; }
+  ul.links li::before { content: "↗ "; color: var(--fg-3); }
+  ul.links .vid::before { content: "▶ "; color: var(--neon-pink); }
+  .prep ol, .materials ul { padding-left: 20px; margin: 6px 0; }
+  .prep li, .materials li { margin: 4px 0; }
+  .materials h3 { margin-top: 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0; }
+  td, th { border-bottom: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; }
+  th { font: 12px var(--mono); color: var(--fg-2); text-transform: uppercase; letter-spacing: .06em; }
+
+  @media (max-width: 1100px) { .layout { grid-template-columns: minmax(0, 1fr); } nav.toc, aside.preview { display: none; } }
+  @media print {
+    .top, nav.toc, aside.preview { display: none; }
+    .layout { display: block; padding: 0; }
+    main > section { break-inside: avoid; border-color: #999; background: none; color: #000; }
+    html, body { background: #fff; color: #000; }
+    section h2, .say, .tip { color: #000; }
+  }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Day 1 · <span class="uk">Платформа й перший агент у sandbox</span><span class="en">The Platform and the first sandboxed agent</span></h1>
+  <span class="sub">10.12.2026 · 18:30–21:00 · slides.html</span>
+  <span class="sp"></span>
+  <button id="lang" title="L">UK / EN</button>
+  <button id="go" title="T" aria-pressed="false"><span class="uk">Старт таймера</span><span class="en">Start timer</span></button>
+  <span id="clock">--:--</span>
+  <a class="btn" href="slides.html" target="deck" id="opendeck"><span class="uk">Відкрити слайди</span><span class="en">Open the deck</span></a>
+  <button onclick="window.print()">Print</button>
+</div>
+
+<div class="layout">
+<nav class="toc" id="toc"></nav>
+
+<main id="cards">
+
+<section class="prep" id="prep" data-title="Before / Перед заняттям">
+  <h2><span class="uk">За годину до старту</span><span class="en">One hour before the start</span></h2>
+  <div class="uk"><ol>
+    <li>Кластер живий: <code>task status</code> — усі Applications <code>Synced</code> і <code>Healthy</code>. Якщо ні: <code>task watch</code>, у крайньому разі <code>task down</code> і <code>task up</code> (близько 10 хвилин на Mac ментора).</li>
+    <li>Ключ провайдера в оболонці, де запускається <code>task up</code>; ніколи на екрані. Перевірити чат заздалегідь: <code>task chat AGENT=hello TASK="Say hi in one sentence"</code>.</li>
+    <li>Вкладки браузера, вже з логіном <code>learner</code> (пароль: <code>task password</code>, не показувати): ArgoCD, kagent, Langfuse, agentgateway. Адреси: <code>task urls</code>.</li>
+    <li>Кластер з іншою назвою: <code>export CLUSTER=&lt;name&gt;</code> для <code>task</code>, а в командах kubectl на цій сторінці — <code>--context kind-&lt;name&gt;</code> замість <code>kind-platform</code>.</li>
+    <li>Термінал: великий шрифт, тема темна, історія очищена; змінні <code>*_API_KEY</code> не друкувати.</li>
+    <li>Відкрити <code>slides.html</code> у Chrome на весь екран (<kbd>F</kbd>), цю сторінку — на другому екрані. <kbd>N</kbd> у слайдах показує нотатки.</li>
+    <li>Скріншоти для fallback під рукою: завершений sync в ArgoCD, kagent UI, трейс у Langfuse.</li>
+    <li>Чат курсу: посилання на <a href="https://github.com/dimetron/agent-platform-course">репозиторій учнів</a> і на <a href="PREREQUISITES.uk.md">PREREQUISITES.uk.md</a>.</li>
+  </ol></div>
+  <div class="en"><ol>
+    <li>The cluster is alive: <code>task status</code> shows every Application <code>Synced</code> and <code>Healthy</code>. If not: <code>task watch</code>; as a last resort <code>task down</code> and <code>task up</code> (about 10 minutes on the mentor's Mac).</li>
+    <li>The provider key is in the shell that runs <code>task up</code>, never on screen. Test a chat beforehand: <code>task chat AGENT=hello TASK="Say hi in one sentence"</code>.</li>
+    <li>Browser tabs already signed in as <code>learner</code> (password: <code>task password</code>, do not show it): ArgoCD, kagent, Langfuse, agentgateway. Addresses: <code>task urls</code>.</li>
+    <li>A cluster with another name: <code>export CLUSTER=&lt;name&gt;</code> for <code>task</code>, and <code>--context kind-&lt;name&gt;</code> instead of <code>kind-platform</code> in the kubectl commands on this page.</li>
+    <li>Terminal: large font, dark theme, history cleared; never print the <code>*_API_KEY</code> variables.</li>
+    <li>Open <code>slides.html</code> in Chrome full screen (<kbd>F</kbd>) and this page on the second screen. <kbd>N</kbd> in the deck shows the notes.</li>
+    <li>Fallback screenshots at hand: a finished ArgoCD sync, the kagent UI, a trace in Langfuse.</li>
+    <li>Course chat: links to the <a href="https://github.com/dimetron/agent-platform-course">learner repo</a> and <a href="PREREQUISITES.md">PREREQUISITES.md</a>.</li>
+  </ol></div>
+  <table>
+    <tr><th><span class="uk">Час</span><span class="en">Clock</span></th><th><span class="uk">Блок</span><span class="en">Block</span></th><th><span class="uk">Слайди</span><span class="en">Slides</span></th></tr>
+    <tr><td>18:30</td><td><span class="uk">Старт: результати, запуск встановлення</span><span class="en">Start: outcomes, the install starts</span></td><td>1–3</td></tr>
+    <tr><td>18:40</td><td><span class="uk">Навіщо новий substrate; п'ять шарів; як читати sync</span><span class="en">Why a new substrate; five Layers; reading the sync</span></td><td>4–17</td></tr>
+    <tr><td>19:15</td><td><span class="uk">Перерва</span><span class="en">Break</span></td><td></td></tr>
+    <tr><td>19:25</td><td><span class="uk">UI і SSO; чотири об'єкти; перший агент і трейс</span><span class="en">UI and SSO; the four objects; the first agent and its trace</span></td><td>18–27</td></tr>
+    <tr><td>20:10</td><td><span class="uk">Перерва</span><span class="en">Break</span></td><td></td></tr>
+    <tr><td>20:20</td><td><span class="uk">Suspend і resume; Simple install; ADK Go</span><span class="en">Suspend and resume; the Simple install; ADK Go</span></td><td>28–36</td></tr>
+    <tr><td>20:48</td><td><span class="uk">Що не доведено, лаби, ДЗ 1, Q&amp;A</span><span class="en">What is not proven, labs, homework 1, Q&amp;A</span></td><td>37–40</td></tr>
+  </table>
+</section>
+
+
+<section class="slide" data-at="18:30" data-min="1" data-kind="lecture">
+  <header><h2>Crash Course: Enterprise Agent Platform on Kubernetes and Agent Substrate</h2></header>
+  <div class="say uk"><p>Вітаю. Чотири заняття, одна Platform: сьогодні ми ставимо її повністю, а дні 2–4 нічого не встановлюють, лише заглиблюються в шари, що вже працюють. Стек: kagent v1.0.1, Agent Substrate (fork kagent-dev/substrate v1.0.1), agentgateway v1.8.1, ADK Go v2.9.1.</p><p>Одне речення про себе і про те, що це живий стек: релізи вийшли кілька тижнів тому, тож знахідки учасників — внесок у курс.</p></div>
+  <div class="say en"><p>Welcome. Four sessions, one Platform: today we install all of it, and Days 2–4 install nothing; they go deeper into Layers that already run. The stack: kagent v1.0.1, Agent Substrate (fork kagent-dev/substrate v1.0.1), agentgateway v1.8.1, ADK Go v2.9.1.</p><p>One sentence about yourself, and that this is a live stack: the releases are weeks old, so what the learners find is a contribution to the course.</p></div>
+  <ul class="links"><li><a href="https://github.com/dimetron/agent-platform-course">Learner repo</a></li><li><a href="../README.md">Course README</a> · <a href="../README.uk.md">UK</a></li><li class="vid"><a href="https://www.youtube.com/watch?v=ZEzkCFJkzjY">Agent Substrate OSS launch demo (7:52)</a></li></ul>
+</section>
+
+<section class="slide" data-min="2" data-kind="lecture">
+  <header><h2>By the end of today you run the whole Platform and an agent in a sandbox</h2></header>
+  <div class="say uk"><p>Шість результатів дня, читаємо їх як чекліст: намалювати п'ять шарів і шлях одного чату; встановити Platform із власного Platform repo через ArgoCD; увійти через Keycloak SSO і знайти трейс у Langfuse; розрізняти Agent, AgentTemplate, Harness, ModelConfig; запустити hello Agent як Actor у gVisor через gateway; сказати, що переживає Suspend.</p><p>ADK Go (L1.6) — необов'язковий.</p></div>
+  <div class="say en"><p>Six outcomes, read them as a checklist: draw the five Layers and the path of one chat; install the Platform from your own Platform repo with ArgoCD; sign in with Keycloak SSO and find a trace in Langfuse; tell Agent, AgentTemplate, Harness and ModelConfig apart; run a hello Agent as an Actor in gVisor through the gateway; say what survives a Suspend.</p><p>ADK Go (L1.6) is optional.</p></div>
+  <ul class="links"><li><a href="Lecture.md">Lecture.md</a> · <a href="Lecture.uk.md">UK</a> — <span class="uk">«Learning outcomes»</span><span class="en">"Learning outcomes"</span></li></ul>
+</section>
+
+<section class="slide" data-min="7" data-kind="lab">
+  <header><h2>Three hours: the install starts in minute one</h2></header>
+  <div class="say uk"><p>Слайд розплановано на 3 години; сьогодні 2,5 — кажіть годинник: перерви о 19:15 і 20:10, Q&amp;A о 20:48, кінець о 21:00.</p><p><b>Зараз же</b> всі запускають встановлення: перевірка інструментів, ключ провайдера, <code>task up</code>. Sync іде у фоні, поки ми говоримо; перевіряємо на перерві.</p></div>
+  <div class="say en"><p>The slide is planned for 3 hours; today it is 2.5, so say the clock: breaks at 19:15 and 20:10, Q&amp;A at 20:48, the end at 21:00.</p><p><b>Right now</b> everyone starts the install: check the tools, export a provider key, <code>task up</code>. The sync runs in the background while we talk; we check it at the break.</p></div>
+  <pre><code>git clone https://github.com/dimetron/agent-platform-course && cd agent-platform-course
+task tools                       # or: course/Day1/labs/L1.0-tools/check-tools.sh
+export OLLAMA_API_KEY=...        # or OPENAI_ / ANTHROPIC_ / GEMINI_ / OPENROUTER_API_KEY
+task up                          # = course/platform/bootstrap/bootstrap.sh
+task watch                       # Applications turning Synced · Healthy</code></pre>
+  <div class="tip"><b>Fallback</b><span class="uk">Немає Docker, мало пам'яті або повільна мережа — Codespace (8-core) з цього ж репозиторію, розділ 6 PREREQUISITES; або дивитись демо і ставити ввечері.</span><span class="en">No Docker, too little memory or a slow network: a Codespace (8-core) from the same repo, PREREQUISITES section 6; or watch the demos and install tonight.</span></div>
+  <ul class="links"><li><a href="labs/L1.0-tools/README.md">L1.0</a> · <a href="labs/L1.0-tools/README.uk.md">UK</a></li><li><a href="labs/L1.1-kind-cluster/README.md">L1.1</a> · <a href="labs/L1.1-kind-cluster/README.uk.md">UK</a></li><li><a href="PREREQUISITES.md">PREREQUISITES</a> · <a href="PREREQUISITES.uk.md">UK</a></li><li><a href="https://taskfile.dev">taskfile.dev</a></li></ul>
+</section>
+
+
+<section class="slide divider" data-at="18:40" data-min="0.5" data-kind="divider" data-title="Why a new substrate">
+  <header><h2>Why agents need a new substrate</h2></header>
+  <div class="say uk"><p>Чотири слова: ізоляція, стан, вартість простою, governance.</p></div>
+  <div class="say en"><p>Four words: isolation, state, idle cost, governance.</p></div>
+</section>
+
+<section class="slide" data-min="3" data-kind="lecture">
+  <header><h2>An agent is a long-running loop, not a request</h2></header>
+  <div class="say uk"><p>Chat completion — один stateless HTTP-виклик. Агент — цикл: викликає tools, пише файли, тримає розмову і чекає людину годинами.</p><ul><li><b>Ізоляція:</b> код обирає модель, не ви.</li><li><b>Стан:</b> розмова і файли мусять пережити рестарт, drain вузла, паузу.</li><li><b>Вартість простою:</b> агент майже весь час чекає, а pod, що чекає, тримає пам'ять.</li></ul><p>Перші три вирішує Substrate; четверту — governance: хто агент, куди ходить, яку модель і за скільки — вирішує gateway (шар 4).</p></div>
+  <div class="say en"><p>A chat completion is one stateless HTTP call. An agent is a loop: it calls tools, writes files, holds a conversation and waits for a person for hours.</p><ul><li><b>Isolation:</b> the model picks the code, not you.</li><li><b>State:</b> the conversation and files must survive a restart, a node drain, a pause.</li><li><b>Idle cost:</b> an agent waits most of the time, and a waiting pod still holds memory.</li></ul><p>Substrate answers the first three; the fourth, governance (who the agent is, where it may go, which model, at what cost), belongs to the gateway (Layer 4).</p></div>
+  <ul class="links"><li class="vid"><a href="https://www.youtube.com/watch?v=dT5-FJU-qRw">Agent Substrate 101 — Michael Levan, ATECon 2026 (10:18)</a></li><li class="vid"><a href="https://www.youtube.com/watch?v=7hq46U_wIkg">agent-sandbox or agent-substrate? — Jeremy Cowan (13:37)</a></li><li><a href="https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents">How Anthropic's engineers turn ideas into AI agents</a></li><li><a href="https://www.anthropic.com/engineering/building-effective-agents">Building effective agents</a></li></ul>
+</section>
+
+<section class="slide" data-min="3" data-kind="lecture">
+  <header><h2>A container shares a kernel; a gVisor sandbox does not</h2></header>
+  <div class="say uk"><p>Контейнер ділить ядро хоста: втеча — це баг ядра. gVisor дає кожному sandbox власне ядро в user space і вузьку поверхню syscalls до хоста. Actors у Substrate працюють саме так, і на kind теж: runsc іде всередині образу вузла.</p><p>Внутрішню будову gVisor не розбираємо — це День 2.</p></div>
+  <div class="say en"><p>A container shares the host kernel: an escape is a kernel bug. gVisor gives each sandbox its own user-space kernel and a narrow syscall surface to the host. Substrate Actors run this way, on kind too: runsc ships inside the node image.</p><p>Do not go into gVisor internals: that is Day 2.</p></div>
+  <ul class="links"><li><a href="https://gvisor.dev/docs/">gVisor docs</a></li><li><a href="https://gvisor.dev/docs/architecture_guide/security/">gVisor security model</a></li><li class="vid"><a href="https://www.youtube.com/watch?v=Ybq4mDsdYDo">Instant circuit breakers — Vincent Caldeira (6:44)</a></li></ul>
+</section>
+
+<section class="slide" data-min="3" data-kind="diagram">
+  <header><h2>Idle agents should cost almost nothing</h2></header>
+  <div class="say uk"><p>Анімація: хід закінчився — стан іде в snapshot і PostgreSQL, Actor призупинено без CPU, наступне повідомлення його відновлює. Без suspend кожен агент тримає свій pod. <kbd>R</kbd> перезапускає анімацію.</p><p>Деталі — у розділі про Suspend (слайди 29–33).</p></div>
+  <div class="say en"><p>The animation: the turn ends, state goes to a snapshot and PostgreSQL, the Actor is suspended with no CPU, and the next message resumes it. Without suspend every agent holds its own pod. <kbd>R</kbd> replays it.</p><p>Details come in the Suspend part (slides 29–33).</p></div>
+  <ul class="links"><li><a href="diagrams/idle-cost.html">diagrams/idle-cost.html</a></li><li class="vid"><a href="https://www.youtube.com/watch?v=D5a9tyPkaPY">Always-on agents, suspended when idle (2:06)</a></li><li class="vid"><a href="https://www.youtube.com/watch?v=EUQueGqVWF4">Scheduling sandboxes like threads — Omer Yahud, Eliran Wolff (13:42)</a></li></ul>
+</section>
+
+<section class="slide divider" data-min="0.5" data-kind="divider" data-title="The Platform, Layer by Layer">
+  <header><h2>The Platform, Layer by Layer</h2></header>
+  <div class="say uk"><p>foundation → state → run → govern → observe. Sync тим часом іде.</p></div>
+  <div class="say en"><p>foundation → state → run → govern → observe. The sync keeps running meanwhile.</p></div>
+</section>
+
+<section class="slide" data-min="5" data-kind="diagram">
+  <header><h2>One Platform, five Layers (the map of the course)</h2></header>
+  <div class="say uk"><p>Головна карта курсу, повертатимемося до неї щодня. Компас: північ — зовні (ви, Client app, моделі, MCP); кожна смуга південніше — глибше: govern, run, state, foundation. Observe стоїть на сході, поруч із кожним шаром.</p><p>Знизу вгору — порядок встановлення. Стрілки — один чат: вхід західним боком (логін у Keycloak → Session у kagent → Actor у gVisor), вихід східним (модель через agentgateway, ключа в агента немає), spans — на схід у Collector і Langfuse.</p></div>
+  <div class="say en"><p>The map of the course; we come back to it every Day. Compass: north is outside (you, a Client app, models, MCP); each band further south is deeper: govern, run, state, foundation. Observe stands on the east, beside every Layer.</p><p>Bottom to top is the install order. The arrows are one chat: in on the west side (Keycloak login → kagent Session → Actor in gVisor), out on the east side (the model through agentgateway, no key in the agent), spans east to the Collector and Langfuse.</p></div>
+  <ul class="links"><li><a href="diagrams/platform-layers.html">diagrams/platform-layers.html</a></li><li><a href="../platform/README.md">course/platform README</a> · <a href="../platform/README.uk.md">UK</a></li><li class="vid"><a href="https://www.youtube.com/watch?v=z_q6L-ESTkE">Postcard from 2028: a platform team's retro — Nick Nellis (7:31)</a></li></ul>
+</section>
+
+<section class="slide" data-min="3" data-kind="lecture">
+  <header><h2>Five Layers, each owns one job</h2></header>
+  <div class="say uk"><p>Той самий зміст таблицею, читаємо знизу вгору: foundation (kind, ArgoCD, Platform repo) — state (PostgreSQL на CNPG, S3-сховище RustFS) — run (kagent, Substrate) — govern (agentgateway, Keycloak) — observe (OTel Collector, Langfuse).</p><p>Колонка «Day»: у який день заглиблюємось. Встановлено все сьогодні. cert-manager теж є — він потрібен ClickHouse-оператору Langfuse, а не Substrate.</p></div>
+  <div class="say en"><p>The same content as a table, read bottom to top: foundation (kind, ArgoCD, Platform repo), state (PostgreSQL on CNPG, the RustFS S3 store), run (kagent, Substrate), govern (agentgateway, Keycloak), observe (OTel Collector, Langfuse).</p><p>The "Day" column says when we go deep. Everything is installed today. cert-manager is there too: the Langfuse ClickHouse operator needs it, Substrate does not.</p></div>
+  <ul class="links"><li><a href="https://cloudnative-pg.io/documentation/current/">CloudNativePG</a></li><li><a href="https://www.keycloak.org/operator/installation">Keycloak Operator</a></li><li><a href="https://langfuse.com/self-hosting">Langfuse self-hosting</a></li><li><a href="https://opentelemetry.io/docs/collector/">OTel Collector</a></li></ul>
+</section>
+
+<section class="slide" data-min="3" data-kind="lecture">
+  <header><h2>kagent defines agents; Substrate runs them</h2></header>
+  <div class="say uk"><p>Ключове розрізнення дня. kagent — control plane агентів: Agent, Harness, ModelConfig, Sessions, A2A gateway, UI; власний PostgreSQL-кластер на CNPG. Substrate — середовище виконання: WorkerPool, Actor, ActorTemplate, snapshots, suspend і resume, egress allowlist на кожен Actor.</p><p>Одна Session у kagent = один Actor у Substrate.</p></div>
+  <div class="say en"><p>The key distinction of the day. kagent is the control plane for agents: Agent, Harness, ModelConfig, Sessions, the A2A gateway, the UI; its own PostgreSQL Cluster on CNPG. Substrate is where they run: WorkerPool, Actor, ActorTemplate, snapshots, suspend and resume, an egress allowlist per Actor.</p><p>One kagent Session is one Substrate Actor.</p></div>
+  <ul class="links"><li><a href="https://kagent.dev/docs">kagent docs</a></li><li><a href="https://github.com/kagent-dev/kagent/tree/v1.0.1/docs/architecture">kagent v1.0.1 architecture docs</a></li><li><a href="https://github.com/kagent-dev/substrate/tree/v1.0.1">kagent-dev/substrate v1.0.1</a></li><li><a href="https://github.com/agent-substrate/substrate">agent-substrate/substrate (upstream)</a></li></ul>
+</section>
+
+<section class="slide" data-min="2" data-kind="lecture">
+  <header><h2>Two gateways: do not confuse them</h2></header>
+  <div class="say uk"><p>Типова плутанина. У <code>ate-system</code> живе вбудований dataplane Substrate на базі agentgateway — його ставить Substrate, сьогодні не чіпаємо. Наш agentgateway в <code>agentgateway-system</code> — для трафіку до моделей, тримає ключ провайдера; його ставить Platform, L1.3 пояснює.</p></div>
+  <div class="say en"><p>A common confusion. <code>ate-system</code> holds Substrate's embedded agentgateway-based dataplane: Substrate installs it, we leave it alone today. Our agentgateway in <code>agentgateway-system</code> is for model traffic and holds the provider key; the Platform installs it, L1.3 explains it.</p></div>
+  <ul class="links"><li><a href="labs/L1.3-agentgateway/README.md">L1.3</a> · <a href="labs/L1.3-agentgateway/README.uk.md">UK</a></li><li><a href="https://agentgateway.dev/docs/">agentgateway docs</a></li><li class="vid"><a href="https://www.youtube.com/watch?v=IpKvUN8ajIU">Truly sandboxed networking — Bowei Du, Lior Lieberman (8:09)</a></li><li class="vid"><a href="https://www.youtube.com/watch?v=J4rvdOCw3ck">Network policy at Substrate scale — Keith Mattix (18:10)</a></li></ul>
+</section>
+
+<section class="slide divider" data-min="0.5" data-kind="divider" data-title="The Production install">
+  <header><h2>The Production install</h2></header>
+  <div class="say uk"><p>Встановлення вже йде з першої хвилини; тепер пояснюємо, що саме відбувається.</p></div>
+  <div class="say en"><p>The install has been running since minute one; now we explain what it does.</p></div>
+</section>
+
+<section class="slide" data-min="3" data-kind="lecture">
+  <header><h2>The cluster: kind, pinned, with one extra node setting</h2></header>
+  <div class="say uk"><p>kind v0.33.0 з вузлом v1.37.0: Pod Certificates у 1.37 уже GA, feature gates не потрібні. Одне налаштування поверх: <code>proxy_arp=1</code> на кожному вузлі — без нього pods у gVisor на одному вузлі не бачать один одного. bootstrap.sh ставить його сам.</p><p>Запасний варіант із книги (kind v0.31.0, вузол v1.35.0 і три gates) лишається на слайді як історія; нам не знадобився.</p></div>
+  <div class="say en"><p>kind v0.33.0 with node v1.37.0: Pod Certificates are GA in 1.37, no feature gates needed. One setting on top: <code>proxy_arp=1</code> on every node; without it, gVisor pods on one node cannot reach each other. bootstrap.sh sets it.</p><p>The book's fallback (kind v0.31.0, node v1.35.0 and three gates) stays on the slide as history; we did not need it.</p></div>
+  <pre><code>docker exec platform-control-plane sysctl net.ipv4.conf.all.proxy_arp</code></pre>
+  <ul class="links"><li><a href="../platform/platform-lock.json">platform-lock.json</a></li><li><a href="../platform/kind/kind-config.yaml">kind-config.yaml</a></li><li><a href="https://kind.sigs.k8s.io/">kind</a></li><li><a href="https://kubernetes.io/docs/reference/access-authn-authz/certificate-signing-requests/">Kubernetes: certificates, Pod Certificates</a></li></ul>
+</section>
+
+<section class="slide" data-min="2" data-kind="diagram">
+  <header><h2>Two Learner environments, one Platform repo</h2></header>
+  <div class="say uk"><p>Local deploy — kind на вашій машині; Codespace — kind у dev container з Docker усередині. Той самий Platform repo, ті самі хвилі. Обидва — лише на localhost: <code>http://&lt;name&gt;.localhost:8080</code>.</p><p>У Codespace логін працює лише через port 8080 на вашій машині: VS Code desktop або <code>gh codespace ports forward 8080:8080</code>; адреса <code>*.app.github.dev</code> для входу не годиться. Codespace засинає в простої — для щоденної роботи лишайте Local deploy. Tailscale — Add-on, не сьогодні.</p></div>
+  <div class="say en"><p>Local deploy: kind on your own machine. Codespace: kind in a dev container with Docker inside. Same Platform repo, same waves. Both on localhost only: <code>http://&lt;name&gt;.localhost:8080</code>.</p><p>In a Codespace, sign-in only works through port 8080 on your machine: VS Code desktop or <code>gh codespace ports forward 8080:8080</code>; the <code>*.app.github.dev</code> address does not work for sign-in. A Codespace sleeps when idle, so keep the Local deploy for daily work. Tailscale is an Add-on, not today.</p></div>
+  <ul class="links"><li><a href="diagrams/learner-environments.html">diagrams/learner-environments.html</a></li><li><a href="PREREQUISITES.md">PREREQUISITES, section 6</a> · <a href="PREREQUISITES.uk.md">UK</a></li></ul>
+</section>
+
+<section class="slide" data-min="3" data-kind="diagram">
+  <header><h2>Day 1 install: you push Git, ArgoCD builds the Platform</h2></header>
+  <div class="say uk"><p>Що робите ви: кластер, Gitea в кластері, Platform repo пушиться туди, ArgoCD дивиться на нього. Що робить ArgoCD: застосовує хвилі по черзі, кожна чекає Healthy попередньої.</p><p>Порядок важливий: CRDs і оператори → Job із пулами CA і JWT для Substrate (без них він не стартує) → PostgreSQL на CNPG → Substrate → kagent і agentgateway → маршрути і вхід. Зміна Platform відтепер — це коміт і sync, а не скрипт.</p></div>
+  <div class="say en"><p>What you do: a cluster, Gitea in the cluster, the Platform repo pushed there, ArgoCD watching it. What ArgoCD does: applies the waves in order, each waits for the previous one to be Healthy.</p><p>The order matters: CRDs and operators → a Job that makes Substrate's CA and JWT pools (it will not start without them) → PostgreSQL on CNPG → Substrate → kagent and agentgateway → routes and the entry point. From now on, a change to the Platform is a commit and a sync, not a script.</p></div>
+  <ul class="links"><li><a href="diagrams/install-production.html">diagrams/install-production.html</a></li><li><a href="../platform/README.md">Waves table: course/platform README</a></li><li><a href="https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/">ArgoCD sync waves</a></li><li><a href="https://argo-cd.readthedocs.io/en/stable/operator-manual/cluster-bootstrapping/">App of apps</a></li></ul>
+</section>
+
+<section class="slide" data-min="5" data-kind="demo">
+  <header><h2>Demo 1: read the sync</h2></header>
+  <div class="say uk"><p>Відкрийте ArgoCD: root-app і його Applications. Пройдіть хвилі по порядку: пули раніше за Substrate, бази раніше за kagent. Кінець — усе Synced · Healthy. Потім дві команди kubectl.</p><p>Спитайте зал: у кого скільки зелених? Хто застряг — напишіть у чат назву Application; розберемо на перерві.</p></div>
+  <div class="say en"><p>Open ArgoCD: the root app and its Applications. Walk the waves in order: pools before Substrate, databases before kagent. The end state: everything Synced · Healthy. Then the two kubectl commands.</p><p>Ask the room: how many are green? Anyone stuck posts the Application name in the chat; we sort it out at the break.</p></div>
+  <pre><code>open http://argocd.localhost:8080
+task status
+kubectl --context kind-platform get ns kagent ate-system
+kubectl --context kind-platform get harnesses,modelconfigs -n kagent</code></pre>
+  <div class="tip"><b>Timebox 5 min</b><span class="uk">Fallback: скріншот завершеного sync.</span><span class="en">Fallback: a screenshot of a finished sync.</span></div>
+  <ul class="links"><li><a href="http://argocd.localhost:8080">argocd.localhost:8080</a></li><li><a href="labs/L1.1-kind-cluster/README.md">L1.1</a> · <a href="labs/L1.1-kind-cluster/README.uk.md">UK</a></li><li><a href="../../.claude/skills/argocd-platform/SKILL.md">skill: argocd-platform</a></li></ul>
+</section>
+
+<section class="break" data-at="19:15" data-title="Break 19:15"><span class="uk">19:15 — перерва 10 хв. Перевірити: у всіх sync Healthy? Розібрати застряглі Applications.</span><span class="en">19:15 — 10-minute break. Check: is everyone's sync Healthy? Sort out stuck Applications.</span></section>
+
+
+<section class="slide" data-at="19:25" data-min="6" data-kind="demo">
+  <header><h2>Demo 2: the UI shows what the Platform repo created</h2></header>
+  <div class="say uk"><p>kagent UI: <b>Agents</b> — Ready означає лише, що є golden snapshot. <b>Models</b> — <code>default-model-config</code> дивиться на agentgateway, без ключа. <b>Sessions</b> — одна розмова, прив'язана до однієї revision.</p><p>Слайд каже gpt-5-mini через <code>responses</code> — це дефолт Simple install; у Production install модель визначає ваш провайдер у <code>.env</code>.</p></div>
+  <div class="say en"><p>The kagent UI: <b>Agents</b>: Ready only means a golden snapshot exists. <b>Models</b>: <code>default-model-config</code> points at agentgateway, with no key. <b>Sessions</b>: one conversation, pinned to one revision.</p><p>The slide says gpt-5-mini via <code>responses</code>: that is the Simple install default; in the Production install your provider in <code>.env</code> decides the model.</p></div>
+  <pre><code>task ui          # http://kagent.localhost:8080
+task agents
+task templates</code></pre>
+  <ul class="links"><li><a href="http://kagent.localhost:8080">kagent.localhost:8080</a></li><li><a href="https://kagent.dev/docs">kagent docs</a></li></ul>
+</section>
+
+<section class="slide" data-min="5" data-kind="demo">
+  <header><h2>You log in through Keycloak; the Actor gets its own identity</h2></header>
+  <div class="say uk"><p>Один логін <code>learner</code> — три застосунки: ArgoCD (через Dex), kagent UI і agentgateway UI (через oauth2-proxy). Покажіть редирект на <code>keycloak.localhost:8080</code> і назад.</p><p>Дві різні ідентичності: людина — Keycloak; workload — Actor JWT від Substrate, його перевіряють сервіси і egress gateway. Пароль людини ніколи не потрапляє в sandbox. День 3 використовує обидві.</p></div>
+  <div class="say en"><p>One <code>learner</code> login, three applications: ArgoCD (through Dex), the kagent UI and the agentgateway UI (through oauth2-proxy). Show the redirect to <code>keycloak.localhost:8080</code> and back.</p><p>Two different identities: the human, in Keycloak; the workload, an Actor JWT from Substrate that services and the egress gateway verify. A human password never enters a sandbox. Day 3 uses both.</p></div>
+  <pre><code>task urls
+task password    # do not show it on screen</code></pre>
+  <ul class="links"><li><a href="http://keycloak.localhost:8080">keycloak.localhost:8080</a></li><li><a href="http://agentgateway.localhost:8080">agentgateway.localhost:8080</a></li><li><a href="https://www.keycloak.org/docs/latest/server_admin/">Keycloak admin guide</a></li><li class="vid"><a href="https://www.youtube.com/watch?v=gS5kRJfhyYE">Proof of agent identity — Greg Castle, Taahir Ahmed (21:12)</a></li></ul>
+</section>
+
+<section class="slide divider" data-min="0.5" data-kind="divider" data-title="Agent, AgentTemplate, Harness, ModelConfig">
+  <header><h2>Agent, AgentTemplate, Harness, ModelConfig</h2></header>
+  <div class="say uk"><p>Чотири об'єкти, чотири питання.</p></div>
+  <div class="say en"><p>Four objects, four questions.</p></div>
+</section>
+
+<section class="slide" data-min="3" data-kind="lecture">
+  <header><h2>Each object answers one question</h2></header>
+  <div class="say uk"><ul><li><code>ModelConfig</code> — яка модель, який endpoint, які credentials.</li><li><code>AgentTemplate</code> — з чого агент складається: prompt, tools, skills; повторно використовується через <code>template.ref</code>.</li><li><code>Harness</code> — де і як він працює.</li><li><code>Agent</code> — те, що деплоїться: template + harness.</li></ul></div>
+  <div class="say en"><ul><li><code>ModelConfig</code>: which model, which endpoint, which credentials.</li><li><code>AgentTemplate</code>: what the agent is made of: prompt, tools, skills; reused through <code>template.ref</code>.</li><li><code>Harness</code>: where and how it runs.</li><li><code>Agent</code>: what you deploy: template + harness.</li></ul></div>
+  <pre><code>kubectl --context kind-platform get agents,agenttemplates,harnesses,modelconfigs -n kagent</code></pre>
+  <ul class="links"><li><a href="https://github.com/kagent-dev/kagent/blob/v1.0.1/docs/architecture/configuration-and-compilation.md">configuration-and-compilation.md (v1.0.1)</a></li></ul>
+</section>
+
+<section class="slide" data-min="3" data-kind="lecture">
+  <header><h2>The Harness is never embedded in the Agent</h2></header>
+  <div class="say uk"><p>Розподіл відповідальності: платформна команда володіє Harness (kagent, codex, claude, byo), WorkerPool і місцем для snapshots. Прикладна команда — Agent: prompt, tools, модель; <code>harnessRef</code> обирає runtime. Той самий prompt може працювати на різних runtime. День 2: власний byo Harness на ADK Go.</p></div>
+  <div class="say en"><p>Split of ownership: the platform team owns the Harness (kagent, codex, claude, byo), the WorkerPool and where snapshots go. The app team owns the Agent: prompt, tools, model; <code>harnessRef</code> picks the runtime. The same prompt can run on different runtimes. Day 2: your own byo Harness in ADK Go.</p></div>
+</section>
+
+<section class="slide" data-min="3" data-kind="lecture">
+  <header><h2>The smallest Agent is nine lines</h2></header>
+  <div class="say uk"><p><code>template.inline</code> з моделлю і prompt, і <code>harnessRef</code> — підсвічений рядок, зв'язок із Harness, який створила Platform. Усі CRD kagent — <code>v1alpha3</code> навіть у v1.0.1: поля ще можуть змінитися.</p></div>
+  <div class="say en"><p><code>template.inline</code> with a model and a prompt, and <code>harnessRef</code>: the highlighted line, the link to a Harness the Platform created. Every kagent CRD is <code>v1alpha3</code> even at v1.0.1: fields may still change.</p></div>
+  <pre><code>task apply FILE=agent.yaml     # kagent CLI apply -f</code></pre>
+</section>
+
+<section class="slide" data-min="4" data-kind="diagram">
+  <header><h2>Applying an Agent compiles it into a golden snapshot</h2></header>
+  <div class="say uk"><p>Agent → незмінна Revision → ActorTemplate → golden snapshot. Компілятор обирає <code>harnessRef</code>. Session прив'язана до своєї revision: змінили Agent — старі розмови лишаються на старій. Ready доводить лише, що snapshot є, а не що A2A відповідає.</p></div>
+  <div class="say en"><p>Agent → immutable Revision → ActorTemplate → golden snapshot. <code>harnessRef</code> picks the compiler. A Session is pinned to its revision: change the Agent and old conversations stay on the old one. Ready proves only that the snapshot exists, not that A2A answers.</p></div>
+  <pre><code>kubectl ate get actor-templates -A --context kind-platform</code></pre>
+  <ul class="links"><li><a href="diagrams/agent-compile-pipeline.html">diagrams/agent-compile-pipeline.html</a></li><li><a href="https://github.com/kagent-dev/kagent/blob/v1.0.1/docs/architecture/configuration-and-compilation.md">configuration-and-compilation.md</a></li></ul>
+</section>
+
+<section class="slide" data-min="3" data-kind="lecture">
+  <header><h2>ModelConfig points at the gateway, not at OpenAI</h2></header>
+  <div class="say uk"><p><code>baseUrl</code> — DNS-ім'я сервісу gateway, не IP, і закінчується на <code>/v1</code>, бо клієнт сам додає <code>/chat/completions</code>. <code>apiKeySecret</code> немає: ключ тримає gateway. Один ключ в одному Secret, а агентів — скільки завгодно.</p></div>
+  <div class="say en"><p><code>baseUrl</code> is the gateway Service's DNS name, not an IP, and it ends in <code>/v1</code> because the client appends <code>/chat/completions</code>. No <code>apiKeySecret</code>: the gateway holds the key. One key in one Secret, any number of agents.</p></div>
+  <pre><code>kubectl --context kind-platform get modelconfig default-model-config -n kagent -o yaml</code></pre>
+  <ul class="links"><li><a href="labs/L1.4-hello-agent/hello.yaml">labs/L1.4-hello-agent/hello.yaml</a></li></ul>
+</section>
+
+<section class="slide" data-min="3" data-kind="diagram">
+  <header><h2>The actor calls the gateway; the gateway holds the key</h2></header>
+  <div class="say uk"><p>Підпишіть стрілки вголос: Actor → gateway — звичайний HTTP без ключа; gateway → провайдер — HTTPS з ключем. Ключ ніколи не потрапляє в sandbox. Egress Actor'а — allowlist із хоста <code>baseUrl</code>; wildcard <code>*</code> у EgressPolicy не є виправленням.</p></div>
+  <div class="say en"><p>Label the arrows out loud: Actor → gateway is plain HTTP with no key; gateway → provider is HTTPS with the key. The key never enters the sandbox. The Actor's egress is an allowlist built from the <code>baseUrl</code> host; a <code>*</code> wildcard in an EgressPolicy is not a fix.</p></div>
+  <ul class="links"><li><a href="diagrams/actor-gateway-key.html">diagrams/actor-gateway-key.html</a></li><li><a href="https://agentgateway.dev/docs/">agentgateway docs</a></li></ul>
+</section>
+
+<section class="slide" data-min="12" data-kind="demo">
+  <header><h2>Demo 3: chat with the hello Agent, then find its trace in Langfuse</h2></header>
+  <div class="say uk"><p>Застосувати дев'ятирядковий Agent зі слайда 23 на <code>default-model-config</code> (він уже дивиться на gateway і на вашого провайдера), дочекатися Ready, один хід через CLI. <code>task chat</code> створює Session, друкує її id і стрімить відповідь. Скажіть «remember pelican» — знадобиться в Demo 4. Збережіть id Session.</p><p>Потім Langfuse: той самий запит як трейс — span агента, виклик моделі, токени. Кажіть, що трейс приходить через OTel Collector.</p></div>
+  <div class="say en"><p>Apply the nine-line Agent from slide 23 on <code>default-model-config</code> (it already points at the gateway and your provider), wait for Ready, one turn through the CLI. <code>task chat</code> creates a Session, prints its id and streams the answer. Say "remember pelican": Demo 4 needs it. Keep the Session id.</p><p>Then Langfuse: the same request as a trace: the agent span, the model call, tokens. Say that the trace arrives through the OTel Collector.</p></div>
+  <pre><code>kubectl --context kind-platform apply -f - &lt;&lt;'YAML'
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata: {name: hello, namespace: kagent}
+spec:
+  template:
+    inline:
+      modelConfig: {name: default-model-config}
+      systemPrompt: You are the Day 1 hello agent. Answer in two sentences.
+  harnessRef: {name: kagent-default}
+YAML
+kubectl --context kind-platform get agent hello -n kagent -w
+task chat AGENT=hello TASK="Remember the word pelican. Reply in one sentence."
+export SID=&lt;printed session id&gt;
+open http://langfuse.localhost:8080</code></pre>
+  <div class="tip"><b>Timebox 12 min</b><span class="uk"><code>hello.yaml</code> з L1.4 має власний ModelConfig на gpt-4.1-mini — підходить лише з ключем OpenAI. Fallback: <code>labs/L1.4-hello-agent/chat.sh</code>; якщо модель не відповідає — <code>kubectl logs</code> gateway і скріншот трейсу.</span><span class="en">The L1.4 <code>hello.yaml</code> brings its own ModelConfig on gpt-4.1-mini: it fits only an OpenAI key. Fallback: <code>labs/L1.4-hello-agent/chat.sh</code>; if the model does not answer, the gateway <code>kubectl logs</code> and a trace screenshot.</span></div>
+  <ul class="links"><li><a href="labs/L1.4-hello-agent/README.md">L1.4</a> · <a href="labs/L1.4-hello-agent/README.uk.md">UK</a></li><li><a href="http://langfuse.localhost:8080">langfuse.localhost:8080</a></li><li><a href="https://langfuse.com/docs/observability/overview">Langfuse tracing</a></li><li><a href="https://a2a-protocol.org/">A2A protocol</a></li></ul>
+</section>
+
+<section class="break" data-at="20:10" data-title="Break 20:10"><span class="uk">20:10 — перерва 10 хв. Хід «pelican» відбувся до перерви — Actor уже спить.</span><span class="en">20:10 — 10-minute break. The "pelican" turn happened before the break, so the Actor is already asleep.</span></section>
+
+
+<section class="slide divider" data-at="20:20" data-min="0.5" data-kind="divider" data-title="Idle suspend and resume">
+  <header><h2>Idle suspend and resume</h2></header>
+  <div class="say uk"><p>Що переживає паузу, а що ні.</p></div>
+  <div class="say en"><p>What survives the pause and what does not.</p></div>
+</section>
+
+<section class="slide" data-min="4" data-kind="diagram">
+  <header><h2>Idle is a task boundary, not a timer</h2></header>
+  <div class="say uk"><p>Хід завершився — lifecycle worker призупиняє Actor і записує snapshot (VOLUMES). Session лишається READY; наступне повідомлення через ingress Substrate відновлює Actor. Публічних команд suspend і resume для Session немає. <code>sessions.idleTtl</code> (7 днів) — це прибирання покинутих Sessions, а не таймер suspend.</p></div>
+  <div class="say en"><p>The turn ends, a lifecycle worker suspends the Actor and records a snapshot (VOLUMES). The Session stays READY; the next message, through Substrate ingress, resumes the Actor. There are no public suspend or resume commands for a Session. <code>sessions.idleTtl</code> (7 days) removes abandoned Sessions; it is not the suspend timer.</p></div>
+  <ul class="links"><li><a href="diagrams/suspend-at-turn-end.html">diagrams/suspend-at-turn-end.html</a></li><li><a href="https://github.com/kagent-dev/kagent/blob/v1.0.1/docs/architecture/runtime-and-lifecycle.md">runtime-and-lifecycle.md (v1.0.1)</a></li><li class="vid"><a href="https://www.youtube.com/watch?v=hYp9I8ytBUk">Pause here, resume anywhere: the snapshot plugin API — Anish Ramasekar (6:40)</a></li></ul>
+</section>
+
+<section class="slide" data-min="3" data-kind="lecture">
+  <header><h2>Data survives; process memory does not</h2></header>
+  <div class="say uk"><p>Виживає: розмова (PostgreSQL), durable-теки (snapshot), id Session і її revision. Втрачається: змінні і кеші процесу, відкриті з'єднання, дочірні процеси. Друга колонка — висновок із того, як знімається snapshot; L1.5 — це ваш експеримент, щоб перевірити.</p><p>Питання для ДЗ: що ви покладете в durable dir, а що триматимете в пам'яті?</p></div>
+  <div class="say en"><p>Survives: the conversation (PostgreSQL), durable directories (snapshot), the Session id and its revision. Lost: variables and caches in the process, open connections, child processes. The second column follows from how the snapshot is taken; L1.5 is your experiment to check it.</p><p>Homework question: what goes into a durable dir, and what stays in memory?</p></div>
+  <ul class="links"><li><a href="labs/L1.5-suspend-resume/README.md">L1.5</a> · <a href="labs/L1.5-suspend-resume/README.uk.md">UK</a></li><li class="vid"><a href="https://www.youtube.com/watch?v=VzG328Ky3YE">Suspend-safe networking — Omer Yahud (7:14)</a></li></ul>
+</section>
+
+<section class="slide" data-min="4" data-kind="lecture">
+  <header><h2>kubectl ate: see the Actors behind a kagent Agent</h2></header>
+  <div class="say uk"><p><code>kubectl ate</code> — клієнт Substrate API, не kagent. Actors не є CRD: вони в PostgreSQL control plane Substrate, тож <code>kubectl get actor</code> нічого не покаже. Ставиться з prerequisites (<code>task install</code>), pinned v1.0.1. Усі п'ять команд лише читають. Warning про спільний ServiceAccount <code>ate-client</code> — це нормально для курсу.</p></div>
+  <div class="say en"><p><code>kubectl ate</code> is a Substrate API client, not kagent. Actors are not CRDs: they live in the Substrate control plane's PostgreSQL, so <code>kubectl get actor</code> shows nothing. It comes with the prerequisites (<code>task install</code>), pinned at v1.0.1. All five commands only read. The Warning about the shared <code>ate-client</code> ServiceAccount is expected in the course.</p></div>
+  <pre><code>task actors      # = kubectl ate get actors -A --context kind-platform
+kubectl ate get workers --context kind-platform
+kubectl ate get tags -A --context kind-platform</code></pre>
+  <ul class="links"><li><a href="../../.claude/skills/kubectl-ate/SKILL.md">skill: kubectl-ate</a></li><li class="vid"><a href="https://www.youtube.com/watch?v=B_8ZWlCqhKk">kubectl is lying to you — Mike Moore (15:15)</a></li></ul>
+</section>
+
+<section class="slide" data-min="3" data-kind="demo">
+  <header><h2>After the turn: the Actor is SUSPENDED, the worker is free</h2></header>
+  <div class="say uk"><p>Запустіть наживо: Actor із Demo 3 — <code>ACTOR_STATE_SUSPENDED</code>, <code>WORKER POD &lt;none&gt;</code>, у worker <code>ACTORS 0/1000</code>. Тобто агент спить без CPU, а воркер вільний. <code>VERSION</code> росте на кожному suspend і resume — запам'ятайте число перед Demo 4.</p></div>
+  <div class="say en"><p>Run it live: the Actor from Demo 3 is <code>ACTOR_STATE_SUSPENDED</code>, <code>WORKER POD &lt;none&gt;</code>, and the worker shows <code>ACTORS 0/1000</code>. The agent sleeps with no CPU and the worker is free. <code>VERSION</code> grows on every suspend and resume: note the number before Demo 4.</p></div>
+  <pre><code>task actors
+kubectl ate get workers --context kind-platform</code></pre>
+</section>
+
+<section class="slide" data-min="5" data-kind="demo">
+  <header><h2>Demo 4: ask again after the Suspend</h2></header>
+  <div class="say uk"><p>Та сама Session, нове питання. Очікуємо «pelican», перший токен трохи повільніше — Actor відновлюється. Потім знову <code>task actors</code>: VERSION виріс, стан знову SUSPENDED.</p><p>Якщо агент забув — це знахідка про persistence, а не провалене демо: покажіть <code>task session SESSION=$SID</code>.</p></div>
+  <div class="say en"><p>The same Session, a new question. Expect "pelican", with a slower first token while the Actor resumes. Then <code>task actors</code> again: VERSION went up, the state is SUSPENDED again.</p><p>If the agent forgot, it is a finding about persistence, not a failed demo: show <code>task session SESSION=$SID</code>.</p></div>
+  <pre><code>task chat SESSION=$SID TASK="What word did I ask you to remember?"
+task actors</code></pre>
+  <div class="tip"><b>Timebox 5 min</b><span class="uk">Немає $SID — <code>task sessions</code>.</span><span class="en">Lost $SID? <code>task sessions</code>.</span></div>
+</section>
+
+<section class="slide" data-min="3" data-kind="lecture">
+  <header><h2>The Simple install is the fallback, not the course path</h2></header>
+  <div class="say uk"><p>Три хвилини, не більше. <code>kagent install</code> — одна команда: CRDs, пули, Substrate, kagent і вбудований PostgreSQL. Без Keycloak і Langfuse. Корисна, коли sync падає наживо: замінює лише kagent, Substrate і їхню базу, решту ArgoCD синхронізує далі. Production install треба відновити до Дня 3.</p><p>Бракує часу — цей слайд і ADK Go скорочуємо першими.</p></div>
+  <div class="say en"><p>Three minutes at most. <code>kagent install</code> is one command: CRDs, pools, Substrate, kagent and a bundled PostgreSQL. No Keycloak, no Langfuse. Useful when the sync fails live: it replaces only kagent, Substrate and their database, and ArgoCD keeps syncing the rest. Rebuild the Production install before Day 3.</p><p>Short on time? Cut this slide and ADK Go first.</p></div>
+  <ul class="links"><li><a href="labs/L1.2-kagent-install/README.md">L1.2</a> · <a href="labs/L1.2-kagent-install/README.uk.md">UK</a></li><li><a href="https://github.com/kagent-dev/kagent/blob/v1.0.1/docs/architecture/installation.md">installation.md (v1.0.1)</a></li></ul>
+</section>
+
+<section class="slide" data-min="3" data-kind="lecture">
+  <header><h2>The same agent in ADK Go: a model, a prompt, one tool</h2></header>
+  <div class="say uk"><p>YAML покриває типовий випадок; код — для власних tools, графів workflow і власного runtime. <code>BaseURL</code> дивиться на gateway — ключа в процесі немає. Код компілюється з ADK Go v2.9.1 і Go 1.27.5. День 2: цей самий код стає byo Harness.</p></div>
+  <div class="say en"><p>YAML covers the common case; code is for custom tools, workflow graphs and your own runtime. <code>BaseURL</code> points at the gateway, so the process holds no key. It builds with ADK Go v2.9.1 and Go 1.27.5. Day 2: the same code becomes a byo Harness.</p></div>
+  <pre><code>cd course/Day1/labs/L1.6-adk-go-hello && go build ./... && go vet ./...</code></pre>
+  <ul class="links"><li><a href="labs/L1.6-adk-go-hello/README.md">L1.6</a> · <a href="labs/L1.6-adk-go-hello/README.uk.md">UK</a></li><li><a href="labs/L1.6-adk-go-hello/main.go">main.go</a></li><li><a href="https://github.com/google/adk-go/releases/tag/v2.9.1">ADK Go v2.9.1</a></li><li><a href="https://google.github.io/adk-docs/">ADK docs</a></li></ul>
+</section>
+
+<section class="slide" data-min="1" data-kind="lecture">
+  <header><h2>Aside: AX is an Add-on, not part of the Platform</h2></header>
+  <div class="say uk"><p>Одне речення: Google AX запускає задачі на тому ж Substrate, окремий WorkerPool, pinned <code>v0.4.0-rc.2</code>. Жоден день від нього не залежить.</p></div>
+  <div class="say en"><p>One sentence: Google AX runs tasks on the same Substrate, with its own WorkerPool, pinned at <code>v0.4.0-rc.2</code>. No Day depends on it.</p></div>
+  <ul class="links"><li class="vid"><a href="https://www.youtube.com/watch?v=na6yoYOVJIo">Using Substrate for anything but agents — Mofi Rahman (21:28)</a></li></ul>
+</section>
+
+
+<section class="slide" data-at="20:48" data-min="4" data-kind="lab">
+  <header><h2>Labs L1.0 to L1.6: one Platform, kept for four Days</h2></header>
+  <div class="say uk"><p>L1.1 — головна: після неї Platform живе всі чотири дні; не видаляйте кластер (<code>task down</code> — лише якщо треба почати спочатку). L1.2 — лише fallback. L1.3 пояснює gateway, L1.4–L1.5 — hello Agent, трейс і suspend. L1.6 — необов'язкова.</p><p><b>ДЗ 1</b> (обов'язкове для сертифіката): встановити Platform за L1.1, увійти в три UI одним логіном, поставити агентові питання за L1.4. У <code>homework/hw1/</code>: вивід перевірки встановлення, скріншот ArgoCD, відповідь агента. Не вийшло — опишіть крок і що було на екрані; це теж зараховується. Дедлайн: 25 грудня.</p></div>
+  <div class="say en"><p>L1.1 is the main one: after it the Platform lives for all four Days; keep the cluster (<code>task down</code> only to start over). L1.2 is the fallback only. L1.3 explains the gateway, L1.4–L1.5 the hello Agent, its trace and suspend. L1.6 is optional.</p><p><b>Homework 1</b> (required for the certificate): install the Platform with L1.1, sign in to three UIs with one login, ask the agent a question with L1.4. In <code>homework/hw1/</code>: the install check output, an ArgoCD screenshot, the agent's answer. If it failed, describe the step and what was on screen; that counts too. Deadline: 25 December.</p></div>
+  <ul class="links"><li><a href="labs/README.md">labs/README</a> · <a href="labs/README.uk.md">UK</a></li><li><a href="https://github.com/dimetron/agent-platform-course#homework">Homework format (learner repo README)</a></li></ul>
+</section>
+
+<section class="slide" data-min="1" data-kind="lecture">
+  <header><h2>FWDays Academy: cooperation</h2></header>
+  <div class="say uk"><p>Одне речення: FWDays Academy шукає менторів і партнерів, контакт — academy@fwdays.com.</p></div>
+  <div class="say en"><p>One sentence: FWDays Academy is looking for mentors and partners; the contact is academy@fwdays.com.</p></div>
+</section>
+
+<section class="slide" data-min="6" data-kind="lecture">
+  <header><h2>Next: Day 2 — Substrate internals, your own harness, workflows</h2></header>
+  <div class="say uk"><p>Наступна дія — L1.1 сьогодні ввечері. Принести на День 2 (субота, 12 грудня, 11:00): працюючий hello Agent і відповідь на питання про durable dir. День 2: як Substrate працює всередині, власний harness на ADK Go, workflows.</p><p>Далі Q&amp;A до 21:00.</p></div>
+  <div class="say en"><p>The next action: L1.1 tonight. Bring to Day 2 (Saturday, 12 December, 11:00): a running hello Agent and your answer about the durable dir. Day 2: Substrate inside, your own harness in ADK Go, workflows.</p><p>Then Q&amp;A until 21:00.</p></div>
+  <ul class="links"><li><a href="../Day2/Lecture.md">Day 2 lecture</a> · <a href="../Day2/Lecture.uk.md">UK</a></li><li><a href="../Day2/slides.html">Day 2 slides</a></li></ul>
+</section>
+
+
+<section class="materials" id="materials" data-title="Materials / Матеріали">
+  <h2><span class="uk">Усі матеріали</span><span class="en">All materials</span></h2>
+
+  <h3><span class="uk">Курс</span><span class="en">Course</span></h3>
+  <ul>
+    <li><a href="https://github.com/dimetron/agent-platform-course">Learner repo: dimetron/agent-platform-course</a></li>
+    <li><a href="slides.html">Day 1 slides</a> · <a href="Lecture.md">Lecture.md</a> · <a href="Lecture.uk.md">Lecture.uk.md</a></li>
+    <li><a href="PREREQUISITES.md">PREREQUISITES.md</a> · <a href="PREREQUISITES.uk.md">PREREQUISITES.uk.md</a></li>
+    <li><a href="labs/README.md">Labs L1.0–L1.6</a> · <a href="labs/README.uk.md">UK</a></li>
+    <li><a href="../platform/README.md">The Platform repo (course/platform)</a> · <a href="../platform/platform-lock.json">platform-lock.json</a></li>
+    <li><a href="../README.md">Course overview, four Days</a> · <a href="../README.uk.md">UK</a></li>
+  </ul>
+
+  <h3><span class="uk">Діаграми (відкрити на весь екран)</span><span class="en">Diagrams (open full screen)</span></h3>
+  <ul>
+    <li><a href="diagrams/idle-cost.html">idle-cost</a> · <a href="diagrams/platform-layers.html">platform-layers</a> · <a href="diagrams/learner-environments.html">learner-environments</a> · <a href="diagrams/install-production.html">install-production</a> · <a href="diagrams/agent-compile-pipeline.html">agent-compile-pipeline</a> · <a href="diagrams/actor-gateway-key.html">actor-gateway-key</a> · <a href="diagrams/suspend-at-turn-end.html">suspend-at-turn-end</a></li>
+  </ul>
+
+  <h3><span class="uk">UI Platform (після <code>task up</code>)</span><span class="en">Platform UIs (after <code>task up</code>)</span></h3>
+  <ul>
+    <li><a href="http://argocd.localhost:8080">argocd.localhost:8080</a> · <a href="http://kagent.localhost:8080">kagent.localhost:8080</a> · <a href="http://agentgateway.localhost:8080">agentgateway.localhost:8080</a> · <a href="http://keycloak.localhost:8080">keycloak.localhost:8080</a> · <a href="http://gitea.localhost:8080">gitea.localhost:8080</a> · <a href="http://langfuse.localhost:8080">langfuse.localhost:8080</a></li>
+  </ul>
+
+  <h3><span class="uk">Документація компонентів</span><span class="en">Component docs</span></h3>
+  <ul>
+    <li><a href="https://kagent.dev/docs">kagent</a> · <a href="https://github.com/kagent-dev/kagent/tree/v1.0.1">kagent v1.0.1</a> · <a href="https://github.com/kagent-dev/kagent/tree/v1.0.1/docs/architecture">architecture docs</a></li>
+    <li><a href="https://github.com/kagent-dev/substrate/tree/v1.0.1">kagent-dev/substrate v1.0.1</a> · <a href="https://github.com/agent-substrate/substrate">agent-substrate/substrate</a></li>
+    <li><a href="https://agentgateway.dev/docs/">agentgateway</a> · <a href="https://github.com/agentgateway/agentgateway/tree/v1.8.1">v1.8.1</a></li>
+    <li><a href="https://gvisor.dev/docs/">gVisor</a> · <a href="https://kind.sigs.k8s.io/">kind</a> · <a href="https://argo-cd.readthedocs.io/en/stable/">Argo CD</a> · <a href="https://cloudnative-pg.io/documentation/current/">CloudNativePG</a></li>
+    <li><a href="https://www.keycloak.org/documentation">Keycloak</a> · <a href="https://langfuse.com/self-hosting">Langfuse self-hosting</a> · <a href="https://opentelemetry.io/docs/collector/">OTel Collector</a></li>
+    <li><a href="https://github.com/google/adk-go">ADK Go</a> · <a href="https://google.github.io/adk-docs/">ADK docs</a> · <a href="https://a2a-protocol.org/">A2A</a> · <a href="https://taskfile.dev">Task</a></li>
+  </ul>
+
+  <h3>ATECon 2026 (Agent Substrate)</h3>
+  <ul>
+    <li><a href="https://www.youtube.com/@agent-substrate/videos">All talks: youtube.com/@agent-substrate</a></li>
+    <li><a href="https://www.youtube.com/watch?v=dT5-FJU-qRw">Agent Substrate 101 — Michael Levan</a> (10:18)</li>
+    <li><a href="https://www.youtube.com/watch?v=7hq46U_wIkg">A platform engineer's dilemma: agent-sandbox or agent-substrate? — Jeremy Cowan</a> (13:37)</li>
+    <li><a href="https://www.youtube.com/watch?v=OqVJ3NO01o0">Five reasons I thought Agent Substrate would fail — Ram Iyengar</a> (7:45)</li>
+    <li><a href="https://www.youtube.com/watch?v=EUQueGqVWF4">Scheduling sandboxes like threads — Omer Yahud, Eliran Wolff</a> (13:42)</li>
+    <li><a href="https://www.youtube.com/watch?v=J4rvdOCw3ck">Network policy at Substrate scale — Keith Mattix</a> (18:10)</li>
+    <li><a href="https://www.youtube.com/watch?v=IpKvUN8ajIU">Truly sandboxed networking — Bowei Du, Lior Lieberman</a> (8:09)</li>
+    <li><a href="https://www.youtube.com/watch?v=hYp9I8ytBUk">Pause here, resume anywhere: the snapshot plugin API — Anish Ramasekar</a> (6:40)</li>
+    <li><a href="https://www.youtube.com/watch?v=VzG328Ky3YE">Suspend-safe networking — Omer Yahud</a> (7:14)</li>
+    <li><a href="https://www.youtube.com/watch?v=gS5kRJfhyYE">Proof of agent identity — Greg Castle, Taahir Ahmed</a> (21:12)</li>
+    <li><a href="https://www.youtube.com/watch?v=B_8ZWlCqhKk">kubectl is lying to you — Mike Moore</a> (15:15)</li>
+    <li><a href="https://www.youtube.com/watch?v=EVUoanm6ebQ">Agent Substrate in production on EKS with microVMs — Carlos Santana</a> (20:40)</li>
+    <li><a href="https://www.youtube.com/watch?v=z_q6L-ESTkE">Postcard from 2028 — Nick Nellis</a> (7:31)</li>
+  </ul>
+
+  <h3><span class="uk">Читати</span><span class="en">Reading</span></h3>
+  <ul>
+    <li><a href="https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents">How Anthropic's engineers turn ideas into AI agents</a> (2026-12-07)</li>
+    <li><a href="https://www.anthropic.com/engineering/building-effective-agents">Building effective agents</a> · <a href="https://www.anthropic.com/engineering/writing-tools-for-agents">Writing tools for agents</a> · <a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Demystifying evals for AI agents</a> (Day 4)</li>
+    <li class="vid"><a href="https://www.youtube.com/watch?v=yR9X98wPQPc">Agentic platforming — Cloud Native Days Norway 2026</a></li>
+  </ul>
+</section>
+
+</main>
+
+<aside class="preview">
+  <div class="frame"><iframe id="pv" title="Slide preview" src="slides.html?built#1"></iframe></div>
+  <div class="bar"><span id="pvn">1</span><span class="sp" style="flex:1"></span><a class="btn" id="pvopen" href="slides.html#1" target="deck"><span class="uk">Слайди тут</span><span class="en">Deck here</span></a></div>
+  <div class="next" id="pvnext"></div>
+  <div class="keys">J / K: <span class="uk">наступна / попередня</span><span class="en">next / previous</span> · O: <span class="uk">відкрити слайд</span><span class="en">open slide</span> · L: UK/EN · T: <span class="uk">таймер</span><span class="en">timer</span></div>
+</aside>
+</div>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const cards = [...document.querySelectorAll("main > section.slide")];
+  const all = [...document.querySelectorAll("main > section")];
+  const pv = document.getElementById("pv"), pvn = document.getElementById("pvn"), pvopen = document.getElementById("pvopen"), pvnext = document.getElementById("pvnext");
+  const toc = document.getElementById("toc"), clock = document.getElementById("clock");
+
+  // Slide numbers come from the order of the cards, so they match slides.html.
+  const toMin = (s) => { const [h, m] = s.split(":").map(Number); return h * 60 + m; };
+  const fmt = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(Math.round(m % 60)).padStart(2, "0")}`;
+  let t = null;
+  cards.forEach((c, i) => {
+    const n = i + 1; c.id = `s${n}`; c.dataset.n = n;
+    if (c.dataset.at) t = toMin(c.dataset.at);
+    c.dataset.plan = t;
+    const head = c.querySelector("header");
+    head.insertAdjacentHTML("afterbegin",
+      `<span class="n">${n}</span><span class="at">${fmt(t)}</span><span class="kind ${c.dataset.kind || "lecture"}">${c.dataset.kind || "lecture"}</span><span class="min">${c.dataset.min || 1} min</span>`);
+    t += Number(c.dataset.min || 1);
+  });
+
+  // Table of contents: dividers, breaks, prep and materials.
+  all.forEach((s) => {
+    if (!s.dataset.title) return;
+    if (!s.id) s.id = "x" + Math.random().toString(36).slice(2, 7);
+    const at = s.dataset.at || (s.dataset.plan ? fmt(+s.dataset.plan) : "");
+    toc.insertAdjacentHTML("beforeend", `<a href="#${s.id}" data-for="${s.id}"><span class="t">${at}</span>${s.dataset.title}</a>`);
+  });
+
+  let active = null;
+  function activate(c, scroll) {
+    if (!c || c === active) return;
+    active?.classList.remove("active"); active = c; c.classList.add("active");
+    const n = c.dataset.n;
+    pv.src = `slides.html?built#${n}`; pvopen.href = `slides.html#${n}`; pvn.textContent = `${n} / ${cards.length}`;
+    const nx = cards[n];
+    pvnext.innerHTML = nx ? `→ ${nx.dataset.n}. ${nx.querySelector("h2").textContent}` : "";
+    if (scroll) c.scrollIntoView({ behavior: "smooth", block: "start" });
+    tick();
+  }
+  cards.forEach((c) => c.addEventListener("click", (e) => { if (!e.target.closest("a")) activate(c, false); }));
+
+  // Follow the reader: the card nearest the top of the viewport becomes active.
+  const io = new IntersectionObserver((es) => {
+    const vis = es.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+    if (vis[0] && !stepping) activate(vis[0].target, false);
+  }, { rootMargin: "-80px 0px -60% 0px" });
+  cards.forEach((c) => io.observe(c));
+  let stepping = false;
+  function step(d) {
+    const i = active ? cards.indexOf(active) : -1;
+    const c = cards[Math.max(0, Math.min(cards.length - 1, i + d))];
+    stepping = true; activate(c, true); setTimeout(() => (stepping = false), 600);
+  }
+
+  // Language
+  const setLang = (l) => { root.dataset.lang = l; root.lang = l; localStorage.setItem("d1-lang", l); };
+  setLang(localStorage.getItem("d1-lang") || "uk");
+  document.getElementById("lang").onclick = () => setLang(root.dataset.lang === "uk" ? "en" : "uk");
+
+  // Timer: wall clock vs the plan of the active card (plan starts 18:30).
+  const go = document.getElementById("go");
+  let start = Number(localStorage.getItem("d1-start")) || 0;
+  function tick() {
+    if (!start) { clock.textContent = new Date().toTimeString().slice(0, 5); return; }
+    const el = (Date.now() - start) / 60000, now = toMin("18:30") + el;
+    let s = fmt(now);
+    if (active) {
+      const d = Math.round(now - Number(active.dataset.plan));
+      s += ` <span class="${d > 2 ? "late" : "ok"}">${d >= 0 ? "+" : ""}${d}m</span>`;
+    }
+    clock.innerHTML = s;
+  }
+  function toggleTimer() {
+    start = start ? 0 : Date.now();
+    start ? localStorage.setItem("d1-start", start) : localStorage.removeItem("d1-start");
+    go.setAttribute("aria-pressed", String(!!start)); tick();
+  }
+  go.setAttribute("aria-pressed", String(!!start));
+  go.onclick = toggleTimer;
+  setInterval(tick, 15000); tick();
+
+  document.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest("input,textarea")) return;
+    const k = e.key.toLowerCase();
+    if (k === "j") step(1);
+    else if (k === "k") step(-1);
+    else if (k === "o" && active) window.open(`slides.html#${active.dataset.n}`, "deck");
+    else if (k === "l") setLang(root.dataset.lang === "uk" ? "en" : "uk");
+    else if (k === "t") toggleTimer();
+  });
+
+  const h = /^#s(\d+)$/.exec(location.hash);
+  activate(cards[h ? h[1] - 1 : 0], !!h);
+})();
+</script>
+</body>
+</html>

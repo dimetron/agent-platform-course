@@ -2,7 +2,7 @@
 
 > Переклад з `README.md` (англійською). Команди, шляхи та назви ресурсів ідентичні.
 
-Один записаний прогін з нуля встановив усе з таблиці нижче, увів `learner` в ArgoCD, UI kagent і UI agentgateway через Keycloak і довів тестовий Agent до Ready: 44 checkpoints пройдено, жоден не впав, один пропущено. Не перевірено: Codespace, Platform repo на GitHub. П'яти компонентів Platform у цьому репозиторії ще немає: cert-manager, OTel Collector, Langfuse, agentevals і CI runner.
+Один записаний прогін з нуля встановив усе з таблиці нижче, увів `learner` в ArgoCD, UI kagent і UI agentgateway через Keycloak і довів тестовий Agent до Ready: 44 checkpoints пройдено, жоден не впав, один пропущено. Не перевірено: Codespace, Platform repo на GitHub. Двох компонентів Platform у цьому репозиторії ще немає: agentevals і CI runner.
 English: [README.md](README.md). Рішення: ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0008, ADR-0009.
 
 Ця тека — вміст **Platform repo** слухача. ArgoCD встановлює з неї Platform (**Production install**). Вона стане шаблонним репозиторієм курсу, коли в ній будуть усі компоненти Platform; доти вона живе тут.
@@ -22,7 +22,7 @@ English: [README.md](README.md). Рішення: ADR-0002, ADR-0003, ADR-0004, A
 
 Перед ArgoCD `bootstrap.sh` встановлює в кластері **Gitea** і надсилає туди цю робочу теку. ArgoCD читає Platform repo звідти, якщо ви не задали `PLATFORM_REPO_URL`.
 
-**Ще немає в цьому репозиторії**: cert-manager, OTel Collector, Langfuse, agentevals, self-hosted CI runner, keycloak-config-cli, dev container для Codespaces і digests образів у lock-файлі (він фіксує лише версії та digests чартів). S3 store — це RustFS із чарту `substrate`; Langfuse ним ще не користується.
+**Ще немає в цьому репозиторії**: agentevals, self-hosted CI runner, keycloak-config-cli і digests образів у lock-файлі (він фіксує лише версії та digests чартів). S3 store — це RustFS із чарту `substrate`; Langfuse зберігає там свої blobs (bucket `langfuse`). Dev container для Codespace лежить у корені репозиторію для студентів (`.devcontainer/`).
 
 ## Вхід: `http://<name>.localhost:8080`
 
