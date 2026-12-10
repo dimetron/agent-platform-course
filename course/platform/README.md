@@ -1,6 +1,6 @@
 # Platform repo (seed of the course template)
 
-One recorded run from scratch installed everything in the table below, signed the `learner` in to ArgoCD, the kagent UI and the agentgateway UI through Keycloak, and brought a test Agent to Ready: 44 checkpoints passed, none failed, one skipped. Not tested: the Codespace, a GitHub-hosted Platform repo. Five Platform components are not in this repo yet: cert-manager, the OTel Collector, Langfuse, agentevals and the CI runner.
+One recorded run from scratch installed everything in the table below, signed the `learner` in to ArgoCD, the kagent UI and the agentgateway UI through Keycloak, and brought a test Agent to Ready: 44 checkpoints passed, none failed, one skipped. Not tested: the Codespace, a GitHub-hosted Platform repo. Two Platform components are not in this repo yet: agentevals and the CI runner.
 Ukrainian: [README.uk.md](README.uk.md). Decisions: ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0008, ADR-0009.
 
 This folder is what a learner's **Platform repo** contains. ArgoCD installs the Platform from it (the **Production install**). It becomes the course template repository once every Platform component is in it; until then it lives here.
@@ -20,7 +20,7 @@ This folder is what a learner's **Platform repo** contains. ArgoCD installs the 
 
 Before ArgoCD, `bootstrap.sh` installs **Gitea** in the cluster and pushes this working tree to it. ArgoCD reads the Platform repo from there, unless you set `PLATFORM_REPO_URL`.
 
-**Not in this repo yet** (so not installed, and not tested): cert-manager, the OTel Collector, Langfuse, agentevals, the self-hosted CI runner, keycloak-config-cli, the dev container for Codespaces, and image digests in the lock file (it pins chart versions and chart digests only). The S3 store is the RustFS that the `substrate` chart ships; Langfuse does not use it yet.
+**Not in this repo yet** (so not installed, and not tested): agentevals, the self-hosted CI runner, keycloak-config-cli, and image digests in the lock file (it pins chart versions and chart digests only). The S3 store is the RustFS that the `substrate` chart ships; Langfuse keeps its blobs there (bucket `langfuse`). The dev container for a Codespace is at the root of the learner repository (`.devcontainer/`).
 
 ## The way in: `http://<name>.localhost:8080`
 
