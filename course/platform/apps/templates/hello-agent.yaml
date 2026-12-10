@@ -1,0 +1,11 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+{{ include "platform.meta" (dict "name" "hello-agent" "wave" 7) }}
+spec:
+  project: default
+  destination: { server: https://kubernetes.default.svc, namespace: kagent }
+  source:
+    {{- include "platform.path" (dict "root" . "path" "components/hello-agent") | nindent 4 }}
+  {{- include "platform.sync" (dict "prune" true) | nindent 2 }}
+  

@@ -34,7 +34,7 @@ spec:
       {{ .Values.model.type }}: {}
       {{- with .Values.model.host }}
       host: {{ . }}
-      port: 443
+      port: {{ $.Values.model.port | default 443 }}
       {{- end }}
       {{- with .Values.model.pathPrefix }}
       pathPrefix: {{ . }}
@@ -43,9 +43,9 @@ spec:
     auth:
       secretRef:
         name: {{ .Values.model.secretName }}
-    {{- with .Values.model.host }}
+    {{- if and .Values.model.host (not .Values.model.port) }}
     tls:
-      sni: {{ . }}
+      sni: {{ .Values.model.host }}
     {{- end }}
 ---
 apiVersion: gateway.networking.k8s.io/v1
