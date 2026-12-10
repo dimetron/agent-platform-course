@@ -77,12 +77,12 @@ kind delete cluster --name platform                             # the images sta
 
 У репозиторії для студентів є dev container (`.devcontainer/`). GitHub Codespace, створений з нього, вже має Docker, Go, kind, kubectl, Task, `kubectl-ate`, kagent CLI, helm і k9s закріплених версій, тож розділ 2 можна пропустити. Platform працює в kind усередині Codespace так само, як на ноутбуці.
 
-1. На GitHub: **Code → Codespaces → New with options**, тип машини **8-core** (dev container просить 8 ядер, 32 GB пам'яті і 64 GB диска). Коли він попросить secrets, додайте ключ провайдера (наприклад `OLLAMA_API_KEY`) або задайте його пізніше в **Settings → Codespaces → Secrets**.
+1. На GitHub: **Code → Codespaces → New with options**, тип машини **4-core** або більший (dev container просить щонайменше 4 ядра, 16 GB пам'яті і 32 GB диска; особистий акаунт має щонайбільше 4-core, якщо GitHub не дозволив більше). Коли він попросить secrets, додайте ключ провайдера (наприклад `OLLAMA_API_KEY`) або задайте його пізніше в **Settings → Codespaces → Secrets**.
 2. Дочекайтеся кінця налаштування: воно закінчується виводом `check-tools.sh`.
 3. У терміналі Codespace: `task up`, потім `task status`, доки всі Applications не стануть Synced і Healthy.
 4. Відкривайте UI зі **своєї** машини за адресою `http://<name>.localhost:8080`. Перенаправлення під час входу працюють лише з цією адресою, тож порт 8080 Codespace має потрапити на порт 8080 вашої машини: відкрийте Codespace у VS Code desktop (він перенаправляє порт 8080) або виконайте на своїй машині `gh codespace ports forward 8080:8080`. Адреса `*.app.github.dev`, яку дає браузерна версія Codespaces, для входу не підходить.
 
-Codespace зупиняється, коли простоює. Коли він стартує знову, kind-кластер теж запускається знову; дайте йому кілька хвилин. 8-ядерний Codespace вичерпує безкоштовну особисту квоту GitHub Codespaces приблизно за 15 годин на місяць; зупиняйте його, коли закінчили (**Codespaces → Stop**).
+Codespace зупиняється, коли простоює. Коли він стартує знову, kind-кластер теж запускається знову; дайте йому кілька хвилин. 4-ядерний Codespace вичерпує безкоштовну особисту квоту GitHub Codespaces (120 core-hours) приблизно за 30 годин на місяць; зупиняйте його, коли закінчили (**Codespaces → Stop**).
 
 ## Що встановлювати **не** треба
 

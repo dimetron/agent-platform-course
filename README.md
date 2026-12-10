@@ -45,7 +45,7 @@ A cluster with another name: `CLUSTER=<name> task <task>` (the default is `platf
 
 ## Codespace
 
-Instead of your own machine you can use a GitHub Codespace: **Code → Codespaces → New with options**, machine type 8-core. The dev container installs every tool at its pinned version; then run `task up` in its terminal. Open the UIs at `http://<name>.localhost:8080` from your machine through VS Code desktop or `gh codespace ports forward 8080:8080`. Details: [`course/Day1/PREREQUISITES.md`](course/Day1/PREREQUISITES.md), section 6.
+Instead of your own machine you can use a GitHub Codespace: **Code → Codespaces → New with options**, machine type 4-core or larger. The dev container installs every tool at its pinned version; then run `task up` in its terminal. Open the UIs at `http://<name>.localhost:8080` from your machine through VS Code desktop or `gh codespace ports forward 8080:8080`. Details: [`course/Day1/PREREQUISITES.md`](course/Day1/PREREQUISITES.md), section 6.
 
 ## Homework
 
@@ -106,7 +106,7 @@ kagent CLI звертається до контролера kagent у класт
 
 ## Codespace
 
-Замість власної машини можна взяти GitHub Codespace: **Code → Codespaces → New with options**, тип машини 8-core. Dev container встановлює всі інструменти закріплених версій; далі виконайте `task up` у його терміналі. UI відкривайте за адресою `http://<name>.localhost:8080` на своїй машині через VS Code desktop або `gh codespace ports forward 8080:8080`. Деталі: [`course/Day1/PREREQUISITES.uk.md`](course/Day1/PREREQUISITES.uk.md), розділ 6.
+Замість власної машини можна взяти GitHub Codespace: **Code → Codespaces → New with options**, тип машини 4-core або більший. Dev container встановлює всі інструменти закріплених версій; далі виконайте `task up` у його терміналі. UI відкривайте за адресою `http://<name>.localhost:8080` на своїй машині через VS Code desktop або `gh codespace ports forward 8080:8080`. Деталі: [`course/Day1/PREREQUISITES.uk.md`](course/Day1/PREREQUISITES.uk.md), розділ 6.
 
 ## Домашні завдання
 

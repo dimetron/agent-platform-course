@@ -9,8 +9,9 @@
     "ghcr.io/devcontainers/features/docker-in-docker:4.1.4": { "moby": true },
     "ghcr.io/devcontainers/features/go:1.4.1": { "version": "1.27.5" }
   },
-  // The whole Platform uses about 7 GiB of memory and 20 GiB of disk; image pulls want the cores.
-  "hostRequirements": { "cpus": 8, "memory": "32gb", "storage": "64gb" },
+  // The whole Platform uses about 7 GiB of memory and about 15 GB of disk in the kind node. 4 cores is the largest
+  // machine a personal account gets by default; a larger one is used when offered.
+  "hostRequirements": { "cpus": 4, "memory": "16gb", "storage": "32gb" },
   "remoteUser": "vscode",
   "remoteEnv": { "PATH": "/home/vscode/.local/bin:${containerEnv:PATH}" },
   "postCreateCommand": "bash .devcontainer/post-create.sh",
