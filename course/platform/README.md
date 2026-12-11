@@ -116,6 +116,27 @@ ANTHROPIC_API_KEY=sk-ant-... task up     # or put the key in .env
 
 Try it: `task chat AGENT=claude TASK="Hi"`, or open the Agent `claude` in the kagent UI. For your own Agent on this Harness, set `harnessRef.name: claude-default` and `modelConfig.name: claude-model-config`.
 
+## AgentBuilder: an agent that creates agents
+
+([record]). Not tested: from scratch, the kagent UI, a request it must refuse.
+
+The Platform installs one Agent of its own, `agent-builder`. Tell it what agent you need; it writes the kagent objects, applies them, reports the conditions, and can read the new agent's traces in Langfuse.
+
+```bash
+task chat AGENT=agent-builder TASK="Create an agent named ns-reporter that can only list Kubernetes resources. Use the default model."
+task chat AGENT=ns-reporter TASK="How many namespaces are there?"
+task chat AGENT=agent-builder TASK="Find the last run of ns-reporter in Langfuse: which tool did it call, and what is the trace id?"
+```
+
+| What it has | Why |
+|---|---|
+| a system prompt with a short kagent reference | the shapes of Agent, ModelConfig, RemoteMCPServer, AgentTemplate and EgressPolicy as this Platform uses them, and its rules |
+| `kagent-tools`: read tools, `k8s_apply_manifest`, `k8s_patch_resource` | to look at the cluster and create the objects; no delete tool |
+| `kagent-api-tools` | Sessions and checkpoints |
+| `langfuse`: nine read tools | Langfuse's own MCP server (`/api/public/mcp`), through agentgateway like the others |
+
+It can change your cluster: the kagent tool server runs as cluster-admin, and the prompt (namespace `kagent`, kagent kinds only, never delete, never a secret in a manifest) is guidance to a model, not a permission. Turn it off with `agents.agentBuilder.enabled: false` in `apps/values.yaml`.
+
 ## Optional: GitHub MCP for agents
 
 ([record]): 49 tools discovered; the Agent `claude` and an Agent on `kagent-default` each called one. Not tested: an Agent on the pi-go Harness using it, a tool that writes, WSL, Linux, a Codespace.
@@ -155,11 +176,11 @@ One Gateway, `agentgateway-proxy`, stands between the agents and everything they
 | Listener | Address inside the cluster | What it serves |
 |---|---|---|
 | `llm` | `http://agentgateway-proxy.agentgateway-system.svc.cluster.local/v1` | the models: `/v1/chat/completions`, `/v1/responses`, `/v1/messages`, `/v1/models` |
-| `mcp` | `http://agentgateway-proxy.agentgateway-system.svc.cluster.local:8080/mcp/<name>` | the MCP servers: `kagent-tools`, `kagent-api`, and `github` when it is on |
+| `mcp` | `http://agentgateway-proxy.agentgateway-system.svc.cluster.local:8080/mcp/<name>` | the MCP servers: `kagent-tools`, `kagent-api`, `langfuse`, and `github` when it is on |
 
 **Models.** Each model is an `AgentgatewayModel` object, and the gateway picks the provider by the model name in the request. The model `default` (annotation `platform/provider`) matches every name no other model claims and goes to the provider chosen at bootstrap. kagent always speaks the OpenAI chat API to the gateway. The gateway adds the provider key and forwards the call; for Anthropic and Gemini it also translates the request. The models are listed in the gateway UI (`http://agentgateway.localhost:8080/ui/`, Models).
 
-**MCP servers.** An Agent names a RemoteMCPServer under `tools`: `kagent-tools` (Kubernetes, Helm, Argo and more), `kagent-api-tools`, `github`. Each one points at the gateway, which forwards to the real server. The kagent chart also creates `kagent-tool-server` and `kagent-api` with direct addresses; the Platform's own agents do not use them.
+**MCP servers.** An Agent names a RemoteMCPServer under `tools`: `kagent-tools` (Kubernetes, Helm, Argo and more), `kagent-api-tools`, `langfuse`, `github`. Each one points at the gateway, which forwards to the real server. The kagent chart also creates `kagent-tool-server` and `kagent-api` with direct addresses; the Platform's own agents do not use them.
 
 ### Virtual keys
 

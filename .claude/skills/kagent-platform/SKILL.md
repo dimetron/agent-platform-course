@@ -71,6 +71,14 @@ What differs from the release manifest: the snapshot location is `s3://ate-snaps
 
 Other things to know: `github-egress` names the Secret `github-mcp-token`, which the Platform does not create. `kagent-tool-server` runs as a cluster-admin ServiceAccount, so an agent on this template can change the cluster. The install test requires the three chart Harnesses and accepts this one beside them.
 
+## The Platform's own Agents (Application `agents`, wave 8)
+
+`components/agents`, on by default (`agents.agentBuilder.enabled` in `apps/values.yaml`). One Agent today: `agent-builder` (AgentBuilder) on `kagent-default` with `default-model-config`. Its system prompt holds a short kagent reference (Agent, Harnesses, ModelConfig, RemoteMCPServer, AgentTemplate, EgressPolicy as this Platform uses them) and its rules: namespace `kagent` only, those kinds only, no delete, no secrets in manifests. Tools, all through agentgateway: eight of `kagent-tools` (read, `k8s_apply_manifest`, `k8s_patch_resource`), all of `kagent-api-tools`, nine read tools of `langfuse`. Wave 8 because the RemoteMCPServers come from `agentgateway-routes` (wave 7).
+
+- **It can change the cluster.** `kagent-tools` is cluster-admin in the chart; the `tools` list and the prompt narrow what the model is offered, they are not a security boundary.
+- **Keep the reference in the prompt in step** with `components/agentgateway` (server names, the virtual-key Secret, the gateway address) when those change.
+- `observed` 2026-12-11 (existing cluster): asked for "an agent that can only list Kubernetes resources", it applied the Agent `ns-reporter` with the one tool `k8s_get_resources` and reported its conditions; `ns-reporter` answered a turn; AgentBuilder then found that turn in Langfuse (tool, arguments, trace id).
+
 ## GitHub MCP (optional, `githubMcp.enabled`)
 
 Off by default; `bootstrap.sh` turns it on when it finds `GITHUB_TOKEN` and writes the token to the Secret `agentgateway-system/github-mcp-token` (key `Authorization`). Since 2026-12-11 the server is behind agentgateway (`components/agentgateway/templates/mcp.yaml`): backend `mcp-github`, route `/mcp/github`, and the RemoteMCPServer `github` in `kagent`, which points at the gateway. The token never reaches `kagent` or a sandbox. `components/harnesses` only adds the tool to the Agent `claude` and the AgentTemplate `pi-go`; `github-egress` there is plain GitHub egress for pi-go (git, release assets), with no credential.

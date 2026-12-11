@@ -25,6 +25,9 @@ mcp:
 virtualKeys:
   secretName: virtual-keys                    # agentgateway-system: what the Gateway accepts
   clientSecret: agentgateway-virtual-keys     # kagent: what ModelConfigs and RemoteMCPServers name
+# Langfuse's own MCP server (/api/public/mcp). The Secret holds the project's secret key (sso-secrets Job).
+langfuseMcp:
+  secretName: langfuse-mcp-key
 # Set by the app-of-apps from apps/values.yaml (githubMcp). On when bootstrap.sh finds GITHUB_TOKEN.
 githubMcp:
   enabled: false

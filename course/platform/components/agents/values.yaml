@@ -1,0 +1,5 @@
+# Set by the app-of-apps from apps/values.yaml (agents.agentBuilder).
+agentBuilder:
+  enabled: true
+  modelConfig: default-model-config
+  harness: kagent-default

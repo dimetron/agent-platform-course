@@ -211,11 +211,12 @@ unset vk; kill "$GW_PF_PID" 2>/dev/null
 [[ "$code_nokey" == 401 && "$code_key" == 200 && "$code_mcp" == 401 ]] &&
   record PASS 5-gateway-closed "no key: HTTP 401 for models and for MCP; with a virtual key: /v1/models HTTP 200" ||
   record FAIL 5-gateway-closed "models without a key $code_nokey (want 401), with a key $code_key (want 200), MCP without a key $code_mcp (want 401)"
-mcp_bad="$(k get remotemcpserver kagent-tools kagent-api-tools -n kagent -o json 2>/dev/null | jq -r '[.items[] | select(([.status.conditions[]? | select(.type == "Accepted" and .status == "True")] | length) == 0) | .metadata.name] | join(" ")')"
+mcp_bad="$(k get remotemcpserver kagent-tools kagent-api-tools langfuse -n kagent -o json 2>/dev/null | jq -r '[.items[] | select(([.status.conditions[]? | select(.type == "Accepted" and .status == "True")] | length) == 0) | .metadata.name] | join(" ")')"
 mcp_url="$(k get remotemcpserver kagent-tools -n kagent -o jsonpath='{.spec.url}' 2>/dev/null)"
-[[ -z "$mcp_bad" && "$mcp_url" == *agentgateway-proxy* ]] && record PASS 5-mcp-through-gateway "RemoteMCPServers kagent-tools and kagent-api-tools discovered their tools through $mcp_url" ||
+[[ -z "$mcp_bad" && "$mcp_url" == *agentgateway-proxy* ]] && record PASS 5-mcp-through-gateway "RemoteMCPServers kagent-tools, kagent-api-tools and langfuse discovered their tools through $mcp_url" ||
   record FAIL 5-mcp-through-gateway "not Accepted: ${mcp_bad:-none}; url: ${mcp_url:-absent}"
 
+check 5-agent-builder "Agent agent-builder is Ready (kagent-tools, kagent-api-tools and langfuse as tools)" k wait --for=condition=Ready agent/agent-builder -n kagent --timeout="${AGENT_READY_TIMEOUT_S}s"
 # ---------------------------------------------------------------- 5b. identity and the way in
 step "5b Keycloak, SSO and the UIs on http://<name>.localhost:$PORT"
 check 5b-keycloak "Keycloak is Ready" k wait --for=condition=Ready keycloak/keycloak -n keycloak --timeout=300s

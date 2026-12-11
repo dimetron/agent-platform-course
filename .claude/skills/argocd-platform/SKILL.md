@@ -31,6 +31,7 @@ Every Application has one skill that says how the component is installed here, h
 | `agentgateway-crds` | 0 | `agentgateway-platform` |
 | `agentgateway` | 6 | `agentgateway-platform` |
 | `agentgateway-routes` | 7 | `agentgateway-platform` |
+| `agents` | 8 | `kagent-platform` |
 | `ingress` | 7 | `agentgateway-platform` |
 | `keycloak-operator` | 0 | `keycloak-sso` |
 | `sso-secrets` | 1 | `keycloak-sso` |

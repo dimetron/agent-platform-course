@@ -1,10 +1,11 @@
 {{- $servers := list
   (dict "name" "kagent-tools" "host" "kagent-tools.kagent.svc.cluster.local" "port" 8084 "path" "/mcp" "description" "kagent's built-in tool server (Kubernetes, Helm, Argo, ...), through agentgateway")
+  (dict "name" "langfuse" "host" "langfuse-web.langfuse.svc.cluster.local" "port" 3000 "path" "/api/public/mcp" "secretName" .Values.langfuseMcp.secretName "description" "Langfuse MCP server (traces and observations, prompts, scores, datasets of the project platform), through agentgateway")
   (dict "name" "kagent-api" "server" "kagent-api-tools" "host" "kagent-controller.kagent.svc.cluster.local" "port" 8083 "path" "/mcp" "description" "kagent API tools (Sessions, checkpoints, sandboxes), through agentgateway") }}
 {{- if .Values.githubMcp.enabled }}
-{{- $servers = append $servers (dict "name" "github" "host" .Values.githubMcp.host "port" 443 "path" .Values.githubMcp.path "secretName" .Values.githubMcp.secretName "description" "GitHub MCP server (repositories, issues, pull requests), hosted by GitHub, through agentgateway") }}
+{{- $servers = append $servers (dict "name" "github" "host" .Values.githubMcp.host "port" 443 "path" .Values.githubMcp.path "secretName" .Values.githubMcp.secretName "tls" true "description" "GitHub MCP server (repositories, issues, pull requests), hosted by GitHub, through agentgateway") }}
 {{- end }}
-{{- range $servers }}
+{{- range $s := $servers }}
 # MCP server "{{ .name }}" behind the Gateway: http://agentgateway-proxy...:{{ $.Values.mcp.port }}/mcp/{{ .name }}.
 # An Agent uses it by naming the RemoteMCPServer "{{ .server | default .name }}" under tools. (The kagent chart owns the
 # names kagent-tool-server and kagent-api: its own servers, with direct addresses.)
@@ -24,13 +25,16 @@ spec:
           path: {{ .path }}
           protocol: StreamableHTTP
           {{- with .secretName }}
-          # The server's own credential stays in the Gateway's namespace (key "Authorization"), written by bootstrap.sh.
+          # The server's own credential stays in the Gateway's namespace (key "Authorization"); the Gateway
+          # sends it as "Authorization: Bearer <value>".
           policies:
             auth:
               secretRef:
                 name: {{ . }}
+            {{- if $s.tls }}
             tls:
-              sni: {{ $.Values.githubMcp.host }}
+              sni: {{ $s.host }}
+            {{- end }}
           {{- end }}
 ---
 apiVersion: gateway.networking.k8s.io/v1

@@ -49,6 +49,11 @@ tailscale:
 # stays in the gateway; an agent only has a virtual key.
 githubMcp:
   enabled: false
+# The Platform's own Agents. agent-builder writes kagent objects for you and applies them (it uses the
+# kagent tool server, which is cluster-admin), and reads traces in Langfuse. Set enabled to false to leave it out.
+agents:
+  agentBuilder:
+    enabled: true
 # Extra Harnesses (optional, off by default). The image and version are harnesses.piGo in platform-lock.json.
 # pi-go v0.4.6 answered chat turns on kagent v1.0.1 on 2026-12-11 (existing cluster, default model through
 # agentgateway). The kagent MCP tools were not used by the model in that run, so it stays optional.
