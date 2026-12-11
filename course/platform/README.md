@@ -135,6 +135,7 @@ task chat AGENT=agent-builder TASK="Show me the traces of the kagent Session <id
 | `kagent-tools`: read tools, `k8s_apply_manifest`, `k8s_patch_resource` | to look at the cluster and create the objects; no delete tool |
 | `kagent-api-tools` | Sessions and checkpoints |
 | `langfuse`: thirteen read tools | Langfuse's own MCP server (`/api/public/mcp`), through agentgateway like the others: the traces of a Session turn by turn, metrics, scores |
+| `workflow-validator`: validate, dry run, reference | to build a workflow agent: it checks the document and runs each route offline before it applies anything, then sends a test turn |
 | `argocd`: read Applications, sync one | to apply a commit at once and report the sync; as the Argo CD account `agents`, which may only read and sync |
 | `gitea`: read a file or folder, write a file | with the Gitea in the cluster: to save an agent's file in the Platform repo |
 
@@ -164,6 +165,8 @@ Two agents that are declarative graph workflows (`adk.declarative/v0.2`), with n
 task chat AGENT=llm-router TASK="What is a Kubernetes namespace?"
 task chat AGENT=writer-critics TASK="Write two sentences about why agents need sandboxes."
 ```
+
+Ask `agent-builder` for your own: "Create a workflow agent named ticket-triage: classify a support message as bug, billing or other, then route to one of three handlers." It validates the document with the workflow validator (the same image in its `mcp` mode, behind agentgateway) before it applies it.
 
 Turn them off with `agents.demoWorkflow.enabled: false` in `apps/values.yaml`.
 
@@ -206,7 +209,7 @@ One Gateway, `agentgateway-proxy`, stands between the agents and everything they
 | Listener | Address inside the cluster | What it serves |
 |---|---|---|
 | `llm` | `http://agentgateway-proxy.agentgateway-system.svc.cluster.local/v1` | the models: `/v1/chat/completions`, `/v1/responses`, `/v1/messages`, `/v1/models` |
-| `mcp` | `http://agentgateway-proxy.agentgateway-system.svc.cluster.local:8080/mcp/<name>` | the MCP servers: `kagent-tools`, `kagent-api`, `langfuse`, `argocd`, `gitea` with the Gitea in the cluster, and `github` when it is on |
+| `mcp` | `http://agentgateway-proxy.agentgateway-system.svc.cluster.local:8080/mcp/<name>` | the MCP servers: `kagent-tools`, `kagent-api`, `langfuse`, `argocd`, `workflow-validator`, `gitea` with the Gitea in the cluster, and `github` when it is on |
 
 **Models.** Each model is an `AgentgatewayModel` object, and the gateway picks the provider by the model name in the request. The model `default` (annotation `platform/provider`) matches every name no other model claims and goes to the provider chosen at bootstrap. kagent always speaks the OpenAI chat API to the gateway. The gateway adds the provider key and forwards the call; for Anthropic and Gemini it also translates the request. The models are listed in the gateway UI (`http://agentgateway.localhost:8080/ui/`, Models).
 

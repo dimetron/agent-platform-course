@@ -137,6 +137,7 @@ task chat AGENT=agent-builder TASK="Show me the traces of the kagent Session <id
 | `kagent-tools`: tools для читання, `k8s_apply_manifest`, `k8s_patch_resource` | щоб дивитися на кластер і створювати об'єкти; tool для видалення немає |
 | `kagent-api-tools` | Sessions і checkpoints |
 | `langfuse`: тринадцять tools для читання | власний MCP-сервер Langfuse (`/api/public/mcp`), через agentgateway, як і решта: traces однієї Session по ходах, метрики, scores |
+| `workflow-validator`: validate, dry run, reference | щоб зібрати workflow-агента: перевіряє документ і проганяє кожен маршрут офлайн, перш ніж щось застосувати, а потім надсилає тестовий хід |
 | `argocd`: читати Applications, синхронізувати одну | щоб застосувати коміт одразу і повідомити про sync; від імені облікового запису Argo CD `agents`, якому дозволено лише читати і синхронізувати |
 | `gitea`: прочитати файл або теку, записати файл | із Gitea в кластері: щоб зберегти файл агента в Platform repo |
 
@@ -166,6 +167,8 @@ task chat AGENT=my-agent TASK="Hi"
 task chat AGENT=llm-router TASK="What is a Kubernetes namespace?"
 task chat AGENT=writer-critics TASK="Write two sentences about why agents need sandboxes."
 ```
+
+Попросіть `agent-builder` про власний: "Create a workflow agent named ticket-triage: classify a support message as bug, billing or other, then route to one of three handlers." Він перевіряє документ через workflow validator (той самий образ у режимі `mcp`, за agentgateway), перш ніж його застосувати.
 
 Вимкнути: `agents.demoWorkflow.enabled: false` в `apps/values.yaml`.
 
@@ -208,7 +211,7 @@ spec:
 | Listener | Адреса всередині кластера | Що обслуговує |
 |---|---|---|
 | `llm` | `http://agentgateway-proxy.agentgateway-system.svc.cluster.local/v1` | моделі: `/v1/chat/completions`, `/v1/responses`, `/v1/messages`, `/v1/models` |
-| `mcp` | `http://agentgateway-proxy.agentgateway-system.svc.cluster.local:8080/mcp/<name>` | MCP-сервери: `kagent-tools`, `kagent-api`, `langfuse`, `argocd`, `gitea` із Gitea в кластері і `github`, коли його ввімкнено |
+| `mcp` | `http://agentgateway-proxy.agentgateway-system.svc.cluster.local:8080/mcp/<name>` | MCP-сервери: `kagent-tools`, `kagent-api`, `langfuse`, `argocd`, `workflow-validator`, `gitea` із Gitea в кластері і `github`, коли його ввімкнено |
 
 **Моделі.** Кожна модель є об'єктом `AgentgatewayModel`, і gateway обирає провайдера за назвою моделі в запиті. Модель `default` (анотація `platform/provider`) відповідає кожній назві, яку не забрала інша модель, і веде до провайдера, обраного під час bootstrap. kagent завжди говорить із gateway через OpenAI chat API. Gateway додає ключ провайдера і пересилає виклик; для Anthropic і Gemini він ще й перекладає запит. Моделі видно в UI gateway (`http://agentgateway.localhost:8080/ui/`, Models).
 

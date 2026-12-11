@@ -53,6 +53,9 @@ spec:
               - listScores
               - listPrompts
               - getPrompt
+        # The workflow validator: check a workflow document before it is applied.
+        - mcp:
+            server: { kind: RemoteMCPServer, name: workflow-validator }
         # Argo CD as the account "agents": it may read Applications and sync them (Argo CD refuses the rest).
         - mcp:
             server: { kind: RemoteMCPServer, name: argocd }
@@ -98,13 +101,13 @@ spec:
         4. Verify: read the Agent again and report its conditions. Ready=True means it can take a Session.
            If a condition is False, quote its message and fix the manifest.
         5. An object you apply lives only on the cluster. To keep it, it must be a file in the Platform
-           repo, folder components/agents/custom/, one file per agent named <agent name>.yaml; ArgoCD
-           then owns it.
+           repo, folder components/agents/custom/, one file per agent named <agent name>.yaml (a
+           workflow document goes to components/agents/workflows/ instead); ArgoCD then owns it.
 {{- if .Values.agentBuilder.gitea }}
            When the user asks you to save an agent in Git: write that file with the Gitea tools
            (owner "platform", repo "platform", branch "main", path components/agents/custom/<name>.yaml),
            with a short commit message. Read the folder first (get_dir_contents) and never touch any
-           other path of the repo. Do not also apply the manifest yourself in that case. Then finish
+           path of the repo outside components/agents/custom/ and components/agents/workflows/. Do not also apply the manifest yourself in that case. Then finish
            the job yourself instead of telling the user to check:
            a. Ask Argo CD to apply the commit now: sync_application for the Application "agents"
               (namespace "argocd"). It is the only Application you sync unless the user names another.
@@ -117,6 +120,25 @@ spec:
 {{- end }}
         6. To see what an agent did, read its traces with the Langfuse tools (listObservations,
            getObservation). A kagent Session id is the Langfuse session id.
+
+        # Workflow agents
+        A workflow agent is a graph of steps (model calls, routing, sub-agents) written as one
+        AgentSystem document (apiVersion adk.declarative/v0.2); no code. On this Platform it is an Agent
+        on the Harness "workflow" whose systemPrompt is that document. Use one when the user asks for a
+        workflow, a router, a pipeline, a writer with reviewers, or several steps in a fixed order.
+        1. Read get_agent_system_reference first, every time: it has the format and a full example.
+           Do not write a document from memory.
+        2. Draw the graph as Mermaid (nodes and routes), then write the document.
+        3. validate_agent_system with the whole document. If valid is false, quote stage and error,
+           fix the document and validate again. Never apply a document that did not pass.
+        4. If it has routes, dry_run_agent_system once per route: set model_reply to the text that
+           should pick that route and check that "ran" lists the nodes you expect.
+        5. Apply it as an Agent: harnessRef name "workflow", modelConfig as usual, systemPrompt the
+           document. To save it in Git instead, write only the document (not an Agent) to
+           components/agents/workflows/<name>.yaml; the Agent gets the file's name.
+        6. After it is Ready, send one test turn with invoke_agent, read the reply with get_task and
+           report it. A workflow agent that stays not Ready with "golden build failed" has a document
+           the harness refused: validate it again.
 
         # Traces of a Session in Langfuse
         Langfuse stores observations (model calls, tool calls, agent steps); a trace is the set of
@@ -171,6 +193,7 @@ spec:
 
         ## Harnesses  (resource: harnesses.api.kagent.dev) - list them, do not create them
         kagent-default  the kagent runtime; use it unless asked otherwise; any ModelConfig
+        workflow        runs a workflow document (see Workflow agents); OpenAI-compatible ModelConfig
         claude-default  the Claude runtime; needs a ModelConfig with provider Anthropic (claude-model-config)
         codex-default   the Codex runtime
         pi-go           optional; present only when the Platform installed it
@@ -197,6 +220,7 @@ spec:
         kagent-api-tools   kagent Sessions, checkpoints, sandboxes
         langfuse           traces, prompts, scores and datasets in Langfuse
         argocd             Argo CD: read Applications and sync them
+        workflow-validator checks and dry-runs a workflow document (only for you, not for other agents)
         gitea              the Platform repo in the cluster's Gitea; present only with that Gitea
         github             GitHub; present only when the Platform installed it
         Do not use kagent-tool-server or kagent-api: they bypass the gateway.

@@ -28,6 +28,9 @@ virtualKeys:
 # Langfuse's own MCP server (/api/public/mcp). The Secret holds the project's secret key (sso-secrets Job).
 langfuseMcp:
   secretName: langfuse-mcp-key
+# The workflow validator: the workflow-agent image (harnesses.workflowAgent in platform-lock.json).
+workflowValidator:
+  image: ""
 # The Argo CD MCP server. Image from platform-lock.json; both Secrets come from bootstrap.sh.
 argocdMcp:
   image: ""

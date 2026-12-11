@@ -3,7 +3,8 @@
 # workflows/ folder, named after the file. They run on the course's own workflow-agent image
 # (course/harness/workflow-agent), a `byo` Harness for stock kagent: the document travels as the Agent's
 # system prompt, and every `model:` label in it resolves to the Agent's ModelConfig. No Go code.
-# A bad document does not show on the Agent: the actor fails at start, read its log.
+# A bad document leaves the Agent not Ready (reason ActorTemplateRetrying, "golden build failed
+# (GoldenActorCrashed)") without saying what is wrong: the validator's message is only in the actor's log.
 apiVersion: api.kagent.dev/v1alpha3
 kind: Harness
 metadata:

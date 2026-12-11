@@ -133,6 +133,8 @@ spec:
           secretName: {{ .Values.harnesses.claude.secretName }}
         githubMcp:
           enabled: {{ .Values.githubMcp.enabled }}
+        workflowValidator:
+          image: {{ .Values.harnesses.workflowAgent.image }}
         argocdMcp:
           image: {{ .Values.images.argocdMcp }}
         giteaMcp:

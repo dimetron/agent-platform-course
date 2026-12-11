@@ -5,6 +5,86 @@
 {{- if .Values.githubMcp.enabled }}
 {{- $servers = append $servers (dict "name" "github" "host" .Values.githubMcp.host "port" 443 "path" .Values.githubMcp.path "secretName" .Values.githubMcp.secretName "tls" true "description" "GitHub MCP server (repositories, issues, pull requests), hosted by GitHub, through agentgateway") }}
 {{- end }}
+{{- $servers = append $servers (dict "name" "workflow-validator" "host" "workflow-validator.kagent.svc.cluster.local" "port" 8080 "path" "/mcp" "description" "Workflow validator: checks an adk.declarative/v0.2 AgentSystem document with the workflow harness's own engine and runs one offline turn, through agentgateway") }}
+# The workflow validator: the workflow-agent image started as "workflow-agent mcp" (course/harness/
+# workflow-agent, validator.go). The same image runs the Demo Workflows, so what passes here is what the
+# Harness accepts. It calls no model and stores nothing. Only agentgateway may reach it (NetworkPolicy).
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: workflow-validator
+  namespace: kagent
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: workflow-validator }
+  template:
+    metadata:
+      labels: { app: workflow-validator }
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+      containers:
+        - name: workflow-validator
+          image: {{ required "workflowValidator.image is required" .Values.workflowValidator.image | quote }}
+          command: ["/workflow-agent", "mcp", "-addr", ":8080"]
+          env:
+            # Each check builds the document in a temporary workspace.
+            - { name: TMPDIR, value: /tmp }
+          ports:
+            - { name: http, containerPort: 8080 }
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { memory: 256Mi }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: tmp
+          emptyDir: { sizeLimit: 64Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: workflow-validator
+  namespace: kagent
+spec:
+  selector: { app: workflow-validator }
+  ports:
+    - { name: http, port: 8080, targetPort: http }
+---
+# The validator has no key of its own: it accepts only the Gateway's pods, and the Gateway asks every
+# caller for a virtual key.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: workflow-validator
+  namespace: kagent
+spec:
+  podSelector:
+    matchLabels: { app: workflow-validator }
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: agentgateway-system }
+          podSelector:
+            matchLabels: { gateway.networking.k8s.io/gateway-name: agentgateway-proxy }
+      ports:
+        - { protocol: TCP, port: 8080 }
+  # A document may name MCP servers, which the engine would connect to when it builds the graph.
+  # The validator reaches nothing: such a document fails here with a connection error instead.
+  egress: []
 {{- $servers = append $servers (dict "name" "argocd" "host" "argocd-mcp.argocd.svc.cluster.local" "port" 3000 "path" "/mcp" "secretName" .Values.argocdMcp.secretName "description" "Argo CD MCP server (read Applications, their resources and events; sync an Application), through agentgateway") }}
 # The Argo CD MCP server (github.com/argoproj-labs/mcp-for-argocd) beside Argo CD. It talks to Argo CD
 # as the account "agents" (read and sync Applications only) and accepts only callers that show its own
