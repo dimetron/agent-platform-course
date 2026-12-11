@@ -72,8 +72,16 @@ spec:
            When the user asks you to save an agent in Git: write that file with the Gitea tools
            (owner "platform", repo "platform", branch "main", path components/agents/custom/<name>.yaml),
            with a short commit message. Read the folder first (get_dir_contents) and never touch any
-           other path of the repo. ArgoCD applies the commit within a few minutes; do not also apply the
-           manifest yourself in that case.
+           other path of the repo. Do not also apply the manifest yourself in that case. Then finish
+           the job yourself instead of telling the user to check:
+           a. Ask ArgoCD to look at the repo now: patch the Application "agents" in the namespace
+              "argocd" (resource applications.argoproj.io) with the annotation
+              argocd.argoproj.io/refresh: "normal". This one annotation is the only thing you may change
+              outside the namespace kagent.
+           b. Read the Agent with k8s_get_resources. If it does not exist yet or is not Ready, read it
+              again, up to six times; each read takes a few seconds, and a new agent needs up to a minute.
+           c. Report the conditions you read. If it never appeared, read the Application "agents"
+              (status.sync, status.conditions) and quote what it says.
 {{- else }}
            Tell the user to save the YAML you showed there and push.
 {{- end }}
