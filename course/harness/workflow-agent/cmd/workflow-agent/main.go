@@ -2,6 +2,7 @@
 // branch feat/adk-declarative-workflows, commit 5e0ffea3 (Apache-2.0, a fork of
 // github.com/kagent-dev/kagent). Modified for the course: see CHANGES.md.
 //
+// UNTESTED on the Platform. Targets kagent v1.0.1 and ADK Go v2.9.0.
 
 // Command workflow-agent is a generic kagent `byo` runtime for declarative
 // workflow agents. It serves one adk.declarative/v0.2 AgentSystem document and
@@ -53,6 +54,23 @@ import (
 const configDir = "/config"
 
 func main() {
+	// Two modes that start no agent (validator.go): check a document, or offer the checks as an MCP server.
+	if len(os.Args) > 1 {
+		var err error
+		switch os.Args[1] {
+		case "validate":
+			err = runValidateCLI(os.Args[2:])
+		case "mcp":
+			err = runValidatorMCP(os.Args[2:])
+		default:
+			err = fmt.Errorf("unknown mode %q: use validate or mcp, or no argument to run the agent", os.Args[1])
+		}
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 	if err := run(); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
