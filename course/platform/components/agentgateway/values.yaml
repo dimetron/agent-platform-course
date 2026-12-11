@@ -12,6 +12,16 @@ model:
   host: ""
   pathPrefix: ""
   secretName: llm-secret
+  apiFormat: chatCompletions
+# Set by the app-of-apps from apps/values.yaml (model.extra): more providers beside the default one.
+# Each entry: { name, type, host, pathPrefix, model, secretName }.
+extraProviders: []
+# What an extra provider's ModelConfig tells kagent to call.
+gatewayUrl: http://agentgateway-proxy.agentgateway-system.svc.cluster.local
+# Set by the app-of-apps from apps/values.yaml (harnesses.claude): the Anthropic Messages route.
+claude:
+  enabled: false
+  secretName: claude-secret
 collector:
   service: otel-opentelemetry-collector
   namespace: observability

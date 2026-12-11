@@ -189,7 +189,9 @@ for d in kagent-controller kagent-ui; do check "5-deploy-$d" "available" k rollo
 ready="$(k get workerpool kagent-default -n kagent -o jsonpath='{.status.readyReplicas}' 2>/dev/null)"
 [[ "${ready:-0}" -ge 1 ]] && record PASS 5-workerpool "kagent-default has $ready ready worker(s)" || record FAIL 5-workerpool "kagent-default ready=${ready:-0}"
 harnesses="$(k get harnesses -n kagent -o jsonpath='{.items[*].metadata.name}' | tr ' ' '\n' | sort | tr '\n' ' ')"
-[[ "$harnesses" == "claude-default codex-default kagent-default " ]] && record PASS 5-harnesses "$harnesses" || record FAIL 5-harnesses "found: $harnesses"
+# The three Harnesses of the kagent chart must exist; an optional one (pi-go) may stand beside them.
+missing=""; for h in claude-default codex-default kagent-default; do [[ " $harnesses" == *" $h "* ]] || missing+="$h "; done
+[[ -z "$missing" ]] && record PASS 5-harnesses "$harnesses" || record FAIL 5-harnesses "missing: $missing, found: $harnesses"
 base="$(k get modelconfig default-model-config -n kagent -o jsonpath='{.spec.openAI.baseUrl}' 2>/dev/null)"
 [[ "$base" == *agentgateway-proxy.agentgateway-system* ]] && record PASS 5-modelconfig "default-model-config calls $base" || record FAIL 5-modelconfig "baseUrl: ${base:-absent}"
 check 5-gateway "Gateway agentgateway-proxy is Programmed" k wait --for=condition=Programmed gateway/agentgateway-proxy -n agentgateway-system --timeout=180s
@@ -319,7 +321,7 @@ else
   fi
   # The chat runs when the cluster holds the provider key (bootstrap.sh writes it from OLLAMA_API_KEY or ENV_FILE).
   provider="$(k get agentgatewaybackend llm -n agentgateway-system -o jsonpath='{.metadata.annotations.platform/provider}' 2>/dev/null)"
-  record INFO 6-provider "model provider: ${provider:-unknown}, model $(k get modelconfig -n kagent -o jsonpath='{.items[0].spec.model}' 2>/dev/null)"
+  record INFO 6-provider "model provider: ${provider:-unknown}, model $(k get modelconfig default-model-config -n kagent -o jsonpath='{.spec.model}' 2>/dev/null)"
   if ! k get secret llm-secret -n agentgateway-system >/dev/null 2>&1; then
     record SKIP 6-chat "no Secret llm-secret (no provider key was given to the bootstrap): the model call was not tested"
   elif [[ -n "$sid" ]]; then

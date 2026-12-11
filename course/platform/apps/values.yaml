@@ -19,3 +19,56 @@ model:
     anthropic:  { type: anthropic,                     model: claude-haiku-5-5 }
     gemini:     { type: gemini,                        model: gemini-2.5-flash }
     openrouter: { type: openai,    host: openrouter.ai, pathPrefix: /api/v1, model: openai/gpt-oss-120b }
+  # More providers beside the default one. bootstrap.sh fills this in when it finds more than one key:
+  # every other provider with a key (or the ones named in LLM_EXTRA_PROVIDERS) gets its own Secret
+  # llm-secret-<provider>, its own gateway backend and route under /<provider>/v1, and its own
+  # ModelConfig <provider>-model-config. "name" overrides that provider's default model
+  # (LLM_MODEL_<PROVIDER>). Example: extra: { gemini: { enabled: true, name: "" } }
+  extra: {}
+# The Tailscale Add-on (optional, off by default): reach the Platform from your other devices over your own
+# tailnet. bootstrap.sh turns it on when it finds TS_OAUTH_CLIENT_ID and TS_OAUTH_CLIENT_SECRET (see .env.example)
+# and writes them to the Secret tailscale/operator-oauth; they are never in Git.
+tailscale:
+  enabled: false
+  # Every device this Platform adds to the tailnet starts with this name: the operator is "<prefix>",
+  # an exposed Service is "<prefix>-<name>". Change it when two clusters share one tailnet.
+  prefix: agent-platform-course
+  # The tags from your tailnet policy file.
+  operatorTag: "tag:k8s-operator"
+  proxyTag: "tag:k8s"
+  # One tailnet device per entry: https://<prefix>-<name>.<your-tailnet>.ts.net -> the Service.
+  # The default is the kagent controller API (A2A, the Client apps). It has no login of its own
+  # (config.server.auth.mode: insecure), so everyone your tailnet policy lets in can call your agents.
+  # The browser UIs are not listed: their sign-in is bound to http://<name>.localhost:8080.
+  expose:
+    - { name: kagent, namespace: kagent, service: kagent-controller, port: 8083 }
+# GitHub's MCP server for agents (optional, off by default). When bootstrap.sh finds GITHUB_TOKEN it writes
+# "Bearer <token>" to the Secret kagent/github-mcp-token and turns this on: kagent gets the RemoteMCPServer
+# "github" and the EgressPolicy github-egress, and the Platform's own agents (the Agent "claude", the
+# AgentTemplate "pi-go") get it as a tool. The token is added at the egress gateway, not in the sandbox.
+githubMcp:
+  enabled: false
+# Extra Harnesses (optional, off by default). The image and version are harnesses.piGo in platform-lock.json.
+# pi-go v0.4.6 answered chat turns on kagent v1.0.1 on 2026-12-11 (existing cluster, default model through
+# agentgateway). The kagent MCP tools were not used by the model in that run, so it stays optional.
+harnesses:
+  piGo:
+    enabled: false
+    # pi-go's model is set on the Harness, so it is the same for every Agent on it. Empty: the default
+    # provider's model. A name here must be one the default provider serves (bootstrap.sh: PI_GO_MODEL).
+    model: ""
+  # The Claude Harness (claude-default, installed by the kagent chart) only accepts an Anthropic ModelConfig,
+  # so on its own it cannot run with the Platform's default model. When bootstrap.sh finds ANTHROPIC_API_KEY
+  # it writes the key to the Secret agentgateway-system/claude-secret and turns this on: the gateway gets a
+  # second backend and the route /v1/messages, and kagent gets the ModelConfig claude-model-config and the
+  # Agent "claude". This works beside any model.provider. CLAUDE_MODEL overrides the model.
+  claude:
+    enabled: false
+    model: claude-haiku-5-5
+    secretName: claude-secret
+# The Substrate WorkerPool kagent-default. One worker runs one actor at a time, so this is how many Sessions
+# can be awake at once; the rest wait or stay suspended. An idle worker used about 75 Mi on 2026-12-10;
+# what an agent uses while it runs comes on top, and the worker pods have no memory limit.
+# bootstrap.sh sets it from WORKERS (shell or .env); without it there is one worker.
+workerPool:
+  replicas: 1

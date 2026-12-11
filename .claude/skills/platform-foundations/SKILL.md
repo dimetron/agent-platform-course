@@ -26,6 +26,10 @@ Everything after this is a component with its own skill (the table in `argocd-pl
 
 Day-to-day commands are tasks in `course/platform/Taskfile.yml`: `task up`, `status`, `watch`, `push`, `urls`, `password`, `test`, `test-fresh`, `down`.
 
+## The terminal UI in front of `bootstrap.sh`
+
+`bootstrap/bootstrap-tui.sh` builds and starts the Go program in `course/platform/tui` (Bubble Tea v2; skill `bubbletea-tui`). The program asks for the choices, runs `bootstrap.sh` with them as environment variables, shows its `==> n/4` steps and output, then polls the Applications until all are Synced and Healthy. It holds no install logic: a new option goes into `bootstrap.sh` first, then into the form. `bootstrap.sh` itself did not change and stays the path for scripts, CI and the install test. `task up-tui` starts it; `--watch` skips the install.
+
 ## Rules that bite
 
 1. **`platform-lock.json` is the one place for versions.** Charts, images, ArgoCD, kind and the host port are read from it by `bootstrap.sh` and by the app-of-apps (as a Helm values file). Two versions cannot be read from it and are written twice: the Gateway API tag (`components/gateway-api/kustomization.yaml`) and the Keycloak operator `?ref=` (`components/keycloak-operator/kustomization.yaml`).

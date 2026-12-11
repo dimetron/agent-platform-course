@@ -39,7 +39,12 @@ Every Application has one skill that says how the component is installed here, h
 | `observability` | 6 | `langfuse-selfhost` |
 | `langfuse` | 7 | `langfuse-selfhost` |
 | `otel-collector` | 7 | `otel-collector` |
+| `harnesses` | 7 | `kagent-platform` |
+| `tailscale-operator` | 1 | `tailscale-addon` |
+| `tailscale` | 8 | `tailscale-addon` |
 <!-- coverage:end -->
+
+`tailscale-operator` and `tailscale` are optional: they exist only when `tailscale.enabled` is true. `harnesses` is optional too (`harnesses.piGo.enabled` or `harnesses.claude.enabled`). The coverage script renders with both on.
 
 A new Application is not done until it has a row here and its skill names it. `scripts/check-skill-coverage.sh` renders the app-of-apps and fails on an Application without a row, a row without a skill, a skill that never names its Application, or a row for an Application that is gone. Run it after any change to `course/platform/apps/templates/`.
 

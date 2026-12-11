@@ -18,7 +18,7 @@ Files: `course/platform/apps/templates/wave0-foundations.yaml` (CRDs), `wave6-ka
 | Needs first | namespace `kagent` with label `ate.dev/api-access: "true"` (wave -1); CNPG Cluster `kagent-pg` and Secrets `kagent-postgres-owner`, `kagent-postgres-readwrite` (wave 2, `cnpg-postgres`); Substrate (waves 1 to 5, `substrate-platform`); Secret `kagent-oauth2-proxy` (wave 1, `keycloak-sso`) |
 | Database | external, `database.postgres.clientCertificate.enabled: false`; the chart reads the two connection Secrets (password and `sslmode=require`) |
 | Substrate link | `config.substrate.apiEndpoint: dns:///api.ate-system.svc:443`, `routerUrl: https://atenet-router.ate-system.svc:443`, `controller.substrateClientCertificate.enabled: true` |
-| Worker pool | `substrateWorkerPool.create: true`, image `images.workerGvisor` from the lock file. The pool is the WorkerPool `kagent-default` |
+| Worker pool | `substrateWorkerPool.create: true`, image `images.workerGvisor` from the lock file. The pool is the WorkerPool `kagent-default`. `replicas` is `workerPool.replicas` in `apps/values.yaml` (default 1), set by `bootstrap.sh` from `WORKERS` (shell or `.env`). `observed` 2026-12-10: 3 replicas Ready; an idle worker 12 to 13 Mi, a worker with a running actor 72 Mi; the worker pods have no requests or limits |
 | Harnesses | `harnesses.enabled: true`; the install test expects `claude-default`, `codex-default`, `kagent-default` |
 | Model | `providers.default: openAI`, `baseUrl: http://agentgateway-proxy.agentgateway-system.svc.cluster.local/v1`, **no** `apiKeySecretRef`: the gateway holds the key. Model name and `apiFormat` come from `apps/values.yaml` (`model.name`, else the provider's default; `model.apiFormat`). The object is the ModelConfig `default-model-config` |
 | Telemetry | controller and every agent runtime send traces by gRPC to `otel-opentelemetry-collector.observability.svc.cluster.local:4317`; `runtimeDefaults.telemetry.captureContent: true` |
@@ -35,6 +35,46 @@ Files: `course/platform/apps/templates/wave0-foundations.yaml` (CRDs), `wave6-ka
 6. **`captureContent: true` puts prompts and answers on spans.** It is the learner's own data on localhost; for sensitive data set it to false and say so in the lab.
 7. **The first Agent is slow.** Ready means the golden snapshot exists; the install test allows a separate timeout for it (`AGENT_READY_TIMEOUT_S`).
 8. **The CLI must match the chart.** The install test skips the Session and chat checkpoints when `kagent version --client` is not `charts.kagent.version`; pass the pinned binary with `KAGENT_CLI`. Install it with `course/platform/bootstrap/install-kagent-cli.sh` (version and SHA-256 from `kagentCli` in the lock file). From a terminal, `bootstrap/kagent-cli.sh <args>` (or `task kagent -- <args>`, `task agents`, `task chat`) opens a port-forward to `svc/kagent-controller` on a free local port for one command; `KAGENT_BIN` picks the binary.
+
+## More ModelConfigs: one per extra provider
+
+`default-model-config` comes from the kagent chart. With more than one provider key, the `agentgateway-routes` Application also creates `<provider>-model-config` for each extra provider (provider `OpenAI`, no Secret, `baseUrl` `http://agentgateway-proxy.agentgateway-system.svc.cluster.local/<provider>/v1`); see `agentgateway-platform` rule 2. `anthropic-model-config` (OpenAI format, any Harness of type `kagent`) is not `claude-model-config` (Anthropic format, only for the Claude Harness). `observed` 2026-12-11: one turn each on `default-model-config` (Ollama Cloud), `anthropic-model-config` and `claude-model-config` on the same cluster.
+
+## The Claude Harness (`harnesses.claude.enabled`)
+
+Files: `components/harnesses/templates/claude.yaml`, `components/agentgateway/templates/claude.yaml`, `apps/values.yaml` (`harnesses.claude`), `bootstrap/bootstrap.sh`.
+
+- `claude-default` comes from the kagent chart, but with `default-model-config` an Agent on it stays not Ready: `Compatible=False`, `Claude does not support ModelConfig provider "OpenAI"`.
+- With an Anthropic ModelConfig that names no key the message is `Claude Anthropic requires apiKeySecret and apiKeySecretKey`. So `claude-model-config` points at the Secret `claude-gateway-key`, which holds the placeholder `held-by-agentgateway`. This does not break rule 2: the real key is only in `agentgateway-system/claude-secret`, and the gateway replaces the key the runtime sends.
+- `bootstrap.sh` turns it on when it finds `ANTHROPIC_API_KEY`, independent of `model.provider`. `CLAUDE_MODEL` sets `harnesses.claude.model`.
+- `anthropic.baseUrl` is the gateway without `/v1`: the Claude runtime adds `/v1/messages` itself.
+- The `harnesses` Application exists when `harnesses.claude.enabled` or `harnesses.piGo.enabled` is true; each template is gated by its own flag.
+- Verify: `kubectl -n kagent get agent claude` is Ready, then `task chat AGENT=claude TASK="Hi"`. A 401 from Anthropic in the answer means `claude-secret` is missing or wrong.
+- An OpenAI-type backend with the route type `Messages` did not work as a substitute. An `anthropic`-type backend with `host: ollama.com` did answer `/v1/messages` with `gpt-oss:120b`, and the Claude Harness completed one turn on it; that variant is not in the Platform.
+
+## The optional `harnesses` Application (pi-go)
+
+Off by default (`harnesses.piGo.enabled` in `apps/values.yaml`, set by `bootstrap.sh` from `HARNESS_PI_GO=true`), wave 7, `components/harnesses`. It adds the Harness `pi-go` (`byo`, command `pi a2a`), the AgentTemplate `pi-go` and the EgressPolicies `github-egress`, `pi-go-tools-egress`, `pi-go-devtools-egress` and `pi-go-model-egress`. Source: the release manifest of `dimetron/pi-go`, pinned as `harnesses.piGo` in `platform-lock.json` (version, the manifest's SHA-256, the image by digest). `research/proposals/PROPOSAL-2026-12-10-pi-go-harness.md` has the run.
+
+What differs from the release manifest: the snapshot location is `s3://ate-snapshots/pi-go/` (the manifest says `gs://`); the image comes from the lock file; the Harness sets `KAGENT_TASK_STORE_ADDRESS`, `PI_MODEL` and `PI_BASE_URL`; and there is a fourth EgressPolicy, `pi-go-model-egress`.
+
+**Model.** kagent `v1.0.1` gives a `byo` runtime no ModelConfig, and pi-go then falls back to an Ollama on `localhost`. So the Harness names the Platform's model route itself: `PI_MODEL=openai/<the default provider's model>` (set by the app-of-apps from `model.name` or the provider's default) and `PI_BASE_URL=http://agentgateway-proxy.agentgateway-system.svc.cluster.local/v1`. `harnesses.piGo.model` (`PI_GO_MODEL` in `bootstrap.sh`) replaces the model name for every Agent on the Harness; the default provider must serve it. There is no per-Agent model on a `byo` Harness: the Agent has no `env`. No key: the gateway holds it. `modelConfig` on the AgentTemplate does not choose pi-go's model. An Agent must list `pi-go-model-egress`, or the actor cannot resolve the gateway.
+
+`observed` on kagent `v1.0.1` with pi-go `v0.4.6` (existing cluster, default provider Ollama Cloud, `gpt-oss:120b`):
+
+- An Agent with `template.ref: pi-go`, `harnessRef: pi-go` and `egressPolicyRefs: [pi-go-tools-egress, pi-go-model-egress]` reached Ready and answered `PONG-PIGO`; a second turn in the same Session recalled the first.
+- Asked to list namespaces with its Kubernetes tool, it answered that `kubectl` is not available: the two kagent MCP servers of the AgentTemplate were not used. Why was not looked into.
+- Not isolated: whether `v0.4.5` would also answer with `PI_MODEL` and `PI_BASE_URL` set (its failure on 2026-12-10 was `input was not accepted`, before any model call), and whether `v0.4.6` still needs `KAGENT_TASK_STORE_ADDRESS`. The `v0.4.6` changelog names "accept an http:// task-store address".
+- `observed` 2026-12-10: deleting and recreating the Agent gives it a new UID and revision; a chat opened before that fails with `Agent does not have a ready prepared revision` (gRPC status 9) until a new Session is started.
+- History of the `v0.4.5` failures: `research/proposals/PROPOSAL-2026-12-10-pi-go-harness.md`.
+
+Other things to know: `github-egress` names the Secret `github-mcp-token`, which the Platform does not create. `kagent-tool-server` runs as a cluster-admin ServiceAccount, so an agent on this template can change the cluster. The install test requires the three chart Harnesses and accepts this one beside them.
+
+## GitHub MCP (optional, `githubMcp.enabled`)
+
+Off by default; `bootstrap.sh` turns it on when it finds `GITHUB_TOKEN` and writes `Bearer <token>` to the Secret `kagent/github-mcp-token` (key `Authorization`). It lives in `components/harnesses` (`templates/github-mcp.yaml`), so the `harnesses` Application is rendered when pi-go, Claude or this is on. It adds the RemoteMCPServer `github` (`https://api.githubcopilot.com/mcp/`, `headersFrom` the Secret) and gives it as a tool to the Agent `claude` (with `egressPolicyRefs: [github-egress]`) and the AgentTemplate `pi-go`. The EgressPolicy `github-egress` is rendered with pi-go alone too, as before.
+
+Status: `observed` 2026-12-11, turned on on an existing cluster: RemoteMCPServer `github` Accepted with 49 tools; the Agent `claude` (Claude Harness) called `get_me` and returned the token owner's login, so `headersFrom` and the EgressPolicy naming the same Secret do not conflict. An Agent on the pi-go Harness (`v0.4.6`) answered that it has no GitHub tool: pi-go does not see MCP tools here. An Agent made by hand from the `pi-go` template must add `github-egress` to its `egressPolicyRefs` itself.
 
 ## Known failures
 

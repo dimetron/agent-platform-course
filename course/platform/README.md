@@ -45,6 +45,108 @@ Two things to know:
 - **Pods cannot use the `.localhost` address.** Inside the cluster Keycloak is `http://keycloak-service.keycloak.svc:8080`. Tokens always carry the public issuer `http://keycloak.localhost:8080/realms/platform`; oauth2-proxy and Dex are configured with both addresses.
 - **The kagent controller itself still accepts unauthenticated calls** (`config.server.auth.mode: insecure`). SSO protects the UI path only. Switching the controller to `trusted-proxy` and closing the direct path with a NetworkPolicy is a Day 3 step; it was not run, because the kagent CLI at `v1.0.1` has no way to send a token.
 
+## Optional: install with a terminal UI
+
+([record]). Not tested: typing a key into the form, a failing install, ctrl+c during an install, Linux, WSL, a Codespace.**
+
+`bootstrap/bootstrap-tui.sh` is the same install with a screen in front of it. It asks for the cluster name, the default provider, a key (if none was found), the model, a model for every other provider whose key was found, and the number of workers, then runs `bootstrap.sh` with those choices, shows its output step by step, and lists the ArgoCD Applications until every one is Synced and Healthy.
+
+```bash
+./bootstrap/bootstrap-tui.sh            # or: task tui
+./bootstrap/bootstrap-tui.sh --watch    # only watch a cluster that is already installing
+```
+
+- It needs Go (already a prerequisite) and a terminal. The first start downloads its modules and compiles it.
+- It reads the same variables as `bootstrap.sh`: your shell first, then `.env` or `ENV_FILE`. It shows whether a key was found, never its value.
+- It has no install logic of its own. In a script, a pipe or CI keep using `bootstrap.sh`; nothing about it changed.
+- The Tailscale Add-on and the Claude Harness are not in the form: they turn on when their keys are found, as with `bootstrap.sh`.
+
+## Optional: the Tailscale Add-on
+
+(records: [2026-12-10], [2026-12-11]). Not tested: a second device, WSL, Linux, a Codespace. No Day needs it.
+
+The Platform is reached on localhost only. The Tailscale Add-on gives a Service an address in your own tailnet, so your phone or a second machine can call your agents. It is off unless you turn it on.
+
+1. In the Tailscale admin console: add `"tag:k8s-operator": []` and `"tag:k8s": ["tag:k8s-operator"]` to `tagOwners` in the policy file, turn on MagicDNS and HTTPS certificates, and make an OAuth client with the scopes **Devices Core** and **Auth Keys** (both write) and the tag `tag:k8s-operator`.
+2. Put the client in `.env` (see `.env.example`) or in your shell:
+
+   ```bash
+   TS_OAUTH_CLIENT_ID=kAbCdEf12CNTRL
+   TS_OAUTH_CLIENT_SECRET=tskey-client-kAbCdEf12CNTRL-AbCdEfGhIjKlMnOpQrStUvWxYz123456
+   ```
+
+3. Run `task up` (or `./bootstrap/bootstrap.sh`) again. It writes the Secret `tailscale/operator-oauth` and adds two Applications: `tailscale-operator` (wave 1) and `tailscale` (wave 8).
+4. `task tailnet` prints the addresses, for example `https://agent-platform-course-kagent.<your-tailnet>.ts.net`.
+
+What is exposed is the list `tailscale.expose` in `apps/values.yaml`. The default is one Service: the kagent controller API. Two things to know:
+
+- **That API has no login.** Everyone your tailnet policy lets reach the device `agent-platform-course-kagent` can call your agents. Keep the tailnet your own, or narrow the policy.
+- **The browser UIs are not exposed.** Their sign-in is bound to `http://<name>.localhost:8080`, so they stay on your own machine.
+
+To turn the Add-on off, remove the two variables and run `task up` again; then delete the devices in the Tailscale admin console.
+
+## Optional: more workers
+
+The WorkerPool `kagent-default` has one worker. One worker runs one actor at a time, so one Session is awake at once and the others wait or stay suspended. Set `WORKERS` in `.env` or in your shell and run `task up` again:
+
+```bash
+WORKERS=3 task up
+```
+
+Measured on 2026-12-10 (macOS arm64, one run): an idle worker used 12 to 13 Mi, a worker with a running actor 72 Mi. The worker pods have no memory limit, so what an agent uses while it runs comes on top.
+
+## Optional: the Claude Harness
+
+([record]). Not tested: the Agent in the kagent UI, `CLAUDE_MODEL`, WSL, Linux, a Codespace. No Day needs it.**
+
+The kagent chart installs the Harness `claude-default`, but an Agent on it does not start with the Platform's default model: the Claude Harness accepts only an Anthropic model (`Claude does not support ModelConfig provider "OpenAI"`). Give the Platform an Anthropic key and it adds what the Harness needs, whatever provider the other agents use:
+
+```bash
+ANTHROPIC_API_KEY=sk-ant-... task up     # or put the key in .env
+```
+
+| What is added | Where | Why |
+|---|---|---|
+| Secret `claude-secret` | `agentgateway-system`, written by `bootstrap.sh` | the only copy of the key |
+| `AgentgatewayBackend` `claude` and `HTTPRoute` `claude` | `agentgateway-system` | the Anthropic Messages API at `/v1/messages` on the same gateway |
+| ModelConfig `claude-model-config` | `kagent` | provider `Anthropic`, base URL of the gateway, model `claude-haiku-5-5` (`CLAUDE_MODEL` changes it) |
+| Secret `claude-gateway-key` | `kagent` | a placeholder: the Harness refuses a ModelConfig without a key Secret, and the gateway replaces the key anyway |
+| Agent `claude` | `kagent` | an agent on `claude-default` to chat with |
+
+Try it: `task chat AGENT=claude TASK="Hi"`, or open the Agent `claude` in the kagent UI. For your own Agent on this Harness, set `harnessRef.name: claude-default` and `modelConfig.name: claude-model-config`.
+
+## Optional: GitHub MCP for agents
+
+([record]): 49 tools discovered, and the Agent `claude` called one. On the same day an Agent on the pi-go Harness did not see the GitHub tools. Not tested: an install from scratch with the token, a tool that writes, WSL, Linux, a Codespace.
+
+With a GitHub token the Platform adds GitHub's hosted MCP server (`https://api.githubcopilot.com/mcp/`) and gives it to its own agents:
+
+```bash
+GITHUB_TOKEN=github_pat_... task up     # or put the token in .env
+```
+
+| What is added | Where | Why |
+|---|---|---|
+| Secret `github-mcp-token` | `kagent`, written by `bootstrap.sh` | the only copy of the token, as `Bearer <token>` |
+| RemoteMCPServer `github` | `kagent` | the MCP server an Agent names under `tools` |
+| EgressPolicy `github-egress` | `kagent` | lets an actor reach GitHub; the egress gateway adds the token, so it never enters the sandbox |
+| tool `github` on the Agent `claude` and the AgentTemplate `pi-go` | `kagent` | the Platform's own agents get it without more work |
+
+Use a fine-grained token with only the repositories and permissions the agents should have: every agent that lists the tool acts with this token.
+
+For your own Agent, add both parts:
+
+```yaml
+spec:
+  egressPolicyRefs:
+    - name: github-egress
+  template:
+    inline:
+      tools:
+        - mcp:
+            server: { kind: RemoteMCPServer, name: github }
+```
+
 ## The model: one provider through the gateway
 
 Every agent calls `http://agentgateway-proxy.agentgateway-system.svc.cluster.local/v1`. kagent always speaks the OpenAI chat API to the gateway. The gateway adds the key and forwards to the provider; for Anthropic and Gemini it also translates the request. That is why the `ModelConfig` says provider `OpenAI` and names no Secret. The gateway has one `AgentgatewayBackend` named `llm` (annotation `platform/provider`), for the provider chosen at bootstrap, and one route to it.
@@ -81,6 +183,20 @@ Observed 2026-12-07 on the running kind cluster `platform` (macOS arm64), one sh
 | Anthropic | the route reached Anthropic; the test key was invalid (HTTP 401 `invalid x-api-key`): an answer was **not** observed |
 
 The default model IDs of OpenAI, Google and OpenRouter were seen in each provider's model list on 2026-12-07; `claude-haiku-5-5` was not checked. The full install test was not re-run after this change; its last run (50 PASS) used Ollama Cloud.
+
+### More than one provider
+
+([record]). Not tested: OpenAI, Gemini and OpenRouter as an extra provider, three or more providers at once.
+
+Give `bootstrap.sh` more than one key and it keeps them all. The first key found (or `LLM_PROVIDER`) is the default provider, exactly as before. Every other provider with a key gets:
+
+| Object | Name | Namespace |
+|---|---|---|
+| Secret with its key | `llm-secret-<provider>` | `agentgateway-system` |
+| `AgentgatewayBackend` and `HTTPRoute` | `llm-<provider>`, `model-<provider>` (path `/<provider>/v1`) | `agentgateway-system` |
+| ModelConfig | `<provider>-model-config` | `kagent` |
+
+An Agent chooses a provider with `modelConfig.name`, for example `gemini-model-config`. `LLM_EXTRA_PROVIDERS` narrows the list (`gemini,openai`, or `none`); `LLM_MODEL_<PROVIDER>` sets an extra provider's model. In the terminal UI the same choices are rows of the form.
 
 ## Layout
 

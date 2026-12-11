@@ -33,6 +33,13 @@ fi
 # gVisor pod-to-pod traffic needs proxy ARP on the node; kind does not set it (book setup-kind.sh:38).
 for node in $(kind get nodes --name "$CLUSTER"); do
   docker exec "$node" sysctl -q -w net.ipv4.conf.all.proxy_arp=1
+  # kube-proxy needs inotify instances. On WSL the limit can be 128 and kube-proxy then crashes
+  # (reported by a learner on WSL, 2026-12-10). Raise it when it is lower than 512; never lower it.
+  inotify="$(docker exec "$node" sysctl -n fs.inotify.max_user_instances 2>/dev/null || echo 0)"
+  if [[ "$inotify" -lt 512 ]]; then
+    docker exec --privileged "$node" sysctl -q -w fs.inotify.max_user_instances=512 ||
+      echo "warning: could not raise fs.inotify.max_user_instances on $node (it is $inotify)" >&2
+  fi
 done
 
 step "2/4 ArgoCD $(lock .argocd.version)"
@@ -89,6 +96,7 @@ key_for() { # VAR: the value from the shell, else from ENV_FILE
   [[ -n "$v" ]] || v="$(from_env_file "$1")"
   printf '%s' "$v"
 }
+LLM_MODEL="$(key_for LLM_MODEL)"
 LLM_KEY=""
 for pair in $providers; do
   name="${pair%%:*}"; var="${pair#*:}"
@@ -110,6 +118,86 @@ else
   echo "until you run this again with one of: OLLAMA_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY, GEMINI_API_KEY, OPENROUTER_API_KEY"
 fi
 unset LLM_KEY
+
+# More than one key: every other provider with a key becomes an extra provider with its own Secret
+# (llm-secret-<provider>), gateway route (/<provider>/v1) and ModelConfig (<provider>-model-config).
+# LLM_EXTRA_PROVIDERS narrows it: a list like "gemini,openai", or "none". LLM_MODEL_<PROVIDER>
+# (for example LLM_MODEL_GEMINI) overrides that provider's default model. The default provider stays as chosen above.
+EXTRA_WANTED="$(key_for LLM_EXTRA_PROVIDERS)"; EXTRA_PARAMS=""; EXTRA_NAMES=""
+if [[ -n "${LLM_KEY_VAR:-}" && "$EXTRA_WANTED" != none ]]; then
+  for pair in $providers; do
+    name="${pair%%:*}"; var="${pair#*:}"
+    [[ "$name" == "$LLM_PROVIDER" ]] && continue
+    [[ -z "$EXTRA_WANTED" || ",$EXTRA_WANTED," == *",$name,"* ]] || continue
+    extra_key="$(key_for "$var")"
+    if [[ -z "$extra_key" ]]; then
+      [[ -z "$EXTRA_WANTED" ]] || echo "LLM_EXTRA_PROVIDERS names $name, but $var has no value: skipped" >&2
+      continue
+    fi
+    k create secret generic "llm-secret-$name" -n agentgateway-system \
+      --from-literal=Authorization="$extra_key" --dry-run=client -o yaml | k apply -f - >/dev/null
+    extra_model="$(key_for "LLM_MODEL_$(printf '%s' "$name" | tr '[:lower:]' '[:upper:]')")"
+    EXTRA_PARAMS+="        - { name: model.extra.$name.enabled, value: \"true\" }"$'\n'
+    [[ -z "$extra_model" ]] || EXTRA_PARAMS+="        - { name: model.extra.$name.name, value: \"$extra_model\" }"$'\n'
+    EXTRA_NAMES+="$name "
+    echo "extra provider $name: Secret agentgateway-system/llm-secret-$name written from $var, ModelConfig $name-model-config${extra_model:+, model $extra_model}"
+  done
+  unset extra_key
+fi
+
+# Optional: the Tailscale Add-on (ADR-0003). Both variables set (shell or ENV_FILE) turn it on; the OAuth
+# client goes to the Secret the operator chart mounts, never to Git. Without them the Add-on stays off.
+TS_ID="$(key_for TS_OAUTH_CLIENT_ID)"; TS_SECRET="$(key_for TS_OAUTH_CLIENT_SECRET)"
+TAILSCALE_ENABLED=false
+if [[ -n "$TS_ID" && -n "$TS_SECRET" ]]; then
+  TAILSCALE_ENABLED=true
+  k create namespace tailscale --dry-run=client -o yaml | k apply -f - >/dev/null
+  k create secret generic operator-oauth -n tailscale \
+    --from-literal=client_id="$TS_ID" --from-literal=client_secret="$TS_SECRET" --dry-run=client -o yaml | k apply -f - >/dev/null
+  echo "Tailscale Add-on: on, Secret tailscale/operator-oauth written"
+elif [[ -n "$TS_ID$TS_SECRET" ]]; then
+  echo "Tailscale Add-on: off, it needs both TS_OAUTH_CLIENT_ID and TS_OAUTH_CLIENT_SECRET" >&2
+fi
+unset TS_ID TS_SECRET
+
+# Optional: how many Substrate workers the pool kagent-default has (WORKERS, shell or ENV_FILE; default 1).
+# One worker runs one actor at a time. An idle worker is small (about 15 Mi observed); an agent's own
+# memory comes on top while it runs.
+WORKERS="$(key_for WORKERS)"; WORKERS="${WORKERS:-1}"
+[[ "$WORKERS" =~ ^[1-9][0-9]*$ ]] || { echo "WORKERS=$WORKERS: use a whole number, 1 or more" >&2; exit 1; }
+[[ "$WORKERS" == 1 ]] || echo "workers: $WORKERS in the pool kagent-default"
+# Optional: the pi-go Harness (HARNESS_PI_GO=true, shell or ENV_FILE; default off).
+HARNESS_PI_GO="$(key_for HARNESS_PI_GO)"; [[ "$HARNESS_PI_GO" == true ]] || HARNESS_PI_GO=false
+# Its model, for every Agent on that Harness (PI_GO_MODEL; empty = the default provider's model).
+PI_GO_MODEL="$(key_for PI_GO_MODEL)"
+
+# Optional: the Claude Harness. It only runs on an Anthropic model, so it gets its own key and route:
+# with ANTHROPIC_API_KEY (shell or ENV_FILE) the key goes to the Secret agentgateway-system/claude-secret
+# and the Platform adds the route /v1/messages, the ModelConfig claude-model-config and the Agent "claude".
+# This is independent of the provider chosen above. CLAUDE_MODEL overrides the model.
+CLAUDE_KEY="$(key_for ANTHROPIC_API_KEY)"; CLAUDE_MODEL="$(key_for CLAUDE_MODEL)"
+HARNESS_CLAUDE=false
+if [[ -n "$CLAUDE_KEY" ]]; then
+  HARNESS_CLAUDE=true
+  k create secret generic claude-secret -n agentgateway-system \
+    --from-literal=Authorization="$CLAUDE_KEY" --dry-run=client -o yaml | k apply -f - >/dev/null
+  echo "Claude Harness: on, Secret agentgateway-system/claude-secret written from ANTHROPIC_API_KEY${CLAUDE_MODEL:+, model $CLAUDE_MODEL}"
+fi
+unset CLAUDE_KEY
+
+# Optional: GitHub's MCP server for agents. With GITHUB_TOKEN (shell or ENV_FILE) the token goes to the
+# Secret kagent/github-mcp-token as "Bearer <token>", and the Platform adds the RemoteMCPServer "github"
+# and gives it to its own agents. The egress gateway adds the header; the token never enters a sandbox.
+GITHUB_MCP_TOKEN="$(key_for GITHUB_TOKEN)"
+GITHUB_MCP=false
+if [[ -n "$GITHUB_MCP_TOKEN" ]]; then
+  GITHUB_MCP=true
+  k create namespace kagent --dry-run=client -o yaml | k apply -f - >/dev/null
+  k create secret generic github-mcp-token -n kagent \
+    --from-literal=Authorization="Bearer $GITHUB_MCP_TOKEN" --dry-run=client -o yaml | k apply -f - >/dev/null
+  echo "GitHub MCP: on, Secret kagent/github-mcp-token written from GITHUB_TOKEN"
+fi
+unset GITHUB_MCP_TOKEN
 
 step "4/4 root Application -> $PLATFORM_REPO_URL ($PLATFORM_REPO_REVISION)"
 k apply -f - <<YAML
@@ -133,6 +221,14 @@ spec:
         - { name: localGitea, value: "${LOCAL_GITEA:-false}" }
         - { name: model.provider, value: "$LLM_PROVIDER" }
         - { name: model.name, value: "${LLM_MODEL:-}" }
+        - { name: tailscale.enabled, value: "$TAILSCALE_ENABLED" }
+        - { name: workerPool.replicas, value: "$WORKERS" }
+        - { name: harnesses.piGo.enabled, value: "$HARNESS_PI_GO" }
+        - { name: harnesses.claude.enabled, value: "$HARNESS_CLAUDE" }
+        - { name: githubMcp.enabled, value: "$GITHUB_MCP" }
+${PI_GO_MODEL:+        - { name: harnesses.piGo.model, value: "$PI_GO_MODEL" \}}
+${CLAUDE_MODEL:+        - { name: harnesses.claude.model, value: "$CLAUDE_MODEL" \}}
+$EXTRA_PARAMS
   syncPolicy:
     automated: { prune: true, selfHeal: true }
     retry: { limit: 10, backoff: { duration: 10s, factor: 2, maxDuration: 2m } }
@@ -155,6 +251,11 @@ The learner's password:
 ArgoCD's own admin still works:
   kubectl --context $CTX get secret argocd-initial-admin-secret -n argocd -o jsonpath='{.data.password}' | base64 -d
 MSG
+if [[ "$TAILSCALE_ENABLED" == true ]]; then cat <<MSG
+Tailscale Add-on: the tailnet addresses appear here once the operator has joined your tailnet:
+  kubectl --context $CTX get ingress -A
+MSG
+fi
 if [[ "${LOCAL_GITEA:-}" == true ]]; then cat <<MSG
 Gitea (the Platform repo ArgoCD reads): http://gitea.localhost:$port, user "platform"
   kubectl --context $CTX get secret gitea-admin -n gitea -o jsonpath='{.data.password}' | base64 -d
