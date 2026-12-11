@@ -133,6 +133,9 @@ spec:
           secretName: {{ .Values.harnesses.claude.secretName }}
         githubMcp:
           enabled: {{ .Values.githubMcp.enabled }}
+        giteaMcp:
+          enabled: {{ .Values.localGitea }}
+          image: {{ .Values.images.giteaMcp }}
         realm: {{ .Values.access.realm }}
   {{- include "platform.sync" (dict "prune" true) | nindent 2 }}
 ---
@@ -176,10 +179,9 @@ spec:
           enabled: {{ .Values.githubMcp.enabled }}
   {{- include "platform.sync" (dict "prune" true) | nindent 2 }}
 {{- end }}
-{{- if .Values.agents.agentBuilder.enabled }}
 ---
-# Wave 8: the Platform's own Agents. After wave 7, because they name the RemoteMCPServers that
-# agentgateway-routes creates.
+# Wave 8: the Platform's own Agents and yours (components/agents/custom/*.yaml). After wave 7, because
+# they name the RemoteMCPServers that agentgateway-routes creates.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 {{ include "platform.meta" (dict "name" "agents" "wave" 8) }}
@@ -192,5 +194,8 @@ spec:
       valuesObject:
         agentBuilder:
           enabled: {{ .Values.agents.agentBuilder.enabled }}
+          gitea: {{ .Values.localGitea }}
+        demoWorkflow:
+          enabled: {{ .Values.agents.demoWorkflow.enabled }}
+          image: {{ .Values.harnesses.workflowAgent.image }}
   {{- include "platform.sync" (dict "prune" true) | nindent 2 }}
-{{- end }}

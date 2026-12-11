@@ -3,6 +3,7 @@
 # -> every checkpoint of labs L1.1, L1.3 and L1.4 as an assertion -> a test Agent that reaches Ready.
 #
 # One run writes one ledger (STATUS<TAB>CHECKPOINT<TAB>DETAIL) and an evidence folder under $WORK.
+# Exit code 0 only when no checkpoint FAILed. SKIP is not a pass: a skipped checkpoint was not checked.
 #
 #   ./test-day1-install.sh                 # fresh cluster "platform-e2e", deleted at the end
 #   KEEP_CLUSTER=1 ./test-day1-install.sh  # keep the cluster for a look around
@@ -13,8 +14,8 @@
 # It needs host port 8080 (platform-lock.json access.hostPort) for http://<name>.localhost:8080; a second
 # cluster made by bootstrap.sh already holds that port, so stop it first or test it with REUSE=1.
 #
-# What it does not cover: agentevals and the CI runner are not in course/platform yet. The Codespace
-# environment was never run.
+# It checks the Applications of the default install. Optional ones (harnesses, tailscale-operator, tailscale)
+# may stand beside them and are not asserted.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PLATFORM="$(cd "$HERE/../../../platform" && pwd)"
@@ -123,7 +124,7 @@ done
 
 # ---------------------------------------------------------------- 2. the sync
 step "2 ArgoCD sync (up to ${SYNC_TIMEOUT_S}s)"
-expected_apps="agentgateway agentgateway-crds agentgateway-routes cert-manager clickhouse-operator cnpg-operator gateway-api-crds ingress kagent kagent-crds keycloak keycloak-operator langfuse metrics-server namespaces observability otel-collector platform postgres sso-secrets substrate substrate-atelet substrate-bootstrap substrate-crds substrate-podcert trust-bundle-gate"
+expected_apps="agentgateway agentgateway-crds agentgateway-routes agents cert-manager clickhouse-operator cnpg-operator gateway-api-crds ingress kagent kagent-crds keycloak keycloak-operator langfuse metrics-server namespaces observability otel-collector platform postgres sso-secrets substrate substrate-atelet substrate-bootstrap substrate-crds substrate-podcert trust-bundle-gate"
 deadline=$((SECONDS + SYNC_TIMEOUT_S)); pending="?"
 while (( SECONDS < deadline )); do
   apps="$(k get applications -n argocd -o json 2>/dev/null)"
@@ -181,7 +182,7 @@ for s in kagent/kagent-postgres-owner kagent/kagent-postgres-readwrite ate-syste
 done
 [[ $dsn == 4 ]] && record PASS 4-connection-secrets "4 connection Secrets exist" || record FAIL 4-connection-secrets "$dsn of 4 exist"
 bundled="$(count pods -A -l app=postgres)"
-[[ "$bundled" == 0 ]] && record PASS 4-no-bundled-postgres "no bundled postgres pod (ADR-0005)" || record FAIL 4-no-bundled-postgres "$bundled bundled postgres pod(s)"
+[[ "$bundled" == 0 ]] && record PASS 4-no-bundled-postgres "no bundled postgres pod: every database is a CloudNativePG Cluster" || record FAIL 4-no-bundled-postgres "$bundled bundled postgres pod(s)"
 
 # ---------------------------------------------------------------- 5. kagent and the gateway
 step "5 kagent and agentgateway"
@@ -217,6 +218,14 @@ mcp_url="$(k get remotemcpserver kagent-tools -n kagent -o jsonpath='{.spec.url}
   record FAIL 5-mcp-through-gateway "not Accepted: ${mcp_bad:-none}; url: ${mcp_url:-absent}"
 
 check 5-agent-builder "Agent agent-builder is Ready (kagent-tools, kagent-api-tools and langfuse as tools)" k wait --for=condition=Ready agent/agent-builder -n kagent --timeout="${AGENT_READY_TIMEOUT_S}s"
+check 5-default-agents "Agents k8s-agent (components/agents/custom), llm-router and writer-critics (Demo Workflows) are Ready" k wait --for=condition=Ready agent/k8s-agent agent/llm-router agent/writer-critics -n kagent --timeout="${AGENT_READY_TIMEOUT_S}s"
+# The Gitea MCP server exists only with the Gitea in the cluster (no PLATFORM_REPO_URL).
+if k get deployment gitea -n gitea >/dev/null 2>&1; then
+  gitea_mcp="$(k get remotemcpserver gitea -n kagent -o json 2>/dev/null | jq -r '[.status.conditions[]? | select(.type == "Accepted") | "\(.status) \(.message)"] | first // "absent"')"
+  [[ "$gitea_mcp" == True* ]] && record PASS 5-gitea-mcp "RemoteMCPServer gitea through agentgateway: ${gitea_mcp#True }" || record FAIL 5-gitea-mcp "RemoteMCPServer gitea: $gitea_mcp"
+else
+  record INFO 5-gitea-mcp "no Gitea in the cluster: the Gitea MCP server is not installed"
+fi
 # ---------------------------------------------------------------- 5b. identity and the way in
 step "5b Keycloak, SSO and the UIs on http://<name>.localhost:$PORT"
 check 5b-keycloak "Keycloak is Ready" k wait --for=condition=Ready keycloak/keycloak -n keycloak --timeout=300s
@@ -228,7 +237,7 @@ done
 issuer="http://keycloak.localhost:$PORT/realms/$REALM"
 # A cluster made without the host port mapping (an older one, tested with REUSE=1) gets a port-forward instead.
 if ! curl -fsS --max-time 5 -o /dev/null "$issuer/.well-known/openid-configuration" 2>/dev/null; then
-  k port-forward -n agentgateway-system svc/platform-ingress-nodeport "$PORT:$PORT" > "$WORK/ingress-port-forward.log" 2>&1 & INGRESS_PF_PID=$!
+  kubectl --context "$CTX" port-forward -n agentgateway-system svc/platform-ingress-nodeport "$PORT:$PORT" > "$WORK/ingress-port-forward.log" 2>&1 & INGRESS_PF_PID=$!
   sleep 3
   record INFO 5b-access "no host port mapping on this cluster: using a port-forward to platform-ingress"
 fi
@@ -341,7 +350,7 @@ if [[ "$cli_version" != "$want_cli" ]]; then
   record SKIP 6-chat "no kagent CLI at $want_cli"
 else
   port=18083
-  k port-forward svc/kagent-controller -n kagent "$port:8083" > "$WORK/port-forward.log" 2>&1 & PF_PID=$!
+  kubectl --context "$CTX" port-forward svc/kagent-controller -n kagent "$port:8083" > "$WORK/port-forward.log" 2>&1 & PF_PID=$!   # kubectl directly: see the gateway checkpoint
   # Wait until the forward is really listening; a fixed sleep lost the race once (2026-12-07).
   for _ in $(seq 1 30); do grep -q 'Forwarding from' "$WORK/port-forward.log" 2>/dev/null && break; sleep 1; done
   sleep 2

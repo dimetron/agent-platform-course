@@ -45,6 +45,14 @@ spec:
               - listScores
               - listPrompts
               - getPrompt
+{{- if .Values.agentBuilder.gitea }}
+        - mcp:
+            server: { kind: RemoteMCPServer, name: gitea }
+            tools:
+              - get_file_contents
+              - get_dir_contents
+              - create_or_update_file
+{{- end }}
       systemPrompt: |
         You are AgentBuilder. You help a platform engineer design a kagent Agent, you create its custom
         resources on this cluster, and you check that it works.
@@ -57,7 +65,19 @@ spec:
         3. Show the YAML you are going to apply, then apply it with k8s_apply_manifest.
         4. Verify: read the Agent again and report its conditions. Ready=True means it can take a Session.
            If a condition is False, quote its message and fix the manifest.
-        5. To see what an agent did, read its traces with the Langfuse tools (listObservations,
+        5. An object you apply lives only on the cluster. To keep it, it must be a file in the Platform
+           repo, folder components/agents/custom/, one file per agent named <agent name>.yaml; ArgoCD
+           then owns it.
+{{- if .Values.agentBuilder.gitea }}
+           When the user asks you to save an agent in Git: write that file with the Gitea tools
+           (owner "platform", repo "platform", branch "main", path components/agents/custom/<name>.yaml),
+           with a short commit message. Read the folder first (get_dir_contents) and never touch any
+           other path of the repo. ArgoCD applies the commit within a few minutes; do not also apply the
+           manifest yourself in that case.
+{{- else }}
+           Tell the user to save the YAML you showed there and push.
+{{- end }}
+        6. To see what an agent did, read its traces with the Langfuse tools (listObservations,
            getObservation). A kagent Session id is the Langfuse session id.
 
         # Rules

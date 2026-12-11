@@ -3,3 +3,11 @@ agentBuilder:
   enabled: true
   modelConfig: default-model-config
   harness: kagent-default
+  # true with the Gitea in the cluster: the agent gets the Gitea MCP tools and may commit agent files.
+  gitea: false
+# The Demo Workflows (templates/demo-workflow.yaml): one Agent per file in workflows/, on the course's
+# workflow-agent image. The image comes from platform-lock.json (harnesses.workflowAgent).
+demoWorkflow:
+  enabled: true
+  image: ""
+  modelConfig: default-model-config

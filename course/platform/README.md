@@ -134,8 +134,36 @@ task chat AGENT=agent-builder TASK="Find the last run of ns-reporter in Langfuse
 | `kagent-tools`: read tools, `k8s_apply_manifest`, `k8s_patch_resource` | to look at the cluster and create the objects; no delete tool |
 | `kagent-api-tools` | Sessions and checkpoints |
 | `langfuse`: nine read tools | Langfuse's own MCP server (`/api/public/mcp`), through agentgateway like the others |
+| `gitea`: read a file or folder, write a file | with the Gitea in the cluster: to save an agent's file in the Platform repo |
 
 It can change your cluster: the kagent tool server runs as cluster-admin, and the prompt (namespace `kagent`, kagent kinds only, never delete, never a secret in a manifest) is guidance to a model, not a permission. Turn it off with `agents.agentBuilder.enabled: false` in `apps/values.yaml`.
+
+### Your own agents through GitOps
+
+([record]). Not tested: from scratch, a Platform repo on GitHub.
+
+Put one YAML file per agent in `components/agents/custom/` and push: ArgoCD applies every `*.yaml` file there, and removing a file removes the agent. `k8s-agent.yaml` is the example to copy; the [README in that folder](components/agents/custom/README.md) has the rules.
+
+```bash
+cp components/agents/custom/k8s-agent.yaml components/agents/custom/my-agent.yaml   # change metadata.name and the rest
+task push                                                                           # or git push
+task chat AGENT=my-agent TASK="Hi"
+```
+
+With the Gitea in the cluster, `agent-builder` can do the same for you: ask it to "save it in Git", and it commits the file to that folder through the Gitea MCP server (`gitea`, behind agentgateway like the other tool servers). `push-to-gitea.sh` copies such files into your working tree before it pushes, so your next push does not remove them.
+
+### Demo Workflows
+
+([record]). Not tested: from scratch.
+
+Two agents that are declarative graph workflows (`adk.declarative/v0.2`), with no Go code: `llm-router` (classify a message, then one of three answers) and `writer-critics` (a writer and three critics, until the draft is approved). Each is a file in `components/agents/workflows/`; add a file there for your own workflow. They run on the course's `workflow-agent` image ([course/harness/workflow-agent](../harness/workflow-agent/README.md)), a `byo` Harness named `workflow`.
+
+```bash
+task chat AGENT=llm-router TASK="What is a Kubernetes namespace?"
+task chat AGENT=writer-critics TASK="Write two sentences about why agents need sandboxes."
+```
+
+Turn them off with `agents.demoWorkflow.enabled: false` in `apps/values.yaml`.
 
 ## Optional: GitHub MCP for agents
 
@@ -176,7 +204,7 @@ One Gateway, `agentgateway-proxy`, stands between the agents and everything they
 | Listener | Address inside the cluster | What it serves |
 |---|---|---|
 | `llm` | `http://agentgateway-proxy.agentgateway-system.svc.cluster.local/v1` | the models: `/v1/chat/completions`, `/v1/responses`, `/v1/messages`, `/v1/models` |
-| `mcp` | `http://agentgateway-proxy.agentgateway-system.svc.cluster.local:8080/mcp/<name>` | the MCP servers: `kagent-tools`, `kagent-api`, `langfuse`, and `github` when it is on |
+| `mcp` | `http://agentgateway-proxy.agentgateway-system.svc.cluster.local:8080/mcp/<name>` | the MCP servers: `kagent-tools`, `kagent-api`, `langfuse`, `gitea` with the Gitea in the cluster, and `github` when it is on |
 
 **Models.** Each model is an `AgentgatewayModel` object, and the gateway picks the provider by the model name in the request. The model `default` (annotation `platform/provider`) matches every name no other model claims and goes to the provider chosen at bootstrap. kagent always speaks the OpenAI chat API to the gateway. The gateway adds the provider key and forwards the call; for Anthropic and Gemini it also translates the request. The models are listed in the gateway UI (`http://agentgateway.localhost:8080/ui/`, Models).
 

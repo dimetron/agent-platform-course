@@ -75,6 +75,14 @@ if [[ -z "$PLATFORM_REPO_URL" ]]; then
       --password "$gitea_pass" --email platform@localhost --must-change-password=false >/dev/null
   fi
   CLUSTER="$CLUSTER" "$ROOT/bootstrap/push-to-gitea.sh"
+  # A Gitea token for agents (the Gitea MCP server behind agentgateway): repository access only. It is
+  # made once and lives only in the Secret agentgateway-system/gitea-mcp-token; the gateway adds it.
+  k create namespace agentgateway-system --dry-run=client -o yaml | k apply -f - >/dev/null
+  if ! k get secret gitea-mcp-token -n agentgateway-system >/dev/null 2>&1; then
+    k create secret generic gitea-mcp-token -n agentgateway-system --from-literal=Authorization="$(
+      k exec -n gitea deploy/gitea -- gitea admin user generate-access-token --username platform \
+        --token-name "agents-$(date +%s)" --scopes write:repository,read:user --raw | tail -n1 | tr -d '[:space:]')" >/dev/null
+  fi
   PLATFORM_REPO_URL="http://gitea.gitea.svc.cluster.local:3000/platform/platform.git"
   PLATFORM_REPO_REVISION=main
   LOCAL_GITEA=true

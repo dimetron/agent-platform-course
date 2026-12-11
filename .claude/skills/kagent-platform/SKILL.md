@@ -71,13 +71,22 @@ What differs from the release manifest: the snapshot location is `s3://ate-snaps
 
 Other things to know: `github-egress` names the Secret `github-mcp-token`, which the Platform does not create. `kagent-tool-server` runs as a cluster-admin ServiceAccount, so an agent on this template can change the cluster. The install test requires the three chart Harnesses and accepts this one beside them.
 
-## The Platform's own Agents (Application `agents`, wave 8)
+## The Platform's own Agents and custom agents (Application `agents`, wave 8)
 
-`components/agents`, on by default (`agents.agentBuilder.enabled` in `apps/values.yaml`). One Agent today: `agent-builder` (AgentBuilder) on `kagent-default` with `default-model-config`. Its system prompt holds a short kagent reference (Agent, Harnesses, ModelConfig, RemoteMCPServer, AgentTemplate, EgressPolicy as this Platform uses them) and its rules: namespace `kagent` only, those kinds only, no delete, no secrets in manifests. Tools, all through agentgateway: eight of `kagent-tools` (read, `k8s_apply_manifest`, `k8s_patch_resource`), all of `kagent-api-tools`, nine read tools of `langfuse`. Wave 8 because the RemoteMCPServers come from `agentgateway-routes` (wave 7).
+`components/agents`, always rendered; wave 8 because the RemoteMCPServers come from `agentgateway-routes` (wave 7). Three parts:
 
-- **It can change the cluster.** `kagent-tools` is cluster-admin in the chart; the `tools` list and the prompt narrow what the model is offered, they are not a security boundary.
+| Part | Files | What it makes |
+|---|---|---|
+| AgentBuilder | `templates/agent-builder.yaml`, `agents.agentBuilder.enabled` (default true) | Agent `agent-builder` on `kagent-default`, `default-model-config`. Its system prompt holds a short kagent reference and its rules (namespace `kagent`, kagent kinds only, no delete, no secrets). Tools, all through agentgateway: eight of `kagent-tools` (read, `k8s_apply_manifest`, `k8s_patch_resource`), all of `kagent-api-tools`, nine read tools of `langfuse`, and with `localGitea` three of `gitea` (`get_file_contents`, `get_dir_contents`, `create_or_update_file`) |
+| Custom agents | `templates/custom.yaml`, folder `custom/` | every `custom/*.yaml` is applied as it is (`.Files.Get`, no Helm templating). `k8s-agent.yaml` is the example. A learner adds a file and pushes; prune is on, so removing the file removes the agent |
+| Demo Workflows | `templates/demo-workflow.yaml`, folder `workflows/`, `agents.demoWorkflow.enabled` (default true) | Harness `workflow` (`byo`, the course's `workflow-agent` image, `harnesses.workflowAgent.image` in the lock file) and one Agent per `workflows/*.yaml`, named after the file, with the document as `systemPrompt`: `llm-router`, `writer-critics` (copies of `course/harness/workflow-agent/examples/`) |
+
+- **AgentBuilder can change the cluster.** `kagent-tools` is cluster-admin in the chart; the `tools` list and the prompt narrow what the model is offered, they are not a security boundary. With `gitea` it can also commit to the Platform repo, which ArgoCD applies.
 - **Keep the reference in the prompt in step** with `components/agentgateway` (server names, the virtual-key Secret, the gateway address) when those change.
-- `observed` 2026-12-11 (existing cluster): asked for "an agent that can only list Kubernetes resources", it applied the Agent `ns-reporter` with the one tool `k8s_get_resources` and reported its conditions; `ns-reporter` answered a turn; AgentBuilder then found that turn in Langfuse (tool, arguments, trace id).
+- **`push-to-gitea.sh` replaces the repo with the working tree.** Before it pushes, it copies into the working tree every file under `components/agents/custom/` that was added or changed in Gitea after the last snapshot commit (an agent's commit), and prints "kept from Gitea: …". Nothing outside that folder is kept.
+- **A bad workflow document does not show on the Agent** (it is Ready): the actor fails at start. Read `course/harness/workflow-agent/README.md`, section 3.
+- **The upstream `workflowFrom` design is not this:** `AgentTemplate.spec.workflowFrom` exists only in kagent-dev/kagent pull request 3673 (closed, not merged; absent in `v1.0.1`, `v1.1.0-beta1` and `main` on 2026-12-11; the pinned CRD refuses the field).
+- `observed` 2026-12-11: AgentBuilder created an agent with one read tool and found its trace in Langfuse; a file added to `custom/` became a Ready agent that answered, and deleting the file removed it; AgentBuilder committed `pod-watcher.yaml` through Gitea, ArgoCD created the agent, and the next `push-to-gitea.sh` kept the file; `llm-router` and `writer-critics` each answered.
 
 ## GitHub MCP (optional, `githubMcp.enabled`)
 
