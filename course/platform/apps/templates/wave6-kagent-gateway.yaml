@@ -199,6 +199,14 @@ spec:
         agentBuilder:
           enabled: {{ .Values.agents.agentBuilder.enabled }}
           gitea: {{ .Values.localGitea }}
+        toolsImage: {{ .Values.images.tools }}
+        langfuseLlmConnection:
+          enabled: {{ .Values.agents.langfuseLlmConnection.enabled }}
+          models:
+            - {{ $modelName | quote }}
+            {{- range $extras }}
+            - {{ .model | quote }}
+            {{- end }}
         demoWorkflow:
           enabled: {{ .Values.agents.demoWorkflow.enabled }}
           image: {{ .Values.harnesses.workflowAgent.image }}

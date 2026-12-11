@@ -315,6 +315,14 @@ else
   record FAIL 5c-sso-langfuse "login URL '${kc_url:0:80}'; $(tail -n 2 "$WORK/sso-langfuse.txt" | tr '\n' ' ' | cut -c1-200)"
 fi
 rm -rf "$jars"   # session cookies are credentials: not kept as evidence
+# The LLM connection to agentgateway, made by the Job langfuse-llm-connection (components/agents).
+lf_pk="$(k get secret langfuse-init -n langfuse -o jsonpath='{.data.public-key}' 2>/dev/null | base64 -d)"
+lf_sk="$(k get secret langfuse-init -n langfuse -o jsonpath='{.data.secret-key}' 2>/dev/null | base64 -d)"
+llm_conn="$(curl -fsS --max-time 10 -u "$lf_pk:$lf_sk" "$lf/api/public/llm-connections" 2>/dev/null |
+  jq -r '[.data[] | select(.provider == "agentgateway") | "\(.baseURL) with \(.customModels | length) model(s)"] | first // empty' 2>/dev/null)"
+unset lf_pk lf_sk
+[[ "$llm_conn" == *agentgateway-proxy* ]] && record PASS 5c-langfuse-llm-connection "Langfuse LLM connection agentgateway: $llm_conn" ||
+  record FAIL 5c-langfuse-llm-connection "no LLM connection named agentgateway in Langfuse (Job langfuse-llm-connection in langfuse)"
 tools_env="$(k get deployment kagent-tools -n kagent -o jsonpath='{range .spec.template.spec.containers[0].env[*]}{.name}={.value}{"\n"}{end}' 2>/dev/null)"
 if grep -qx 'OTEL_TRACING_ENABLED=true' <<<"$tools_env" && grep -q '^OTEL_EXPORTER_OTLP_ENDPOINT=.*otel-opentelemetry-collector' <<<"$tools_env"; then
   record PASS 5c-tools-tracing "kagent-tools sends spans to the OTel Collector"

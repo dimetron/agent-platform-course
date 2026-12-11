@@ -11,3 +11,12 @@ demoWorkflow:
   enabled: true
   image: ""
   modelConfig: default-model-config
+# Langfuse's LLM connection to agentgateway (templates/langfuse-llm-connection.yaml). The model names are
+# set by the app-of-apps: the default model and each extra provider's model.
+langfuseLlmConnection:
+  enabled: true
+  provider: agentgateway
+  baseUrl: http://agentgateway-proxy.agentgateway-system.svc.cluster.local/v1
+  models: []
+# Set by the app-of-apps from platform-lock.json (images.tools): the image of the Job above.
+toolsImage: ""

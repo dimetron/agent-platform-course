@@ -141,6 +141,12 @@ task chat AGENT=agent-builder TASK="Show me the traces of the kagent Session <id
 
 It can change your cluster: the kagent tool server runs as cluster-admin, and the prompt (namespace `kagent`, kagent kinds only, never delete, never a secret in a manifest) is guidance to a model, not a permission. Turn it off with `agents.agentBuilder.enabled: false` in `apps/values.yaml`.
 
+### Langfuse calls the same models
+
+([record]): the connection is created and the gateway answers with its key. Not tested: a call from the Langfuse playground or an evaluator, from scratch.
+
+Langfuse has an LLM connection named `agentgateway` (Project settings, LLM connections): the Langfuse playground and LLM-as-a-judge evaluators call the Platform's models through the gateway, with Langfuse's own virtual key. It is made as code: a ConfigMap with the request and a Job that sends it to Langfuse's API after each sync (`components/agents/templates/langfuse-llm-connection.yaml`). The models are the default model and each extra provider's model. Turn it off with `agents.langfuseLlmConnection.enabled: false`.
+
 ### Your own agents through GitOps
 
 ([record]). Not tested: from scratch, a Platform repo on GitHub.

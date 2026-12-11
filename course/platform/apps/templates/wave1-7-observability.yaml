@@ -71,6 +71,10 @@ spec:
             # Keycloak learner the same Langfuse user as the init user above (the realm marks the email verified).
             # Langfuse's MCP server refuses a Host it does not know (HTTP 403). agentgateway calls the Service.
             - { name: LANGFUSE_MCP_ALLOWED_HOSTS, value: "langfuse-web.langfuse.svc.cluster.local,langfuse-web.langfuse.svc.cluster.local:3000" }
+            # Langfuse refuses an LLM connection whose address is inside the cluster ("Blocked IP address
+            # detected") unless the host is named here. The connection itself is made by the agents
+            # Application (components/agents, langfuse-llm-connection.yaml).
+            - { name: LANGFUSE_LLM_CONNECTION_WHITELISTED_HOST, value: "agentgateway-proxy.agentgateway-system.svc.cluster.local" }
             - { name: AUTH_KEYCLOAK_CLIENT_ID, value: langfuse }
             - { name: AUTH_KEYCLOAK_CLIENT_SECRET, valueFrom: { secretKeyRef: { name: langfuse-sso, key: client-secret } } }
             - { name: AUTH_KEYCLOAK_ISSUER, value: "http://keycloak-service.keycloak.svc:8080/realms/{{ .Values.access.realm }}" }
