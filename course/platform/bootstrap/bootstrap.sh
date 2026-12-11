@@ -186,16 +186,16 @@ fi
 unset CLAUDE_KEY
 
 # Optional: GitHub's MCP server for agents. With GITHUB_TOKEN (shell or ENV_FILE) the token goes to the
-# Secret kagent/github-mcp-token as "Bearer <token>", and the Platform adds the RemoteMCPServer "github"
-# and gives it to its own agents. The egress gateway adds the header; the token never enters a sandbox.
+# Secret agentgateway-system/github-mcp-token, and the Platform adds the route /mcp/github on agentgateway
+# and the RemoteMCPServer "github", and gives it to its own agents. The gateway adds the token; an agent
+# only has a virtual key.
 GITHUB_MCP_TOKEN="$(key_for GITHUB_TOKEN)"
 GITHUB_MCP=false
 if [[ -n "$GITHUB_MCP_TOKEN" ]]; then
   GITHUB_MCP=true
-  k create namespace kagent --dry-run=client -o yaml | k apply -f - >/dev/null
-  k create secret generic github-mcp-token -n kagent \
-    --from-literal=Authorization="Bearer $GITHUB_MCP_TOKEN" --dry-run=client -o yaml | k apply -f - >/dev/null
-  echo "GitHub MCP: on, Secret kagent/github-mcp-token written from GITHUB_TOKEN"
+  k create secret generic github-mcp-token -n agentgateway-system \
+    --from-literal=Authorization="$GITHUB_MCP_TOKEN" --dry-run=client -o yaml | k apply -f - >/dev/null
+  echo "GitHub MCP: on, Secret agentgateway-system/github-mcp-token written from GITHUB_TOKEN"
 fi
 unset GITHUB_MCP_TOKEN
 

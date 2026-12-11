@@ -1,8 +1,7 @@
-{{- if or .Values.githubMcp.enabled .Values.piGo.enabled }}
-# GitHub for agents. The token is in the Secret {{ .Values.githubMcp.secretName }} (key Authorization, value
-# "Bearer <token>"), written by bootstrap.sh from GITHUB_TOKEN. It is added to the request at the egress
-# gateway and never enters the sandbox. The policy does nothing until an Agent lists it in
-# spec.egressPolicyRefs. It is also rendered with pi-go alone, as in pi-go's release manifest.
+{{- if .Values.piGo.enabled }}
+# Plain GitHub for an agent that clones or downloads (git, release assets). No credential: GitHub's MCP
+# server is reached through agentgateway (RemoteMCPServer "github", components/agentgateway), which holds
+# the token. The policy does nothing until an Agent lists it in spec.egressPolicyRefs.
 apiVersion: api.kagent.dev/v1alpha3
 kind: EgressPolicy
 metadata:
@@ -10,12 +9,6 @@ metadata:
   namespace: kagent
 spec:
   destinations:
-  - origin: {{ .Values.githubMcp.origin }}
-    authentication:
-      header: Authorization
-      secretKeyRef:
-        name: {{ .Values.githubMcp.secretName }}
-        key: Authorization
   - origin: https://github.com
   - origin: https://api.github.com
   - origin: https://raw.githubusercontent.com
@@ -23,26 +16,4 @@ spec:
   - origin: https://objects.githubusercontent.com
   # github.com/<owner>/<repo>/releases/download/... redirects here.
   - origin: https://release-assets.githubusercontent.com
-{{- end }}
-{{- if .Values.githubMcp.enabled }}
----
-# GitHub's hosted MCP server. An Agent uses it by naming it under tools (kind RemoteMCPServer, name github).
-apiVersion: api.kagent.dev/v1alpha3
-kind: RemoteMCPServer
-metadata:
-  name: github
-  namespace: kagent
-spec:
-  description: GitHub MCP server (repositories, issues, pull requests), hosted by GitHub
-  url: {{ .Values.githubMcp.origin }}{{ .Values.githubMcp.path }}
-  protocol: STREAMABLE_HTTP
-  timeout: 30s
-  sseReadTimeout: 5m0s
-  terminateOnClose: true
-  headersFrom:
-    - name: Authorization
-      valueFrom:
-        type: Secret
-        name: {{ .Values.githubMcp.secretName }}
-        key: Authorization
 {{- end }}

@@ -8,3 +8,4 @@ apps:
   kagent: http://kagent.localhost:8080
   argocd: http://argocd.localhost:8080
   agentgateway: http://agentgateway.localhost:8080
+  langfuse: http://langfuse.localhost:8080

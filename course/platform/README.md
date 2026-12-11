@@ -31,10 +31,11 @@ kind maps port `8080` of your machine to the Gateway `platform-ingress`. A brows
 | `http://argocd.localhost:8080` | ArgoCD | **Log in via Keycloak** (ArgoCD's Dex asks Keycloak); `platform-admins` is ArgoCD admin |
 | `http://kagent.localhost:8080` | kagent UI | Keycloak, through oauth2-proxy |
 | `http://agentgateway.localhost:8080` | agentgateway admin UI | Keycloak, through oauth2-proxy |
+| `http://langfuse.localhost:8080` | Langfuse: traces of every model and tool call | the button **Keycloak** on the login page (Langfuse asks Keycloak itself); the email `learner@platform.localhost` with the same password also works |
 | `http://keycloak.localhost:8080` | Keycloak | the admin console uses the Secret `keycloak/keycloak-initial-admin` |
 | `http://gitea.localhost:8080` | Gitea, the Platform repo | user `platform`, Secret `gitea/gitea-admin`; not on SSO |
 
-One user for the three SSO logins: `learner`. The password is made in the cluster:
+One user for the four SSO logins: `learner`. The password is made in the cluster:
 
 ```bash
 kubectl --context kind-platform get secret platform-realm-secrets -n keycloak -o jsonpath='{.data.LEARNER_PASSWORD}' | base64 -d
@@ -108,18 +109,18 @@ ANTHROPIC_API_KEY=sk-ant-... task up     # or put the key in .env
 | What is added | Where | Why |
 |---|---|---|
 | Secret `claude-secret` | `agentgateway-system`, written by `bootstrap.sh` | the only copy of the key |
-| `AgentgatewayBackend` `claude` and `HTTPRoute` `claude` | `agentgateway-system` | the Anthropic Messages API at `/v1/messages` on the same gateway |
+| `AgentgatewayModel` `claude` | `agentgateway-system` | every model name that starts with `claude-` goes to Anthropic; the gateway serves `/v1/messages` for it |
 | ModelConfig `claude-model-config` | `kagent` | provider `Anthropic`, base URL of the gateway, model `claude-haiku-5-5` (`CLAUDE_MODEL` changes it) |
-| Secret `claude-gateway-key` | `kagent` | a placeholder: the Harness refuses a ModelConfig without a key Secret, and the gateway replaces the key anyway |
+| key `claude` of the Secret `agentgateway-virtual-keys` | `kagent` | the virtual key the Claude runtime shows the gateway (see "Virtual keys" below) |
 | Agent `claude` | `kagent` | an agent on `claude-default` to chat with |
 
 Try it: `task chat AGENT=claude TASK="Hi"`, or open the Agent `claude` in the kagent UI. For your own Agent on this Harness, set `harnessRef.name: claude-default` and `modelConfig.name: claude-model-config`.
 
 ## Optional: GitHub MCP for agents
 
-([record]): 49 tools discovered, and the Agent `claude` called one. On the same day an Agent on the pi-go Harness did not see the GitHub tools. Not tested: an install from scratch with the token, a tool that writes, WSL, Linux, a Codespace.
+([record]): 49 tools discovered; the Agent `claude` and an Agent on `kagent-default` each called one. Not tested: an Agent on the pi-go Harness using it, a tool that writes, WSL, Linux, a Codespace.
 
-With a GitHub token the Platform adds GitHub's hosted MCP server (`https://api.githubcopilot.com/mcp/`) and gives it to its own agents:
+With a GitHub token the Platform puts GitHub's hosted MCP server (`https://api.githubcopilot.com/mcp/`) behind agentgateway and gives it to its own agents:
 
 ```bash
 GITHUB_TOKEN=github_pat_... task up     # or put the token in .env
@@ -127,19 +128,17 @@ GITHUB_TOKEN=github_pat_... task up     # or put the token in .env
 
 | What is added | Where | Why |
 |---|---|---|
-| Secret `github-mcp-token` | `kagent`, written by `bootstrap.sh` | the only copy of the token, as `Bearer <token>` |
-| RemoteMCPServer `github` | `kagent` | the MCP server an Agent names under `tools` |
-| EgressPolicy `github-egress` | `kagent` | lets an actor reach GitHub; the egress gateway adds the token, so it never enters the sandbox |
+| Secret `github-mcp-token` | `agentgateway-system`, written by `bootstrap.sh` | the only copy of the token; the gateway adds it to the call |
+| `AgentgatewayBackend` `mcp-github` and `HTTPRoute` `mcp-github` | `agentgateway-system` | the route `/mcp/github` on the gateway's MCP listener |
+| RemoteMCPServer `github` | `kagent` | the MCP server an Agent names under `tools`; it points at the gateway |
 | tool `github` on the Agent `claude` and the AgentTemplate `pi-go` | `kagent` | the Platform's own agents get it without more work |
 
 Use a fine-grained token with only the repositories and permissions the agents should have: every agent that lists the tool acts with this token.
 
-For your own Agent, add both parts:
+For your own Agent, name the tool:
 
 ```yaml
 spec:
-  egressPolicyRefs:
-    - name: github-egress
   template:
     inline:
       tools:
@@ -147,9 +146,39 @@ spec:
             server: { kind: RemoteMCPServer, name: github }
 ```
 
-## The model: one provider through the gateway
+## agentgateway: every model and every MCP server
 
-Every agent calls `http://agentgateway-proxy.agentgateway-system.svc.cluster.local/v1`. kagent always speaks the OpenAI chat API to the gateway. The gateway adds the key and forwards to the provider; for Anthropic and Gemini it also translates the request. That is why the `ModelConfig` says provider `OpenAI` and names no Secret. The gateway has one `AgentgatewayBackend` named `llm` (annotation `platform/provider`), for the provider chosen at bootstrap, and one route to it.
+([record]): a call without a key is refused, an Agent on each Harness answered, and tool calls went through the gateway. Not tested: an upgrade of an existing cluster, WSL, Linux, a Codespace. The Day 1 and Day 3 labs still describe the gateway objects before this change.
+
+One Gateway, `agentgateway-proxy`, stands between the agents and everything they call. It has two listeners:
+
+| Listener | Address inside the cluster | What it serves |
+|---|---|---|
+| `llm` | `http://agentgateway-proxy.agentgateway-system.svc.cluster.local/v1` | the models: `/v1/chat/completions`, `/v1/responses`, `/v1/messages`, `/v1/models` |
+| `mcp` | `http://agentgateway-proxy.agentgateway-system.svc.cluster.local:8080/mcp/<name>` | the MCP servers: `kagent-tools`, `kagent-api`, and `github` when it is on |
+
+**Models.** Each model is an `AgentgatewayModel` object, and the gateway picks the provider by the model name in the request. The model `default` (annotation `platform/provider`) matches every name no other model claims and goes to the provider chosen at bootstrap. kagent always speaks the OpenAI chat API to the gateway. The gateway adds the provider key and forwards the call; for Anthropic and Gemini it also translates the request. The models are listed in the gateway UI (`http://agentgateway.localhost:8080/ui/`, Models).
+
+**MCP servers.** An Agent names a RemoteMCPServer under `tools`: `kagent-tools` (Kubernetes, Helm, Argo and more), `kagent-api-tools`, `github`. Each one points at the gateway, which forwards to the real server. The kagent chart also creates `kagent-tool-server` and `kagent-api` with direct addresses; the Platform's own agents do not use them.
+
+### Virtual keys
+
+The gateway refuses every call without a key that it issued itself (HTTP 401). These virtual keys open the gateway only. The provider keys stay in the `llm-secret` Secrets and never leave the gateway's namespace.
+
+| Secret | Namespace | What it holds |
+|---|---|---|
+| `virtual-keys` | `agentgateway-system` | what the gateway accepts: one entry per client (`default`, one per provider, `claude`, `mcp`) |
+| `agentgateway-virtual-keys` | `kagent` | the clients' copies: `<client>` is the key, `<client>-bearer` is `Bearer <key>` |
+
+Both are made inside the cluster by the `sso-secrets` Job and are never in Git. A ModelConfig names its key (`apiKeySecret: agentgateway-virtual-keys`, `apiKeySecretKey: default`), a RemoteMCPServer names `mcp-bearer` under `headersFrom`. kagent adds the key to the request outside the sandbox, so an agent's code never sees it. To call the gateway yourself:
+
+```bash
+KEY="$(kubectl get secret agentgateway-virtual-keys -n kagent -o jsonpath='{.data.default}' | base64 -d)"
+kubectl port-forward -n agentgateway-system svc/agentgateway-proxy 8081:80 &
+curl -s http://127.0.0.1:8081/v1/models -H "Authorization: Bearer $KEY" | jq -r '.data[].id'
+```
+
+The two listeners have different ports on purpose: kagent gives an agent one credential per address (host and port), and the model key and the MCP key are different keys.
 
 | Provider | `LLM_PROVIDER` | Key variable | Default model | Host |
 |---|---|---|---|---|
@@ -193,8 +222,8 @@ Give `bootstrap.sh` more than one key and it keeps them all. The first key found
 | Object | Name | Namespace |
 |---|---|---|
 | Secret with its key | `llm-secret-<provider>` | `agentgateway-system` |
-| `AgentgatewayBackend` and `HTTPRoute` | `llm-<provider>`, `model-<provider>` (path `/<provider>/v1`) | `agentgateway-system` |
-| ModelConfig | `<provider>-model-config` | `kagent` |
+| two `AgentgatewayModel` objects | `<provider>` (its default model, by name) and `<provider>-any` (any other of its models, asked for as `<provider>/<model>`) | `agentgateway-system` |
+| ModelConfig with its own virtual key | `<provider>-model-config` | `kagent` |
 
 An Agent chooses a provider with `modelConfig.name`, for example `gemini-model-config`. `LLM_EXTRA_PROVIDERS` narrows the list (`gemini,openai`, or `none`); `LLM_MODEL_<PROVIDER>` sets an extra provider's model. In the terminal UI the same choices are rows of the form.
 

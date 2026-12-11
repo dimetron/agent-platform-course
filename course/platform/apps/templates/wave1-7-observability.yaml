@@ -65,6 +65,14 @@ spec:
             - { name: LANGFUSE_INIT_USER_EMAIL, value: learner@platform.localhost }
             - { name: LANGFUSE_INIT_USER_NAME, value: learner }
             - { name: LANGFUSE_INIT_USER_PASSWORD, valueFrom: { secretKeyRef: { name: langfuse-init, key: user-password } } }
+            # Sign-in through Keycloak (the button "Keycloak" on the login page). The issuer is Keycloak's
+            # Service, because a pod cannot resolve keycloak.localhost; Keycloak answers there with the public
+            # issuer and the public login URL (hostname.backchannelDynamic). Linking by email makes the
+            # Keycloak learner the same Langfuse user as the init user above (the realm marks the email verified).
+            - { name: AUTH_KEYCLOAK_CLIENT_ID, value: langfuse }
+            - { name: AUTH_KEYCLOAK_CLIENT_SECRET, valueFrom: { secretKeyRef: { name: langfuse-sso, key: client-secret } } }
+            - { name: AUTH_KEYCLOAK_ISSUER, value: "http://keycloak-service.keycloak.svc:8080/realms/{{ .Values.access.realm }}" }
+            - { name: AUTH_KEYCLOAK_ALLOW_ACCOUNT_LINKING, value: "true" }
           web:
             # Each web pod runs the ClickHouse migrations when it starts. Two pods at once (a rolling update)
             # left migration 59 half-applied ("Dirty database version"), so the old pod stops before the new one starts.

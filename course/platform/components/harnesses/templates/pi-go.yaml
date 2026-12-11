@@ -50,20 +50,20 @@ spec:
   systemPrompt: |
     You are pi-go, a helpful coding and Kubernetes assistant.
     Use tools carefully and explain actions briefly.
-  # kagent's two built-in MCP servers. kagent-tool-server runs as the kagent-tools ServiceAccount, which is
-  # cluster-admin in the chart: every tool here can change the cluster. An agent on this Harness reaches
-  # them only when it lists the EgressPolicy pi-go-tools-egress.
+  # kagent's two built-in MCP servers, reached through agentgateway (components/agentgateway, mcp.yaml).
+  # kagent-tools runs as the kagent-tools ServiceAccount, which is cluster-admin in the chart: every tool
+  # here can change the cluster.
   tools:
     - mcp:
         server:
           kind: RemoteMCPServer
-          name: kagent-tool-server
+          name: kagent-tools
     - mcp:
         server:
           kind: RemoteMCPServer
-          name: kagent-api
+          name: kagent-api-tools
 {{- if .Values.githubMcp.enabled }}
-    # GitHub's MCP server (github-mcp.yaml). The Agent must also list the EgressPolicy github-egress.
+    # GitHub's MCP server, through agentgateway like the two above.
     - mcp:
         server:
           kind: RemoteMCPServer

@@ -20,7 +20,8 @@ Files: `course/platform/apps/templates/wave0-foundations.yaml` (CRDs), `wave6-ka
 | Substrate link | `config.substrate.apiEndpoint: dns:///api.ate-system.svc:443`, `routerUrl: https://atenet-router.ate-system.svc:443`, `controller.substrateClientCertificate.enabled: true` |
 | Worker pool | `substrateWorkerPool.create: true`, image `images.workerGvisor` from the lock file. The pool is the WorkerPool `kagent-default`. `replicas` is `workerPool.replicas` in `apps/values.yaml` (default 1), set by `bootstrap.sh` from `WORKERS` (shell or `.env`). `observed` 2026-12-10: 3 replicas Ready; an idle worker 12 to 13 Mi, a worker with a running actor 72 Mi; the worker pods have no requests or limits |
 | Harnesses | `harnesses.enabled: true`; the install test expects `claude-default`, `codex-default`, `kagent-default` |
-| Model | `providers.default: openAI`, `baseUrl: http://agentgateway-proxy.agentgateway-system.svc.cluster.local/v1`, **no** `apiKeySecretRef`: the gateway holds the key. Model name and `apiFormat` come from `apps/values.yaml` (`model.name`, else the provider's default; `model.apiFormat`). The object is the ModelConfig `default-model-config` |
+| Model | `providers.default: openAI`, `baseUrl: http://agentgateway-proxy.agentgateway-system.svc.cluster.local/v1`, `apiKeySecretRef: agentgateway-virtual-keys`, `apiKeySecretKey: default`: a virtual key of the gateway, never a provider key (`agentgateway-platform`, Virtual keys). Model name and `apiFormat` come from `apps/values.yaml` (`model.name`, else the provider's default; `model.apiFormat`). The object is the ModelConfig `default-model-config` |
+| MCP servers | An Agent of the Platform names `kagent-tools`, `kagent-api-tools` or `github`: RemoteMCPServers made by `components/agentgateway` that point at the gateway's MCP listener (port 8080) and send the virtual key `mcp-bearer`. The chart's own `kagent-tool-server` and `kagent-api` (direct URLs) stay, unused by the Platform's agents |
 | Telemetry | controller and every agent runtime send traces by gRPC to `otel-opentelemetry-collector.observability.svc.cluster.local:4317`; `runtimeDefaults.telemetry.captureContent: true` |
 | UI | chart sub-chart `oauth2-proxy` (enabled) in front of `kagent-ui:8080`; the route `kagent.localhost` ends at `kagent-oauth2-proxy:4180`, never at the UI |
 | Controller API | `kagent-controller.kagent.svc:8083`, `config.server.auth.mode` left at `insecure` |
@@ -28,7 +29,7 @@ Files: `course/platform/apps/templates/wave0-foundations.yaml` (CRDs), `wave6-ka
 ## Rules that bite
 
 1. **kagent always speaks the OpenAI chat API to the gateway.** A provider change is made in `apps/values.yaml` (`model.provider`, set by `bootstrap.sh` from the key it finds) and in the gateway backend, never by giving kagent a provider key. The gateway translates for Anthropic and Gemini.
-2. **Never put a key in the ModelConfig or in Git.** The only copy is the Secret `agentgateway-system/llm-secret`, written by `bootstrap.sh` from the shell or an env file.
+2. **Never put a provider key in a ModelConfig or in Git.** The only copy is the Secret `agentgateway-system/llm-secret`, written by `bootstrap.sh` from the shell or an env file. A ModelConfig names a virtual key of the gateway (`agentgateway-virtual-keys`), which opens the gateway and nothing else.
 3. **The UI is protected, the controller is not**. `trusted-proxy` is the Day 3 hardening step and was not run; the `v1.0.1` CLI cannot send a token.
 4. **oauth2-proxy never uses the public URL from inside the cluster.** `x.localhost` resolves to `::1` in a pod, so discovery is off: `login-url` is the public issuer, `redeem-url` and `oidc-jwks-url` are Keycloak's Service. Keep the three in step with `access.hostPort` and `access.realm`.
 5. **`cookie-secure: false` is for http on localhost only.** With TLS in front, set it back to true.
@@ -72,9 +73,9 @@ Other things to know: `github-egress` names the Secret `github-mcp-token`, which
 
 ## GitHub MCP (optional, `githubMcp.enabled`)
 
-Off by default; `bootstrap.sh` turns it on when it finds `GITHUB_TOKEN` and writes `Bearer <token>` to the Secret `kagent/github-mcp-token` (key `Authorization`). It lives in `components/harnesses` (`templates/github-mcp.yaml`), so the `harnesses` Application is rendered when pi-go, Claude or this is on. It adds the RemoteMCPServer `github` (`https://api.githubcopilot.com/mcp/`, `headersFrom` the Secret) and gives it as a tool to the Agent `claude` (with `egressPolicyRefs: [github-egress]`) and the AgentTemplate `pi-go`. The EgressPolicy `github-egress` is rendered with pi-go alone too, as before.
+Off by default; `bootstrap.sh` turns it on when it finds `GITHUB_TOKEN` and writes the token to the Secret `agentgateway-system/github-mcp-token` (key `Authorization`). Since 2026-12-11 the server is behind agentgateway (`components/agentgateway/templates/mcp.yaml`): backend `mcp-github`, route `/mcp/github`, and the RemoteMCPServer `github` in `kagent`, which points at the gateway. The token never reaches `kagent` or a sandbox. `components/harnesses` only adds the tool to the Agent `claude` and the AgentTemplate `pi-go`; `github-egress` there is plain GitHub egress for pi-go (git, release assets), with no credential.
 
-Status: `observed` 2026-12-11, turned on on an existing cluster: RemoteMCPServer `github` Accepted with 49 tools; the Agent `claude` (Claude Harness) called `get_me` and returned the token owner's login, so `headersFrom` and the EgressPolicy naming the same Secret do not conflict. An Agent on the pi-go Harness (`v0.4.6`) answered that it has no GitHub tool: pi-go does not see MCP tools here. An Agent made by hand from the `pi-go` template must add `github-egress` to its `egressPolicyRefs` itself.
+History: on 2026-12-11, before the move, the direct design (token in `kagent`, EgressPolicy with `authentication`) was `observed` once: 49 tools, the Agent `claude` called `get_me`. An Agent on the pi-go Harness (`v0.4.6`) did not see MCP tools.
 
 ## Known failures
 

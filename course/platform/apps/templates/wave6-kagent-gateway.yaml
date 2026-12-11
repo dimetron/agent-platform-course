@@ -64,15 +64,15 @@ spec:
           create: true
           replicas: {{ .Values.workerPool.replicas }}
           workerImage: {{ .Values.images.workerGvisor }}
-        # The default ModelConfig calls the Platform's gateway. The gateway holds the provider key,
-        # so the ModelConfig names no Secret.
+        # The default ModelConfig calls the Platform's gateway. The gateway holds the provider key; the
+        # Secret named here holds a virtual key of the gateway (made by the sso-secrets Job, wave 1).
         providers:
           default: openAI
           openAI:
             provider: OpenAI
             model: {{ $modelName | quote }}
-            apiKeySecretRef: ""
-            apiKeySecretKey: ""
+            apiKeySecretRef: agentgateway-virtual-keys
+            apiKeySecretKey: default
             config:
               baseUrl: http://agentgateway-proxy.agentgateway-system.svc.cluster.local/v1
               apiFormat: {{ .Values.model.apiFormat }}
@@ -131,6 +131,8 @@ spec:
         claude:
           enabled: {{ .Values.harnesses.claude.enabled }}
           secretName: {{ .Values.harnesses.claude.secretName }}
+        githubMcp:
+          enabled: {{ .Values.githubMcp.enabled }}
         realm: {{ .Values.access.realm }}
   {{- include "platform.sync" (dict "prune" true) | nindent 2 }}
 ---
@@ -148,7 +150,7 @@ spec:
         port: {{ .Values.access.hostPort }}
         gitea: {{ .Values.localGitea }}
   {{- include "platform.sync" (dict "prune" true) | nindent 2 }}
-{{- if or .Values.harnesses.piGo.enabled .Values.harnesses.claude.enabled .Values.githubMcp.enabled }}
+{{- if or .Values.harnesses.piGo.enabled .Values.harnesses.claude.enabled }}
 ---
 # Optional, off by default: what the extra Harnesses need, next to the three the kagent chart installs
 # (claude-default, codex-default, kagent-default). harnesses.piGo.enabled adds the pi-go Harness;

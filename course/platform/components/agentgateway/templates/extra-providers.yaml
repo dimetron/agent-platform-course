@@ -1,59 +1,48 @@
 {{- range .Values.extraProviders }}
-# Provider "{{ .name }}" beside the default one: its own backend, a route under /{{ .name }}/v1 and a
-# ModelConfig that points there. The key lives only in the Secret {{ .secretName }} (key "Authorization"),
-# written by bootstrap.sh. An Agent chooses this provider with modelConfig.name: {{ .name }}-model-config.
+# Provider "{{ .name }}" beside the default one. Two models on the same listener: its default model by its
+# exact name, and any other of its models as "{{ .name }}/<model>" (the prefix is removed before the call).
+# The key lives only in the Secret {{ .secretName }} (key "Authorization"), written by bootstrap.sh.
+# An Agent chooses this provider with modelConfig.name: {{ .name }}-model-config.
 ---
 apiVersion: agentgateway.dev/v1alpha1
-kind: AgentgatewayBackend
+kind: AgentgatewayModel
 metadata:
-  name: llm-{{ .name }}
+  name: {{ .name }}
   namespace: agentgateway-system
   annotations:
     platform/provider: {{ .name }}
 spec:
-  ai:
-    provider:
-      {{ .type }}: {}
-      {{- with .host }}
-      host: {{ . }}
-      port: 443
-      {{- end }}
-      {{- with .pathPrefix }}
-      pathPrefix: {{ . }}
-      {{- end }}
+  {{- include "agw.llmParent" $ | nindent 2 }}
+  match:
+    model: {{ .model | quote }}
+  {{- include "agw.provider" . | nindent 2 }}
   policies:
     auth:
       secretRef:
         name: {{ .secretName }}
-    {{- with .host }}
-    tls:
-      sni: {{ . }}
-    {{- end }}
 ---
-apiVersion: gateway.networking.k8s.io/v1
-kind: HTTPRoute
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayModel
 metadata:
-  name: model-{{ .name }}
+  name: {{ .name }}-any
   namespace: agentgateway-system
+  annotations:
+    platform/provider: {{ .name }}
 spec:
-  parentRefs:
-    - group: gateway.networking.k8s.io
-      kind: Gateway
-      name: agentgateway-proxy
-      namespace: agentgateway-system
-  rules:
-    # The gateway recognises the API by the end of the path, so the prefix needs no rewrite.
-    - matches:
-        - path: { type: PathPrefix, value: /{{ .name }}/v1/chat/completions }
-        - path: { type: PathPrefix, value: /{{ .name }}/v1/responses }
-      backendRefs:
-        - group: agentgateway.dev
-          kind: AgentgatewayBackend
-          name: llm-{{ .name }}
-          namespace: agentgateway-system
+  {{- include "agw.llmParent" $ | nindent 2 }}
+  match:
+    model: "{{ .name }}/*"
+  {{- include "agw.provider" . | nindent 2 }}
+  policies:
+    auth:
+      secretRef:
+        name: {{ .secretName }}
+    transformations:
+      - field: model
+        expression: 'llmRequest.model.stripPrefix("{{ .name }}/")'
 ---
-# kagent speaks the OpenAI chat API to the gateway for every provider, so the provider here is OpenAI
-# and no Secret is named: the gateway adds the key.
+# kagent speaks the OpenAI chat API to the gateway for every provider, so the provider here is OpenAI.
+# The Secret holds a virtual key of the gateway, not the provider's key.
 apiVersion: api.kagent.dev/v1alpha3
 kind: ModelConfig
 metadata:
@@ -63,7 +52,9 @@ spec:
   provider: OpenAI
   model: {{ .model | quote }}
   stream: true
+  apiKeySecret: {{ $.Values.virtualKeys.clientSecret }}
+  apiKeySecretKey: {{ .name }}
   openAI:
-    baseUrl: {{ $.Values.gatewayUrl }}/{{ .name }}/v1
+    baseUrl: {{ $.Values.gatewayUrl }}/v1
     apiFormat: {{ $.Values.model.apiFormat }}
 {{- end }}

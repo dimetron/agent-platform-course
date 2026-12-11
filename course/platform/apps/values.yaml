@@ -21,8 +21,8 @@ model:
     openrouter: { type: openai,    host: openrouter.ai, pathPrefix: /api/v1, model: openai/gpt-oss-120b }
   # More providers beside the default one. bootstrap.sh fills this in when it finds more than one key:
   # every other provider with a key (or the ones named in LLM_EXTRA_PROVIDERS) gets its own Secret
-  # llm-secret-<provider>, its own gateway backend and route under /<provider>/v1, and its own
-  # ModelConfig <provider>-model-config. "name" overrides that provider's default model
+  # llm-secret-<provider>, its own models on the gateway (its default model by name, any other as
+  # "<provider>/<model>") and its own ModelConfig <provider>-model-config. "name" overrides that provider's default model
   # (LLM_MODEL_<PROVIDER>). Example: extra: { gemini: { enabled: true, name: "" } }
   extra: {}
 # The Tailscale Add-on (optional, off by default): reach the Platform from your other devices over your own
@@ -43,9 +43,10 @@ tailscale:
   expose:
     - { name: kagent, namespace: kagent, service: kagent-controller, port: 8083 }
 # GitHub's MCP server for agents (optional, off by default). When bootstrap.sh finds GITHUB_TOKEN it writes
-# "Bearer <token>" to the Secret kagent/github-mcp-token and turns this on: kagent gets the RemoteMCPServer
-# "github" and the EgressPolicy github-egress, and the Platform's own agents (the Agent "claude", the
-# AgentTemplate "pi-go") get it as a tool. The token is added at the egress gateway, not in the sandbox.
+# the token to the Secret agentgateway-system/github-mcp-token and turns this on: agentgateway gets the MCP
+# backend and route /mcp/github, kagent gets the RemoteMCPServer "github" (it points at the gateway), and
+# the Platform's own agents (the Agent "claude", the AgentTemplate "pi-go") get it as a tool. The token
+# stays in the gateway; an agent only has a virtual key.
 githubMcp:
   enabled: false
 # Extra Harnesses (optional, off by default). The image and version are harnesses.piGo in platform-lock.json.
