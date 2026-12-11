@@ -43,7 +43,8 @@
     "postgres": "ghcr.io/cloudnative-pg/postgresql:18.1",
     "gitea": "docker.gitea.com/gitea:28.4.0-rootless",
     "oauth2Proxy": "quay.io/oauth2-proxy/oauth2-proxy:v7.15.6",
-    "giteaMcp": "ghcr.io/dimetron/agent-platform-course/gitea-mcp@sha256:b44b32438bd64ae192fc85423cde22a7871565d7618a4de64d022a0892f3fa67"
+    "giteaMcp": "ghcr.io/dimetron/agent-platform-course/gitea-mcp@sha256:d2ecedad67f5af36c2f78625f307703992ac88cbc099f2af52f5afc999cda731",
+    "argocdMcp": "ghcr.io/dimetron/agent-platform-course/argocd-mcp@sha256:2ca6ac541a3856e1d8388cb7854f5ae527f48559812c5191ca48ea87de48f69c"
   },
   "harnesses": {
     "workflowAgent": {

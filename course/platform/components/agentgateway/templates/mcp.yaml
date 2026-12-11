@@ -5,6 +5,52 @@
 {{- if .Values.githubMcp.enabled }}
 {{- $servers = append $servers (dict "name" "github" "host" .Values.githubMcp.host "port" 443 "path" .Values.githubMcp.path "secretName" .Values.githubMcp.secretName "tls" true "description" "GitHub MCP server (repositories, issues, pull requests), hosted by GitHub, through agentgateway") }}
 {{- end }}
+{{- $servers = append $servers (dict "name" "argocd" "host" "argocd-mcp.argocd.svc.cluster.local" "port" 3000 "path" "/mcp" "secretName" .Values.argocdMcp.secretName "description" "Argo CD MCP server (read Applications, their resources and events; sync an Application), through agentgateway") }}
+# The Argo CD MCP server (github.com/argoproj-labs/mcp-for-argocd) beside Argo CD. It talks to Argo CD
+# as the account "agents" (read and sync Applications only) and accepts only callers that show its own
+# key, which agentgateway adds from the Secret {{ .Values.argocdMcp.secretName }}. Both secrets are made by bootstrap.sh.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: argocd-mcp
+  namespace: argocd
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: argocd-mcp }
+  template:
+    metadata:
+      labels: { app: argocd-mcp }
+    spec:
+      containers:
+        - name: argocd-mcp
+          image: {{ required "argocdMcp.image is required" .Values.argocdMcp.image | quote }}
+          # The image's entrypoint is the server; these are its arguments. Stateless: every request stands alone.
+          args: ["http", "--stateless"]
+          env:
+            - { name: ARGOCD_BASE_URL, value: "http://argocd-server.argocd.svc.cluster.local" }
+            - { name: ARGOCD_API_TOKEN, valueFrom: { secretKeyRef: { name: argocd-mcp, key: api-token } } }
+            # Listen on the pod address, and refuse a caller without this key.
+            - { name: MCP_BIND_ADDRESS, value: "0.0.0.0" }
+            - { name: MCP_AUTH_TOKEN, valueFrom: { secretKeyRef: { name: argocd-mcp, key: auth-token } } }
+          ports:
+            - { name: http, containerPort: 3000 }
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 10m, memory: 64Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: argocd-mcp
+  namespace: argocd
+spec:
+  selector: { app: argocd-mcp }
+  ports:
+    - { name: http, port: 3000, targetPort: http }
 {{- if .Values.giteaMcp.enabled }}
 {{- $servers = append $servers (dict "name" "gitea" "host" "gitea-mcp.gitea.svc.cluster.local" "port" 8080 "path" "/mcp" "secretName" .Values.giteaMcp.secretName "description" "Gitea MCP server (files, branches, commits and pull requests of the Platform repo in the cluster's Gitea), through agentgateway") }}
 # The Gitea MCP server (gitea.com/gitea/gitea-mcp) beside the cluster's Gitea. It holds no token: each

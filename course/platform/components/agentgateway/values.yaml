@@ -28,6 +28,10 @@ virtualKeys:
 # Langfuse's own MCP server (/api/public/mcp). The Secret holds the project's secret key (sso-secrets Job).
 langfuseMcp:
   secretName: langfuse-mcp-key
+# The Argo CD MCP server. Image from platform-lock.json; both Secrets come from bootstrap.sh.
+argocdMcp:
+  image: ""
+  secretName: argocd-mcp-token
 # The Gitea MCP server, only with the Gitea in the cluster (localGitea). Image from platform-lock.json.
 giteaMcp:
   enabled: false

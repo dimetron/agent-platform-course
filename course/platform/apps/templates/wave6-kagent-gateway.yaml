@@ -133,6 +133,8 @@ spec:
           secretName: {{ .Values.harnesses.claude.secretName }}
         githubMcp:
           enabled: {{ .Values.githubMcp.enabled }}
+        argocdMcp:
+          image: {{ .Values.images.argocdMcp }}
         giteaMcp:
           enabled: {{ .Values.localGitea }}
           image: {{ .Values.images.giteaMcp }}

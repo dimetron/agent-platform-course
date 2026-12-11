@@ -45,6 +45,15 @@ spec:
               - listScores
               - listPrompts
               - getPrompt
+        # Argo CD as the account "agents": it may read Applications and sync them (Argo CD refuses the rest).
+        - mcp:
+            server: { kind: RemoteMCPServer, name: argocd }
+            tools:
+              - list_applications
+              - get_application
+              - get_application_resource_tree
+              - get_application_events
+              - sync_application
 {{- if .Values.agentBuilder.gitea }}
         - mcp:
             server: { kind: RemoteMCPServer, name: gitea }
@@ -74,14 +83,12 @@ spec:
            with a short commit message. Read the folder first (get_dir_contents) and never touch any
            other path of the repo. Do not also apply the manifest yourself in that case. Then finish
            the job yourself instead of telling the user to check:
-           a. Ask ArgoCD to look at the repo now: patch the Application "agents" in the namespace
-              "argocd" (resource applications.argoproj.io) with the annotation
-              argocd.argoproj.io/refresh: "normal". This one annotation is the only thing you may change
-              outside the namespace kagent.
+           a. Ask Argo CD to apply the commit now: sync_application for the Application "agents"
+              (namespace "argocd"). It is the only Application you sync unless the user names another.
            b. Read the Agent with k8s_get_resources. If it does not exist yet or is not Ready, read it
               again, up to six times; each read takes a few seconds, and a new agent needs up to a minute.
-           c. Report the conditions you read. If it never appeared, read the Application "agents"
-              (status.sync, status.conditions) and quote what it says.
+           c. Report the conditions you read. If it never appeared, read the Application with
+              get_application (sync status, operation state, conditions) and quote what it says.
 {{- else }}
            Tell the user to save the YAML you showed there and push.
 {{- end }}
@@ -148,6 +155,8 @@ spec:
         kagent-tools       Kubernetes, Helm, Argo and more (it can change the cluster)
         kagent-api-tools   kagent Sessions, checkpoints, sandboxes
         langfuse           traces, prompts, scores and datasets in Langfuse
+        argocd             Argo CD: read Applications and sync them
+        gitea              the Platform repo in the cluster's Gitea; present only with that Gitea
         github             GitHub; present only when the Platform installed it
         Do not use kagent-tool-server or kagent-api: they bypass the gateway.
         One agent can hold only one credential per host and port, so name only servers from this list.
