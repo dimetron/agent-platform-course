@@ -120,12 +120,13 @@ Try it: `task chat AGENT=claude TASK="Hi"`, or open the Agent `claude` in the ka
 
 ([record]). Not tested: from scratch, the kagent UI, a request it must refuse.
 
-The Platform installs one Agent of its own, `agent-builder`. Tell it what agent you need; it writes the kagent objects, applies them, reports the conditions, and can read the new agent's traces in Langfuse.
+The Platform installs one Agent of its own, `agent-builder`. Tell it what agent you need; it draws the agent as a Mermaid diagram, writes the kagent objects, applies them, reports the conditions, and can read the new agent's traces in Langfuse.
 
 ```bash
 task chat AGENT=agent-builder TASK="Create an agent named ns-reporter that can only list Kubernetes resources. Use the default model."
 task chat AGENT=ns-reporter TASK="How many namespaces are there?"
 task chat AGENT=agent-builder TASK="Find the last run of ns-reporter in Langfuse: which tool did it call, and what is the trace id?"
+task chat AGENT=agent-builder TASK="Show me the traces of the kagent Session <id> in Langfuse, one line per turn."
 ```
 
 | What it has | Why |
@@ -133,7 +134,7 @@ task chat AGENT=agent-builder TASK="Find the last run of ns-reporter in Langfuse
 | a system prompt with a short kagent reference | the shapes of Agent, ModelConfig, RemoteMCPServer, AgentTemplate and EgressPolicy as this Platform uses them, and its rules |
 | `kagent-tools`: read tools, `k8s_apply_manifest`, `k8s_patch_resource` | to look at the cluster and create the objects; no delete tool |
 | `kagent-api-tools` | Sessions and checkpoints |
-| `langfuse`: nine read tools | Langfuse's own MCP server (`/api/public/mcp`), through agentgateway like the others |
+| `langfuse`: thirteen read tools | Langfuse's own MCP server (`/api/public/mcp`), through agentgateway like the others: the traces of a Session turn by turn, metrics, scores |
 | `argocd`: read Applications, sync one | to apply a commit at once and report the sync; as the Argo CD account `agents`, which may only read and sync |
 | `gitea`: read a file or folder, write a file | with the Gitea in the cluster: to save an agent's file in the Platform repo |
 

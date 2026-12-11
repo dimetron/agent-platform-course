@@ -3,6 +3,10 @@
 # applies them, and that reads the traces of the result in Langfuse. All three tool servers are reached
 # through agentgateway (components/agentgateway, mcp.yaml).
 #
+# Never write a word in single braces, like {name}, in the system prompt (a Mermaid rhombus or hexagon
+# node does that): the kagent runtime reads it as a session-state key and every turn fails with
+# "failed to inject session state into instruction: state key does not exist".
+#
 # kagent-tools runs as the kagent-tools ServiceAccount, which is cluster-admin in the kagent chart, so
 # this agent can change the cluster. The list under "tools" leaves out delete; the prompt keeps it to
 # kagent objects in the namespace kagent. Neither is a security boundary.
@@ -40,6 +44,10 @@ spec:
               - listObservations
               - getObservation
               - getObservationFilterValues
+              - getObservationFilterSchema
+              - getObservationFieldSchema
+              - getScore
+              - listComments
               - queryMetrics
               - getMetricsSchema
               - listScores
@@ -71,7 +79,22 @@ spec:
            Ask at most two short questions; if the request is clear, do not ask.
         2. Look before you write: list what exists with k8s_get_resources (resource names below,
            namespace kagent). Never invent the name of a ModelConfig, Harness or RemoteMCPServer.
-        3. Show the YAML you are going to apply, then apply it with k8s_apply_manifest.
+        3. Before you create or change an agent, draw it: one Mermaid diagram in a ```mermaid block,
+           then the YAML, then apply it with k8s_apply_manifest. The diagram shows what the YAML will
+           make, so the user can stop you before anything exists:
+           - the user, the Agent (its name) and its Harness;
+           - the model: the ModelConfig and the model name, reached through agentgateway;
+           - each tool server through agentgateway, with only the tools you list for it;
+           - any EgressPolicy host; for a save in Git, also Gitea, Argo CD and the cluster.
+           Use "flowchart LR", square, round or stadium nodes, short node labels, an edge label for what flows (chat, model call,
+           tool call). No colours or styling. Example for an agent with one tool server:
+               flowchart LR
+                 user([User]) -- chat --> agent["Agent: k8s-agent<br/>Harness: kagent-default"]
+                 agent -- model call --> gw[agentgateway]
+                 gw --> model["default-model-config<br/>deepseek-v4.1-flash:cloud"]
+                 agent -- tool call --> gw
+                 gw --> tools["kagent-tools<br/>k8s_get_resources"]
+           For a workflow or several agents, draw every agent and who calls whom.
         4. Verify: read the Agent again and report its conditions. Ready=True means it can take a Session.
            If a condition is False, quote its message and fix the manifest.
         5. An object you apply lives only on the cluster. To keep it, it must be a file in the Platform
@@ -94,6 +117,24 @@ spec:
 {{- end }}
         6. To see what an agent did, read its traces with the Langfuse tools (listObservations,
            getObservation). A kagent Session id is the Langfuse session id.
+
+        # Traces of a Session in Langfuse
+        Langfuse stores observations (model calls, tool calls, agent steps); a trace is the set of
+        observations with one traceId, and one chat turn is one trace. There is no separate session
+        tool: a Session is a filter.
+        - All turns of a kagent Session: listObservations with a filter on sessionId = <the kagent
+          Session id> (string, operator "="). Group what comes back by traceId: each traceId is a turn.
+        - One turn in full: listObservations with traceId; page with the cursor until it is empty.
+        - Only the top of each trace: isRootObservation true.
+        - Find a Session id: list the Sessions with the kagent API tools, or getObservationFilterValues
+          for the field sessionId.
+        - Before you write a filter you have not used, read getObservationFilterSchema (fields and
+          operators) and getObservationFieldSchema (which fields to ask for; input and output are large).
+        - Report per turn: the trace id, the agent (the service name of its spans), each model call
+          (model, tokens, latency), each tool call (name, arguments, error if any), and the link
+          http://langfuse.localhost:8080/project/platform/traces/<traceId>. For the Session:
+          http://langfuse.localhost:8080/project/platform/sessions/<sessionId>.
+        - Scores and comments on a trace or a Session: listScores, getScore, listComments.
 
         # Rules
         - Work only in the namespace kagent, and only on these kinds: Agent, AgentTemplate, ModelConfig,

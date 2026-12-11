@@ -122,12 +122,13 @@ ANTHROPIC_API_KEY=sk-ant-... task up     # або запишіть ключ у .
 
 ([запис]). Не перевірено: з нуля, kagent UI, запит, який він має відхилити.
 
-Platform встановлює один власний Agent, `agent-builder`. Скажіть йому, який агент вам потрібен; він пише об'єкти kagent, застосовує їх, повідомляє conditions і може читати traces нового агента в Langfuse.
+Platform встановлює один власний Agent, `agent-builder`. Скажіть йому, який агент вам потрібен; він малює агента як Mermaid-діаграму, пише об'єкти kagent, застосовує їх, повідомляє conditions і може читати traces нового агента в Langfuse.
 
 ```bash
 task chat AGENT=agent-builder TASK="Create an agent named ns-reporter that can only list Kubernetes resources. Use the default model."
 task chat AGENT=ns-reporter TASK="How many namespaces are there?"
 task chat AGENT=agent-builder TASK="Find the last run of ns-reporter in Langfuse: which tool did it call, and what is the trace id?"
+task chat AGENT=agent-builder TASK="Show me the traces of the kagent Session <id> in Langfuse, one line per turn."
 ```
 
 | Що він має | Навіщо |
@@ -135,7 +136,7 @@ task chat AGENT=agent-builder TASK="Find the last run of ns-reporter in Langfuse
 | system prompt із короткою довідкою про kagent | форми Agent, ModelConfig, RemoteMCPServer, AgentTemplate і EgressPolicy так, як їх використовує ця Platform, і його правила |
 | `kagent-tools`: tools для читання, `k8s_apply_manifest`, `k8s_patch_resource` | щоб дивитися на кластер і створювати об'єкти; tool для видалення немає |
 | `kagent-api-tools` | Sessions і checkpoints |
-| `langfuse`: дев'ять tools для читання | власний MCP-сервер Langfuse (`/api/public/mcp`), через agentgateway, як і решта |
+| `langfuse`: тринадцять tools для читання | власний MCP-сервер Langfuse (`/api/public/mcp`), через agentgateway, як і решта: traces однієї Session по ходах, метрики, scores |
 | `argocd`: читати Applications, синхронізувати одну | щоб застосувати коміт одразу і повідомити про sync; від імені облікового запису Argo CD `agents`, якому дозволено лише читати і синхронізувати |
 | `gitea`: прочитати файл або теку, записати файл | із Gitea в кластері: щоб зберегти файл агента в Platform repo |
 
