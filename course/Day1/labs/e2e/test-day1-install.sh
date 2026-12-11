@@ -189,11 +189,32 @@ for d in kagent-controller kagent-ui; do check "5-deploy-$d" "available" k rollo
 ready="$(k get workerpool kagent-default -n kagent -o jsonpath='{.status.readyReplicas}' 2>/dev/null)"
 [[ "${ready:-0}" -ge 1 ]] && record PASS 5-workerpool "kagent-default has $ready ready worker(s)" || record FAIL 5-workerpool "kagent-default ready=${ready:-0}"
 harnesses="$(k get harnesses -n kagent -o jsonpath='{.items[*].metadata.name}' | tr ' ' '\n' | sort | tr '\n' ' ')"
-[[ "$harnesses" == "claude-default codex-default kagent-default " ]] && record PASS 5-harnesses "$harnesses" || record FAIL 5-harnesses "found: $harnesses"
+# The three Harnesses of the kagent chart must exist; an optional one (pi-go) may stand beside them.
+missing=""; for h in claude-default codex-default kagent-default; do [[ " $harnesses" == *" $h "* ]] || missing+="$h "; done
+[[ -z "$missing" ]] && record PASS 5-harnesses "$harnesses" || record FAIL 5-harnesses "missing: $missing, found: $harnesses"
 base="$(k get modelconfig default-model-config -n kagent -o jsonpath='{.spec.openAI.baseUrl}' 2>/dev/null)"
 [[ "$base" == *agentgateway-proxy.agentgateway-system* ]] && record PASS 5-modelconfig "default-model-config calls $base" || record FAIL 5-modelconfig "baseUrl: ${base:-absent}"
 check 5-gateway "Gateway agentgateway-proxy is Programmed" k wait --for=condition=Programmed gateway/agentgateway-proxy -n agentgateway-system --timeout=180s
-check 5-backend "AgentgatewayBackend llm is Accepted" k wait --for=condition=Accepted agentgatewaybackend/llm -n agentgateway-system --timeout=60s
+model_ok="$(k get agentgatewaymodel default -n agentgateway-system -o json 2>/dev/null | jq -r '[.status.parents[]?.conditions[]? | select(.type == "Accepted") | .status] | first // "absent"')"
+[[ "$model_ok" == True ]] && record PASS 5-model "AgentgatewayModel default is Accepted" || record FAIL 5-model "AgentgatewayModel default Accepted: $model_ok"
+# Virtual keys: the Gateway refuses a call without one, on the model listener and on the MCP listener.
+vk_ok="$(k get agentgatewaypolicy virtual-keys -n agentgateway-system -o json 2>/dev/null | jq -r '[.status.ancestors[]?.conditions[]? | select(.type == "Accepted") | "\(.status) \(.message)"] | first // "absent"')"
+[[ "$vk_ok" == "True Policy accepted" ]] && record PASS 5-virtual-keys "AgentgatewayPolicy virtual-keys Accepted" || record FAIL 5-virtual-keys "policy virtual-keys: $vk_ok"
+# kubectl directly, not the k function: a function in the background leaves kubectl running after the kill.
+kubectl --context "$CTX" port-forward -n agentgateway-system svc/agentgateway-proxy 18480:80 18481:8080 > "$WORK/gateway-pf.log" 2>&1 & GW_PF_PID=$!
+sleep 3
+vk="$(k get secret agentgateway-virtual-keys -n kagent -o jsonpath='{.data.default}' 2>/dev/null | base64 -d 2>/dev/null)"
+code_nokey="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 http://127.0.0.1:18480/v1/models)"
+code_key="$(curl -s -o "$WORK/gateway-models.json" -w '%{http_code}' --max-time 10 -H "Authorization: Bearer $vk" http://127.0.0.1:18480/v1/models)"
+code_mcp="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 -X POST http://127.0.0.1:18481/mcp/kagent-tools)"
+unset vk; kill "$GW_PF_PID" 2>/dev/null
+[[ "$code_nokey" == 401 && "$code_key" == 200 && "$code_mcp" == 401 ]] &&
+  record PASS 5-gateway-closed "no key: HTTP 401 for models and for MCP; with a virtual key: /v1/models HTTP 200" ||
+  record FAIL 5-gateway-closed "models without a key $code_nokey (want 401), with a key $code_key (want 200), MCP without a key $code_mcp (want 401)"
+mcp_bad="$(k get remotemcpserver kagent-tools kagent-api-tools -n kagent -o json 2>/dev/null | jq -r '[.items[] | select(([.status.conditions[]? | select(.type == "Accepted" and .status == "True")] | length) == 0) | .metadata.name] | join(" ")')"
+mcp_url="$(k get remotemcpserver kagent-tools -n kagent -o jsonpath='{.spec.url}' 2>/dev/null)"
+[[ -z "$mcp_bad" && "$mcp_url" == *agentgateway-proxy* ]] && record PASS 5-mcp-through-gateway "RemoteMCPServers kagent-tools and kagent-api-tools discovered their tools through $mcp_url" ||
+  record FAIL 5-mcp-through-gateway "not Accepted: ${mcp_bad:-none}; url: ${mcp_url:-absent}"
 
 # ---------------------------------------------------------------- 5b. identity and the way in
 step "5b Keycloak, SSO and the UIs on http://<name>.localhost:$PORT"
@@ -271,6 +292,19 @@ code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "http://langfuse.lo
 code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 -X POST "http://langfuse.localhost:$PORT/api/auth/signup" -H 'content-type: application/json' \
   -d "{\"name\":\"probe\",\"email\":\"probe-$RANDOM@example.invalid\",\"password\":\"Probe-Passw0rd-$RANDOM!\"}")"
 [[ "$code" != 200 ]] && record PASS 5c-langfuse-signup-closed "self sign-up refused (HTTP $code)" || record FAIL 5c-langfuse-signup-closed "a new account was created (HTTP 200)"
+# Sign-in through Keycloak: what the button "Keycloak" on Langfuse's login page does (NextAuth: a CSRF token,
+# a POST that answers with Keycloak's login URL, then the same form as the other UIs).
+lf="http://langfuse.localhost:$PORT"; mkdir -p "$jars"; : > "$jars/langfuse"
+csrf="$(curl -fsS --max-time 10 -c "$jars/langfuse" -b "$jars/langfuse" "$lf/api/auth/csrf" 2>/dev/null | jq -r '.csrfToken // empty' 2>/dev/null)"
+kc_url="$(curl -sS --max-time 15 -o /dev/null -w '%{redirect_url}' -c "$jars/langfuse" -b "$jars/langfuse" \
+  --data-urlencode "csrfToken=$csrf" --data-urlencode "callbackUrl=$lf/" "$lf/api/auth/signin/keycloak" 2>"$WORK/sso-langfuse.txt")"
+if [[ "$kc_url" == "$issuer/"* ]] && "$HERE/sso-login.sh" "$kc_url" learner "$learner_pw" "$jars/langfuse" >> "$WORK/sso-langfuse.txt" 2>&1 &&
+   who="$(curl -fsS --max-time 10 -b "$jars/langfuse" "$lf/api/auth/session" | jq -er '.user.email')"; then
+  record PASS 5c-sso-langfuse "signed in to Langfuse through Keycloak as $who"
+else
+  record FAIL 5c-sso-langfuse "login URL '${kc_url:0:80}'; $(tail -n 2 "$WORK/sso-langfuse.txt" | tr '\n' ' ' | cut -c1-200)"
+fi
+rm -rf "$jars"   # session cookies are credentials: not kept as evidence
 tools_env="$(k get deployment kagent-tools -n kagent -o jsonpath='{range .spec.template.spec.containers[0].env[*]}{.name}={.value}{"\n"}{end}' 2>/dev/null)"
 if grep -qx 'OTEL_TRACING_ENABLED=true' <<<"$tools_env" && grep -q '^OTEL_EXPORTER_OTLP_ENDPOINT=.*otel-opentelemetry-collector' <<<"$tools_env"; then
   record PASS 5c-tools-tracing "kagent-tools sends spans to the OTel Collector"
@@ -318,8 +352,8 @@ else
     record FAIL 6-session "$(tail -n 2 "$WORK/session.err" | tr '\n' ' ' | cut -c1-300)"
   fi
   # The chat runs when the cluster holds the provider key (bootstrap.sh writes it from OLLAMA_API_KEY or ENV_FILE).
-  provider="$(k get agentgatewaybackend llm -n agentgateway-system -o jsonpath='{.metadata.annotations.platform/provider}' 2>/dev/null)"
-  record INFO 6-provider "model provider: ${provider:-unknown}, model $(k get modelconfig -n kagent -o jsonpath='{.items[0].spec.model}' 2>/dev/null)"
+  provider="$(k get agentgatewaymodel default -n agentgateway-system -o jsonpath='{.metadata.annotations.platform/provider}' 2>/dev/null)"
+  record INFO 6-provider "model provider: ${provider:-unknown}, model $(k get modelconfig default-model-config -n kagent -o jsonpath='{.spec.model}' 2>/dev/null)"
   if ! k get secret llm-secret -n agentgateway-system >/dev/null 2>&1; then
     record SKIP 6-chat "no Secret llm-secret (no provider key was given to the bootstrap): the model call was not tested"
   elif [[ -n "$sid" ]]; then

@@ -33,10 +33,11 @@ kind відображає порт `8080` вашої машини на Gateway `
 | `http://argocd.localhost:8080` | ArgoCD | **Log in via Keycloak** (Dex в ArgoCD питає Keycloak); `platform-admins` — адміністратори ArgoCD |
 | `http://kagent.localhost:8080` | UI kagent | Keycloak, через oauth2-proxy |
 | `http://agentgateway.localhost:8080` | адмін-UI agentgateway | Keycloak, через oauth2-proxy |
+| `http://langfuse.localhost:8080` | Langfuse: traces кожного виклику моделі та tool | кнопка **Keycloak** на сторінці входу (Langfuse сам звертається до Keycloak); email `learner@platform.localhost` із тим самим паролем теж працює |
 | `http://keycloak.localhost:8080` | Keycloak | адмін-консоль використовує Secret `keycloak/keycloak-initial-admin` |
 | `http://gitea.localhost:8080` | Gitea, Platform repo | користувач `platform`, Secret `gitea/gitea-admin`; не на SSO |
 
-Один користувач для трьох входів через SSO: `learner`. Пароль створюється в кластері:
+Один користувач для чотирьох входів через SSO: `learner`. Пароль створюється в кластері:
 
 ```bash
 kubectl --context kind-platform get secret platform-realm-secrets -n keycloak -o jsonpath='{.data.LEARNER_PASSWORD}' | base64 -d
@@ -47,9 +48,139 @@ kubectl --context kind-platform get secret platform-realm-secrets -n keycloak -o
 - **Pods не можуть користуватися адресою `.localhost`.** Усередині кластера Keycloak — це `http://keycloak-service.keycloak.svc:8080`. Токени завжди містять публічного видавця `http://keycloak.localhost:8080/realms/platform`; oauth2-proxy і Dex налаштовано з обома адресами.
 - **Сам контролер kagent досі приймає неавтентифіковані виклики** (`config.server.auth.mode: insecure`). SSO захищає лише шлях через UI. Перемикання контролера на `trusted-proxy` і закриття прямого шляху через NetworkPolicy — крок Дня 3; його не запускали, бо kagent CLI `v1.0.1` не вміє надсилати токен.
 
-## Модель: один провайдер через gateway
+## Необов'язково: встановлення з термінальним UI
 
-Кожен агент викликає `http://agentgateway-proxy.agentgateway-system.svc.cluster.local/v1`. kagent завжди говорить із gateway через OpenAI chat API. Gateway додає ключ і пересилає запит провайдеру; для Anthropic і Gemini він ще й перекладає запит. Тому в `ModelConfig` стоїть провайдер `OpenAI` і не названо жодного Secret. У gateway один `AgentgatewayBackend` з ім'ям `llm` (анотація `platform/provider`) для провайдера, обраного під час bootstrap, і один маршрут до нього.
+([запис]). Не перевірено: введення ключа у форму, невдале встановлення, ctrl+c під час встановлення, Linux, WSL, Codespace.**
+
+`bootstrap/bootstrap-tui.sh` виконує те саме встановлення, але з екраном перед ним. Він питає ім'я кластера, провайдера за замовчуванням, ключ (якщо жодного не знайдено), модель, модель для кожного іншого провайдера зі знайденим ключем і кількість workers, потім запускає `bootstrap.sh` із цим вибором, показує його вивід крок за кроком і перелічує ArgoCD Applications, доки кожен не стане Synced і Healthy.
+
+```bash
+./bootstrap/bootstrap-tui.sh            # або: task tui
+./bootstrap/bootstrap-tui.sh --watch    # лише стежити за кластером, який уже встановлюється
+```
+
+- Потрібні Go (він уже є серед вимог) і термінал. Перший запуск завантажує модулі та компілює програму.
+- Він читає ті самі змінні, що й `bootstrap.sh`: спершу ваш shell, потім `.env` або `ENV_FILE`. Він показує, чи знайдено ключ, але ніколи не показує його значення.
+- Власної логіки встановлення він не має. У скрипті, pipe або CI й далі використовуйте `bootstrap.sh`; у ньому нічого не змінилося.
+- Tailscale Add-on і Claude Harness у формі немає: вони вмикаються, коли знайдено їхні ключі, як і з `bootstrap.sh`.
+
+## Необов'язково: Tailscale Add-on
+
+(записи: [2026-12-10], [2026-12-11]). Не перевірено: другий пристрій, WSL, Linux, Codespace. Жоден Day його не потребує.
+
+Platform доступна лише на localhost. Tailscale Add-on дає Service адресу у вашому власному tailnet, тож телефон або другий комп'ютер може викликати ваших агентів. Він вимкнений, доки ви його не ввімкнете.
+
+1. В адмін-консолі Tailscale: додайте `"tag:k8s-operator": []` і `"tag:k8s": ["tag:k8s-operator"]` до `tagOwners` у policy file, увімкніть MagicDNS і HTTPS certificates та створіть OAuth client зі scopes **Devices Core** і **Auth Keys** (обидва write) і тегом `tag:k8s-operator`.
+2. Запишіть client у `.env` (див. `.env.example`) або у свій shell:
+
+   ```bash
+   TS_OAUTH_CLIENT_ID=kAbCdEf12CNTRL
+   TS_OAUTH_CLIENT_SECRET=tskey-client-kAbCdEf12CNTRL-AbCdEfGhIjKlMnOpQrStUvWxYz123456
+   ```
+
+3. Запустіть `task up` (або `./bootstrap/bootstrap.sh`) ще раз. Він запише Secret `tailscale/operator-oauth` і додасть два Application: `tailscale-operator` (wave 1) і `tailscale` (wave 8).
+4. `task tailnet` друкує адреси, наприклад `https://agent-platform-course-kagent.<your-tailnet>.ts.net`.
+
+Що саме відкрито, визначає список `tailscale.expose` в `apps/values.yaml`. Типово це один Service: API контролера kagent. Дві речі, які варто знати:
+
+- **Цей API не має входу.** Кожен, кому policy вашого tailnet дозволяє дістатися до пристрою `agent-platform-course-kagent`, може викликати ваших агентів. Тримайте tailnet лише для себе або звузьте policy.
+- **UI для браузера не відкриті.** Їхній вхід прив'язаний до `http://<name>.localhost:8080`, тому вони лишаються на вашому комп'ютері.
+
+Щоб вимкнути Add-on, приберіть обидві змінні й запустіть `task up` ще раз; потім видаліть пристрої в адмін-консолі Tailscale.
+
+## Необов'язково: більше workers
+
+WorkerPool `kagent-default` має один worker. Один worker виконує один actor одночасно, тож активна лише одна Session, а решта чекають або лишаються призупиненими. Задайте `WORKERS` у `.env` або у своєму shell і запустіть `task up` ще раз:
+
+```bash
+WORKERS=3 task up
+```
+
+Виміряно 2026-12-10 (macOS arm64, один запуск): worker без навантаження займав 12-13 Mi, worker з активним actor 72 Mi. Поди worker не мають ліміту пам'яті, тож пам'ять, яку агент використовує під час роботи, додається зверху.
+
+## Необов'язково: Claude Harness
+
+([запис]). Не перевірено: Agent у kagent UI, `CLAUDE_MODEL`, WSL, Linux, Codespace. Жоден Day його не потребує.**
+
+Chart kagent встановлює Harness `claude-default`, але Agent на ньому не стартує з моделлю Platform за замовчуванням: Claude Harness приймає лише модель Anthropic (`Claude does not support ModelConfig provider "OpenAI"`). Дайте Platform ключ Anthropic, і вона додасть усе, що потрібно цьому Harness, хоч який провайдер використовують інші агенти:
+
+```bash
+ANTHROPIC_API_KEY=sk-ant-... task up     # або запишіть ключ у .env
+```
+
+| Що додається | Де | Навіщо |
+|---|---|---|
+| Secret `claude-secret` | `agentgateway-system`, його записує `bootstrap.sh` | єдина копія ключа |
+| `AgentgatewayModel` `claude` | `agentgateway-system` | кожна назва моделі, що починається з `claude-`, іде до Anthropic; gateway обслуговує для неї `/v1/messages` |
+| ModelConfig `claude-model-config` | `kagent` | провайдер `Anthropic`, base URL gateway, модель `claude-haiku-5-5` (змінюється через `CLAUDE_MODEL`) |
+| ключ `claude` у Secret `agentgateway-virtual-keys` | `kagent` | virtual key, який Claude runtime показує gateway (див. «Virtual keys» нижче) |
+| Agent `claude` | `kagent` | агент на `claude-default`, з яким можна поговорити |
+
+Спробуйте: `task chat AGENT=claude TASK="Hi"` або відкрийте Agent `claude` у kagent UI. Для власного Agent на цьому Harness задайте `harnessRef.name: claude-default` і `modelConfig.name: claude-model-config`.
+
+## Необов'язково: GitHub MCP для агентів
+
+([запис]): знайдено 49 tools; Agent `claude` і Agent на `kagent-default` викликали по одному. Не перевірено: Agent на pi-go Harness із цим tool, tool, що пише, WSL, Linux, Codespace.
+
+З токеном GitHub Platform ставить MCP-сервер GitHub (`https://api.githubcopilot.com/mcp/`) за agentgateway і підключає його до власних агентів:
+
+```bash
+GITHUB_TOKEN=github_pat_... task up     # або запишіть токен у .env
+```
+
+| Що додається | Де | Навіщо |
+|---|---|---|
+| Secret `github-mcp-token` | `agentgateway-system`, його записує `bootstrap.sh` | єдина копія токена; gateway додає його до виклику |
+| `AgentgatewayBackend` `mcp-github` і `HTTPRoute` `mcp-github` | `agentgateway-system` | маршрут `/mcp/github` на MCP-listener gateway |
+| RemoteMCPServer `github` | `kagent` | MCP-сервер, який Agent називає в `tools`; він вказує на gateway |
+| tool `github` в Agent `claude` і AgentTemplate `pi-go` | `kagent` | власні агенти Platform отримують його без додаткових кроків |
+
+Використовуйте fine-grained токен лише з тими репозиторіями та правами, які потрібні агентам: кожен агент із цим tool діє від імені цього токена.
+
+Для власного Agent назвіть tool:
+
+```yaml
+spec:
+  template:
+    inline:
+      tools:
+        - mcp:
+            server: { kind: RemoteMCPServer, name: github }
+```
+
+## agentgateway: кожна модель і кожен MCP-сервер
+
+([запис]): виклик без ключа відхилено, Agent на кожному Harness відповів, виклики tools ішли через gateway. Не перевірено: оновлення вже встановленого кластера, WSL, Linux, Codespace. Лабораторні Day 1 і Day 3 досі описують об'єкти gateway до цієї зміни.
+
+Один Gateway, `agentgateway-proxy`, стоїть між агентами і всім, що вони викликають. У нього два listeners:
+
+| Listener | Адреса всередині кластера | Що обслуговує |
+|---|---|---|
+| `llm` | `http://agentgateway-proxy.agentgateway-system.svc.cluster.local/v1` | моделі: `/v1/chat/completions`, `/v1/responses`, `/v1/messages`, `/v1/models` |
+| `mcp` | `http://agentgateway-proxy.agentgateway-system.svc.cluster.local:8080/mcp/<name>` | MCP-сервери: `kagent-tools`, `kagent-api` і `github`, коли його ввімкнено |
+
+**Моделі.** Кожна модель є об'єктом `AgentgatewayModel`, і gateway обирає провайдера за назвою моделі в запиті. Модель `default` (анотація `platform/provider`) відповідає кожній назві, яку не забрала інша модель, і веде до провайдера, обраного під час bootstrap. kagent завжди говорить із gateway через OpenAI chat API. Gateway додає ключ провайдера і пересилає виклик; для Anthropic і Gemini він ще й перекладає запит. Моделі видно в UI gateway (`http://agentgateway.localhost:8080/ui/`, Models).
+
+**MCP-сервери.** Agent називає RemoteMCPServer у `tools`: `kagent-tools` (Kubernetes, Helm, Argo та інше), `kagent-api-tools`, `github`. Кожен вказує на gateway, який пересилає виклик справжньому серверу. Chart kagent також створює `kagent-tool-server` і `kagent-api` з прямими адресами; власні агенти Platform ними не користуються.
+
+### Virtual keys
+
+Gateway відхиляє кожен виклик без ключа, який він сам видав (HTTP 401). Ці virtual keys відкривають лише gateway. Ключі провайдерів лишаються в Secrets `llm-secret` і не залишають namespace gateway.
+
+| Secret | Namespace | Що містить |
+|---|---|---|
+| `virtual-keys` | `agentgateway-system` | що приймає gateway: один запис на клієнта (`default`, по одному на провайдера, `claude`, `mcp`) |
+| `agentgateway-virtual-keys` | `kagent` | копії для клієнтів: `<client>` — ключ, `<client>-bearer` — `Bearer <key>` |
+
+Обидва створює всередині кластера Job `sso-secrets`, у Git їх немає. ModelConfig називає свій ключ (`apiKeySecret: agentgateway-virtual-keys`, `apiKeySecretKey: default`), RemoteMCPServer називає `mcp-bearer` у `headersFrom`. kagent додає ключ до запиту поза sandbox, тому код агента його не бачить. Щоб викликати gateway самостійно:
+
+```bash
+KEY="$(kubectl get secret agentgateway-virtual-keys -n kagent -o jsonpath='{.data.default}' | base64 -d)"
+kubectl port-forward -n agentgateway-system svc/agentgateway-proxy 8081:80 &
+curl -s http://127.0.0.1:8081/v1/models -H "Authorization: Bearer $KEY" | jq -r '.data[].id'
+```
+
+Два listeners мають різні порти навмисно: kagent дає агентові один credential на адресу (хост і порт), а ключ моделі та ключ MCP — це різні ключі.
 
 | Провайдер | `LLM_PROVIDER` | Змінна ключа | Модель за замовчуванням | Хост |
 |---|---|---|---|---|
@@ -83,6 +214,20 @@ Observed 2026-12-07 на запущеному кластері kind `platform` (
 | Anthropic | маршрут дійшов до Anthropic; тестовий ключ був недійсний (HTTP 401 `invalid x-api-key`): відповідь **не** спостерігали |
 
 ID моделей за замовчуванням для OpenAI, Google і OpenRouter бачили в списку моделей кожного провайдера 2026-12-07; `claude-haiku-5-5` не звіряли. Повний тест встановлення після цієї зміни не перезапускали; його останній прогін (50 PASS) ішов з Ollama Cloud.
+
+### Більше одного провайдера
+
+([запис]). Не перевірено: OpenAI, Gemini і OpenRouter як додатковий провайдер, три й більше провайдерів одночасно.
+
+Дайте `bootstrap.sh` більше одного ключа, і він збереже їх усі. Перший знайдений ключ (або `LLM_PROVIDER`) визначає провайдера за замовчуванням, так само як раніше. Кожен інший провайдер із ключем отримує:
+
+| Об'єкт | Ім'я | Namespace |
+|---|---|---|
+| Secret зі своїм ключем | `llm-secret-<provider>` | `agentgateway-system` |
+| два об'єкти `AgentgatewayModel` | `<provider>` (його модель за замовчуванням, за назвою) і `<provider>-any` (будь-яка інша його модель, яку просять як `<provider>/<model>`) | `agentgateway-system` |
+| ModelConfig зі своїм virtual key | `<provider>-model-config` | `kagent` |
+
+Agent обирає провайдера через `modelConfig.name`, наприклад `gemini-model-config`. `LLM_EXTRA_PROVIDERS` звужує список (`gemini,openai` або `none`); `LLM_MODEL_<PROVIDER>` задає модель додаткового провайдера. У термінальному UI ті самі вибори є рядками форми.
 
 ## Структура
 
