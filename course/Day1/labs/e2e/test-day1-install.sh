@@ -200,7 +200,8 @@ model_ok="$(k get agentgatewaymodel default -n agentgateway-system -o json 2>/de
 # Virtual keys: the Gateway refuses a call without one, on the model listener and on the MCP listener.
 vk_ok="$(k get agentgatewaypolicy virtual-keys -n agentgateway-system -o json 2>/dev/null | jq -r '[.status.ancestors[]?.conditions[]? | select(.type == "Accepted") | "\(.status) \(.message)"] | first // "absent"')"
 [[ "$vk_ok" == "True Policy accepted" ]] && record PASS 5-virtual-keys "AgentgatewayPolicy virtual-keys Accepted" || record FAIL 5-virtual-keys "policy virtual-keys: $vk_ok"
-k port-forward -n agentgateway-system svc/agentgateway-proxy 18480:80 18481:8080 > "$WORK/gateway-pf.log" 2>&1 & GW_PF_PID=$!
+# kubectl directly, not the k function: a function in the background leaves kubectl running after the kill.
+kubectl --context "$CTX" port-forward -n agentgateway-system svc/agentgateway-proxy 18480:80 18481:8080 > "$WORK/gateway-pf.log" 2>&1 & GW_PF_PID=$!
 sleep 3
 vk="$(k get secret agentgateway-virtual-keys -n kagent -o jsonpath='{.data.default}' 2>/dev/null | base64 -d 2>/dev/null)"
 code_nokey="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 http://127.0.0.1:18480/v1/models)"
