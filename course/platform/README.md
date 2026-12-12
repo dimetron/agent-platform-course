@@ -118,7 +118,7 @@ Try it: `task chat AGENT=claude TASK="Hi"`, or open the Agent `claude` in the ka
 
 ## AgentBuilder: an agent that creates agents
 
-([record]). Not tested: from scratch, the kagent UI, a request it must refuse.
+([record]). Not tested: the kagent UI, a request it must refuse.
 
 The Platform installs one Agent of its own, `agent-builder`. Tell it what agent you need; it draws the agent as a Mermaid diagram, writes the kagent objects, applies them, reports the conditions, and can read the new agent's traces in Langfuse.
 
@@ -143,13 +143,13 @@ It can change your cluster: the kagent tool server runs as cluster-admin, and th
 
 ### Langfuse calls the same models
 
-([record]): the connection is created and the gateway answers with its key. Not tested: a call from the Langfuse playground or an evaluator, from scratch.
+([record]): the connection is created and the gateway answers with its key. Not tested: a call from the Langfuse playground or an evaluator.
 
 Langfuse has an LLM connection named `agentgateway` (Project settings, LLM connections): the Langfuse playground and LLM-as-a-judge evaluators call the Platform's models through the gateway, with Langfuse's own virtual key. It is made as code: a ConfigMap with the request and a Job that sends it to Langfuse's API after each sync (`components/agents/templates/langfuse-llm-connection.yaml`). The models are the default model and each extra provider's model. Turn it off with `agents.langfuseLlmConnection.enabled: false`.
 
 ### Your own agents through GitOps
 
-([record]). Not tested: from scratch, a Platform repo on GitHub.
+([record]). Not tested: a Platform repo on GitHub.
 
 Put one YAML file per agent in `components/agents/custom/` and push: ArgoCD applies every `*.yaml` file there, and removing a file removes the agent. `k8s-agent.yaml` is the example to copy; the [README in that folder](components/agents/custom/README.md) has the rules.
 
@@ -163,7 +163,7 @@ With the Gitea in the cluster, `agent-builder` can do the same for you: ask it t
 
 ### Demo Workflows
 
-([record]). Not tested: from scratch.
+([record]). Not tested: WSL, Linux, a Codespace.
 
 Two agents that are declarative graph workflows (`adk.declarative/v0.2`), with no Go code: `llm-router` (classify a message, then one of three answers) and `writer-critics` (a writer and three critics, until the draft is approved). Each is a file in `components/agents/workflows/`; add a file there for your own workflow. They run on the course's `workflow-agent` image ([course/harness/workflow-agent](../harness/workflow-agent/README.md)), a `byo` Harness named `workflow`.
 

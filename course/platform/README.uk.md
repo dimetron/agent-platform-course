@@ -120,7 +120,7 @@ ANTHROPIC_API_KEY=sk-ant-... task up     # або запишіть ключ у .
 
 ## AgentBuilder: агент, що створює агентів
 
-([запис]). Не перевірено: з нуля, kagent UI, запит, який він має відхилити.
+([запис]). Не перевірено: kagent UI, запит, який він має відхилити.
 
 Platform встановлює один власний Agent, `agent-builder`. Скажіть йому, який агент вам потрібен; він малює агента як Mermaid-діаграму, пише об'єкти kagent, застосовує їх, повідомляє conditions і може читати traces нового агента в Langfuse.
 
@@ -145,13 +145,13 @@ task chat AGENT=agent-builder TASK="Show me the traces of the kagent Session <id
 
 ### Langfuse викликає ті самі моделі
 
-([запис]): з'єднання створено, і gateway відповідає з його ключем. Не перевірено: виклик із Langfuse playground або evaluator, з нуля.
+([запис]): з'єднання створено, і gateway відповідає з його ключем. Не перевірено: виклик із Langfuse playground або evaluator.
 
 У Langfuse є LLM connection з ім'ям `agentgateway` (Project settings, LLM connections): Langfuse playground і LLM-as-a-judge evaluators викликають моделі Platform через gateway, із власним virtual key Langfuse. Воно створюється як код: ConfigMap із запитом і Job, що надсилає його до API Langfuse після кожного sync (`components/agents/templates/langfuse-llm-connection.yaml`). Моделі — модель за замовчуванням і модель кожного додаткового провайдера. Вимкнути: `agents.langfuseLlmConnection.enabled: false`.
 
 ### Власні агенти через GitOps
 
-([запис]). Не перевірено: з нуля, Platform repo на GitHub.
+([запис]). Не перевірено: Platform repo на GitHub.
 
 Покладіть один YAML-файл на агента в `components/agents/custom/` і зробіть push: ArgoCD застосовує кожен файл `*.yaml` звідти, а видалення файлу видаляє агента. `k8s-agent.yaml` — приклад для копіювання; правила є в [README цієї теки](components/agents/custom/README.md).
 
@@ -165,7 +165,7 @@ task chat AGENT=my-agent TASK="Hi"
 
 ### Demo Workflows
 
-([запис]). Не перевірено: з нуля.
+([запис]). Не перевірено: WSL, Linux, Codespace.
 
 Два агенти, які є декларативними graph workflows (`adk.declarative/v0.2`), без коду на Go: `llm-router` (класифікує повідомлення, потім одна з трьох відповідей) і `writer-critics` (автор і три критики, доки чернетку не схвалять). Кожен — файл у `components/agents/workflows/`; додайте туди файл для власного workflow. Вони працюють на образі курсу `workflow-agent` ([course/harness/workflow-agent](../harness/workflow-agent/README.uk.md)), `byo` Harness з іменем `workflow`.
 
