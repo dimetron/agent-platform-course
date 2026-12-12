@@ -30,6 +30,10 @@ Day-to-day commands are tasks in `course/platform/Taskfile.yml`: `task up`, `sta
 
 `bootstrap/bootstrap-tui.sh` builds and starts the Go program in `course/platform/tui` (Bubble Tea v2; skill `bubbletea-tui`). The program asks for the choices, runs `bootstrap.sh` with them as environment variables, shows its `==> n/4` steps and output, then polls the Applications until all are Synced and Healthy. It holds no install logic: a new option goes into `bootstrap.sh` first, then into the form. `bootstrap.sh` itself did not change and stays the path for scripts, CI and the install test. `task up-tui` starts it; `--watch` skips the install.
 
+**Agents and Argo CD (2026-12-11).** `bootstrap.sh` gives Argo CD an account `agents` (API tokens only; RBAC: read and sync Applications) and makes its token once (Secrets `argocd/argocd-mcp`, `agentgateway-system/argocd-mcp-token`) for the Argo CD MCP server (`agentgateway-platform`). A plain assignment from a pipe that ends in `head` kills the script under `set -euo pipefail` (exit 141): build random values with `head -c N /dev/urandom | od …`.
+
+**Agents and the Platform repo (2026-12-11).** With the Gitea in the cluster, `bootstrap.sh` makes one Gitea access token for agents (Secret `agentgateway-system/gitea-mcp-token`, only if it is missing) and `push-to-gitea.sh` first copies agent files committed in Gitea (`components/agents/custom/`, added or changed after the last snapshot commit) into the working tree, then replaces the repo with the working tree as before. See `kagent-platform` (custom agents) and `agentgateway-platform` (Gitea MCP).
+
 ## Rules that bite
 
 1. **`platform-lock.json` is the one place for versions.** Charts, images, ArgoCD, kind and the host port are read from it by `bootstrap.sh` and by the app-of-apps (as a Helm values file). Two versions cannot be read from it and are written twice: the Gateway API tag (`components/gateway-api/kustomization.yaml`) and the Keycloak operator `?ref=` (`components/keycloak-operator/kustomization.yaml`).

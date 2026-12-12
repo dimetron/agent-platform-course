@@ -4,6 +4,9 @@ data:
   # ArgoCD behind the Gateway platform-ingress, and "Log in via Keycloak" through Dex.
   # Dex reads Keycloak through its Service ("issuer") and accepts the public issuer in tokens ("issuerAlias").
   url: http://argocd.localhost:8080
+  # An account for agents (the Argo CD MCP server): API tokens only, no password login.
+  # What it may do is in argocd-rbac-cm (bootstrap.sh).
+  accounts.agents: apiKey
   dex.config: |
     connectors:
       - type: oidc

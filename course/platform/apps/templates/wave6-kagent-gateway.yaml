@@ -133,6 +133,13 @@ spec:
           secretName: {{ .Values.harnesses.claude.secretName }}
         githubMcp:
           enabled: {{ .Values.githubMcp.enabled }}
+        workflowValidator:
+          image: {{ .Values.harnesses.workflowAgent.image }}
+        argocdMcp:
+          image: {{ .Values.images.argocdMcp }}
+        giteaMcp:
+          enabled: {{ .Values.localGitea }}
+          image: {{ .Values.images.giteaMcp }}
         realm: {{ .Values.access.realm }}
   {{- include "platform.sync" (dict "prune" true) | nindent 2 }}
 ---
@@ -176,3 +183,31 @@ spec:
           enabled: {{ .Values.githubMcp.enabled }}
   {{- include "platform.sync" (dict "prune" true) | nindent 2 }}
 {{- end }}
+---
+# Wave 8: the Platform's own Agents and yours (components/agents/custom/*.yaml). After wave 7, because
+# they name the RemoteMCPServers that agentgateway-routes creates.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+{{ include "platform.meta" (dict "name" "agents" "wave" 8) }}
+spec:
+  project: default
+  destination: { server: https://kubernetes.default.svc, namespace: kagent }
+  source:
+    {{- include "platform.path" (dict "root" . "path" "components/agents") | nindent 4 }}
+    helm:
+      valuesObject:
+        agentBuilder:
+          enabled: {{ .Values.agents.agentBuilder.enabled }}
+          gitea: {{ .Values.localGitea }}
+        toolsImage: {{ .Values.images.tools }}
+        langfuseLlmConnection:
+          enabled: {{ .Values.agents.langfuseLlmConnection.enabled }}
+          models:
+            - {{ $modelName | quote }}
+            {{- range $extras }}
+            - {{ .model | quote }}
+            {{- end }}
+        demoWorkflow:
+          enabled: {{ .Values.agents.demoWorkflow.enabled }}
+          image: {{ .Values.harnesses.workflowAgent.image }}
+  {{- include "platform.sync" (dict "prune" true) | nindent 2 }}

@@ -49,6 +49,21 @@ tailscale:
 # stays in the gateway; an agent only has a virtual key.
 githubMcp:
   enabled: false
+# The Platform's own Agents. agent-builder writes kagent objects for you and applies them (it uses the
+# kagent tool server, which is cluster-admin), and reads traces in Langfuse. Set enabled to false to leave it out.
+# Your own agents: put a YAML file in components/agents/custom/ and push (see the README there).
+agents:
+  agentBuilder:
+    enabled: true
+  # The Demo Workflows: declarative graph workflows, one Agent per file in components/agents/workflows/
+  # (llm-router, writer-critics). They run on the course's workflow-agent image (harnesses.workflowAgent
+  # in platform-lock.json). Add a file there for your own workflow.
+  demoWorkflow:
+    enabled: true
+  # Langfuse's LLM connection to agentgateway, made through Langfuse's API after each sync: the Langfuse
+  # playground and evaluators then call the Platform's models through the gateway.
+  langfuseLlmConnection:
+    enabled: true
 # Extra Harnesses (optional, off by default). The image and version are harnesses.piGo in platform-lock.json.
 # pi-go v0.4.6 answered chat turns on kagent v1.0.1 on 2026-12-11 (existing cluster, default model through
 # agentgateway). The kagent MCP tools were not used by the model in that run, so it stays optional.

@@ -118,6 +118,66 @@ ANTHROPIC_API_KEY=sk-ant-... task up     # або запишіть ключ у .
 
 Спробуйте: `task chat AGENT=claude TASK="Hi"` або відкрийте Agent `claude` у kagent UI. Для власного Agent на цьому Harness задайте `harnessRef.name: claude-default` і `modelConfig.name: claude-model-config`.
 
+## AgentBuilder: агент, що створює агентів
+
+([запис]). Не перевірено: з нуля, kagent UI, запит, який він має відхилити.
+
+Platform встановлює один власний Agent, `agent-builder`. Скажіть йому, який агент вам потрібен; він малює агента як Mermaid-діаграму, пише об'єкти kagent, застосовує їх, повідомляє conditions і може читати traces нового агента в Langfuse.
+
+```bash
+task chat AGENT=agent-builder TASK="Create an agent named ns-reporter that can only list Kubernetes resources. Use the default model."
+task chat AGENT=ns-reporter TASK="How many namespaces are there?"
+task chat AGENT=agent-builder TASK="Find the last run of ns-reporter in Langfuse: which tool did it call, and what is the trace id?"
+task chat AGENT=agent-builder TASK="Show me the traces of the kagent Session <id> in Langfuse, one line per turn."
+```
+
+| Що він має | Навіщо |
+|---|---|
+| system prompt із короткою довідкою про kagent | форми Agent, ModelConfig, RemoteMCPServer, AgentTemplate і EgressPolicy так, як їх використовує ця Platform, і його правила |
+| `kagent-tools`: tools для читання, `k8s_apply_manifest`, `k8s_patch_resource` | щоб дивитися на кластер і створювати об'єкти; tool для видалення немає |
+| `kagent-api-tools` | Sessions і checkpoints |
+| `langfuse`: тринадцять tools для читання | власний MCP-сервер Langfuse (`/api/public/mcp`), через agentgateway, як і решта: traces однієї Session по ходах, метрики, scores |
+| `workflow-validator`: validate, dry run, reference | щоб зібрати workflow-агента: перевіряє документ і проганяє кожен маршрут офлайн, перш ніж щось застосувати, а потім надсилає тестовий хід |
+| `argocd`: читати Applications, синхронізувати одну | щоб застосувати коміт одразу і повідомити про sync; від імені облікового запису Argo CD `agents`, якому дозволено лише читати і синхронізувати |
+| `gitea`: прочитати файл або теку, записати файл | із Gitea в кластері: щоб зберегти файл агента в Platform repo |
+
+Він може змінювати ваш кластер: tool server kagent працює як cluster-admin, а prompt (namespace `kagent`, лише kinds kagent, ніколи не видаляти, жодного секрету в маніфесті) — це вказівка моделі, а не дозвіл. Вимкнути: `agents.agentBuilder.enabled: false` в `apps/values.yaml`.
+
+### Langfuse викликає ті самі моделі
+
+([запис]): з'єднання створено, і gateway відповідає з його ключем. Не перевірено: виклик із Langfuse playground або evaluator, з нуля.
+
+У Langfuse є LLM connection з ім'ям `agentgateway` (Project settings, LLM connections): Langfuse playground і LLM-as-a-judge evaluators викликають моделі Platform через gateway, із власним virtual key Langfuse. Воно створюється як код: ConfigMap із запитом і Job, що надсилає його до API Langfuse після кожного sync (`components/agents/templates/langfuse-llm-connection.yaml`). Моделі — модель за замовчуванням і модель кожного додаткового провайдера. Вимкнути: `agents.langfuseLlmConnection.enabled: false`.
+
+### Власні агенти через GitOps
+
+([запис]). Не перевірено: з нуля, Platform repo на GitHub.
+
+Покладіть один YAML-файл на агента в `components/agents/custom/` і зробіть push: ArgoCD застосовує кожен файл `*.yaml` звідти, а видалення файлу видаляє агента. `k8s-agent.yaml` — приклад для копіювання; правила є в [README цієї теки](components/agents/custom/README.md).
+
+```bash
+cp components/agents/custom/k8s-agent.yaml components/agents/custom/my-agent.yaml   # змініть metadata.name і решту
+task push                                                                           # або git push
+task chat AGENT=my-agent TASK="Hi"
+```
+
+Із Gitea в кластері `agent-builder` може зробити це за вас: попросіть його «save it in Git», і він закомітить файл у цю теку через Gitea MCP server (`gitea`, за agentgateway, як і решта tool servers), синхронізує Application `agents` через Argo CD MCP server і повідомить, коли агент буде Ready. `push-to-gitea.sh` копіює такі файли у ваше робоче дерево перед push, тож наступний push їх не видалить.
+
+### Demo Workflows
+
+([запис]). Не перевірено: з нуля.
+
+Два агенти, які є декларативними graph workflows (`adk.declarative/v0.2`), без коду на Go: `llm-router` (класифікує повідомлення, потім одна з трьох відповідей) і `writer-critics` (автор і три критики, доки чернетку не схвалять). Кожен — файл у `components/agents/workflows/`; додайте туди файл для власного workflow. Вони працюють на образі курсу `workflow-agent` ([course/harness/workflow-agent](../harness/workflow-agent/README.uk.md)), `byo` Harness з іменем `workflow`.
+
+```bash
+task chat AGENT=llm-router TASK="What is a Kubernetes namespace?"
+task chat AGENT=writer-critics TASK="Write two sentences about why agents need sandboxes."
+```
+
+Попросіть `agent-builder` про власний: "Create a workflow agent named ticket-triage: classify a support message as bug, billing or other, then route to one of three handlers." Він перевіряє документ через workflow validator (той самий образ у режимі `mcp`, за agentgateway), перш ніж його застосувати.
+
+Вимкнути: `agents.demoWorkflow.enabled: false` в `apps/values.yaml`.
+
 ## Необов'язково: GitHub MCP для агентів
 
 ([запис]): знайдено 49 tools; Agent `claude` і Agent на `kagent-default` викликали по одному. Не перевірено: Agent на pi-go Harness із цим tool, tool, що пише, WSL, Linux, Codespace.
@@ -157,11 +217,11 @@ spec:
 | Listener | Адреса всередині кластера | Що обслуговує |
 |---|---|---|
 | `llm` | `http://agentgateway-proxy.agentgateway-system.svc.cluster.local/v1` | моделі: `/v1/chat/completions`, `/v1/responses`, `/v1/messages`, `/v1/models` |
-| `mcp` | `http://agentgateway-proxy.agentgateway-system.svc.cluster.local:8080/mcp/<name>` | MCP-сервери: `kagent-tools`, `kagent-api` і `github`, коли його ввімкнено |
+| `mcp` | `http://agentgateway-proxy.agentgateway-system.svc.cluster.local:8080/mcp/<name>` | MCP-сервери: `kagent-tools`, `kagent-api`, `langfuse`, `argocd`, `workflow-validator`, `gitea` із Gitea в кластері і `github`, коли його ввімкнено |
 
 **Моделі.** Кожна модель є об'єктом `AgentgatewayModel`, і gateway обирає провайдера за назвою моделі в запиті. Модель `default` (анотація `platform/provider`) відповідає кожній назві, яку не забрала інша модель, і веде до провайдера, обраного під час bootstrap. kagent завжди говорить із gateway через OpenAI chat API. Gateway додає ключ провайдера і пересилає виклик; для Anthropic і Gemini він ще й перекладає запит. Моделі видно в UI gateway (`http://agentgateway.localhost:8080/ui/`, Models).
 
-**MCP-сервери.** Agent називає RemoteMCPServer у `tools`: `kagent-tools` (Kubernetes, Helm, Argo та інше), `kagent-api-tools`, `github`. Кожен вказує на gateway, який пересилає виклик справжньому серверу. Chart kagent також створює `kagent-tool-server` і `kagent-api` з прямими адресами; власні агенти Platform ними не користуються.
+**MCP-сервери.** Agent називає RemoteMCPServer у `tools`: `kagent-tools` (Kubernetes, Helm, Argo та інше), `kagent-api-tools`, `langfuse`, `argocd` (читати Applications і синхронізувати їх), `gitea`, `github`. Кожен вказує на gateway, який пересилає виклик справжньому серверу. Chart kagent також створює `kagent-tool-server` і `kagent-api` з прямими адресами; власні агенти Platform ними не користуються.
 
 ### Virtual keys
 

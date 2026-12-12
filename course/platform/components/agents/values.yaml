@@ -1,0 +1,22 @@
+# Set by the app-of-apps from apps/values.yaml (agents.agentBuilder).
+agentBuilder:
+  enabled: true
+  modelConfig: default-model-config
+  harness: kagent-default
+  # true with the Gitea in the cluster: the agent gets the Gitea MCP tools and may commit agent files.
+  gitea: false
+# The Demo Workflows (templates/demo-workflow.yaml): one Agent per file in workflows/, on the course's
+# workflow-agent image. The image comes from platform-lock.json (harnesses.workflowAgent).
+demoWorkflow:
+  enabled: true
+  image: ""
+  modelConfig: default-model-config
+# Langfuse's LLM connection to agentgateway (templates/langfuse-llm-connection.yaml). The model names are
+# set by the app-of-apps: the default model and each extra provider's model.
+langfuseLlmConnection:
+  enabled: true
+  provider: agentgateway
+  baseUrl: http://agentgateway-proxy.agentgateway-system.svc.cluster.local/v1
+  models: []
+# Set by the app-of-apps from platform-lock.json (images.tools): the image of the Job above.
+toolsImage: ""

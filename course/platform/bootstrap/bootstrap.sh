@@ -54,11 +54,32 @@ rm -f "$argocd_manifest"
 k patch configmap argocd-cm -n argocd --type merge --patch-file "$ROOT/bootstrap/argocd-cm-patch.yaml" >/dev/null
 # Plain http behind the Gateway (localhost only), and the Keycloak group platform-admins is ArgoCD admin.
 k patch configmap argocd-cmd-params-cm -n argocd --type merge -p '{"data":{"server.insecure":"true"}}' >/dev/null
+# The account "agents" (argocd-cm-patch.yaml) may read Applications and sync them, nothing else.
 k patch configmap argocd-rbac-cm -n argocd --type merge \
-  -p '{"data":{"policy.csv":"g, platform-admins, role:admin\n","scopes":"[groups]"}}' >/dev/null
+  -p '{"data":{"policy.csv":"g, platform-admins, role:admin\np, role:agents, applications, get, */*, allow\np, role:agents, applications, sync, */*, allow\ng, agents, role:agents\n","scopes":"[groups]"}}' >/dev/null
 k rollout restart statefulset/argocd-application-controller deployment/argocd-server -n argocd >/dev/null
 for d in argocd-repo-server argocd-server argocd-redis; do k rollout status "deployment/$d" -n argocd --timeout=300s >/dev/null; done
 k rollout status statefulset/argocd-application-controller -n argocd --timeout=300s >/dev/null
+
+# The Argo CD MCP server for agents (behind agentgateway). Two secrets, made once and never in Git:
+# an Argo CD API token of the account "agents", and the key agentgateway must show the MCP server.
+if ! k get secret argocd-mcp -n argocd >/dev/null 2>&1; then
+  argocd_token="$(k get secret argocd-initial-admin-secret -n argocd -o jsonpath='{.data.password}' | base64 -d |
+    k exec -i -n argocd deploy/argocd-server -- sh -c 'read -r pw
+      argocd login localhost:8080 --plaintext --username admin --password "$pw" >/dev/null 2>&1 &&
+      argocd account generate-token --account agents' | tail -n1 | tr -d '[:space:]')"
+  if [[ -n "$argocd_token" ]]; then
+    mcp_key="$(head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n')"   # 48 hex characters
+    k create secret generic argocd-mcp -n argocd --from-literal=api-token="$argocd_token" --from-literal=auth-token="$mcp_key" >/dev/null
+    k create namespace agentgateway-system --dry-run=client -o yaml | k apply -f - >/dev/null
+    k create secret generic argocd-mcp-token -n agentgateway-system --from-literal=Authorization="$mcp_key" \
+      --dry-run=client -o yaml | k apply -f - >/dev/null
+    unset mcp_key
+  else
+    echo "    no Argo CD token for agents (the admin password was changed?): the Argo CD MCP server will not start"
+  fi
+  unset argocd_token
+fi
 
 if [[ -z "$PLATFORM_REPO_URL" ]]; then
   step "    no PLATFORM_REPO_URL: Gitea in the cluster serves this working tree"
@@ -75,6 +96,14 @@ if [[ -z "$PLATFORM_REPO_URL" ]]; then
       --password "$gitea_pass" --email platform@localhost --must-change-password=false >/dev/null
   fi
   CLUSTER="$CLUSTER" "$ROOT/bootstrap/push-to-gitea.sh"
+  # A Gitea token for agents (the Gitea MCP server behind agentgateway): repository access only. It is
+  # made once and lives only in the Secret agentgateway-system/gitea-mcp-token; the gateway adds it.
+  k create namespace agentgateway-system --dry-run=client -o yaml | k apply -f - >/dev/null
+  if ! k get secret gitea-mcp-token -n agentgateway-system >/dev/null 2>&1; then
+    k create secret generic gitea-mcp-token -n agentgateway-system --from-literal=Authorization="$(
+      k exec -n gitea deploy/gitea -- gitea admin user generate-access-token --username platform \
+        --token-name "agents-$(date +%s)" --scopes write:repository,read:user --raw | tail -n1 | tr -d '[:space:]')" >/dev/null
+  fi
   PLATFORM_REPO_URL="http://gitea.gitea.svc.cluster.local:3000/platform/platform.git"
   PLATFORM_REPO_REVISION=main
   LOCAL_GITEA=true
