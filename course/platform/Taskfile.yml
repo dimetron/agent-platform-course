@@ -64,6 +64,12 @@ tasks:
     desc: Create the kind cluster and start the Production install (provider key from your shell or .env)
     cmds: ['CLUSTER={{.CLUSTER}} ./bootstrap/bootstrap.sh']
 
+  up-tui:
+    desc: 'The same install with a terminal UI: a form, the bootstrap output, then the Applications (needs Go). Only watch: task tui -- --watch'
+    aliases: [tui]
+    interactive: true
+    cmds: ['CLUSTER={{.CLUSTER}} ./bootstrap/bootstrap-tui.sh {{.CLI_ARGS}}']
+
   status:
     desc: Show every ArgoCD Application with its sync and health status
     cmds: ['kubectl --context {{.CTX}} get applications -n argocd']
@@ -88,6 +94,12 @@ tasks:
         echo "Gitea         http://gitea.localhost:{{.PORT}}         (user platform)"
         echo "Langfuse      http://langfuse.localhost:{{.PORT}}      (learner@platform.localhost)"
         echo "user: learner   password: task password"
+
+  tailnet:
+    desc: Print the tailnet addresses of the Tailscale Add-on (empty when the Add-on is off)
+    silent: true
+    cmds:
+      - kubectl --context {{.CTX}} get ingress -A -o jsonpath='{range .items[?(@.spec.ingressClassName=="tailscale")]}https://{.status.loadBalancer.ingress[0].hostname}{"  ->  "}{.metadata.namespace}/{.spec.defaultBackend.service.name}{"\n"}{end}'
 
   password:
     desc: Print the learner's password (it exists only in the cluster)

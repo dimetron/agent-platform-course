@@ -13,6 +13,7 @@ spec:
     KAGENT_CLIENT_SECRET: { secret: { name: {{ $secret }}, key: KAGENT_CLIENT_SECRET } }
     ARGOCD_CLIENT_SECRET: { secret: { name: {{ $secret }}, key: ARGOCD_CLIENT_SECRET } }
     AGENTGATEWAY_CLIENT_SECRET: { secret: { name: {{ $secret }}, key: AGENTGATEWAY_CLIENT_SECRET } }
+    LANGFUSE_CLIENT_SECRET: { secret: { name: {{ $secret }}, key: LANGFUSE_CLIENT_SECRET } }
     LEARNER_PASSWORD: { secret: { name: {{ $secret }}, key: LEARNER_PASSWORD } }
   realm:
     realm: {{ .Values.realm }}
@@ -65,6 +66,16 @@ spec:
         webOrigins: ["{{ .Values.apps.agentgateway }}"]
         protocolMappers:
           - {{ toJson $groups }}
+      # Langfuse signs the learner in itself (its Keycloak provider), without oauth2-proxy.
+      - clientId: langfuse
+        name: Langfuse
+        protocol: openid-connect
+        publicClient: false
+        secret: "${LANGFUSE_CLIENT_SECRET}"
+        standardFlowEnabled: true
+        directAccessGrantsEnabled: false
+        redirectUris: ["{{ .Values.apps.langfuse }}/api/auth/callback/keycloak"]
+        webOrigins: ["{{ .Values.apps.langfuse }}"]
       # For a terminal: a public client that exchanges the learner's password for a token (used by the install test).
       - clientId: platform-cli
         name: Platform CLI

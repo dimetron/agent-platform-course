@@ -27,17 +27,19 @@ Files: `course/platform/apps/templates/wave0-foundations.yaml` (`keycloak-operat
 | `kagent` | confidential | oauth2-proxy of the kagent chart | `http://kagent.localhost:8080/oauth2/callback` |
 | `argocd` | confidential | ArgoCD's Dex | `http://argocd.localhost:8080/api/dex/callback` |
 | `agentgateway-ui` | confidential | oauth2-proxy in `components/agentgateway` | `http://agentgateway.localhost:8080/oauth2/callback` |
+| `langfuse` | confidential | Langfuse's own Keycloak provider (`langfuse-selfhost`) | `http://langfuse.localhost:8080/api/auth/callback/keycloak` |
 | `platform-cli` | public, direct access grants | a terminal and the install test | none |
 
 **Secrets the `sso-secrets` Job writes** (32 hex characters each unless noted):
 
 | Secret | Keys | Read by |
 |---|---|---|
-| `keycloak/platform-realm-secrets` | `KAGENT_CLIENT_SECRET`, `ARGOCD_CLIENT_SECRET`, `AGENTGATEWAY_CLIENT_SECRET`, `LEARNER_PASSWORD` | the realm import, through `placeholders` |
+| `keycloak/platform-realm-secrets` | `KAGENT_CLIENT_SECRET`, `ARGOCD_CLIENT_SECRET`, `AGENTGATEWAY_CLIENT_SECRET`, `LANGFUSE_CLIENT_SECRET`, `LEARNER_PASSWORD` | the realm import, through `placeholders` |
 | `kagent/kagent-oauth2-proxy` | `client-id`, `client-secret`, `cookie-secret` | kagent's oauth2-proxy |
 | `agentgateway-system/agentgateway-ui-oauth2-proxy` | the same three | the agentgateway UI's oauth2-proxy |
 | `argocd/argocd-sso` (label `app.kubernetes.io/part-of=argocd`) | `clientSecret` | Dex, as `$argocd-sso:clientSecret` |
-| `langfuse/langfuse-keys`, `langfuse-redis`, `langfuse-ch`, `langfuse-init`; `observability/otlp-langfuse` | see `langfuse-selfhost` | Langfuse and the OTel Collector |
+| `langfuse/langfuse-keys`, `langfuse-redis`, `langfuse-ch`, `langfuse-init`, `langfuse-sso` (`client-secret`, the realm client `langfuse`); `observability/otlp-langfuse` | see `langfuse-selfhost` | Langfuse and the OTel Collector |
+| `agentgateway-system/virtual-keys`, `kagent/agentgateway-virtual-keys` | one entry per gateway client; see `agentgateway-platform` (Virtual keys) | the gateway's policy `virtual-keys`; ModelConfigs and RemoteMCPServers |
 
 **ArgoCD side** (set once by `bootstrap.sh`, not by an Application): `argocd-cm` gets `url: http://argocd.localhost:8080` and a Dex `oidc` connector with `issuer` = Keycloak's Service, `issuerAlias` = the public URL, `insecureEnableGroups: true`; `argocd-rbac-cm` maps the group `platform-admins` to `role:admin` with `scopes: [groups]`; `server.insecure: "true"`.
 
