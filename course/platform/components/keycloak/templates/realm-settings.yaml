@@ -1,8 +1,7 @@
-{{- if .Values.langfuseClient.enabled }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: keycloak-langfuse-client
+  name: keycloak-realm-settings
   namespace: keycloak
 data:
   apply.sh: |
@@ -11,7 +10,7 @@ data:
     work="$(mktemp -d)"
     trap 'rm -rf "$work"' EXIT
     keycloak=http://keycloak-service.keycloak.svc:8080
-    clients="$keycloak/admin/realms/$KEYCLOAK_REALM/clients"
+    realm="$keycloak/admin/realms/$KEYCLOAK_REALM"
 
     token_response="$(curl -qfsS --max-time 10 \
       --data-urlencode grant_type=password --data-urlencode client_id=admin-cli \
@@ -21,6 +20,27 @@ data:
     printf '%s' "$token_response" |
       jq -er '.access_token | select(type=="string" and length>0) | "Authorization: Bearer " + .' > "$work/auth"
     unset token_response
+
+    realm_config="$(curl -qfsS --max-time 10 -H "@$work/auth" "$realm")"
+    protection="$(printf '%s' "$realm_config" |
+      jq -er --arg realm "$KEYCLOAK_REALM" 'select(.realm == $realm) | .bruteForceProtected | select(type == "boolean") | tostring')"
+    if [ "$protection" = false ]; then
+      status="$(curl -qsS --max-time 10 -o /dev/null -w '%{http_code}' \
+        -H "@$work/auth" -H 'Content-Type: application/json' \
+        -X PUT --data-binary '{"bruteForceProtected":true}' "$realm")"
+      if [ "$status" != 204 ]; then
+        echo "Keycloak realm update failed with HTTP $status" >&2
+        exit 1
+      fi
+      realm_config="$(curl -qfsS --max-time 10 -H "@$work/auth" "$realm")"
+      printf '%s' "$realm_config" | jq -e '.bruteForceProtected == true' >/dev/null
+      echo "Enabled brute-force protection in realm $KEYCLOAK_REALM"
+    else
+      echo "Brute-force protection already enabled in realm $KEYCLOAK_REALM"
+    fi
+
+    [ "$LANGFUSE_CLIENT_ENABLED" = true ] || exit 0
+    clients="$realm/clients"
 
     existing="$(curl -qfsS --max-time 10 -H "@$work/auth" "$clients?clientId=langfuse")"
     count="$(printf '%s' "$existing" | jq -er 'map(select(.clientId == "langfuse")) | length')"
@@ -44,7 +64,7 @@ data:
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: keycloak-langfuse-client
+  name: keycloak-realm-settings
   namespace: keycloak
   annotations:
     argocd.argoproj.io/hook: PostSync
@@ -62,25 +82,32 @@ spec:
           env:
             - name: KEYCLOAK_REALM
               value: {{ .Values.realm | quote }}
+            - name: LANGFUSE_CLIENT_ENABLED
+              value: {{ .Values.langfuseClient.enabled | quote }}
+          {{- if .Values.langfuseClient.enabled }}
             - name: LANGFUSE_CLIENT
               value: {{ include "keycloak.langfuseClient" . | quote }}
+          {{- end }}
           command: ["/bin/sh", "/config/apply.sh"]
           volumeMounts:
             - { name: config, mountPath: /config, readOnly: true }
             - { name: keycloak-admin, mountPath: /credentials/admin, readOnly: true }
+          {{- if .Values.langfuseClient.enabled }}
             - { name: langfuse-client, mountPath: /credentials/langfuse, readOnly: true }
+          {{- end }}
       volumes:
         - name: config
-          configMap: { name: keycloak-langfuse-client }
+          configMap: { name: keycloak-realm-settings }
         - name: keycloak-admin
           secret:
             secretName: keycloak-initial-admin
             items:
               - { key: username, path: username }
               - { key: password, path: password }
+      {{- if .Values.langfuseClient.enabled }}
         - name: langfuse-client
           secret:
             secretName: platform-realm-secrets
             items:
               - { key: LANGFUSE_CLIENT_SECRET, path: client-secret }
-{{- end }}
+      {{- end }}

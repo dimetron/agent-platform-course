@@ -16,7 +16,7 @@ Files: `course/platform/apps/templates/wave0-foundations.yaml` (`keycloak-operat
 | 0 | `keycloak-operator` | kustomize remote base `github.com/keycloak/keycloak-k8s-resources/kubernetes?ref=<version>`, namespace `keycloak`. Prune off, `Delete=false`: removing the CRDs removes Keycloak and its realm objects |
 | 1 | `sso-secrets` | Sync hook Job `sso-secrets` (`components/sso`): writes every generated secret, only what is missing. Prune off: the output is not in Git |
 | 2 | `postgres` | CNPG Cluster `keycloak-pg`, Secret `keycloak-pg-app` (`cnpg-postgres`) |
-| 5 | `keycloak` | the `Keycloak` CR, the `KeycloakRealmImport`, and the Langfuse client PostSync hook when Langfuse is selected. Wave 5, beside `substrate`: it needs only waves 1 and 2 and takes about 45 s to start, so the Substrate waves 3 and 4 do not wait for it; what needs it (the oauth2-proxies) is in waves 6 and 7 |
+| 5 | `keycloak` | the `Keycloak` CR, the `KeycloakRealmImport`, and the realm settings PostSync hook. Wave 5, beside `substrate`: it needs only waves 1 and 2 and takes about 45 s to start, so the Substrate waves 3 and 4 do not wait for it; what needs it (the oauth2-proxies) is in waves 6 and 7 |
 
 **Keycloak CR:** one instance, database `keycloak-pg-rw`, `http.httpEnabled: true`, `hostname.hostname: http://keycloak.localhost:8080`, `hostname.backchannelDynamic: true`, `proxy.headers: xforwarded`, no ingress of its own (the route is in `components/ingress`). Service for pods: `keycloak-service.keycloak.svc:8080`.
 
@@ -45,7 +45,7 @@ Files: `course/platform/apps/templates/wave0-foundations.yaml` (`keycloak-operat
 
 ## Rules that bite
 
-1. **The realm is imported once.** `KeycloakRealmImport` never updates an existing realm. Editing `realm.yaml` does not change an existing realm. When `observability.provider=langfuse`, the bounded `keycloak-langfuse-client` PostSync Job creates the missing OIDC client from the shared Helm definition and the existing client Secret. It leaves an existing client as configured. The script is in a tracked ConfigMap, so a script change triggers sync. General day-two realm reconciliation via `keycloak-config-cli` is still outside the platform.
+1. **The realm is imported once.** `KeycloakRealmImport` never updates an existing realm. The bounded `keycloak-realm-settings` PostSync Job enables brute-force protection when it is off and leaves other realm settings alone. When Langfuse is enabled, it also creates the missing OIDC client from the shared definition and the existing Secret. Its script is in a tracked ConfigMap so a script change triggers a sync. General day-two realm reconciliation remains outside the platform.
 2. **The operator needs all CRDs of its release**. Use the upstream kustomization, never a hand-picked list.
 3. **The Keycloak version is written twice:** the `?ref=` in `components/keycloak-operator/kustomization.yaml` and `keycloak.version` in the lock file. Change both together.
 4. **No pod uses a `*.localhost` URL**. Browser endpoints are public, token and key endpoints are the Service; `backchannelDynamic: true` makes Keycloak answer both with the same public issuer. No CoreDNS change and no `/etc/hosts` entry.
@@ -58,7 +58,7 @@ Files: `course/platform/apps/templates/wave0-foundations.yaml` (`keycloak-operat
 
 ## Known failures
 
-For `client_not_found` on the Langfuse login, check the `keycloak-langfuse-client` hook result and verify `5c-sso-langfuse`. A selective sync does not run the hook.
+For `5b-realm-bruteforce` or a missing Langfuse client, check the `keycloak-realm-settings` hook. Recheck the realm flag and `5c-sso-langfuse` as applicable. A selective sync does not run the hook.
 
 None of these was recorded in a dry run; each is `inferred` from the files above. Confirm with the object's status or log before acting.
 
