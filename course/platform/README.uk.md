@@ -120,7 +120,7 @@ ANTHROPIC_API_KEY=sk-ant-... task up     # або запишіть ключ у .
 
 ## AgentBuilder: агент, що створює агентів
 
-([запис]). Не перевірено: з нуля, kagent UI, запит, який він має відхилити.
+([запис]). Не перевірено: kagent UI, запит, який він має відхилити.
 
 Platform встановлює один власний Agent, `agent-builder`. Скажіть йому, який агент вам потрібен; він малює агента як Mermaid-діаграму, пише об'єкти kagent, застосовує їх, повідомляє conditions і може читати traces нового агента в Langfuse.
 
@@ -145,13 +145,13 @@ task chat AGENT=agent-builder TASK="Show me the traces of the kagent Session <id
 
 ### Langfuse викликає ті самі моделі
 
-([запис]): з'єднання створено, і gateway відповідає з його ключем. Не перевірено: виклик із Langfuse playground або evaluator, з нуля.
+([запис]): з'єднання створено, і gateway відповідає з його ключем. Не перевірено: виклик із Langfuse playground або evaluator.
 
 У Langfuse є LLM connection з ім'ям `agentgateway` (Project settings, LLM connections): Langfuse playground і LLM-as-a-judge evaluators викликають моделі Platform через gateway, із власним virtual key Langfuse. Воно створюється як код: ConfigMap із запитом і Job, що надсилає його до API Langfuse після кожного sync (`components/agents/templates/langfuse-llm-connection.yaml`). Моделі — модель за замовчуванням і модель кожного додаткового провайдера. Вимкнути: `agents.langfuseLlmConnection.enabled: false`.
 
 ### Власні агенти через GitOps
 
-([запис]). Не перевірено: з нуля, Platform repo на GitHub.
+([запис]). Не перевірено: Platform repo на GitHub.
 
 Покладіть один YAML-файл на агента в `components/agents/custom/` і зробіть push: ArgoCD застосовує кожен файл `*.yaml` звідти, а видалення файлу видаляє агента. `k8s-agent.yaml` — приклад для копіювання; правила є в [README цієї теки](components/agents/custom/README.md).
 
@@ -165,7 +165,7 @@ task chat AGENT=my-agent TASK="Hi"
 
 ### Demo Workflows
 
-([запис]). Не перевірено: з нуля.
+([запис]). Не перевірено: WSL, Linux, Codespace.
 
 Два агенти, які є декларативними graph workflows (`adk.declarative/v0.2`), без коду на Go: `llm-router` (класифікує повідомлення, потім одна з трьох відповідей) і `writer-critics` (автор і три критики, доки чернетку не схвалять). Кожен — файл у `components/agents/workflows/`; додайте туди файл для власного workflow. Вони працюють на образі курсу `workflow-agent` ([course/harness/workflow-agent](../harness/workflow-agent/README.uk.md)), `byo` Harness з іменем `workflow`.
 
@@ -177,6 +177,24 @@ task chat AGENT=writer-critics TASK="Write two sentences about why agents need s
 Попросіть `agent-builder` про власний: "Create a workflow agent named ticket-triage: classify a support message as bug, billing or other, then route to one of three handlers." Він перевіряє документ через workflow validator (той самий образ у режимі `mcp`, за agentgateway), перш ніж його застосувати.
 
 Вимкнути: `agents.demoWorkflow.enabled: false` в `apps/values.yaml`.
+
+## Необов'язково: pi-go Harness
+
+([запис]): Agent `pi-go` став Ready і відповів на хід. Не перевірено: використання агентом його MCP tools, WSL, Linux, Codespace. Жоден Day цього не потребує.
+
+[pi-go](https://github.com/dimetron/pi-go) — coding agent із власним runtime. З `HARNESS_PI_GO=true` Platform додає його як четвертий Harness (образ `byo`) і Agent для розмови:
+
+```bash
+HARNESS_PI_GO=true task up     # або запишіть у .env; PI_GO_MODEL=<model> дає йому іншу модель, ніж за замовчуванням
+task chat AGENT=pi-go TASK="Hi"
+```
+
+| Що додається | Навіщо |
+|---|---|
+| Harness `pi-go` | образ pi-go, за digest, на worker pool `kagent-default` |
+| AgentTemplate `pi-go` | його prompt, ModelConfig за замовчуванням і tool servers за agentgateway |
+| Agent `pi-go` | агент із цього template для розмови |
+| EgressPolicies `pi-go-model-egress`, `pi-go-tools-egress`, `pi-go-devtools-egress`, `github-egress` | що може досягати sandbox агента: модель і tools, завантаження developer tools, GitHub |
 
 ## Необов'язково: GitHub MCP для агентів
 

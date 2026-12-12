@@ -6,8 +6,7 @@ name: pages
 
 on:
   push:
-    # pages-test: a branch for trying a change to the site before it reaches main.
-    branches: [main, pages-test]
+    branches: [main]
     paths:
       - course/Day*/slides.html
       - course/Day*/diagrams/**

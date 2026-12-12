@@ -43,13 +43,13 @@
     "postgres": "ghcr.io/cloudnative-pg/postgresql:18.1",
     "gitea": "docker.gitea.com/gitea:28.4.0-rootless",
     "oauth2Proxy": "quay.io/oauth2-proxy/oauth2-proxy:v7.15.6",
-    "giteaMcp": "ghcr.io/dimetron/agent-platform-course/gitea-mcp@sha256:d2ecedad67f5af36c2f78625f307703992ac88cbc099f2af52f5afc999cda731",
-    "argocdMcp": "ghcr.io/dimetron/agent-platform-course/argocd-mcp@sha256:2ca6ac541a3856e1d8388cb7854f5ae527f48559812c5191ca48ea87de48f69c"
+    "giteaMcp": "ghcr.io/dimetron/agent-platform-course/gitea-mcp@sha256:cd1df8fe571fd853afae84018370d22caa6c956749117b4a5dd0a809ea6df51f",
+    "argocdMcp": "ghcr.io/dimetron/agent-platform-course/argocd-mcp@sha256:0215a5b8fd3377a7a0bd70c80c94d5ca7964c2147ebebe187dc6fab2042cdeae"
   },
   "harnesses": {
     "workflowAgent": {
       "source": "course/harness/workflow-agent (built by the learner repo workflow byo-images)",
-      "image": "ghcr.io/dimetron/agent-platform-course/workflow-agent@sha256:93b19e3ef85700efd73ba95e8b04011ce22a32d34dccb4bea6c936c628ce6e98"
+      "image": "ghcr.io/dimetron/agent-platform-course/workflow-agent@sha256:4a985bbf3c87af1a7689bd84990ed56a86a8216726ed865906a9526091567dfc"
     },
     "piGo": { "version": "v0.4.6", "source": "https://github.com/dimetron/pi-go/releases/download/v0.4.6/kagent-manifests.yaml", "sourceSha256": "8516b121a0a2375516bd9a12d4e77f6cdba0afb58cffae3847ca8f38ed031dc0", "image": "ghcr.io/dimetron/pi-go-kagent@sha256:13287226259b0d94365081a286589b664b6d7668dfd68114a8079c11fed11fb6" }
   },

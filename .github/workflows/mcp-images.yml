@@ -12,8 +12,7 @@ name: mcp-images
 
 on:
   push:
-    # image-test: a branch for trying a change to this build before it reaches main.
-    branches: [main, image-test]
+    branches: [main]
     paths:
       - .github/workflows/mcp-images.yml
   workflow_dispatch:
