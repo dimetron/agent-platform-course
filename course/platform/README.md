@@ -176,6 +176,24 @@ Ask `agent-builder` for your own: "Create a workflow agent named ticket-triage: 
 
 Turn them off with `agents.demoWorkflow.enabled: false` in `apps/values.yaml`.
 
+## Optional: the pi-go Harness
+
+([record]): the Agent `pi-go` reached Ready and answered a turn. Not tested: the Agent using its MCP tools, WSL, Linux, a Codespace. No Day needs it.
+
+[pi-go](https://github.com/dimetron/pi-go) is a coding agent with its own runtime. With `HARNESS_PI_GO=true` the Platform adds it as a fourth Harness (a `byo` image), and an Agent to chat with:
+
+```bash
+HARNESS_PI_GO=true task up     # or put it in .env; PI_GO_MODEL=<model> gives it another model than the default
+task chat AGENT=pi-go TASK="Hi"
+```
+
+| What is added | Why |
+|---|---|
+| Harness `pi-go` | the pi-go image, by digest, on the worker pool `kagent-default` |
+| AgentTemplate `pi-go` | its prompt, the default ModelConfig and the tool servers behind agentgateway |
+| Agent `pi-go` | an agent from that template to chat with |
+| EgressPolicies `pi-go-model-egress`, `pi-go-tools-egress`, `pi-go-devtools-egress`, `github-egress` | what the agent's sandbox may reach: its model and tools, developer-tool downloads, GitHub |
+
 ## Optional: GitHub MCP for agents
 
 ([record]): 49 tools discovered; the Agent `claude` and an Agent on `kagent-default` each called one. Not tested: an Agent on the pi-go Harness using it, a tool that writes, WSL, Linux, a Codespace.

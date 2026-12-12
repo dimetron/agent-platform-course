@@ -55,7 +55,7 @@ Files: `components/harnesses/templates/claude.yaml`, `components/agentgateway/te
 
 ## The optional `harnesses` Application (pi-go)
 
-Off by default (`harnesses.piGo.enabled` in `apps/values.yaml`, set by `bootstrap.sh` from `HARNESS_PI_GO=true`), wave 7, `components/harnesses`. It adds the Harness `pi-go` (`byo`, command `pi a2a`), the AgentTemplate `pi-go` and the EgressPolicies `github-egress`, `pi-go-tools-egress`, `pi-go-devtools-egress` and `pi-go-model-egress`. Source: the release manifest of `dimetron/pi-go`, pinned as `harnesses.piGo` in `platform-lock.json` (version, the manifest's SHA-256, the image by digest). `research/proposals/PROPOSAL-2026-12-10-pi-go-harness.md` has the run.
+Off by default (`harnesses.piGo.enabled` in `apps/values.yaml`, set by `bootstrap.sh` from `HARNESS_PI_GO=true`), wave 7, `components/harnesses`. It adds the Harness `pi-go` (`byo`, command `pi a2a`), the AgentTemplate `pi-go`, the Agent `pi-go` (from that template, with the four egress policies; added 2026-12-12, because the option otherwise installs nothing to chat with) and the EgressPolicies `github-egress`, `pi-go-tools-egress`, `pi-go-devtools-egress` and `pi-go-model-egress`. Source: the release manifest of `dimetron/pi-go`, pinned as `harnesses.piGo` in `platform-lock.json` (version, the manifest's SHA-256, the image by digest). `research/proposals/PROPOSAL-2026-12-10-pi-go-harness.md` has the run.
 
 What differs from the release manifest: the snapshot location is `s3://ate-snapshots/pi-go/` (the manifest says `gs://`); the image comes from the lock file; the Harness sets `KAGENT_TASK_STORE_ADDRESS`, `PI_MODEL` and `PI_BASE_URL`; and there is a fourth EgressPolicy, `pi-go-model-egress`.
 

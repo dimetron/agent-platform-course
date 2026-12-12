@@ -219,6 +219,12 @@ mcp_url="$(k get remotemcpserver kagent-tools -n kagent -o jsonpath='{.spec.url}
 
 check 5-agent-builder "Agent agent-builder is Ready (kagent-tools, kagent-api-tools and langfuse as tools)" k wait --for=condition=Ready agent/agent-builder -n kagent --timeout="${AGENT_READY_TIMEOUT_S}s"
 check 5-default-agents "Agents k8s-agent (components/agents/custom), llm-router and writer-critics (Demo Workflows) are Ready" k wait --for=condition=Ready agent/k8s-agent agent/llm-router agent/writer-critics -n kagent --timeout="${AGENT_READY_TIMEOUT_S}s"
+# The pi-go option (HARNESS_PI_GO=true) brings its own Agent.
+if k get harness pi-go -n kagent >/dev/null 2>&1; then
+  check 5-pi-go-agent "Agent pi-go on the pi-go Harness is Ready" k wait --for=condition=Ready agent/pi-go -n kagent --timeout="${AGENT_READY_TIMEOUT_S}s"
+else
+  record INFO 5-pi-go-agent "the pi-go Harness is not installed (HARNESS_PI_GO is not set)"
+fi
 # The Gitea MCP server exists only with the Gitea in the cluster (no PLATFORM_REPO_URL).
 if k get deployment gitea -n gitea >/dev/null 2>&1; then
   gitea_mcp="$(k get remotemcpserver gitea -n kagent -o json 2>/dev/null | jq -r '[.status.conditions[]? | select(.type == "Accepted") | "\(.status) \(.message)"] | first // "absent"')"

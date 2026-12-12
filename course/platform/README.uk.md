@@ -178,6 +178,24 @@ task chat AGENT=writer-critics TASK="Write two sentences about why agents need s
 
 Вимкнути: `agents.demoWorkflow.enabled: false` в `apps/values.yaml`.
 
+## Необов'язково: pi-go Harness
+
+([запис]): Agent `pi-go` став Ready і відповів на хід. Не перевірено: використання агентом його MCP tools, WSL, Linux, Codespace. Жоден Day цього не потребує.
+
+[pi-go](https://github.com/dimetron/pi-go) — coding agent із власним runtime. З `HARNESS_PI_GO=true` Platform додає його як четвертий Harness (образ `byo`) і Agent для розмови:
+
+```bash
+HARNESS_PI_GO=true task up     # або запишіть у .env; PI_GO_MODEL=<model> дає йому іншу модель, ніж за замовчуванням
+task chat AGENT=pi-go TASK="Hi"
+```
+
+| Що додається | Навіщо |
+|---|---|
+| Harness `pi-go` | образ pi-go, за digest, на worker pool `kagent-default` |
+| AgentTemplate `pi-go` | його prompt, ModelConfig за замовчуванням і tool servers за agentgateway |
+| Agent `pi-go` | агент із цього template для розмови |
+| EgressPolicies `pi-go-model-egress`, `pi-go-tools-egress`, `pi-go-devtools-egress`, `github-egress` | що може досягати sandbox агента: модель і tools, завантаження developer tools, GitHub |
+
 ## Необов'язково: GitHub MCP для агентів
 
 ([запис]): знайдено 49 tools; Agent `claude` і Agent на `kagent-default` викликали по одному. Не перевірено: Agent на pi-go Harness із цим tool, tool, що пише, WSL, Linux, Codespace.
