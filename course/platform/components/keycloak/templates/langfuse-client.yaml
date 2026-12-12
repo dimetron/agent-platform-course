@@ -1,0 +1,86 @@
+{{- if .Values.langfuseClient.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: keycloak-langfuse-client
+  namespace: keycloak
+data:
+  apply.sh: |
+    set -eu
+    umask 077
+    work="$(mktemp -d)"
+    trap 'rm -rf "$work"' EXIT
+    keycloak=http://keycloak-service.keycloak.svc:8080
+    clients="$keycloak/admin/realms/$KEYCLOAK_REALM/clients"
+
+    token_response="$(curl -qfsS --max-time 10 \
+      --data-urlencode grant_type=password --data-urlencode client_id=admin-cli \
+      --data-urlencode username@/credentials/admin/username \
+      --data-urlencode password@/credentials/admin/password \
+      "$keycloak/realms/master/protocol/openid-connect/token")"
+    printf '%s' "$token_response" |
+      jq -er '.access_token | select(type=="string" and length>0) | "Authorization: Bearer " + .' > "$work/auth"
+    unset token_response
+
+    existing="$(curl -qfsS --max-time 10 -H "@$work/auth" "$clients?clientId=langfuse")"
+    count="$(printf '%s' "$existing" | jq -er 'map(select(.clientId == "langfuse")) | length')"
+    if [ "$count" -gt 0 ]; then
+      echo "OIDC client langfuse already exists in realm $KEYCLOAK_REALM"
+      exit 0
+    fi
+
+    printf '%s' "$LANGFUSE_CLIENT" |
+      jq -ce --rawfile secret /credentials/langfuse/client-secret \
+        'select(($secret | length) > 0) | . + {secret: $secret}' > "$work/client"
+    status="$(curl -qsS --max-time 10 -o /dev/null -w '%{http_code}' \
+      -H "@$work/auth" -H 'Content-Type: application/json' \
+      --data-binary "@$work/client" "$clients")"
+    if [ "$status" != 201 ]; then
+      echo "Keycloak client creation failed with HTTP $status" >&2
+      exit 1
+    fi
+    echo "Created OIDC client langfuse in realm $KEYCLOAK_REALM"
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: keycloak-langfuse-client
+  namespace: keycloak
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 3
+  activeDeadlineSeconds: 180
+  template:
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      containers:
+        - name: provision
+          image: {{ required "toolsImage is required" .Values.toolsImage | quote }}
+          env:
+            - name: KEYCLOAK_REALM
+              value: {{ .Values.realm | quote }}
+            - name: LANGFUSE_CLIENT
+              value: {{ include "keycloak.langfuseClient" . | quote }}
+          command: ["/bin/sh", "/config/apply.sh"]
+          volumeMounts:
+            - { name: config, mountPath: /config, readOnly: true }
+            - { name: keycloak-admin, mountPath: /credentials/admin, readOnly: true }
+            - { name: langfuse-client, mountPath: /credentials/langfuse, readOnly: true }
+      volumes:
+        - name: config
+          configMap: { name: keycloak-langfuse-client }
+        - name: keycloak-admin
+          secret:
+            secretName: keycloak-initial-admin
+            items:
+              - { key: username, path: username }
+              - { key: password, path: password }
+        - name: langfuse-client
+          secret:
+            secretName: platform-realm-secrets
+            items:
+              - { key: LANGFUSE_CLIENT_SECRET, path: client-secret }
+{{- end }}
