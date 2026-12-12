@@ -16,8 +16,7 @@ name: byo-images
 
 on:
   push:
-    # image-test: a branch for trying a change to an image before it reaches main.
-    branches: [main, image-test]
+    branches: [main]
     paths:
       - course/Day2/labs/L2.3-byo-harness-adk-go/**
       - course/harness/workflow-agent/**
