@@ -31,13 +31,15 @@ Docker Desktop: пам'ять задається в **Settings → Resources**. 
 | kubectl | `v1.37.x` | [kubernetes.io/docs/tasks/tools](https://kubernetes.io/docs/tasks/tools/) (оберіть `v1.37`) | усе |
 | git, jq, curl | будь-які свіжі | ваш менеджер пакетів (`brew install jq`, `apt install jq`) | bootstrap-скрипт |
 | `kubectl-ate` | `v1.0.1` | `course/platform/bootstrap/install-kubectl-ate.sh` (звіряє SHA-256 з lock-файлом, ставить у `~/.local/bin`) | CLI Agent Substrate: `kubectl ate get actors` |
-| kagent CLI | точно `v1.0.1` | скрипт `get-kagent` з релізу kagent, **з `--version v1.0.1`** | чат і сесії з термінала (L1.4, L1.5) |
-| Task | `v3.54.0` (необов'язково) | `go install github.com/go-task/task/v3/cmd/task@v3.54.0` | короткі назви для скриптів: `task up`, `task status`, `task urls` |
+| kagent CLI | точно `v1.0.1` | `course/platform/bootstrap/install-kagent-cli.sh` (перевіряє SHA-256 з lock-файлу, встановлює в `~/.local/bin`) | чат і сесії з термінала (L1.4, L1.5) |
+| Task | `v3.54.0` (необов'язково) | `go install github.com/go-task/task/v3/cmd/task@v3.54.0` | короткі назви для команд, з кореня репозиторію: `task tools`, `task install`, `task up`, `task status`, `task agents`, `task chat`; `task --list` показує всі |
 | helm | будь-який 3.x або 4.x (необов'язково) | [helm.sh](https://helm.sh/docs/intro/install/) | лише для Simple install (L1.2) і читання чартів |
 
 `go install` кладе бінарні файли в `$(go env GOPATH)/bin`; ця тека і `~/.local/bin` мають бути у вашому `PATH`.
 
-Найчастіша проблема — старіший kagent CLI у `PATH`: CLI `0.7.x` не може працювати з цією Platform. `check-tools.sh` показує це як `WRONG VERSION`.
+Найчастіша проблема — старіший kagent CLI у `PATH`: CLI `0.7.x` не може працювати з цією Platform. `check-tools.sh` показує це як `WRONG VERSION`. Поставте `~/.local/bin` у `PATH` перед текою старого CLI або видаліть його.
+
+Якщо Task і Go вже встановлені, `task install` у корені репозиторію встановлює kind, Task, `kubectl-ate` і kagent CLI закріплених версій, а потім запускає перевірку. Docker, kubectl, Go, git, jq і curl ви встановлюєте самі.
 
 ## 3. Облікові записи і ключі
 
@@ -70,6 +72,17 @@ kind delete cluster --name platform                             # the images sta
 ```
 
 Видалення кластера видаляє образи, завантажені **всередині** вузла. На машині в кеші лишається образ вузла `kindest/node:v1.37.0`, найбільше окреме завантаження. Якщо можете, просто лишіть кластер і зупиніть Docker; цей шлях (зупинити і запустити зі збереженим кластером).
+
+## 6. Або: Codespace замість вашої машини
+
+У репозиторії для студентів є dev container (`.devcontainer/`). GitHub Codespace, створений з нього, вже має Docker, Go, kind, kubectl, Task, `kubectl-ate`, kagent CLI, helm і k9s закріплених версій, тож розділ 2 можна пропустити. Platform працює в kind усередині Codespace так само, як на ноутбуці.
+
+1. На GitHub: **Code → Codespaces → New with options**, тип машини **4-core** або більший (dev container просить щонайменше 4 ядра, 16 GB пам'яті і 32 GB диска; особистий акаунт має щонайбільше 4-core, якщо GitHub не дозволив більше). Коли він попросить secrets, додайте ключ провайдера (наприклад `OLLAMA_API_KEY`) або задайте його пізніше в **Settings → Codespaces → Secrets**.
+2. Дочекайтеся кінця налаштування: воно закінчується виводом `check-tools.sh`.
+3. У терміналі Codespace: `task up`, потім `task status`, доки всі Applications не стануть Synced і Healthy.
+4. Відкривайте UI зі **своєї** машини за адресою `http://<name>.localhost:8080`. Перенаправлення під час входу працюють лише з цією адресою, тож порт 8080 Codespace має потрапити на порт 8080 вашої машини: відкрийте Codespace у VS Code desktop (він перенаправляє порт 8080) або виконайте на своїй машині `gh codespace ports forward 8080:8080`. Адреса `*.app.github.dev`, яку дає браузерна версія Codespaces, для входу не підходить.
+
+Codespace зупиняється, коли простоює. Коли він стартує знову, kind-кластер теж запускається знову; дайте йому кілька хвилин. 4-ядерний Codespace вичерпує безкоштовну особисту квоту GitHub Codespaces (120 core-hours) приблизно за 30 годин на місяць; зупиняйте його, коли закінчили (**Codespaces → Stop**).
 
 ## Що встановлювати **не** треба
 

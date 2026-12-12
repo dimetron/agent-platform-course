@@ -1,6 +1,6 @@
 # Platform repo (seed of the course template)
 
-One recorded run from scratch installed everything in the table below, signed the `learner` in to ArgoCD, the kagent UI and the agentgateway UI through Keycloak, and brought a test Agent to Ready: 44 checkpoints passed, none failed, one skipped. Not tested: the Codespace, a GitHub-hosted Platform repo. Five Platform components are not in this repo yet: cert-manager, the OTel Collector, Langfuse, agentevals and the CI runner.
+One recorded run from scratch installed everything in the table below, signed the `learner` in to ArgoCD, the kagent UI and the agentgateway UI through Keycloak, and brought a test Agent to Ready: 44 checkpoints passed, none failed, one skipped. Not tested: the Codespace, a GitHub-hosted Platform repo. Two Platform components are not in this repo yet: agentevals and the CI runner.
 Ukrainian: [README.uk.md](README.uk.md). Decisions: ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0008, ADR-0009.
 
 This folder is what a learner's **Platform repo** contains. ArgoCD installs the Platform from it (the **Production install**). It becomes the course template repository once every Platform component is in it; until then it lives here.
@@ -20,7 +20,7 @@ This folder is what a learner's **Platform repo** contains. ArgoCD installs the 
 
 Before ArgoCD, `bootstrap.sh` installs **Gitea** in the cluster and pushes this working tree to it. ArgoCD reads the Platform repo from there, unless you set `PLATFORM_REPO_URL`.
 
-**Not in this repo yet** (so not installed, and not tested): cert-manager, the OTel Collector, Langfuse, agentevals, the self-hosted CI runner, keycloak-config-cli, the dev container for Codespaces, and image digests in the lock file (it pins chart versions and chart digests only). The S3 store is the RustFS that the `substrate` chart ships; Langfuse does not use it yet.
+**Not in this repo yet** (so not installed, and not tested): agentevals, the self-hosted CI runner, keycloak-config-cli, and image digests in the lock file (it pins chart versions and chart digests only). The S3 store is the RustFS that the `substrate` chart ships; Langfuse keeps its blobs there (bucket `langfuse`). The dev container for a Codespace is at the root of the learner repository (`.devcontainer/`).
 
 ## The way in: `http://<name>.localhost:8080`
 
@@ -86,12 +86,14 @@ The default model IDs of OpenAI, Google and OpenRouter were seen in each provide
 
 | Path | Content |
 |---|---|
-| `platform-lock.json` | the one lock file: kind, ArgoCD, Keycloak, chart versions and digests, helper images, `kubectl-ate` checksums, the host port |
+| `platform-lock.json` | the one lock file: kind, ArgoCD, Keycloak, chart versions and digests, helper images, `kubectl-ate` and kagent CLI checksums, the host port |
 | `kind/` | the cluster config (Kubernetes 1.37, no feature gates, host port 8080) and the 1.35 fallback |
 | `bootstrap/bootstrap.sh` | the only imperative steps: cluster, proxy ARP, ArgoCD and its SSO settings, Gitea, the provider key Secret, the root Application |
 | `bootstrap/push-to-gitea.sh` | pushes the working tree to Gitea again after you change a file |
 | `bootstrap/install-kubectl-ate.sh` | installs the pinned `kubectl-ate` on your machine, with a checksum |
-| `Taskfile.yml` | short names for the above: `task up`, `task status`, `task urls`, `task push`, `task test` |
+| `bootstrap/install-kagent-cli.sh` | installs the pinned kagent CLI (checksum from the lock file) |
+| `bootstrap/kagent-cli.sh` | runs one kagent CLI command through a port-forward to the kagent controller |
+| `Taskfile.yml` | short names for the above: `task up`, `task status`, `task urls`, `task push`, `task test`; the kagent CLI (`task agents`, `task chat`, `task sessions`) and the pinned tool installs (`task install`). The repository root has a Taskfile that runs these from there |
 | `apps/` | the app-of-apps: one ArgoCD `Application` per component, ordered by sync wave; versions come from the lock file |
 | `components/` | what the Applications point at when it is not an upstream chart |
 

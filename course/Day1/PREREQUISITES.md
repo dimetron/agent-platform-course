@@ -29,13 +29,15 @@ Versions are pinned. Never use an installer's `latest` shortcut.
 | kubectl | `v1.37.x` | [kubernetes.io/docs/tasks/tools](https://kubernetes.io/docs/tasks/tools/) (choose `v1.37`) | everything |
 | git, jq, curl | any recent | your package manager (`brew install jq`, `apt install jq`) | the bootstrap script |
 | `kubectl-ate` | `v1.0.1` | `course/platform/bootstrap/install-kubectl-ate.sh` (checks the SHA-256 from the lock file, installs to `~/.local/bin`) | the Agent Substrate CLI: `kubectl ate get actors` |
-| kagent CLI | `v1.0.1` exactly | the `get-kagent` script of the kagent release, **with `--version v1.0.1`** | chat and sessions from the terminal (L1.4, L1.5) |
-| Task | `v3.54.0` (optional) | `go install github.com/go-task/task/v3/cmd/task@v3.54.0` | short names for the scripts: `task up`, `task status`, `task urls` |
+| kagent CLI | `v1.0.1` exactly | `course/platform/bootstrap/install-kagent-cli.sh` (checks the SHA-256 from the lock file, installs to `~/.local/bin`) | chat and sessions from the terminal (L1.4, L1.5) |
+| Task | `v3.54.0` (optional) | `go install github.com/go-task/task/v3/cmd/task@v3.54.0` | short names for the commands, from the repository root: `task tools`, `task install`, `task up`, `task status`, `task agents`, `task chat`; `task --list` shows all |
 | helm | any 3.x or 4.x (optional) | [helm.sh](https://helm.sh/docs/intro/install/) | only for the Simple install (L1.2) and for reading charts |
 
 `go install` puts binaries into `$(go env GOPATH)/bin`; that folder and `~/.local/bin` must be on your `PATH`.
 
-An older kagent CLI on your `PATH` is the most common problem: the `0.7.x` CLI cannot talk to this Platform. `check-tools.sh` reports it as `WRONG VERSION`.
+An older kagent CLI on your `PATH` is the most common problem: the `0.7.x` CLI cannot talk to this Platform. `check-tools.sh` reports it as `WRONG VERSION`. Put `~/.local/bin` before the folder of the old one, or remove it.
+
+With Task and Go installed, `task install` at the repository root installs kind, Task, `kubectl-ate` and the kagent CLI at the pinned versions, then runs the check. Docker, kubectl, Go, git, jq and curl stay yours to install.
 
 ## 3. Accounts and keys
 
@@ -68,6 +70,17 @@ kind delete cluster --name platform                             # the images sta
 ```
 
 Deleting the cluster deletes the images that were pulled **inside** the node. What stays cached on your machine is the node image `kindest/node:v1.37.0`, which is the largest single download.
+
+## 6. Or: a Codespace instead of your machine
+
+The learner repository has a dev container (`.devcontainer/`). A GitHub Codespace made from it has Docker, Go, kind, kubectl, Task, `kubectl-ate`, the kagent CLI, helm and k9s at the pinned versions, so you skip section 2. The Platform runs in kind inside the Codespace, the same as on a laptop.
+
+1. On GitHub: **Code → Codespaces → New with options**, machine type **4-core** or larger (the dev container asks for at least 4 cores, 16 GB of memory and 32 GB of disk; a personal account offers 4-core at most unless GitHub has allowed more). Add your provider key when it asks for secrets (for example `OLLAMA_API_KEY`), or set it later under **Settings → Codespaces → Secrets**.
+2. Wait for the setup to finish: it ends with the output of `check-tools.sh`.
+3. In the Codespace terminal: `task up`, then `task status` until every Application is Synced and Healthy.
+4. Open the UIs from **your** machine at `http://<name>.localhost:8080`. The sign-in redirects only work on that address, so port 8080 of the Codespace must arrive at port 8080 of your machine: open the Codespace in VS Code desktop (it forwards port 8080), or run `gh codespace ports forward 8080:8080` on your machine. The `*.app.github.dev` address that the browser version of Codespaces gives does not work for the sign-in.
+
+A Codespace stops when it is idle. When it starts again, the kind cluster is started again too; give it a few minutes. A 4-core Codespace uses the free personal quota of GitHub Codespaces (120 core-hours) in about 30 hours a month; stop it when you are done (**Codespaces → Stop**).
 
 ## What you do **not** need to install
 
