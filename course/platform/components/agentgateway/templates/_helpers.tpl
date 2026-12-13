@@ -11,7 +11,8 @@ provider: Gemini
 {{- end }}
 {{- with .host }}
 # Ollama Cloud and OpenRouter speak the OpenAI API at their own address.
-baseURL: https://{{ . }}{{ $.pathPrefix | default "/v1" }}
+{{- /* A "port" means a server on your own machine (local Ollama): plain http, no TLS. */}}
+baseURL: {{ if $.port }}http{{ else }}https{{ end }}://{{ . }}{{ with $.port }}:{{ . }}{{ end }}{{ $.pathPrefix | default "/v1" }}
 {{- end }}
 {{- end }}
 {{/* parentRefs of an AgentgatewayModel: the listener "llm" of the Gateway. */}}
