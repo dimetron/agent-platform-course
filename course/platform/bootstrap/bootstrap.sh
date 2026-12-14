@@ -49,6 +49,10 @@ render_argocd() {
 if [[ -n "${ARGOCD_RENDER_ONLY:-}" ]]; then render_argocd; exit 0; fi
 
 step "1/4 kind cluster '$CLUSTER' on $(lock .kind.nodeImage)"
+# A GitHub Codespace puts a default ACL on Docker's disk that stops every container that is not root
+# ("stat /usr/bin/tini: permission denied"). Repaired here, before the node unpacks its first image;
+# on a machine without that ACL this does nothing (bootstrap/docker-host-fix.sh).
+"$ROOT/bootstrap/docker-host-fix.sh" || true
 if ! kind get clusters 2>/dev/null | grep -qx "$CLUSTER"; then
   kind create cluster --name "$CLUSTER" --image "${KIND_NODE_IMAGE:-$(lock .kind.nodeImage)}" --config "$KIND_CONFIG" --wait 180s
 fi
@@ -70,6 +74,7 @@ for node in $(kind get nodes --name "$CLUSTER"); do
       echo "warning: could not raise fs.inotify.max_user_instances on $node (it is $inotify)" >&2
   fi
 done
+"$ROOT/bootstrap/docker-host-fix.sh" verify "$CLUSTER" || exit 1
 
 step "2/4 ArgoCD $(lock .argocd.version)"
 for _ in $(seq 1 30); do k get --raw=/readyz >/dev/null 2>&1 && break; sleep 2; done

@@ -70,6 +70,13 @@ tasks:
     interactive: true
     cmds: ['CLUSTER={{.CLUSTER}} ./bootstrap/bootstrap-tui.sh {{.CLI_ARGS}}']
 
+  docker-host-fix:
+    desc: 'Codespace: repair Docker''s disk when containers fail with "permission denied" (task up does it by itself; this is for a cluster made before)'
+    aliases: [codespace-fix]
+    cmds:
+      - ./bootstrap/docker-host-fix.sh
+      - ./bootstrap/docker-host-fix.sh verify {{.CLUSTER}}
+
   status:
     desc: Show every ArgoCD Application with its sync and health status
     cmds: ['kubectl --context {{.CTX}} get applications -n argocd']

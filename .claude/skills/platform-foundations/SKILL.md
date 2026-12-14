@@ -54,6 +54,7 @@ Day-to-day commands are tasks in `course/platform/Taskfile.yml`: `task up`, `sta
 ## Known failures
 
 - **`bootstrap.sh` stops at "tool not found":** `task tools`, then lab L1.0 (`course/Day1/PREREQUISITES.md`).
+- **In a Codespace every pod that is not root fails with `stat <binary>: permission denied`** (ArgoCD in CrashLoopBackOff, no Secret `argocd-redis`, CoreDNS down): Docker's disk has a default ACL without the execute bit, and the node's image layers inherit it. `bootstrap/docker-host-fix.sh` removes it; `bootstrap.sh` runs it before `kind create cluster` and checks the node after (`docker-host-fix.sh verify`). The dev container runs it at create and at every start. By hand: `task docker-host-fix`.
 - **`kind create cluster` fails on the port:** something holds 127.0.0.1:8080, often another Platform cluster. `task down` on the other one.
 - **The root Application is `Unknown` or "repository not found":** the push to Gitea did not happen or `PLATFORM_REPO_URL` is wrong. `kubectl get application platform -n argocd -o jsonpath='{.status.conditions}'`.
 - **Later waves start while an earlier Application is still working:** the Application health check is missing from `argocd-cm` (the patch was not applied, or was overwritten).
