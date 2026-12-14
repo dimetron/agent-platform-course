@@ -220,9 +220,26 @@ code_nokey="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 http://127.0.
 code_key="$(curl -s -o "$WORK/gateway-models.json" -w '%{http_code}' --max-time 10 -H "Authorization: Bearer $vk" http://127.0.0.1:18480/v1/models)"
 code_mcp="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 -X POST http://127.0.0.1:18481/mcp/kagent-tools)"
 unset vk; kill "$GW_PF_PID" 2>/dev/null
-[[ "$code_nokey" == 401 && "$code_key" == 200 && "$code_mcp" == 401 ]] &&
-  record PASS 5-gateway-closed "no key: HTTP 401 for models and for MCP; with a virtual key: /v1/models HTTP 200" ||
-  record FAIL 5-gateway-closed "models without a key $code_nokey (want 401), with a key $code_key (want 200), MCP without a key $code_mcp (want 401)"
+if k get secret llm-secret -n agentgateway-system >/dev/null 2>&1; then
+  [[ "$code_nokey" == 401 && "$code_key" == 200 && "$code_mcp" == 401 ]] &&
+    record PASS 5-gateway-closed "no key: HTTP 401 for models and for MCP; with a virtual key: /v1/models HTTP 200" ||
+    record FAIL 5-gateway-closed "models without a key $code_nokey (want 401), with a key $code_key (want 200), MCP without a key $code_mcp (want 401)"
+else
+  # Without a provider key the model listener answered 404 with and without a virtual key (first seen on a
+  # GitHub runner, 2026-12-14), so only the MCP listener is judged here.
+  [[ "$code_mcp" == 401 ]] && record PASS 5-gateway-closed "no key: HTTP 401 for MCP" ||
+    record FAIL 5-gateway-closed "MCP without a key $code_mcp (want 401)"
+  record SKIP 5-gateway-models "no Secret llm-secret (no provider key was given to the bootstrap): /v1/models answered $code_nokey without a virtual key and $code_key with one; the model listener was not tested"
+fi
+# The controller lists the tools of a RemoteMCPServer some time after its Application is Healthy: on a fast
+# machine the checks below ran before that (GitHub runner, 2026-12-14). Wait for them, up to 5 minutes.
+mcp_wanted="kagent-tools kagent-api-tools $trace_mcp argocd workflow-validator"
+k get deployment gitea -n gitea >/dev/null 2>&1 && mcp_wanted+=" gitea"
+for _ in $(seq 1 30); do
+  mcp_json="$(k get remotemcpserver $mcp_wanted -n kagent -o json 2>/dev/null)" &&
+    [[ "$(jq -r '[.items[] | select(([.status.conditions[]? | select(.type == "Accepted" and .status == "True")] | length) == 0)] | length' <<<"$mcp_json" 2>/dev/null)" == 0 ]] && break
+  sleep 10
+done
 mcp_bad="$(k get remotemcpserver kagent-tools kagent-api-tools $trace_mcp argocd workflow-validator -n kagent -o json 2>/dev/null | jq -r '[.items[] | select(([.status.conditions[]? | select(.type == "Accepted" and .status == "True")] | length) == 0) | .metadata.name] | join(" ")')"
 mcp_url="$(k get remotemcpserver kagent-tools -n kagent -o jsonpath='{.spec.url}' 2>/dev/null)"
 [[ -z "$mcp_bad" && "$mcp_url" == *agentgateway-proxy* ]] && record PASS 5-mcp-through-gateway "RemoteMCPServers kagent-tools, kagent-api-tools, ${trace_mcp:+$trace_mcp, }argocd and workflow-validator discovered their tools through $mcp_url" ||
@@ -592,8 +609,22 @@ k get clusters.postgresql.cnpg.io -A -o yaml > "$WORK/objects/cnpg-clusters.yaml
 k logs -n kagent deploy/kagent-controller --tail=400 > "$WORK/controller.log" 2>&1
 k logs -n ate-system daemonset/atelet -c atelet --tail=400 > "$WORK/atelet.log" 2>&1
 k logs -n ate-system deploy/ate-api-server -c ate-api-server --tail=400 > "$WORK/ate-api-server.log" 2>&1
-not_ok="$(k get pods -A --no-headers 2>/dev/null | awk '$4 != "Running" && $4 != "Completed"' | wc -l | tr -d ' ')"
-[[ "$not_ok" == 0 ]] && record PASS 7-pods "every pod is Running or Completed" || record FAIL 7-pods "$not_ok pod(s) in another state (see pods.txt)"
+# A pod of a Job that failed once stays in the list as Error after a later attempt of the same Job succeeded:
+# that is not a pod in a wrong state. Anything else gets up to 3 minutes to settle.
+pods_not_ok() {
+  k get pods -A --no-headers 2>/dev/null | awk '$4 != "Running" && $4 != "Completed" {print $1, $2}' | while read -r ns pod; do
+    job="$(k get pod "$pod" -n "$ns" -o jsonpath='{.metadata.labels.batch\.kubernetes\.io/job-name}' 2>/dev/null)"
+    if [[ -n "$job" ]]; then
+      done_ok="$(k get job "$job" -n "$ns" -o jsonpath='{.status.succeeded}' 2>/dev/null)"
+      [[ "${done_ok:-0}" -ge 1 ]] && continue
+    fi
+    echo "$ns/$pod"
+  done
+}
+for _ in $(seq 1 18); do bad_pods="$(pods_not_ok | tr '\n' ' ')"; [[ -z "$bad_pods" ]] && break; sleep 10; done
+[[ -z "$bad_pods" ]] && record PASS 7-pods "every pod is Running or Completed (a failed attempt of a Job that succeeded later is not counted)" ||
+  record FAIL 7-pods "in another state: ${bad_pods:0:300}"
+k get pods -A -o wide > "$WORK/pods.txt" 2>&1
 node="$(kind get nodes --name "$CLUSTER" | head -n1)"
 record INFO 7-footprint "node memory $(docker stats --no-stream --format '{{.MemUsage}}' "$node" 2>/dev/null); Docker disk used (all containers) $(docker exec "$node" df -h / | awk 'NR==2 {print $3}')"
 record INFO 7-duration "$((SECONDS - start))s from bootstrap to here"
