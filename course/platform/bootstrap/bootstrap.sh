@@ -61,7 +61,16 @@ for node in $(kind get nodes --name "$CLUSTER"); do
     docker update --memory "$NODE_MEMORY" --memory-swap "$NODE_MEMORY" "$node" >/dev/null
     echo "    node $node: memory capped at $NODE_MEMORY"
   fi
-  docker exec "$node" sysctl -q -w net.ipv4.conf.all.proxy_arp=1
+  # systemd-sysctl reloads this file on node startup, including after a Docker or WSL restart.
+  docker exec "$node" sh -ec '
+    config=/etc/sysctl.d/90-kind-platform-proxy-arp.conf
+    printf "%s\n" "net.ipv4.conf.all.proxy_arp = 1" > "$config"
+    sysctl -q -p "$config"
+  '
+  if [[ "$(docker exec "$node" sysctl -n net.ipv4.conf.all.proxy_arp)" != 1 ]]; then
+    echo "error: could not enable proxy ARP on $node" >&2
+    exit 1
+  fi
   # kube-proxy needs inotify instances. On WSL the limit can be 128 and kube-proxy then crashes
   # (reported by a learner on WSL, 2026-12-10). Raise it when it is lower than 512; never lower it.
   inotify="$(docker exec "$node" sysctl -n fs.inotify.max_user_instances 2>/dev/null || echo 0)"
