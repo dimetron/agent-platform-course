@@ -36,7 +36,7 @@ func parseStep(line string) (int, string, bool) {
 // environment.
 type choices struct {
 	cluster, provider, keyVar, key, model, workers string
-	piGo                                           bool
+	piGo, istio, ingressTLS                        bool
 	extras                                         []extraChoice
 }
 
@@ -71,6 +71,8 @@ func childEnv(base []string, c choices, envFile string) []string {
 	set("LLM_EXTRA_PROVIDERS", strings.Join(names, ","))
 	set("WORKERS", c.workers)
 	set("HARNESS_PI_GO", strconv.FormatBool(c.piGo))
+	set("ISTIO", strconv.FormatBool(c.istio))
+	set("INGRESS_TLS", strconv.FormatBool(c.ingressTLS))
 	return env
 }
 

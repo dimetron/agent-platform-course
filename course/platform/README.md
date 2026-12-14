@@ -20,7 +20,7 @@ This folder is what a learner's **Platform repo** contains. ArgoCD installs the 
 
 Before ArgoCD, `bootstrap.sh` installs **Gitea** in the cluster and pushes this working tree to it. ArgoCD reads the Platform repo from there, unless you set `PLATFORM_REPO_URL`.
 
-**Not in this repo yet** (so not installed, and not tested): agentevals, the self-hosted CI runner, keycloak-config-cli, and image digests in the lock file (it pins chart versions and chart digests only). The S3 store is the RustFS that the `substrate` chart ships; Langfuse keeps its blobs there (bucket `langfuse`). The dev container for a Codespace is at the root of the learner repository (`.devcontainer/`).
+**Not in this repo yet** (so not installed, and not tested): agentevals, the self-hosted CI runner, and image digests in the lock file (it pins chart versions and chart digests only). The S3 store is the RustFS that the `substrate` chart ships; Langfuse keeps its blobs there (bucket `langfuse`). The dev container for a Codespace is at the root of the learner repository (`.devcontainer/`).
 
 ## The way in: `http://<name>.localhost:8080`
 
@@ -62,6 +62,7 @@ Two things to know:
 - It needs Go (already a prerequisite) and a terminal. The first start downloads its modules and compiles it.
 - It reads the same variables as `bootstrap.sh`: your shell first, then `.env` or `ENV_FILE`. It shows whether a key was found, never its value.
 - It has no install logic of its own. In a script, a pipe or CI keep using `bootstrap.sh`; nothing about it changed.
+- Under "Optional components" the form has three switches: the pi-go Harness, the Istio Add-on and the HTTPS listener (space turns one on or off).
 - The Tailscale Add-on and the Claude Harness are not in the form: they turn on when their keys are found, as with `bootstrap.sh`.
 
 ## Optional: the Tailscale Add-on
@@ -87,6 +88,82 @@ What is exposed is the list `tailscale.expose` in `apps/values.yaml`. The defaul
 - **The browser UIs are not exposed.** Their sign-in is bound to `http://<name>.localhost:8080`, so they stay on your own machine.
 
 To turn the Add-on off, remove the two variables and run `task up` again; then delete the devices in the Tailscale admin console.
+
+## Realm roles and users from Git
+
+([record]).
+
+`KeycloakRealmImport` creates the realm `platform` once and never updates it. What must keep following Git is a list in `components/keycloak/values.yaml`:
+
+```yaml
+realmConfig:
+  roles:
+    - { name: mcp-user, description: "May call the read-only MCP tools" }
+    - { name: mcp-admin, description: "May call every MCP tool" }
+  users:
+    - { username: alice, firstName: Alice, lastName: Admin, roles: [mcp-user, mcp-admin] }
+    - { username: bob, firstName: Bob, lastName: User, roles: [mcp-user] }
+```
+
+After every sync of the Application `keycloak` the Job `keycloak-realm-config` (keycloak-config-cli) makes the realm match the list. Change it, `task push`, and about 20 seconds later a new token carries the new role. `task password-users` prints the one generated password of these users; it is never in Git. Day 3 (lab L3.3) uses these roles for per-tool authorization.
+
+The same list can be changed with a small Go command, `realmctl` (`course/platform/tools/realmctl`), through `task users`. It edits only `realmConfig` in that file; Keycloak changes when the file reaches the Platform repo and ArgoCD syncs.
+
+```bash
+task users -- list                         # what Git says
+task users -- grant bob mcp-admin          # edit the file
+task users -- status                       # Git beside Keycloak: bob is DIFFERENT until the change is applied
+task users -- apply                        # push to the cluster's Gitea, wait for the Job, show the status
+task users -- add carol --roles mcp-user   # also: revoke, remove, role add, role remove
+```
+
+`remove` says what the Job does not do: the user stays in Keycloak, and `status` then lists that user as "STILL IN KEYCLOAK". With your own Git remote, commit and push instead of `apply`.
+
+What follows Git and what does not (all seen in the run):
+
+- A role or a user added to the list is created. A user's `roles` are set to exactly the list.
+- A role removed from the list is deleted. **A user removed from the list stays in Keycloak and can still sign in.**
+- A change made by hand in Keycloak stays until the next sync of `keycloak`; ArgoCD does not notice it.
+- A token issued before a change keeps its roles until it expires (5 minutes).
+- The clients, the group `platform-admins` and the user `learner` come from the realm import and are not touched.
+
+## Optional: HTTPS on the browser entry point
+
+([record]). Not run from scratch, and not from a browser.
+
+`INGRESS_TLS=true` in `.env` (or the shell), then `task up`. The Gateway `platform-ingress` gets a second listener on port 8443 that serves the same routes over TLS. cert-manager makes a CA for this Platform and a certificate with every route's host name, and renews it.
+
+```bash
+kubectl port-forward -n agentgateway-system svc/platform-ingress-nodeport 8443:8443 &
+kubectl get secret platform-ca -n agentgateway-system -o jsonpath='{.data.ca\.crt}' | base64 -d > platform-ca.crt
+curl --cacert platform-ca.crt https://keycloak.localhost:8443/realms/platform/.well-known/openid-configuration
+```
+
+- No host port is mapped to 8443, so it needs the port-forward.
+- The sign-in of the UIs stays bound to `http://<name>.localhost:8080`. The listener is for clients with a token and for seeing where TLS ends.
+- An agent cannot be told to trust this CA: `RemoteMCPServer.tls` and `ModelConfig.tls` have only `disableVerify`.
+
+## Optional: the Istio Add-on (ambient mesh, with Kiali)
+
+([record]). It also ran once from scratch (install test PASS 83; Keycloak takes a few minutes longer with the mesh). **It departs from ADR-0012 ("Istio is not part of the Platform"); there is no superseding ADR yet.** No Day depends on it.
+
+`ISTIO=true` in `.env` (or the shell), then `task up`; or the row "Istio Add-on" in the installer TUI. It installs Istio `1.32.1` in ambient mode: `istiod`, the `istio-cni` node agent and `ztunnel`, which carries the traffic of the pods in the mesh over mutual TLS. No sidecar is added and no pod is restarted. About 330 Mi in all.
+
+| Setting (`istio` in `apps/values.yaml`) | Default | What it does |
+|---|---|---|
+| `ambientNamespaces` | `agentgateway-system`, `keycloak`, `observability`, `kagent` | the namespaces whose pods join the mesh |
+| `waypointNamespaces` | `keycloak`, `observability` | one waypoint proxy each: it reads HTTP, so Kiali shows requests, response codes and latency there; elsewhere Kiali shows bytes per second |
+| `kiali.enabled` | `true` | Kiali at `http://kiali.localhost:8080` (no sign-in, read-only) with a small Prometheus that keeps the mesh metrics for 6 hours |
+
+What to know:
+
+- **Two pods in the mesh talk mutual TLS; a pod outside it still gets in as plain text.** The policy stays `PERMISSIVE`. To see which it was: `kubectl -n istio-system logs ds/ztunnel` names both identities (`src.identity`, `dst.identity`) and port 15008 for a mesh connection.
+- **A NetworkPolicy on a pod in the mesh must let TCP 15008 in.** The Platform's own policies get that rule. Without it a call hangs for 10 seconds (seen with the policy the Keycloak Operator makes).
+- **Never put a waypoint in `agentgateway-system`.** The gateways then cannot reconnect to their controller and keep serving their last configuration (seen in the run).
+- **After your machine or Docker restarts, give it about seven minutes.** Pods that start before Istio's node agent come up outside the mesh while the mesh still sends traffic for them to port 15008; the kagent controller then cannot reach its database. The pod `mesh-repair` (part of the Add-on) finds such pods and restarts them; in the run the Platform was healthy 6.5 minutes after a restart of the node, with no command by hand. `task mesh` shows which pods ztunnel really serves; `task mesh-repair` does the repair once by hand.
+- **Turning it off:** remove `ISTIO` (or uncheck the row in the TUI) and run `task up`. The mesh was gone in about a minute; Istio's CRDs stay. The first Session after the Add-on goes on or off failed once in the run; the next one worked.
+- **`ate-system` is not in the mesh.** Substrate has its own pod certificates and NetworkPolicies. The call from an Actor through the Substrate egress gateway to agentgateway is therefore not mutual TLS by this Add-on.
+- Istio `1.32` lists Kubernetes 1.33 to 1.37 as supported; the Platform's node is `v1.37.0`. The charts come from Istio's Helm repository `https://blob.istio.io/istio-release/charts` (Istio publishes no chart newer than `1.30` in its OCI registry).
 
 ## Optional: more workers
 

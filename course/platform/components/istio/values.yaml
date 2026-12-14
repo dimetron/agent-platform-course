@@ -1,0 +1,16 @@
+# Set by the app-of-apps from platform-lock.json (images.prometheus).
+prometheusImage: ""
+# Set by the app-of-apps (istio.kiali.enabled): the small Prometheus that Kiali reads.
+prometheus:
+  enabled: true
+# How long the mesh metrics are kept. They live in the pod (an emptyDir): a restart starts empty.
+retention: 6h
+# Set by the app-of-apps from platform-lock.json (images.tools): the image of the mesh-repair pod.
+toolsImage: ""
+# A small pod that deletes a pod of a mesh namespace when ztunnel does not serve it (after a restart of the
+# node some pods come up outside the mesh; files/mesh-repair.sh).
+repair:
+  enabled: true
+  intervalSeconds: 30
+# Set by the app-of-apps (istio.waypointNamespaces): one waypoint proxy per namespace of this list.
+waypointNamespaces: []

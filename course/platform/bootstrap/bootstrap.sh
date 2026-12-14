@@ -49,6 +49,10 @@ render_argocd() {
 if [[ -n "${ARGOCD_RENDER_ONLY:-}" ]]; then render_argocd; exit 0; fi
 
 step "1/4 kind cluster '$CLUSTER' on $(lock .kind.nodeImage)"
+# A GitHub Codespace puts a default ACL on Docker's disk that stops every container that is not root
+# ("stat /usr/bin/tini: permission denied"). Repaired here, before the node unpacks its first image;
+# on a machine without that ACL this does nothing (bootstrap/docker-host-fix.sh).
+"$ROOT/bootstrap/docker-host-fix.sh" || true
 if ! kind get clusters 2>/dev/null | grep -qx "$CLUSTER"; then
   kind create cluster --name "$CLUSTER" --image "${KIND_NODE_IMAGE:-$(lock .kind.nodeImage)}" --config "$KIND_CONFIG" --wait 180s
 fi
@@ -62,6 +66,10 @@ for node in $(kind get nodes --name "$CLUSTER"); do
     echo "    node $node: memory capped at $NODE_MEMORY"
   fi
   docker exec "$node" sysctl -q -w net.ipv4.conf.all.proxy_arp=1
+  # The same setting in a file, so that it is back after the node (or Docker) restarts: the node runs
+  # systemd, which applies /etc/sysctl.d at boot. Without the file the value was 0 after every restart
+  # (observed 2026-12-13).
+  docker exec "$node" sh -c 'echo "net.ipv4.conf.all.proxy_arp = 1" > /etc/sysctl.d/99-platform.conf'
   # kube-proxy needs inotify instances. On WSL the limit can be 128 and kube-proxy then crashes
   # (reported by a learner on WSL, 2026-12-10). Raise it when it is lower than 512; never lower it.
   inotify="$(docker exec "$node" sysctl -n fs.inotify.max_user_instances 2>/dev/null || echo 0)"
@@ -70,6 +78,7 @@ for node in $(kind get nodes --name "$CLUSTER"); do
       echo "warning: could not raise fs.inotify.max_user_instances on $node (it is $inotify)" >&2
   fi
 done
+"$ROOT/bootstrap/docker-host-fix.sh" verify "$CLUSTER" || exit 1
 
 step "2/4 ArgoCD $(lock .argocd.version)"
 for _ in $(seq 1 30); do k get --raw=/readyz >/dev/null 2>&1 && break; sleep 2; done
@@ -210,6 +219,15 @@ elif [[ -n "$TS_ID$TS_SECRET" ]]; then
 fi
 unset TS_ID TS_SECRET
 
+# Optional: the Istio Add-on (ISTIO=true, shell or ENV_FILE; default off): Istio in ambient mode, mutual TLS
+# between the pods of the namespaces in istio.ambientNamespaces (apps/values.yaml).
+ISTIO="$(key_for ISTIO)"; [[ "$ISTIO" == true ]] || ISTIO=false
+[[ "$ISTIO" == false ]] || echo "Istio Add-on: on (ambient mode)"
+# Optional: HTTPS on the browser entry point (INGRESS_TLS=true; default off): a second listener on
+# platform-ingress with a certificate from cert-manager (ingressTls in apps/values.yaml).
+INGRESS_TLS="$(key_for INGRESS_TLS)"; [[ "$INGRESS_TLS" == true ]] || INGRESS_TLS=false
+[[ "$INGRESS_TLS" == false ]] || echo "HTTPS listener on platform-ingress: on"
+
 # Optional: how many Substrate workers the pool kagent-default has (WORKERS, shell or ENV_FILE; default 1).
 # One worker runs one actor at a time. An idle worker is small (about 15 Mi observed); an agent's own
 # memory comes on top while it runs.
@@ -280,6 +298,8 @@ spec:
         - { name: model.provider, value: "$LLM_PROVIDER" }
         - { name: model.name, value: "${LLM_MODEL:-}" }
         - { name: tailscale.enabled, value: "$TAILSCALE_ENABLED" }
+        - { name: istio.enabled, value: "$ISTIO" }
+        - { name: ingressTls.enabled, value: "$INGRESS_TLS" }
         - { name: workerPool.replicas, value: "$WORKERS" }
         - { name: harnesses.piGo.enabled, value: "$HARNESS_PI_GO" }
         - { name: harnesses.claude.enabled, value: "$HARNESS_CLAUDE" }

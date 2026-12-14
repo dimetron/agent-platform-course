@@ -59,3 +59,9 @@ apiVersion: v1
 kind: Namespace
 metadata:
   name: tailscale
+---
+# The Istio Add-on (ambient mode). Empty unless the Add-on is on.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: istio-system

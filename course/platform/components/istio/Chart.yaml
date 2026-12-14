@@ -1,0 +1,5 @@
+apiVersion: v2
+name: platform-istio
+description: What the Istio Add-on needs beside the Istio charts - the waypoint proxies and a small Prometheus for the mesh metrics that Kiali reads.
+type: application
+version: 0.1.0

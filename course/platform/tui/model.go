@@ -32,6 +32,8 @@ const (
 	rowExtra
 	rowWorkers
 	rowPiGo
+	rowIstio
+	rowIngressTLS
 	rowInstall
 )
 
@@ -65,14 +67,16 @@ type model struct {
 	now           time.Time
 
 	// form
-	focus    int
-	cluster  textinput.Model
-	key      textinput.Model
-	model    textinput.Model
-	workers  textinput.Model
-	provider int
-	piGo     bool
-	formErr  string
+	focus      int
+	cluster    textinput.Model
+	key        textinput.Model
+	model      textinput.Model
+	workers    textinput.Model
+	provider   int
+	piGo       bool
+	istio      bool
+	ingressTLS bool
+	formErr    string
 	// One entry per provider, used when it is an extra provider (it has a key and is not the default).
 	extraOn    []bool
 	extraModel []textinput.Model
@@ -127,6 +131,8 @@ func newModel(root string, env environment, cluster string, watchOnly bool) mode
 	m.model = input(env.get("LLM_MODEL"), "the provider's default model", 80)
 	m.workers = input(workers, "1", 3)
 	m.piGo = env.get("HARNESS_PI_GO") == "true"
+	m.istio = env.get("ISTIO") == "true"
+	m.ingressTLS = env.get("INGRESS_TLS") == "true"
 	m.provider = defaultProvider(env)
 	wanted := env.get("LLM_EXTRA_PROVIDERS")
 	for _, p := range providers {
@@ -186,7 +192,7 @@ func (m model) rows() []row {
 	for _, i := range m.extras() {
 		rows = append(rows, row{kind: rowExtra, provider: i})
 	}
-	return append(rows, row{kind: rowWorkers}, row{kind: rowPiGo}, row{kind: rowInstall})
+	return append(rows, row{kind: rowWorkers}, row{kind: rowPiGo}, row{kind: rowIstio}, row{kind: rowIngressTLS}, row{kind: rowInstall})
 }
 
 // current is the focused row.
@@ -228,7 +234,7 @@ func (m model) choices() choices {
 	c := choices{
 		cluster: strings.TrimSpace(m.cluster.Value()), provider: p.Name, keyVar: p.KeyVar,
 		key: strings.TrimSpace(m.key.Value()), model: strings.TrimSpace(m.model.Value()),
-		workers: strings.TrimSpace(m.workers.Value()), piGo: m.piGo,
+		workers: strings.TrimSpace(m.workers.Value()), piGo: m.piGo, istio: m.istio, ingressTLS: m.ingressTLS,
 	}
 	for _, i := range m.extras() {
 		if m.extraOn[i] {
@@ -298,6 +304,12 @@ func (m model) updateForm(msg tea.Msg) (tea.Model, tea.Cmd) {
 				return m, nil
 			case cur.kind == rowPiGo:
 				m.piGo = !m.piGo
+				return m, nil
+			case cur.kind == rowIstio:
+				m.istio = !m.istio
+				return m, nil
+			case cur.kind == rowIngressTLS:
+				m.ingressTLS = !m.ingressTLS
 				return m, nil
 			case cur.kind == rowExtra && key.String() == "space": // a model name has no spaces
 				m.extraOn[cur.provider] = !m.extraOn[cur.provider]
@@ -434,8 +446,11 @@ func (m model) viewForm() string {
 		}
 		b.WriteString("\n")
 	}
-	b.WriteString(label(row{kind: rowWorkers}, "Workers") + m.workers.View() + "\n")
-	b.WriteString(label(row{kind: rowPiGo}, "pi-go Harness") + check(m.piGo) + dimStyle.Render(" optional; a fourth Harness, pi-go") + "\n\n")
+	b.WriteString(label(row{kind: rowWorkers}, "Workers") + m.workers.View() + "\n\n")
+	b.WriteString("  " + dimStyle.Render("Optional components (space turns one on or off):") + "\n")
+	b.WriteString(label(row{kind: rowPiGo}, "pi-go Harness") + check(m.piGo) + dimStyle.Render(" a fourth Harness, pi-go") + "\n")
+	b.WriteString(label(row{kind: rowIstio}, "Istio Add-on") + check(m.istio) + dimStyle.Render(" ambient mesh: mutual TLS between pods, Kiali at kiali.localhost") + "\n")
+	b.WriteString(label(row{kind: rowIngressTLS}, "HTTPS listener") + check(m.ingressTLS) + dimStyle.Render(" port 8443 on platform-ingress, certificate from cert-manager") + "\n\n")
 
 	b.WriteString("  " + dimStyle.Render("Set by what is found, not by this form:") + "\n")
 	b.WriteString(fmt.Sprintf("  %-18s%s\n", "Tailscale", found(m.env.has("TS_OAUTH_CLIENT_ID") && m.env.has("TS_OAUTH_CLIENT_SECRET"),

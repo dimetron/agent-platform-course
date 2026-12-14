@@ -7,6 +7,13 @@ gitea: false
 langfuse: false
 phoenix: true
 tempo: false
+# Set by the app-of-apps: true when the Istio Add-on is on with Kiali (istio.kiali.enabled).
+kiali: false
+# HTTPS on the same Gateway (optional, off by default; set by the app-of-apps from ingressTls in
+# apps/values.yaml). cert-manager makes a CA for this Platform and a certificate for every route host.
+tls:
+  enabled: false
+  port: 8443
 routes:
   - { host: argocd.localhost,       namespace: argocd,              service: argocd-server,               port: 80 }
   - { host: keycloak.localhost,     namespace: keycloak,            service: keycloak-service,            port: 8080 }

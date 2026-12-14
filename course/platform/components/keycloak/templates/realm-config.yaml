@@ -1,0 +1,80 @@
+# Realm roles and users from Git (ADR-0004): keycloak-config-cli after every sync.
+#
+# KeycloakRealmImport only creates a realm. What must keep following Git afterwards, the realm roles and
+# the users that carry them, is in values.yaml (realmConfig) and is applied here through Keycloak's
+# Admin API by keycloak-config-cli:
+#   - a role or a user in the list is created or updated;
+#   - a user's realm roles are set to exactly the list (a role taken away in Git is taken away in Keycloak);
+#   - a role that this Job created and that is no longer in the list is deleted (keycloak-config-cli
+#     remembers what it created in the realm's attributes, and deletes nothing it did not create);
+#   - a user that is no longer in the list is NOT deleted.
+# The file names the realm and nothing else about it, so the clients, the group, the user "learner" and
+# the realm's own settings stay as the realm import made them.
+#
+# A hook is not part of what ArgoCD compares, so the realm file is in the ConfigMap below, which ArgoCD
+# does compare: a change to realmConfig makes the Application OutOfSync, and the sync that follows runs
+# the Job. The Job runs only with a sync: a change made by hand in the Keycloak admin console stays
+# until the next sync, which then writes the roles of these users back (the import cache is off).
+# Nothing secret is in Git: the admin login is the operator's Secret keycloak-initial-admin, the users'
+# password is REALM_USERS_PASSWORD in platform-realm-secrets (from the sso-secrets Job).
+{{- $realm := .Values.realm }}
+{{- $users := list }}
+{{- range $u := .Values.realmConfig.users }}
+{{- $users = append $users (dict
+      "username" $u.username
+      "enabled" true
+      "email" (default (printf "%s@platform.localhost" $u.username) $u.email)
+      "emailVerified" true
+      "firstName" (default $u.username $u.firstName)
+      "lastName" (default "User" $u.lastName)
+      "realmRoles" (default (list) $u.roles)
+      "credentials" (list (dict "type" "password" "value" "$(env:REALM_USERS_PASSWORD)" "temporary" false))) }}
+{{- end }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: keycloak-realm-config
+  namespace: keycloak
+data:
+  realm.json: {{ dict "realm" $realm "roles" (dict "realm" (default (list) .Values.realmConfig.roles)) "users" $users | toPrettyJson | quote }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: keycloak-realm-config
+  namespace: keycloak
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+    # After keycloak-realm-settings, which is in the same phase.
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  backoffLimit: 3
+  activeDeadlineSeconds: 300
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      containers:
+        - name: config-cli
+          image: {{ required "configCliImage is required" .Values.configCliImage | quote }}
+          env:
+            - { name: KEYCLOAK_URL, value: "http://keycloak-service.keycloak.svc:8080" }
+            - name: KEYCLOAK_USER
+              valueFrom: { secretKeyRef: { name: keycloak-initial-admin, key: username } }
+            - name: KEYCLOAK_PASSWORD
+              valueFrom: { secretKeyRef: { name: keycloak-initial-admin, key: password } }
+            - { name: KEYCLOAK_AVAILABILITYCHECK_ENABLED, value: "true" }
+            - { name: KEYCLOAK_AVAILABILITYCHECK_TIMEOUT, value: "120s" }
+            - { name: IMPORT_FILES_LOCATIONS, value: "/config/realm.json" }
+            # "$(env:NAME)" in the file is replaced by the variable NAME: the password never is in Git.
+            - { name: IMPORT_VARSUBSTITUTION_ENABLED, value: "true" }
+            # Apply the file on every run, also when it did not change: a role changed by hand is written back.
+            - { name: IMPORT_CACHE_ENABLED, value: "false" }
+            - name: REALM_USERS_PASSWORD
+              valueFrom: { secretKeyRef: { name: platform-realm-secrets, key: REALM_USERS_PASSWORD } }
+          volumeMounts:
+            - { name: config, mountPath: /config, readOnly: true }
+      volumes:
+        - name: config
+          configMap: { name: keycloak-realm-config }

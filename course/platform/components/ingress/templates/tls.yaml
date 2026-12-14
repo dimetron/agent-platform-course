@@ -1,0 +1,62 @@
+{{- if .Values.tls.enabled }}
+{{- $hosts := list }}
+{{- range $r := .Values.routes }}{{ $hosts = append $hosts $r.host }}{{ end }}
+{{- if .Values.gitea }}{{ $hosts = append $hosts "gitea.localhost" }}{{ end }}
+{{- if .Values.langfuse }}{{ $hosts = append $hosts "langfuse.localhost" }}{{ end }}
+{{- if .Values.phoenix }}{{ $hosts = append $hosts "phoenix.localhost" }}{{ end }}
+{{- if .Values.tempo }}{{ $hosts = append $hosts "tempo.localhost" }}{{ end }}
+{{- if .Values.kiali }}{{ $hosts = append $hosts "kiali.localhost" }}{{ end }}
+# TLS for the listener "https" of platform-ingress (gateway.yaml), all from cert-manager:
+#   a self-signed Issuer -> the CA certificate of this Platform (Secret platform-ca)
+#   -> an Issuer that signs with that CA -> the certificate the gateway serves (Secret platform-ingress-tls).
+# The private keys are made in the cluster and never leave it; nothing here is in Git but the names.
+# The certificate lists every route host by name: a wildcard "*.localhost" has one label after the
+# star, which curl and browsers refuse to match.
+# A client that should trust the gateway needs the CA certificate:
+#   kubectl get secret platform-ca -n agentgateway-system -o jsonpath='{.data.ca\.crt}' | base64 -d > platform-ca.crt
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: platform-selfsigned
+  namespace: agentgateway-system
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: platform-ca
+  namespace: agentgateway-system
+spec:
+  isCA: true
+  commonName: Platform CA
+  secretName: platform-ca
+  duration: 8760h
+  privateKey: { algorithm: ECDSA, size: 256 }
+  issuerRef: { name: platform-selfsigned, kind: Issuer, group: cert-manager.io }
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: platform-ca
+  namespace: agentgateway-system
+spec:
+  ca:
+    secretName: platform-ca
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: platform-ingress-tls
+  namespace: agentgateway-system
+spec:
+  secretName: platform-ingress-tls
+  duration: 2160h
+  renewBefore: 720h
+  privateKey: { algorithm: ECDSA, size: 256 }
+  dnsNames:
+    {{- range $h := $hosts }}
+    - {{ $h | quote }}
+    {{- end }}
+  issuerRef: { name: platform-ca, kind: Issuer, group: cert-manager.io }
+{{- end }}

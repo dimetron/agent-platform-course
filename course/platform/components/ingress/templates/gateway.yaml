@@ -15,6 +15,21 @@ spec:
       allowedRoutes:
         namespaces:
           from: All
+    {{- if .Values.tls.enabled }}
+    # Optional (tls.enabled): the same routes over HTTPS. The gateway ends TLS with the certificate that
+    # cert-manager issues from the Platform's own CA (templates/tls.yaml).
+    - name: https
+      protocol: HTTPS
+      port: {{ .Values.tls.port }}
+      hostname: "*.localhost"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - { group: "", kind: Secret, name: platform-ingress-tls }
+      allowedRoutes:
+        namespaces:
+          from: All
+    {{- end }}
 ---
 # kind maps host port 8080 (127.0.0.1 only) to this NodePort; see kind/kind-config.yaml.
 apiVersion: v1
@@ -31,6 +46,13 @@ spec:
       port: {{ .Values.port }}
       targetPort: {{ .Values.port }}
       nodePort: {{ .Values.nodePort }}
+    {{- if .Values.tls.enabled }}
+    # No host port is mapped to this one (kind/kind-config.yaml maps only {{ .Values.nodePort }}): reach it with
+    # kubectl port-forward -n agentgateway-system svc/platform-ingress-nodeport {{ .Values.tls.port }}:{{ .Values.tls.port }}
+    - name: https
+      port: {{ .Values.tls.port }}
+      targetPort: {{ .Values.tls.port }}
+    {{- end }}
 {{- $routes := .Values.routes }}
 {{- if .Values.gitea }}
 {{- $routes = append $routes (dict "host" "gitea.localhost" "namespace" "gitea" "service" "gitea" "port" 3000) }}
@@ -46,6 +68,10 @@ spec:
 {{- if .Values.tempo }}
 {{- /* Tempo's query API (no UI): /api/search, /api/traces/<id>. */}}
 {{- $routes = append $routes (dict "host" "tempo.localhost" "namespace" "observability" "service" "tempo" "port" 3200) }}
+{{- end }}
+{{- if .Values.kiali }}
+{{- /* Kiali runs without sign-in and read-only: the listener is on 127.0.0.1 only. */}}
+{{- $routes = append $routes (dict "host" "kiali.localhost" "namespace" "istio-system" "service" "kiali" "port" 20001) }}
 {{- end }}
 {{- range $r := $routes }}
 ---
