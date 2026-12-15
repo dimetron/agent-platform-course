@@ -278,7 +278,7 @@ curl -s http://tempo.localhost:8080/api/traces/<traceID> | jq '[.batches[].scope
 
 ## Необов'язково: pi-go Harness
 
-([запис]): Agent `pi-go` став Ready і відповів на хід. Не перевірено: використання агентом його MCP tools, WSL, Linux, Codespace. Жоден Day цього не потребує.
+([запис]): Agent `pi-go` став Ready і відповів на хід, з pi-go `v0.4.6`. Не перевірено: pi-go `v0.4.8` (pin з 2026-12-15; його image тепер містить amd64 binaries у варіанті `linux/amd64`), використання агентом його MCP tools, WSL, Linux, Codespace. Жоден Day цього не потребує.
 
 [pi-go](https://github.com/dimetron/pi-go) — coding agent із власним runtime. З `HARNESS_PI_GO=true` Platform додає його як четвертий Harness (образ `byo`) і Agent для розмови:
 

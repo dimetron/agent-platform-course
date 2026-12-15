@@ -15,7 +15,7 @@
 | [L2.2](L2.2-harness-and-template/README.uk.md) | Custom `Harness` і shared `AgentTemplate`; sessions pinned to revisions | так | 45 хв | 2026-12-11, PASS | хибний `modelConfig` лишає нові Sessions на останній справній revision |
 | [L2.3](L2.3-byo-harness-adk-go/README.uk.md) | `byo` harness на ADK Go: build, digest-pin, deploy | так | 60-90 хв, плюс частина B (tool і guard) | 2026-12-11, PASS | Agent називає `modelConfig: default-model-config`, щоб отримати virtual key. Не запускалось: MCP toolset з частини B (дизайн) |
 | [L2.4](L2.4-workflow-graph/README.uk.md) | Граф workflow ADK Go: routing, parallel, крок людини, запуск локально | частина A: ні; частині B потрібен gateway | 30 хв, плюс частина B (LLM node) | 2026-12-11, PASS | частина B надсилає virtual key `default`. Не запускалось: refinement loop і tool node |
-| [L2.5](L2.5-pi-go-byo/README.uk.md) | Bonus: pi-go `v0.4.6` як `byo` | так | близько 20 хв | 2026-12-11, PASS | копія (`day2-pi-go`) опційного pi-go Harness Platform. Не запускалось: чи runtime `byo` отримує MCP tools з template |
+| [L2.5](L2.5-pi-go-byo/README.uk.md) | Bonus: pi-go `v0.4.8` як `byo` | так | близько 20 хв | 2026-12-11, PASS (на `v0.4.6`) | копія (`day2-pi-go`) опційного pi-go Harness Platform. Не запускалось: чи runtime `byo` отримує MCP tools з template |
 
 L2.4 частина A і збірка Go в L2.3 працюють без кластера; робіть їх першими, якщо кластер не готовий. Порядок до Дня 3: L2.1, L2.2, L2.3, L2.4. L2.5 за бажанням.
 
