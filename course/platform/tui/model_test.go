@@ -16,7 +16,7 @@ func testEnv(t *testing.T, content string) environment {
 	for _, p := range providers {
 		t.Setenv(p.KeyVar, "")
 	}
-	for _, v := range []string{"LLM_PROVIDER", "LLM_MODEL", "LLM_EXTRA_PROVIDERS", "LLM_MODEL_GEMINI", "LLM_MODEL_ANTHROPIC", "WORKERS", "HARNESS_PI_GO", "TS_OAUTH_CLIENT_ID", "TS_OAUTH_CLIENT_SECRET"} {
+	for _, v := range []string{"LLM_PROVIDER", "LLM_MODEL", "LLM_EXTRA_PROVIDERS", "LLM_MODEL_GEMINI", "LLM_MODEL_ANTHROPIC", "WORKERS", "HARNESS_PI_GO", "ISTIO", "INGRESS_TLS", "TS_OAUTH_CLIENT_ID", "TS_OAUTH_CLIENT_SECRET"} {
 		t.Setenv(v, "")
 	}
 	f := filepath.Join(t.TempDir(), ".env")
@@ -97,6 +97,19 @@ func TestFormNavigationAndToggles(t *testing.T) {
 	if !m.(model).choices().piGo {
 		t.Error("space must toggle pi-go")
 	}
+	if m.(model).choices().istio || m.(model).choices().ingressTLS {
+		t.Error("the Istio Add-on and the HTTPS listener must be off by default")
+	}
+	m, _ = m.Update(key(tea.KeyTab, ""))
+	if m.(model).current().kind != rowIstio {
+		t.Fatalf("the row after pi-go must be the Istio Add-on, got %d", m.(model).current().kind)
+	}
+	m, _ = m.Update(key(tea.KeySpace, " "))
+	m, _ = m.Update(key(tea.KeyTab, ""))
+	m, _ = m.Update(key(tea.KeySpace, " "))
+	if c := m.(model).choices(); !c.istio || !c.ingressTLS {
+		t.Errorf("space must toggle the Istio Add-on and the HTTPS listener: %+v %+v", c.istio, c.ingressTLS)
+	}
 }
 
 func TestInvalidWorkersBlocksInstall(t *testing.T) {
@@ -113,9 +126,9 @@ func TestInvalidWorkersBlocksInstall(t *testing.T) {
 }
 
 func TestChildEnv(t *testing.T) {
-	env := childEnv([]string{"PATH=/bin"}, choices{cluster: "demo", provider: "gemini", keyVar: "GEMINI_API_KEY", key: "k", workers: "2", piGo: true}, "/x/.env")
+	env := childEnv([]string{"PATH=/bin"}, choices{cluster: "demo", provider: "gemini", keyVar: "GEMINI_API_KEY", key: "k", workers: "2", piGo: true, istio: true}, "/x/.env")
 	joined := "\n" + strings.Join(env, "\n") + "\n"
-	for _, want := range []string{"CLUSTER=demo", "ENV_FILE=/x/.env", "LLM_PROVIDER=gemini", "GEMINI_API_KEY=k", "WORKERS=2", "HARNESS_PI_GO=true", "PATH=/bin"} {
+	for _, want := range []string{"CLUSTER=demo", "ENV_FILE=/x/.env", "LLM_PROVIDER=gemini", "GEMINI_API_KEY=k", "WORKERS=2", "HARNESS_PI_GO=true", "ISTIO=true", "INGRESS_TLS=false", "PATH=/bin"} {
 		if !strings.Contains(joined, "\n"+want+"\n") {
 			t.Errorf("missing %s", want)
 		}

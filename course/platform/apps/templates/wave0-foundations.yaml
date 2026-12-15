@@ -7,6 +7,34 @@ spec:
   destination: { server: https://kubernetes.default.svc }
   source:
     {{- include "platform.path" (dict "root" . "path" "components/namespaces") | nindent 4 }}
+    {{- if and .Values.istio.enabled .Values.istio.ambientNamespaces }}
+    # The Istio Add-on: these namespaces join the ambient mesh. The label is added here, at render time,
+    # so namespaces.yaml stays the one place a namespace is written.
+    kustomize:
+      patches:
+        - target:
+            kind: Namespace
+            name: {{ join "|" .Values.istio.ambientNamespaces | quote }}
+          patch: |-
+            apiVersion: v1
+            kind: Namespace
+            metadata:
+              name: ambient
+              labels:
+                istio.io/dataplane-mode: ambient
+        {{- if .Values.istio.waypointNamespaces }}
+        - target:
+            kind: Namespace
+            name: {{ join "|" .Values.istio.waypointNamespaces | quote }}
+          patch: |-
+            apiVersion: v1
+            kind: Namespace
+            metadata:
+              name: waypoint
+              labels:
+                istio.io/use-waypoint: waypoint
+        {{- end }}
+    {{- end }}
   {{- include "platform.sync" (dict "prune" false) | nindent 2 }}
 ---
 apiVersion: argoproj.io/v1alpha1

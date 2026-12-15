@@ -108,6 +108,7 @@ tasks:
         kubectl --context {{.CTX}} get application langfuse -n argocd >/dev/null 2>&1 && echo "Langfuse      http://langfuse.localhost:{{.PORT}}      (learner@platform.localhost)" || true
         kubectl --context {{.CTX}} get application phoenix -n argocd >/dev/null 2>&1 && echo "Phoenix       http://phoenix.localhost:{{.PORT}}       (no sign-in)" || true
         kubectl --context {{.CTX}} get application tempo -n argocd >/dev/null 2>&1 && echo "Tempo         http://tempo.localhost:{{.PORT}}/api/search   (query API, no UI)" || true
+        kubectl --context {{.CTX}} get application kiali -n argocd >/dev/null 2>&1 && echo "Kiali         http://kiali.localhost:{{.PORT}}         (Istio Add-on; no sign-in, read-only)" || true
         echo "user: learner   password: task password"
 
   tailnet:
@@ -116,11 +117,40 @@ tasks:
     cmds:
       - kubectl --context {{.CTX}} get ingress -A -o jsonpath='{range .items[?(@.spec.ingressClassName=="tailscale")]}https://{.status.loadBalancer.ingress[0].hostname}{"  ->  "}{.metadata.namespace}/{.spec.defaultBackend.service.name}{"\n"}{end}'
 
+  check-versions:
+    desc: 'Print the pinned and the newest version of every component in the lock file (changes nothing). Only what is behind: task check-versions -- --behind'
+    dir: tools/versionctl
+    cmds: ['go run . check {{.CLI_ARGS}}']
+
+  mesh:
+    desc: 'Istio Add-on: list the pods ztunnel really serves; fails when a pod of a mesh namespace is not served'
+    dir: tools/meshctl
+    env: { CLUSTER: '{{.CLUSTER}}' }
+    cmds: ['go run . check']
+
+  mesh-repair:
+    desc: 'Istio Add-on: after a restart of the node or of Docker, restart the pods that came up outside the mesh'
+    dir: tools/meshctl
+    env: { CLUSTER: '{{.CLUSTER}}' }
+    cmds: ['go run . repair']
+
   password:
     desc: Print the learner's password (it exists only in the cluster)
     silent: true
     cmds:
       - kubectl --context {{.CTX}} get secret platform-realm-secrets -n keycloak -o jsonpath='{.data.LEARNER_PASSWORD}' | base64 -d; echo
+
+  users:
+    desc: 'Realm roles and users through Git (realmctl): task users -- list | grant bob mcp-admin | revoke bob mcp-admin | add carol --roles mcp-user | remove carol | status | apply'
+    dir: tools/realmctl
+    env: { CLUSTER: '{{.CLUSTER}}' }
+    cmds: ['go run . {{.CLI_ARGS}}']
+
+  password-users:
+    desc: Print the password of the users that come from Git (alice, bob; components/keycloak/values.yaml)
+    silent: true
+    cmds:
+      - kubectl --context {{.CTX}} get secret platform-realm-secrets -n keycloak -o jsonpath='{.data.REALM_USERS_PASSWORD}' | base64 -d; echo
 
   # ---------------------------------------------------------------- kagent CLI (each call opens a port-forward to the controller)
   kagent:

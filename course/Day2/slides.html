@@ -56,8 +56,14 @@ task up         # runs the bootstrap again; ArgoCD applies the changes</code></p
 </section>
 <section class="slide lab">
 <h2>Demo 1: read the chain (L2.1)</h2><pre><code>cd labs/L2.1-trace-revision
-AGENT=assistant NS=kagent ./trace-agent.sh</code></pre><ul><li>Expect: Ready=True, desired = latestSuccessful, <code>workloadImage@sha256</code></li><li>Harness → WorkerPool → class gvisor</li><li>Timebox 5 min; fallback: slide + kubectl explain</li></ul><p class="caption">Ready about 20 s after the apply · image <code>golang-adk@sha256:…</code></p>
+AGENT=assistant NS=kagent ./trace-agent.sh</code></pre><ul><li>Expect: Ready=True, desired = latestSuccessful, <code>workloadImage@sha256</code></li><li>Harness → WorkerPool → class gvisor</li><li>Timebox 5 min; fallback: the recording on the next slide</li></ul><p class="caption">Ready about 20 s after the apply · image <code>golang-adk@sha256:…</code></p>
 <aside class="notes">Демо один: скрипт тільки читає. Покажіть ланцюг Agent - Harness - WorkerPool - SandboxConfig. Якщо кластера немає - Mermaid з лекції і Demo 2.</aside>
+</section>
+<section class="slide recording">
+<h2>Demo 1 · recorded: Agent, revision, Harness, WorkerPool</h2>
+<img src="labs/L2.1-trace-revision/recording.gif" data-recording="labs/L2.1-trace-revision/recording.gif" alt="A terminal recording: the Agent assistant is applied and becomes Ready, then trace-agent.sh prints its conditions and revisions, its Harness, the WorkerPool and the Actor template.">
+<p class="caption">Recorded on the Platform · <code>labs/L2.1-trace-revision</code> · press R to replay</p>
+<aside class="notes">Запис зроблено VHS 2026-12-13; на слайді він починається з першого кадру, клавіша R запускає його знову. Це запасний варіант демо: живий запуск — за бажанням. Що видно: kubectl apply -f assistant-agent.yaml, очікування Ready приховано; ./trace-agent.sh друкує ланцюжок: умови й ревізії Agent, Harness, WorkerPool, шаблон Actor.</aside>
 </section>
 <section class="slide divider">
 <h1>2. Substrate runtime model</h1><p class="muted">Workers, Actors, snapshots</p>
@@ -244,8 +250,14 @@ toolNode, _ := workflow.NewNamedToolNode(&quot;lookup_invoice&quot;, lookup, wor
 <h2>Demo 2 / Lab L2.4: run it locally</h2><pre><code>cd labs/L2.4-workflow-graph
 go test ./... &amp;&amp; go run . console
 # type: refund for invoice 42
-# then: yes</code></pre><ul><li>Expect: Approve refund? ... then <code>refund issued</code></li><li>No cluster, no model, no network at run time</li><li>Fallback: the transcript in Lecture.md</li></ul><p class="caption">ADK Go v2.9.1 · Part A and Part B (live model) ran 2026-12-11</p>
+# then: yes</code></pre><ul><li>Expect: Approve refund? ... then <code>refund issued</code></li><li>No cluster, no model, no network at run time</li><li>Fallback: the recording on the next slide</li></ul><p class="caption">ADK Go v2.9.1 · Part A and Part B (live model) ran 2026-12-11</p>
 <aside class="notes">Демо без кластера, без моделі і без мережі. Перегляньте і тести з невалідними графами. Частину B (CLASSIFIER=llm) запускали один раз через port-forward до gateway: три маршрути і крок людини спрацювали; тепер такому запиту потрібен virtual key з Secret agentgateway-virtual-keys в OPENAI_API_KEY; з ним частина B пройшла 2026-12-11, без нього - 401.</aside>
+</section>
+<section class="slide recording">
+<h2>Demo 2 · recorded: approve the refund, offline</h2>
+<img src="labs/L2.4-workflow-graph/recording.gif" data-recording="labs/L2.4-workflow-graph/recording.gif" alt="A terminal recording: the Go tests pass, then the workflow runs in the console: the request refund for invoice 42 is followed by the question Approve refund, the answer yes, and refund issued.">
+<p class="caption">Runs offline, no cluster · <code>labs/L2.4-workflow-graph</code> · press R to replay</p>
+<aside class="notes">Запис зроблено VHS 2026-12-13; на слайді він починається з першого кадру, клавіша R запускає його знову. Це запасний варіант демо: живий запуск — за бажанням. Що видно: go test — ok; go run . console — запит «refund for invoice 42», граф зупиняється на кроці людини «Approve refund?», відповідь yes, результат «refund issued». Без кластера, без моделі.</aside>
 </section>
 <section class="slide">
 <h2>Where this goes next: Day 3 governs the graph, Day 4 writes it as YAML</h2><div class="cols"><div class="card"><h3>Day 3</h3><ul><li>A tool node calls an MCP server through agentgateway</li><li>With the caller's identity</li><li>A guard callback, and a human approval step</li></ul></div><div class="card"><h3>Day 4</h3><ul><li>The same graph as a YAML document, <code>adk.declarative/v0.2</code></li><li>CEL for routing and guards, baked into a <code>byo</code> image</li><li>A loop that scores traces in Langfuse and proposes a better prompt</li></ul></div></div><p class="caption">The scoring loop is a design until a recorded run · the Go API stays the reference</p>

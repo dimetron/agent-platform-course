@@ -9,9 +9,47 @@ metadata:
   name: agentgateway-proxy
   namespace: agentgateway-system
 spec:
+  # The request log's database: the connection URI that CloudNativePG writes for the Cluster
+  # agentgateway-pg (components/postgres). It holds the password, so it comes from the Secret as an
+  # environment variable and the config below only names the variable.
+  env:
+    - name: REQUEST_LOG_DATABASE_URL
+      valueFrom:
+        secretKeyRef: { name: {{ .Values.requestLog.secretName }}, key: uri }
   rawConfig:
     config:
       adminAddr: "0.0.0.0:15000"
+      # The request log: one record per model call (status, model, tokens, duration). With it the UI
+      # pages /ui/llm/logs and /ui/llm/analytics have data. The gateway expands ${...} from its
+      # environment when it reads this file.
+      logging:
+        database:
+          url: "${REQUEST_LOG_DATABASE_URL}"
+      {{- if .Values.modelPrices }}
+      # Prices the built-in catalog lacks (model.prices in apps/values.yaml). The gateway looks a price up
+      # by its own provider name and the model name of the call; these entries are added to its catalog,
+      # and the cost of a call is then stored in the request log.
+      modelCatalog:
+        - inline:
+            providers:
+              {{- range $provider, $models := .Values.modelPrices }}
+              {{ $provider | quote }}:
+                models:
+                  {{- range $model, $rates := $models }}
+                  {{ $model | quote }}:
+                    rates:
+                      {{- range $rate, $price := $rates }}
+                      {{ $rate }}: {{ $price | toString | quote }}
+                      {{- end }}
+                  {{- end }}
+              {{- end }}
+      {{- end }}
+    # "full" also stores the prompt and the answer of each call, so the Logs page shows the
+    # conversation. "metadata" stores none of the text. The policy CRD has no field for this.
+    frontendPolicies:
+      accessLog:
+        database:
+          llm: {{ .Values.requestLog.llm }}
 ---
 apiVersion: v1
 kind: Service
@@ -45,6 +83,15 @@ spec:
             matchLabels: { app: agentgateway-ui-oauth2-proxy }
       ports:
         - { protocol: TCP, port: 15000 }
+    {{- if .Values.ambient }}
+    # The Istio Add-on (ambient): a pod in the mesh reaches this pod through ztunnel, and every such
+    # connection arrives on port 15008 (HBONE, mutual TLS) whatever port the caller asked for. So this
+    # policy can no longer tell the admin port from the others for callers in the mesh: who may reach
+    # which port is then a matter for an Istio AuthorizationPolicy. Pods outside the mesh are still
+    # held to the two rules above.
+    - ports:
+        - { protocol: TCP, port: 15008 }
+    {{- end }}
 ---
 apiVersion: apps/v1
 kind: Deployment

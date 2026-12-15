@@ -6,6 +6,8 @@
 
 > **The workflow is a template.** `agentevals-gate.yml.template` was written for GitHub-hosted runners and trace files committed to a repo. It must be adapted to `runs-on: <your runner label>` and to the traces your Platform already holds. The template repository that would ship it does not exist yet. `01-setup-cli.sh` makes a local venv for Part A only; agentevals itself is already a Platform component, so you do not install it for Part B.
 
+**Recording:** [recording.gif](recording.gif) of `04-offline-demo.sh` on 2026-12-13 (offline; exit 0, then exit 1), made with [VHS](https://github.com/charmbracelet/vhs) from [recording.tape](recording.tape).
+
 ## How the gate works
 
 agentevals reads **recorded OTel telemetry**, not a rerun, so it costs no agent tokens and can be repeated. The eval set is an ADK `EvalSet` JSON file. The eval-set file field is `eval_set_id`; the OTel resource attribute is `agentevals.eval.set.id` (renamed at v0.13.0; the old `agentevals.eval_set_id` is not read). Exit code is `1` if a metric fails or errors.

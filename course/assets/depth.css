@@ -389,3 +389,5 @@ body.js-motion .depth .slide.active .tag { animation: tag-glow 3.4s ease-in-out 
 @media print {
   .depth .slide > h2::after, .depth .card::before, .depth .card::after, .depth .stack .layer, .depth .tag { animation: none !important; }
 }
+/* A recording slide gives its room to the terminal: a smaller heading. */
+.depth .slide.recording h2 { font-size: 28px; }

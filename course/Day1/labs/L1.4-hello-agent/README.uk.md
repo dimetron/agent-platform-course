@@ -4,6 +4,8 @@
 
 English: [README.md](README.md). Потрібно: [L1.1](../L1.1-kind-cluster/README.uk.md).
 
+**Запис:** [recording.gif](recording.gif) запуску цієї лаби 2026-12-13, зроблений [VHS](https://github.com/charmbracelet/vhs) з [recording.tape](recording.tape). Щоб записати знову: `vhs recording.tape` у цій теці.
+
 ## Мета
 
 Створити `Agent`, який працює як Actor Substrate у sandbox gVisor, поспілкуватися з ним і знайти розмову як trace у Langfuse.

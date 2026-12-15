@@ -1,7 +1,17 @@
-# L3.1 part C: failover in Kubernetes mode.
-# Shape taken from agentgateway v1.8.1 controller/test/e2e/testdata/aibackend/failover_eviction.yaml (observed in source,
-# NOT run by us): AgentgatewayBackend.spec.ai.groups + AgentgatewayPolicy.spec.backend.health.
-# Without `eviction` a failing primary only lowers its health score; it is not removed (field doc in agentgateway_policy_types.go).
+# L3.1 part C on the Platform: two priority groups and an eviction policy, as CRDs.
+# kagent v1.0.1 / agentgateway v1.8.1. Ran on 2026-12-13 on a cluster installed from scratch
+# first group, three calls answered 401 from OpenAI, then the group was evicted and the same
+# OpenAI-format request was answered 200 by Anthropic.
+#
+# Two things differ from the draft of 2026-11-15, each because of how the Platform is built:
+#   - The route has its own path, /failover. On the listener "llm" the path /v1/chat/completions belongs to
+#     the Platform's models (AgentgatewayModel): an HTTPRoute on that path is never chosen.
+#   - Nothing here makes a Gateway: agentgateway-proxy is there since Day 1. k8s/00-gateway.yaml is not used.
+# Secrets (k8s/01-secrets.sh): openai-secret and anthropic-secret, each with the key "Authorization".
+# The Platform already has agentgateway-system/llm-secret-<provider> for every provider key bootstrap.sh
+# found; you can name one of those instead.
+# Call it with a virtual key of the gateway (header x-api-key), like every route of agentgateway-proxy:
+#   POST http://agentgateway-proxy.agentgateway-system.svc.cluster.local/failover/v1/chat/completions
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayBackend
 metadata:
@@ -21,7 +31,7 @@ spec:
       - providers:                       # priority 1, used when priority 0 is evicted
           - name: anthropic-fallback
             anthropic:
-              model: REPLACE_WITH_ANTHROPIC_MODEL_ID
+              model: claude-haiku-5-5
             policies:
               auth:
                 secretRef:
@@ -37,12 +47,18 @@ spec:
     - group: gateway.networking.k8s.io
       kind: Gateway
       name: agentgateway-proxy
-      namespace: agentgateway-system
+      sectionName: llm
   rules:
     - matches:
         - path:
             type: PathPrefix
-            value: /v1/chat/completions
+            value: /failover
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /
       backendRefs:
         - group: agentgateway.dev
           kind: AgentgatewayBackend
@@ -60,6 +76,7 @@ spec:
       name: llm-failover
   backend:
     health:
+      # 401 and 429 count as failures here; with them a wrong key evicts the provider after three calls.
       unhealthyCondition: "response.code >= 500 || response.code == 401 || response.code == 429"
       eviction:
         duration: 60s

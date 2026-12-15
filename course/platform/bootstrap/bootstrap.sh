@@ -66,6 +66,8 @@ for node in $(kind get nodes --name "$CLUSTER"); do
     echo "    node $node: memory capped at $NODE_MEMORY"
   fi
   # systemd-sysctl reloads this file on node startup, including after a Docker or WSL restart.
+  # Without the file the value was 0 after every restart (observed 2026-12-13; the check of the
+  # effective value and the file name are from a learner's pull request, 2026-12-14).
   docker exec "$node" sh -ec '
     config=/etc/sysctl.d/90-kind-platform-proxy-arp.conf
     printf "%s\n" "net.ipv4.conf.all.proxy_arp = 1" > "$config"
@@ -224,6 +226,15 @@ elif [[ -n "$TS_ID$TS_SECRET" ]]; then
 fi
 unset TS_ID TS_SECRET
 
+# Optional: the Istio Add-on (ISTIO=true, shell or ENV_FILE; default off): Istio in ambient mode, mutual TLS
+# between the pods of the namespaces in istio.ambientNamespaces (apps/values.yaml).
+ISTIO="$(key_for ISTIO)"; [[ "$ISTIO" == true ]] || ISTIO=false
+[[ "$ISTIO" == false ]] || echo "Istio Add-on: on (ambient mode)"
+# Optional: HTTPS on the browser entry point (INGRESS_TLS=true; default off): a second listener on
+# platform-ingress with a certificate from cert-manager (ingressTls in apps/values.yaml).
+INGRESS_TLS="$(key_for INGRESS_TLS)"; [[ "$INGRESS_TLS" == true ]] || INGRESS_TLS=false
+[[ "$INGRESS_TLS" == false ]] || echo "HTTPS listener on platform-ingress: on"
+
 # Optional: how many Substrate workers the pool kagent-default has (WORKERS, shell or ENV_FILE; default 1).
 # One worker runs one actor at a time. An idle worker is small (about 15 Mi observed); an agent's own
 # memory comes on top while it runs.
@@ -294,6 +305,8 @@ spec:
         - { name: model.provider, value: "$LLM_PROVIDER" }
         - { name: model.name, value: "${LLM_MODEL:-}" }
         - { name: tailscale.enabled, value: "$TAILSCALE_ENABLED" }
+        - { name: istio.enabled, value: "$ISTIO" }
+        - { name: ingressTls.enabled, value: "$INGRESS_TLS" }
         - { name: workerPool.replicas, value: "$WORKERS" }
         - { name: harnesses.piGo.enabled, value: "$HARNESS_PI_GO" }
         - { name: harnesses.claude.enabled, value: "$HARNESS_CLAUDE" }

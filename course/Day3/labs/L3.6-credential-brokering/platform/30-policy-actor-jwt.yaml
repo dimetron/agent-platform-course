@@ -1,0 +1,16 @@
+# Step 5: for a second host the gateway attaches a JWT that Substrate issues for this one Actor.
+apiVersion: api.kagent.dev/v1alpha3
+kind: EgressPolicy
+metadata: { name: l36-broker, namespace: kagent }
+spec:
+  destinations:
+    - origin: http://publish.l36.svc.cluster.local:8080
+      authentication:
+        header: Authorization
+        prefix: "Bearer "
+        secretKeyRef: { name: l36-publish-token, key: token }
+    - origin: http://echo.l36.svc.cluster.local:8080
+      authentication:
+        header: Authorization
+        prefix: "Bearer "
+        actorJwt: { audiences: [l36-echo], expirationSeconds: 600 }

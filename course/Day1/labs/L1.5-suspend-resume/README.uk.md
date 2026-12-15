@@ -4,6 +4,8 @@
 
 English: [README.md](README.md). Потрібно: Session з [L1.4](../L1.4-hello-agent/README.uk.md).
 
+**Запис:** [recording.gif](recording.gif) запуску цієї лаби 2026-12-13, зроблений [VHS](https://github.com/charmbracelet/vhs) з [recording.tape](recording.tape). Щоб записати знову: `vhs recording.tape` у цій теці.
+
 ## Мета
 
 Побачити, що sandbox Session призупиняється, коли хід закінчується, і відновлюється наступним повідомленням, і сказати, що переживає це: **розмова і довговічні дані так, пам'ять процесу ні**.

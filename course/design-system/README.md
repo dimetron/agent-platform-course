@@ -115,7 +115,7 @@ Story rules (from the skill, adapted to slides):
 
 - No new hex values in slides: add a token first.
 - No cream or light slides (the old FWDays `lab` style); labs are marked by the emerald rule.
-- No GIF/MP4 in decks: the live SVG is sharper, smaller and replayable. Render video with the skill's `render.sh` only for social posts.
+- No GIF/MP4 in decks for concept pictures: the live SVG is sharper, smaller and replayable. Render video with the skill's `render.sh` only for social posts. The one exception (2026-12-13): a terminal recording of a demo or lab, made with VHS, on a `slide recording` (see the skill `course-demo-recording`).
 - No kagent logo or trademarked marks on slides; this is the course's own deck in the project's colours.
 
 ## 7. Depth theme (opt-in, added 2026-11-27)

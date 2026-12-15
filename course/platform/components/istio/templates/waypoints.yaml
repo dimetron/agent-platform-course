@@ -1,0 +1,20 @@
+{{- range $ns := .Values.waypointNamespaces }}
+---
+# A waypoint proxy for the namespace {{ $ns }}: an Envoy that istiod runs from this Gateway. ztunnel sends
+# the traffic for the Services of a namespace labelled istio.io/use-waypoint through it (the label comes
+# from the namespaces Application). ztunnel only sees TCP; the waypoint reads HTTP, so it is what gives
+# Kiali request rates, response codes and latencies, and what an HTTP AuthorizationPolicy would need.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: waypoint
+  namespace: {{ $ns }}
+  labels:
+    istio.io/waypoint-for: service
+spec:
+  gatewayClassName: istio-waypoint
+  listeners:
+    - name: mesh
+      port: 15008
+      protocol: HBONE
+{{- end }}

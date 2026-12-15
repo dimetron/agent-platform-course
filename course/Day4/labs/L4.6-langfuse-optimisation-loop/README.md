@@ -6,6 +6,8 @@
 
 **Prerequisites.** L4.5; Langfuse at `http://langfuse.localhost:8080` (project `platform`); the model gateway (agentgateway `v1.8.1`, Service `agentgateway-proxy`); Go 1.26 or newer; `kubectl` with context `kind-platform`. The eval gate (Block 2) is not built.
 
+**Recording:** [recording.gif](recording.gif) of this lab's run on 2026-12-13, made with [VHS](https://github.com/charmbracelet/vhs) from [recording.tape](recording.tape). To record again: `vhs recording.tape` in this folder.
+
 ## What the program is
 
 A Go program, standard library only (`go.mod` has no dependencies), about 1100 lines with tests.

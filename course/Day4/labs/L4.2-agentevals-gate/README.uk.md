@@ -6,6 +6,8 @@
 
 > **Workflow — шаблон.** `agentevals-gate.yml.template` писали для GitHub-hosted runners і файлів trace, закомічених у repo. Його треба адаптувати до `runs-on: <мітка вашого runner>` і до traces, що вже є в Platform. Template-репозиторію, який би його постачав, ще не існує. `01-setup-cli.sh` створює локальний venv лише для частини A; сам agentevals уже є компонентом Platform, тож для частини B ви його не встановлюєте.
 
+**Запис:** [recording.gif](recording.gif) запуску `04-offline-demo.sh` 2026-12-13 (офлайн; exit 0, потім exit 1), зроблений [VHS](https://github.com/charmbracelet/vhs) з [recording.tape](recording.tape).
+
 ## Як працює gate
 
 agentevals читає **записану OTel-телеметрію**, а не повторний запуск, тож не коштує токенів агента і повторюваний. Eval set — JSON-файл ADK `EvalSet`. Поле файлу eval set — `eval_set_id`; OTel resource attribute — `agentevals.eval.set.id` (перейменовано у v0.13.0; старий `agentevals.eval_set_id` не читається). Код виходу `1`, якщо метрика не пройшла або дала помилку.

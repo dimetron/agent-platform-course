@@ -62,7 +62,7 @@ What differs from the release manifest: the snapshot location is `s3://ate-snaps
 
 **Model.** kagent `v1.0.1` gives a `byo` runtime no ModelConfig, and pi-go then falls back to an Ollama on `localhost`. So the Harness names the Platform's model route itself: `PI_MODEL=openai/<the default provider's model>` (set by the app-of-apps from `model.name` or the provider's default) and `PI_BASE_URL=http://agentgateway-proxy.agentgateway-system.svc.cluster.local/v1`. `harnesses.piGo.model` (`PI_GO_MODEL` in `bootstrap.sh`) replaces the model name for every Agent on the Harness; the default provider must serve it. There is no per-Agent model on a `byo` Harness: the Agent has no `env`. No key: the gateway holds it. `modelConfig` on the AgentTemplate does not choose pi-go's model. An Agent must list `pi-go-model-egress`, or the actor cannot resolve the gateway.
 
-**Pin since 2026-12-15: `v0.4.8`** (not run on a cluster). Up to `v0.4.7` the `linux/amd64` variant of the image held arm64 binaries, so the Harness could not start on an amd64 node such as a Codespace; in the `v0.4.8` image they are x86-64. The runs below are on `v0.4.6`.
+**Pin since 2026-12-15: `v0.4.8`.** `observed` that day on a Platform installed from scratch, arm64: the Agent `pi-go` Ready, one turn answered; not run on an amd64 node. Up to `v0.4.7` the `linux/amd64` variant of the image held arm64 binaries, so the Harness could not start on an amd64 node such as a Codespace; in the `v0.4.8` image they are x86-64. The runs below are on `v0.4.6`.
 
 `observed` on kagent `v1.0.1` with pi-go `v0.4.6` (existing cluster, default provider Ollama Cloud, `gpt-oss:120b`):
 
@@ -108,6 +108,8 @@ Other things to know: `github-egress` names the Secret `github-mcp-token`, which
 Off by default; `bootstrap.sh` turns it on when it finds `GITHUB_TOKEN` and writes the token to the Secret `agentgateway-system/github-mcp-token` (key `Authorization`). Since 2026-12-11 the server is behind agentgateway (`components/agentgateway/templates/mcp.yaml`): backend `mcp-github`, route `/mcp/github`, and the RemoteMCPServer `github` in `kagent`, which points at the gateway. The token never reaches `kagent` or a sandbox. `components/harnesses` only adds the tool to the Agent `claude` and the AgentTemplate `pi-go`; `github-egress` there is plain GitHub egress for pi-go (git, release assets), with no credential.
 
 History: on 2026-12-11, before the move, the direct design (token in `kagent`, EgressPolicy with `authentication`) was `observed` once: 49 tools, the Agent `claude` called `get_me`. An Agent on the pi-go Harness (`v0.4.6`) did not see MCP tools.
+
+**Sandbox guest image** (since 2026-12-13). The kagent Application sets `config.sandboxes.guestImage` to `images.sandboxGuest` of the lock file (kagent's own `sandbox-guest` image at the pinned version, by digest). The chart leaves it empty, and then every `SandboxTemplate` stays not Ready with "sandbox workload and guest images must be pinned by sha256 digest" (with the image set the template was Ready in about a minute and a sandbox ran). Move it together with the kagent pin.
 
 ## Known failures
 

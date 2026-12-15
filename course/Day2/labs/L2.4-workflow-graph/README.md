@@ -6,6 +6,8 @@
 
 > **Preview.** Accepted inside the fixed Day 2 but marked preview: the ADK workflow API, the validator rules and the local `adk.declarative/v0.2` design may still change. It is course-authored and independent of the Platform (no install, no cluster).
 
+**Recording:** [recording.gif](recording.gif) of this lab's run on 2026-12-13, made with [VHS](https://github.com/charmbracelet/vhs) from [recording.tape](recording.tape). To record again: `vhs recording.tape` in this folder.
+
 ## Goal
 
 Build and run a small workflow graph in ADK Go with: routing (`StringRoute`), parallel fan-out and a join, and a human-in-the-loop step. Then break the graph in four ways and read what the validator says.
@@ -168,7 +170,7 @@ lookupNode, _ := workflow.NewNamedToolNode("lookup_invoice", lookup, workflow.No
 
 ## What was run
 
-Run on 2026-12-11 ([record]).
+Run on 2026-12-11.
 
 | Part | What was run | Result |
 |---|---|---|

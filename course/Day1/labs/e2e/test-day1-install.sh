@@ -181,7 +181,7 @@ record INFO 3-atelet-owner "${helm_atelet:-no instance label or tracking id}"
 
 # ---------------------------------------------------------------- 4. PostgreSQL (CNPG)
 step "4 PostgreSQL on CloudNativePG"
-pg_clusters="kagent/kagent-pg ate-system/substrate-pg keycloak/keycloak-pg"; [[ "$obs_provider" != langfuse ]] || pg_clusters+=" langfuse/langfuse-pg"
+pg_clusters="kagent/kagent-pg ate-system/substrate-pg keycloak/keycloak-pg agentgateway-system/agentgateway-pg"; [[ "$obs_provider" != langfuse ]] || pg_clusters+=" langfuse/langfuse-pg"
 for c in $pg_clusters; do
   ns="${c%/*}"; name="${c#*/}"
   phase="$(k get cluster.postgresql.cnpg.io "$name" -n "$ns" -o jsonpath='{.status.phase}' 2>/dev/null)"
@@ -335,6 +335,104 @@ realm_json="$(curl -s --max-time 10 -H "authorization: Bearer $kc_token" "http:/
 [[ "$(jq -r .registrationAllowed <<<"$realm_json" 2>/dev/null)" != true ]] && record PASS 5b-realm-no-signup "realm $REALM has no self-registration" ||
   record FAIL 5b-realm-no-signup "registrationAllowed is true on realm $REALM"
 unset kc_pass kc_token realm_json
+# Roles and users from Git (keycloak-config-cli, components/keycloak: realmConfig): a new token of each user
+# of the realm file carries exactly the roles the file gives that user. The password is never printed.
+realm_file="$(k get configmap keycloak-realm-config -n keycloak -o jsonpath='{.data.realm\.json}' 2>/dev/null || true)"
+if [[ -n "$realm_file" ]]; then
+  check 5b-realm-config "Job keycloak-realm-config (keycloak-config-cli) is complete" k wait --for=condition=complete job/keycloak-realm-config -n keycloak --timeout=180s
+  users_pw="$(k get secret platform-realm-secrets -n keycloak -o jsonpath='{.data.REALM_USERS_PASSWORD}' 2>/dev/null | base64 -d)"
+  declared="$(jq -c '[.roles.realm[].name]' <<<"$realm_file")"
+  for u in $(jq -r '.users[].username' <<<"$realm_file"); do
+    want="$(jq -c --arg u "$u" '[.users[] | select(.username == $u) | .realmRoles[]] | sort' <<<"$realm_file")"
+    have="$(curl -s --max-time 10 -d grant_type=password -d client_id=platform-cli --data-urlencode "username=$u" \
+      --data-urlencode "password=$users_pw" "http://keycloak.localhost:$PORT/realms/$REALM/protocol/openid-connect/token" |
+      jq -r '.access_token // empty' | jq -Rc --argjson d "$declared" 'split(".")[1] // "" | gsub("-"; "+") | gsub("_"; "/") | @base64d | fromjson
+        | [.realm_access.roles[]? | select(. as $r | $d | index($r))] | sort' 2>/dev/null)"
+    [[ -n "$have" && "$have" == "$want" ]] && record PASS "5b-realm-roles-$u" "a new token of $u carries $have, as Git says" ||
+      record FAIL "5b-realm-roles-$u" "Git says $want, the token carries ${have:-no roles (no token?)}"
+  done
+  unset users_pw
+else
+  record INFO 5b-realm-config "no ConfigMap keycloak-realm-config: this Platform repo is older than 2026-12-13"
+fi
+
+# ---------------------------------------------------------------- 5d. optional: HTTPS listener, Istio Add-on
+if k get certificate platform-ingress-tls -n agentgateway-system >/dev/null 2>&1; then
+  step "5d HTTPS listener on platform-ingress (optional, ingressTls.enabled)"
+  check 5d-tls-cert "certificate platform-ingress-tls is Ready" k wait --for=condition=Ready certificate/platform-ingress-tls -n agentgateway-system --timeout=120s
+  tls_port="$(k get gateway platform-ingress -n agentgateway-system -o jsonpath='{.spec.listeners[?(@.name=="https")].port}')"
+  k get secret platform-ca -n agentgateway-system -o jsonpath='{.data.ca\.crt}' | base64 -d > "$WORK/platform-ca.crt"
+  kubectl --context "$CTX" port-forward -n agentgateway-system svc/platform-ingress-nodeport "18443:$tls_port" > "$WORK/tls-port-forward.log" 2>&1 & tls_pf=$!
+  sleep 3
+  code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 --cacert "$WORK/platform-ca.crt" --connect-to "keycloak.localhost:$tls_port:127.0.0.1:18443" \
+    "https://keycloak.localhost:$tls_port/realms/$REALM/.well-known/openid-configuration" 2>"$WORK/tls.err")"
+  [[ "$code" == 200 ]] && record PASS 5d-tls-verified "https://keycloak.localhost:$tls_port answers 200 and its certificate verifies against the Platform CA" ||
+    record FAIL 5d-tls-verified "HTTP $code: $(tail -n1 "$WORK/tls.err" | cut -c1-200)"
+  code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 --connect-to "keycloak.localhost:$tls_port:127.0.0.1:18443" "https://keycloak.localhost:$tls_port/" 2>/dev/null)"
+  [[ "$code" == 000 ]] && record PASS 5d-tls-untrusted "without the Platform CA the client refuses the certificate" ||
+    record FAIL 5d-tls-untrusted "a client without the Platform CA got HTTP $code"
+  kill "$tls_pf" 2>/dev/null || true
+fi
+if k get application istiod -n argocd >/dev/null 2>&1; then
+  step "5d Istio Add-on, ambient mode (optional, istio.enabled)"
+  check 5d-istio-ztunnel "ztunnel is ready on every node" k rollout status daemonset/ztunnel -n istio-system --timeout=180s
+  check 5d-istio-cni "istio-cni node agent is ready on every node" k rollout status daemonset/istio-cni-node -n istio-system --timeout=180s
+  mesh_ns="$(k get ns -l istio.io/dataplane-mode=ambient -o jsonpath='{.items[*].metadata.name}')"
+  not_in=""; in_mesh=0
+  for ns in $mesh_ns; do
+    while read -r pod enrolled; do
+      [[ -n "$pod" ]] || continue
+      if [[ "$enrolled" == enabled ]]; then in_mesh=$((in_mesh + 1)); else not_in+=" $ns/$pod"; fi
+    done < <(k get pods -n "$ns" --field-selector=status.phase=Running -o json |
+      jq -r '.items[] | select(.spec.hostNetwork != true and (.metadata.labels["gateway.networking.k8s.io/gateway-name"] // "") != "waypoint") | "\(.metadata.name) \(.metadata.annotations["ambient.istio.io/redirection"] // "no")"')
+  done
+  [[ -n "$mesh_ns" && -z "$not_in" && "$in_mesh" -gt 0 ]] && record PASS 5d-istio-enrolled "$in_mesh running pods in the mesh (namespaces: $mesh_ns)" ||
+    record FAIL 5d-istio-enrolled "namespaces: ${mesh_ns:-none}; running pods not in the mesh:${not_in:- none}; in the mesh: $in_mesh"
+  # The annotation counted above survives a restart of the node; ztunnel's own list does not lie. A pod
+  # that came up before the istio-cni agent looks enrolled and is not served (task mesh-repair).
+  if out="$(cd "$PLATFORM/tools/meshctl" && CLUSTER="$CLUSTER" go run . check 2>&1)"; then
+    record PASS 5d-istio-served "$(head -n1 <<<"$out"): every running pod of the mesh namespaces"
+  else
+    record FAIL 5d-istio-served "$(tr '\n' ' ' <<<"$out" | cut -c1-260)"
+  fi
+  # The Gateways get their configuration from the gateway controller over a TLS connection. A waypoint in
+  # their namespace breaks it (they then serve their last configuration and miss every change).
+  xds_errors=0
+  for gw in agentgateway-proxy platform-ingress; do
+    n="$(k logs "deployment/$gw" -n agentgateway-system --since=90s 2>/dev/null | grep -c 'XDS client connection error' || true)"
+    xds_errors=$((xds_errors + n))
+  done
+  [[ "$xds_errors" == 0 && -z "$(k get ns agentgateway-system -o jsonpath='{.metadata.labels.istio\.io/use-waypoint}')" ]] &&
+    record PASS 5d-istio-gateway-xds "the Gateways are connected to their controller; agentgateway-system has no waypoint" ||
+    record FAIL 5d-istio-gateway-xds "$xds_errors XDS connection errors in the last 90 s, or agentgateway-system is labelled for a waypoint"
+  # A waypoint is a proxy of the mesh, not a pod in it: it is left out of the count above.
+  for ns in $(k get ns -l istio.io/use-waypoint=waypoint -o jsonpath='{.items[*].metadata.name}'); do
+    check "5d-istio-waypoint-$ns" "the waypoint of $ns is Programmed" k wait --for=condition=Programmed gateway/waypoint -n "$ns" --timeout=180s
+  done
+  if k get application kiali -n argocd >/dev/null 2>&1; then
+    check 5d-kiali "Kiali is available" k rollout status deployment/kiali -n istio-system --timeout=180s
+    kiali_status="$(curl -s --max-time 10 "http://kiali.localhost:$PORT/api/status" 2>/dev/null)"
+    if [[ "$(jq -r '[.externalServices[]?.name] | index("Prometheus") != null' <<<"$kiali_status" 2>/dev/null)" == true ]]; then
+      record PASS 5d-kiali-route "kiali.localhost answers: Kiali $(jq -r '.status["Kiali version"]' <<<"$kiali_status"), Prometheus reachable, warnings: $(jq -c '.warningMessages // []' <<<"$kiali_status")"
+    else
+      record FAIL 5d-kiali-route "http://kiali.localhost:$PORT/api/status: $(printf '%s' "${kiali_status:-no answer}" | cut -c1-200)"
+    fi
+  fi
+  # The sign-in checks of step 5b already went from platform-ingress to Keycloak: with both in the mesh,
+  # ztunnel logs that connection with a workload identity on each side.
+  if grep -qw keycloak <<<"$mesh_ns" && grep -qw agentgateway-system <<<"$mesh_ns"; then
+    # ztunnel logs a connection when it closes, and the gateway keeps its connections for about 90 s:
+    # look for up to two minutes.
+    line=""
+    for _ in $(seq 1 12); do
+      line="$(k logs daemonset/ztunnel -n istio-system --since=30m 2>/dev/null | grep 'src.identity="spiffe://[^"]*/ns/agentgateway-system/' | grep -m1 'dst.identity="spiffe://[^"]*/ns/keycloak/' || true)"
+      [[ -z "$line" ]] || break
+      sleep 10
+    done
+    [[ -n "$line" ]] && record PASS 5d-istio-mtls "ztunnel carried a call from agentgateway-system to keycloak over mutual TLS (both identities in its log)" ||
+      record FAIL 5d-istio-mtls "no ztunnel log line with an agentgateway-system source identity and a keycloak destination identity"
+  fi
+fi
 
 # ---------------------------------------------------------------- 5c. traces: OTel Collector and the trace store
 step "5c observability"

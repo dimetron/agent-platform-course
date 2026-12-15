@@ -5,6 +5,8 @@
 > English: [README.md](README.md). Індекс: [../README.uk.md](../README.uk.md).
 > Папка зберігає стару назву, бо тут лежать скрипти цієї лаби.
 
+**Запис:** [recording.gif](recording.gif) запуску цієї лаби 2026-12-13, зроблений [VHS](https://github.com/charmbracelet/vhs) з [recording.tape](recording.tape). Щоб записати знову: `vhs recording.tape` у цій теці.
+
 ## Goal
 
 Простежити один `Agent` kagent крізь ті самі об'єкти Substrate, що їх запускає Platform: Agent → `harnessRef` → WorkerPool → SandboxConfig → revision → golden snapshot. Session у kagent працює як один Actor.

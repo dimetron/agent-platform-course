@@ -5,7 +5,7 @@ description: Install, configure or debug Keycloak and single sign-on in the Plat
 
 The Keycloak version is `keycloak.version` in `platform-lock.json`; `AGENTS.md` wins on pins. Operator CR fields this repo does not set are not described here: read the CRD with `kubectl explain keycloak.spec`.
 
-Status: `observed` on 2026-12-06: Keycloak Ready, realm import Done, three sign-ins by hand in Chrome (ArgoCD, kagent UI, agentgateway UI). Not run: another browser, the admin console, sign-out, token refresh, a changed realm file on an existing cluster. Langfuse is not behind Keycloak.
+Status: `observed` on 2026-12-06: Keycloak Ready, realm import Done, three sign-ins by hand in Chrome (ArgoCD, kagent UI, agentgateway UI). Not run: another browser, the admin console, sign-out, token refresh, a changed realm file on an existing cluster. Langfuse is not behind Keycloak. `observed` on 2026-12-13 on an existing cluster: realm roles and users from Git through keycloak-config-cli (rule 11), and Keycloak in the Istio Add-on's mesh (rule 12).
 
 ## How it is installed here
 
@@ -16,11 +16,11 @@ Files: `course/platform/apps/templates/wave0-foundations.yaml` (`keycloak-operat
 | 0 | `keycloak-operator` | kustomize remote base `github.com/keycloak/keycloak-k8s-resources/kubernetes?ref=<version>`, namespace `keycloak`. Prune off, `Delete=false`: removing the CRDs removes Keycloak and its realm objects |
 | 1 | `sso-secrets` | Sync hook Job `sso-secrets` (`components/sso`): writes every generated secret, only what is missing. Prune off: the output is not in Git |
 | 2 | `postgres` | CNPG Cluster `keycloak-pg`, Secret `keycloak-pg-app` (`cnpg-postgres`) |
-| 5 | `keycloak` | the `Keycloak` CR, the `KeycloakRealmImport` and the PostSync Job `keycloak-realm-settings` (rule 1). Wave 5, beside `substrate`: it needs only waves 1 and 2 and takes about 45 s to start, so the Substrate waves 3 and 4 do not wait for it; what needs it (the oauth2-proxies) is in waves 6 and 7 |
+| 5 | `keycloak` | the `Keycloak` CR, the `KeycloakRealmImport`, the PostSync Jobs `keycloak-realm-settings` (rule 1) and `keycloak-realm-config` (rule 11), and the NetworkPolicy `keycloak-ambient` (rule 12). Wave 5, beside `substrate`: it needs only waves 1 and 2 and takes about 45 s to start, so the Substrate waves 3 and 4 do not wait for it; what needs it (the oauth2-proxies) is in waves 6 and 7 |
 
 **Keycloak CR:** one instance, database `keycloak-pg-rw`, `http.httpEnabled: true`, `hostname.hostname: http://keycloak.localhost:8080`, `hostname.backchannelDynamic: true`, `proxy.headers: xforwarded`, no ingress of its own (the route is in `components/ingress`). Service for pods: `keycloak-service.keycloak.svc:8080`.
 
-**Realm `platform`** (`access.realm`): group `platform-admins`; user `learner` (`learner@platform.localhost`) in it; a `groups` mapper on every client.
+**Realm `platform`** (`access.realm`): group `platform-admins`; user `learner` (`learner@platform.localhost`) in it; a `groups` mapper on every client. From Git (`realmConfig`, rule 11): the realm roles `mcp-user` and `mcp-admin`, the users `alice` (both) and `bob` (`mcp-user`).
 
 | Client | Type | Used by | Redirect |
 |---|---|---|---|
@@ -34,7 +34,7 @@ Files: `course/platform/apps/templates/wave0-foundations.yaml` (`keycloak-operat
 
 | Secret | Keys | Read by |
 |---|---|---|
-| `keycloak/platform-realm-secrets` | `KAGENT_CLIENT_SECRET`, `ARGOCD_CLIENT_SECRET`, `AGENTGATEWAY_CLIENT_SECRET`, `LANGFUSE_CLIENT_SECRET`, `LEARNER_PASSWORD` | the realm import, through `placeholders` |
+| `keycloak/platform-realm-secrets` | `KAGENT_CLIENT_SECRET`, `ARGOCD_CLIENT_SECRET`, `AGENTGATEWAY_CLIENT_SECRET`, `LANGFUSE_CLIENT_SECRET`, `LEARNER_PASSWORD`; `REALM_USERS_PASSWORD` | the realm import, through `placeholders`; the last one by the Job `keycloak-realm-config` (the one password of the users from Git, `task password-users`) |
 | `kagent/kagent-oauth2-proxy` | `client-id`, `client-secret`, `cookie-secret` | kagent's oauth2-proxy |
 | `agentgateway-system/agentgateway-ui-oauth2-proxy` | the same three | the agentgateway UI's oauth2-proxy |
 | `argocd/argocd-sso` (label `app.kubernetes.io/part-of=argocd`) | `clientSecret` | Dex, as `$argocd-sso:clientSecret` |
@@ -45,7 +45,7 @@ Files: `course/platform/apps/templates/wave0-foundations.yaml` (`keycloak-operat
 
 ## Rules that bite
 
-1. **The realm is imported once.** `KeycloakRealmImport` never updates an existing realm. Editing `realm.yaml` changes nothing on a running cluster; day-2 changes need `keycloak-config-cli`, which is **not built**. Say so in any lab that touches the realm. **Two settings are the exception:** the PostSync Job `keycloak-realm-settings` (`components/keycloak/templates/realm-settings.yaml`) switches `bruteForceProtected` on when it is off, and creates the client `langfuse` when it is missing and Langfuse is the trace store. They were added to `realm.yaml` after the first installs, so an older realm lacks them. The Job changes nothing else and leaves an existing client as it is. Its script and the client are in a tracked ConfigMap: a hook alone is not compared, so only a change there (a new script, or the trace store changed to Langfuse) starts the sync that runs the Job. The client is written twice, in `realm.yaml` and in `realm-settings.yaml`: change both.
+1. **The realm is imported once.** `KeycloakRealmImport` never updates an existing realm. Editing `realm.yaml` changes nothing on a running cluster. Realm roles and users follow Git through keycloak-config-cli (rule 11); **clients, mappers and realm settings do not**: say so in any lab that touches them. **Two settings are the exception:** the PostSync Job `keycloak-realm-settings` (`components/keycloak/templates/realm-settings.yaml`) switches `bruteForceProtected` on when it is off, and creates the client `langfuse` when it is missing and Langfuse is the trace store. They were added to `realm.yaml` after the first installs, so an older realm lacks them. The Job changes nothing else and leaves an existing client as it is. Its script and the client are in a tracked ConfigMap: a hook alone is not compared, so only a change there (a new script, or the trace store changed to Langfuse) starts the sync that runs the Job. The client is written twice, in `realm.yaml` and in `realm-settings.yaml`: change both.
 2. **The operator needs all CRDs of its release**. Use the upstream kustomization, never a hand-picked list.
 3. **The Keycloak version is written twice:** the `?ref=` in `components/keycloak-operator/kustomization.yaml` and `keycloak.version` in the lock file. Change both together.
 4. **No pod uses a `*.localhost` URL**. Browser endpoints are public, token and key endpoints are the Service; `backchannelDynamic: true` makes Keycloak answer both with the same public issuer. No CoreDNS change and no `/etc/hosts` entry.
@@ -56,6 +56,11 @@ Files: `course/platform/apps/templates/wave0-foundations.yaml` (`keycloak-operat
 9. **Dex opens its Keycloak connector once, when it starts.** If Keycloak does not answer then (the first install, every restart of the node), the dex process exits with `failed to open all connectors` and ArgoCD's wrapper keeps the container `Running`: the pod was `1/1` and refused connections on 5556. `bootstrap/argocd/argocd-dex-server.yaml` therefore adds an init container that waits for the realm's discovery document, and startup, liveness and readiness probes (upstream sets none). The former one-time Job `argocd-sso-reload` is gone: the install test's ArgoCD sign-in passed without it. A cluster installed before that change keeps the Job's ServiceAccount, Role and the ConfigMap `argocd/argocd-sso-reloaded`; they do nothing.
 10. **Keycloak marks its cookies `Secure` on http for browsers that accept it, not for Safari** (a real Safari was not run).
 
+11. **Roles and users follow Git through keycloak-config-cli**. `realmConfig` in `components/keycloak/values.yaml` (`roles`, `users` with `roles`) is rendered into the tracked ConfigMap `keycloak-realm-config` (`realm.json`); the PostSync Job of the same name (image `images.keycloakConfigCli`, hook wave 1) applies it after every sync, with the operator's admin Secret and with the import cache off. What it did in the run: a role or user added is created; a user's realm roles are set to exactly the list; a role removed is deleted; **a user removed stays and can still sign in**; nothing else in the realm changed. It runs only with a sync: a change made by hand in Keycloak stays until then, and ArgoCD does not see it. The password is one for all these users (`REALM_USERS_PASSWORD`), substituted from the environment (`$(env:…)` in the file).
+12. **In the Istio Add-on's mesh Keycloak needs the NetworkPolicy `keycloak-ambient`** (`components/keycloak/templates/ambient.yaml`; on every Platform, with or without the Add-on, because this Application never prunes and a policy tied to the switch stayed behind when the Add-on was turned off). The operator makes `keycloak-network-policy` (8080, 9000, 7800, 57800) and the CR has no field for another port; callers in the mesh arrive on 15008. Without the extra policy every sign-in through `platform-ingress` timed out after 10 s. See `istio-addon`.
+14. **`realmctl` is the hand for rule 11** (`course/platform/tools/realmctl`, Go, with tests; `task users -- list | grant | revoke | add | remove | role add | role remove | status | apply`). It rewrites only the two lists under `realmConfig` and leaves every other line of `values.yaml` byte for byte; `status` reads Keycloak's Admin API (read-only, with the operator's admin Secret through kubectl) and prints Git beside Keycloak; `apply` runs `bootstrap/push-to-gitea.sh` and waits for a new run of the Job. `observed` 2026-12-13 on a cluster installed from scratch: a role and a user added and a role granted were in Keycloak 24 s after `apply`; after `remove` the user was listed as "STILL IN KEYCLOAK". It never changes Keycloak itself.
+13. **A new key in `platform-realm-secrets` reaches an installed Platform only when `sso-secrets` syncs**, and its Job is a hook that ArgoCD does not compare. Raise the annotation `platform/secrets-revision` on the ServiceAccount `sso-secrets` (`components/sso`) with such a change: it is tracked and starts the sync.
+
 ## Known failures
 
 None of these was recorded in a dry run; each is `inferred` from the files above. Confirm with the object's status or log before acting.
@@ -65,6 +70,8 @@ None of these was recorded in a dry run; each is `inferred` from the files above
 - **`Invalid parameter: redirect_uri`:** the URL the app sends is not in the client's `redirectUris` (host, port or path differs).
 - **`keycloak` Application `Progressing` for minutes:** Keycloak is starting (requests 768Mi) or `keycloak-pg` is not healthy. `kubectl -n keycloak get keycloak keycloak -o jsonpath='{.status.conditions}'`.
 - **`client_not_found` at the Langfuse sign-in, or the install test's `5b-realm-bruteforce` fails:** the realm is older than the setting. `kubectl -n keycloak logs job/keycloak-realm-settings` says what the Job found and did; it runs only with a sync of `keycloak`, and a sync of selected resources skips hooks.
+- **The Job `keycloak-realm-config` does not start (`CreateContainerConfigError`):** the key `REALM_USERS_PASSWORD` is not in `platform-realm-secrets` yet; `sso-secrets` has not synced since the change (rule 13). It starts by itself once the key exists.
+- **A user of `realmConfig` cannot get a token ("Account is not fully set up"):** `inferred`, not seen: the user lacks `firstName`, `lastName` or `email`; the template fills all three.
 - **`sso-secrets` Job forbidden on a Secret:** the namespace is not in `$namespaces`.
 
 ## How to verify
@@ -82,4 +89,4 @@ kubectl $C -n agentgateway-system get secret agentgateway-ui-oauth2-proxy
 curl -s --max-time 10 http://keycloak.localhost:8080/realms/platform/.well-known/openid-configuration | jq -r .issuer   # the public issuer
 ```
 
-The learner's password is printed only by `task password` in `course/platform`. Render without a cluster: `helm template t course/platform/components/keycloak --set toolsImage=x` and `helm template t course/platform/components/sso --set image=x`. A change is `TESTED` only after `task test` and a dated record in `research/dry-runs/` (`course-lab-testing`).
+The learner's password is printed only by `task password` in `course/platform`. Render without a cluster: `helm template t course/platform/components/keycloak --set toolsImage=x --set configCliImage=y` and `helm template t course/platform/components/sso --set image=x`. A change is `TESTED` only after `task test` and a dated record in `research/dry-runs/` (`course-lab-testing`).

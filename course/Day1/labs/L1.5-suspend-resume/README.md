@@ -2,6 +2,8 @@
 
 Ukrainian: [README.uk.md](README.uk.md). Needs: the Session from [L1.4](../L1.4-hello-agent/README.md).
 
+**Recording:** [recording.gif](recording.gif) of this lab's run on 2026-12-13, made with [VHS](https://github.com/charmbracelet/vhs) from [recording.tape](recording.tape). To record again: `vhs recording.tape` in this folder.
+
 ## Goal
 
 See that the sandbox of a Session is suspended when a turn ends and resumed by the next message, and say what survives: **the conversation and durable data yes, process memory no**.

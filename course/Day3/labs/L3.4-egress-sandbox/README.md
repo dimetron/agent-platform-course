@@ -2,6 +2,10 @@
 
 Runs on the Platform from Day 1; installs nothing. Next lab on the same egress gateway: [L3.6 credential brokering](../L3.6-credential-brokering/README.md). Ukrainian: [README.uk.md](README.uk.md).
 
+**What ran on 2026-12-13** (a cluster installed from scratch). First a defect: `SandboxTemplate` `py-tools` stayed not Ready, "sandbox workload and guest images must be pinned by sha256 digest", because the kagent chart leaves `config.sandboxes.guestImage` empty. The Platform now sets it (`images.sandboxGuest` in the lock file); with it the template was Ready in about a minute. Then, with the kagent CLI: a sandbox from `20-sandboxtemplate.yaml` could not reach `https://pypi.org` (the probe exited 1); after `10-egresspolicy-pypi.yaml` and `21-sandboxtemplate-with-egress.yaml` a new sandbox printed `pypi status 200`; a file upload wrote 22 bytes. No `EgressPolicy` had a `*`. `kagent sandbox create` prints a table whose first column is the ID. Not run: `sandbox-session.sh` as a script (it asks for the IDs), the credential policy `11`, the Go and Java templates, the two known-gaps probes.
+
+**Recording:** [recording.gif](recording.gif) (blocked, then allowed by an `EgressPolicy`), made with [VHS](https://github.com/charmbracelet/vhs) from [recording.tape](recording.tape) on 2026-12-13, on a cluster installed from scratch. To record again: `vhs recording.tape` in this folder.
+
 ## Goal
 Extension point 2 of 3: `SandboxTemplate` (an environment on Substrate), and the network rule that governs it, `EgressPolicy`. Default is deny: a standalone sandbox has no egress. Time: 45 min.
 
@@ -40,7 +44,7 @@ Two probes that show the fork's real limits next to the ADR-0013 rules. No comma
 - Fork `v1.0.0`: does **not** have #3881 or #3969 (`resolved_address_filter` is absent at the tag and on fork `main` of 2026-11-23; no fork PR carries it, per `github/kagent.dev/substrate/`). Expected on the fork: the gateway does not refuse (this is the gap).
 - Read the result: if the fork refuses, ADR-0013 is **extra protection**, not a gap fix, and the lecture sentence "the fork lacks the filter" must be corrected. If it does not refuse, ADR-0013 is the gap fix.
 
-**Probe 2: resume timeout (upstream #3361).**
+**Probe 2: resume timeout (upstream #3361).Ran 2026-12-14 on the Platform, with a pool of one worker** (a throwaway `WorkerPool` and `SandboxTemplate`; one worker takes 12 Actors of 1 CPU). With 12 sandboxes running, a 13th `sandbox create` failed in under a second with `rpc error: code = Unavailable desc = Sandbox operation failed`. A suspended sandbox whose place was taken failed to resume the same way; it stayed `RUNTIME_STATE_SUSPENDED` with the operation `RUNTIME_OPERATION_RESUME` and the note "Runtime operation is pending; retry the lifecycle request". After a place was freed it did not resume by itself within 60 s; a second `sandbox resume` succeeded at once. So on the fork a client sees `Unavailable` and must retry. What this is not: a resume that starts and exceeds its time budget (the case of #3361), and the HTTP status an A2A client gets, were not seen.
 - Setup: oversubscribe the worker pool (the proposal points to backlog #72, `demos/parking`) and record the status a client gets when resume exceeds the budget.
 - Upstream `v1.0.1`: `503 actor <ref> is still resuming, retry`. Fork `v1.0.0`: expected an empty 504 or gRPC `Unavailable`.
 - Why it is here: a client should retry on 503 with a message but cannot tell what an empty 504 means; the course's A2A client (L3.5) and the Suspend and resume demos (L1.5, L3.6) depend on this behaviour.

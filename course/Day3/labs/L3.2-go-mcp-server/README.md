@@ -2,6 +2,10 @@
 
 Runs on the Platform from Day 1; installs nothing. Ukrainian: [README.uk.md](README.uk.md).
 
+**What ran on 2026-12-13** (a cluster installed from scratch): the image was built from this `Dockerfile` and loaded into the kind node (`kind load docker-image`, not pushed and not by digest: `build-push.sh` was not run); `k8s/00-secrets.sh`; the Deployment and Service; `k8s/20-remotemcpserver.yaml` reported "Discovered 3 MCP tools"; the Agent `tools-demo` of `k8s/30-agent.yaml` reached Ready and answered 5 to "add 2 and 3" through `get-sum`. Not run: `test.sh` in the cluster, the registry push.
+
+**Recording:** [recording.gif](recording.gif) (the server, its registration and one Agent turn), made with [VHS](https://github.com/charmbracelet/vhs) from [recording.tape](recording.tape) on 2026-12-13, on a cluster installed from scratch. To record again: `vhs recording.tape` in this folder.
+
 ## Goal
 Extension point 1 of 3: `RemoteMCPServer` (tools). Build a Streamable HTTP MCP server in Go, ship it as an image **by digest**, register it with `headersFrom` so the platform injects `Authorization` (the agent never sees it), and expose only two of three tools to the agent. Time: 60 min.
 

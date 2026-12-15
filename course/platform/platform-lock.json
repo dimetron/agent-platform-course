@@ -37,14 +37,22 @@
     "otelCollector":   { "repo": "https://open-telemetry.github.io/opentelemetry-helm-charts", "chart": "opentelemetry-collector", "version": "0.184.3", "appVersion": "0.166.0" },
     "tailscaleOperator": { "repo": "https://pkgs.tailscale.com/helmcharts", "chart": "tailscale-operator", "version": "1.106.4", "appVersion": "v1.106.4" },
     "phoenix":         { "repo": "registry-1.docker.io/arizephoenix", "chart": "phoenix-helm",      "version": "15.0.0", "appVersion": "23.0.0", "ociDigest": "sha256:cc9f23e1c8630c5075937fe628afc20b162fcb913fb564fbbe534876d9eb37ac" },
+    "istioBase":       { "repo": "https://blob.istio.io/istio-release/charts", "chart": "base", "version": "1.32.1", "sha256": "0e0086f92ce212d2ec0268eaefbc79ffab0b794efe2b52fb649f4ec915814ff7" },
+    "istiod":          { "repo": "https://blob.istio.io/istio-release/charts", "chart": "istiod", "version": "1.32.1", "sha256": "2ce2c49f69991fb6aa613fb3d1fafe573ef73ee48793d2cba1878c97c3c28ee9" },
+    "istioCni":        { "repo": "https://blob.istio.io/istio-release/charts", "chart": "cni", "version": "1.32.1", "sha256": "299898c14e92ce3c7bd5b43e1a460c8b42416907ce9ede9d5df222a350aa19dc" },
+    "ztunnel":         { "repo": "https://blob.istio.io/istio-release/charts", "chart": "ztunnel", "version": "1.32.1", "sha256": "cf276b10e39295c686bb48f961dc84273f8d563934d17dde281d317bc6bc8a34" },
+    "kiali":           { "repo": "https://kiali.org/helm-charts",     "chart": "kiali-server",      "version": "2.36.0", "appVersion": "v2.36.0" },
     "tempo":           { "repo": "https://grafana-community.github.io/helm-charts", "chart": "tempo", "version": "3.2.2", "appVersion": "3.1.2" }
   },
   "images": {
     "workerGvisor": "ghcr.io/kagent-dev/substrate/ateworker-gvisor:v1.0.1",
+    "sandboxGuest": "ghcr.io/kagent-dev/kagent/sandbox-guest:1.0.1@sha256:16e84a2285119ce02cc6ba45ea7f68181eb1527335de85477614fb9a6b5ecf03",
     "tools": "alpine/k8s:1.37.3",
     "postgres": "ghcr.io/cloudnative-pg/postgresql:18.1",
     "gitea": "docker.gitea.com/gitea:28.4.0-rootless",
     "oauth2Proxy": "quay.io/oauth2-proxy/oauth2-proxy:v7.15.6",
+    "prometheus": "prom/prometheus:v3.17.0",
+    "keycloakConfigCli": "quay.io/adorsys/keycloak-config-cli:6.6.0-26.8.1",
     "giteaMcp": "ghcr.io/dimetron/agent-platform-course/gitea-mcp@sha256:cd1df8fe571fd853afae84018370d22caa6c956749117b4a5dd0a809ea6df51f",
     "argocdMcp": "ghcr.io/dimetron/agent-platform-course/argocd-mcp@sha256:0215a5b8fd3377a7a0bd70c80c94d5ca7964c2147ebebe187dc6fab2042cdeae"
   },

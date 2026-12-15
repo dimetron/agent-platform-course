@@ -2,6 +2,10 @@
 
 > Переклад з `README.md` (джерело: англійська). Працює на Platform з Day 1; нічого не встановлює. Наступна лаба на тому самому egress gateway: [L3.6 credential brokering](../L3.6-credential-brokering/README.uk.md).
 
+**Що запускали 2026-12-13** (кластер, встановлений з нуля). Спершу дефект: `SandboxTemplate` `py-tools` лишався не Ready, "sandbox workload and guest images must be pinned by sha256 digest", бо chart kagent лишає `config.sandboxes.guestImage` порожнім. Platform тепер його задає (`images.sandboxGuest` у lock-файлі); з ним шаблон став Ready приблизно за хвилину. Далі, через CLI kagent: sandbox із `20-sandboxtemplate.yaml` не дістав `https://pypi.org` (проба завершилась з кодом 1); після `10-egresspolicy-pypi.yaml` і `21-sandboxtemplate-with-egress.yaml` новий sandbox надрукував `pypi status 200`; завантаження файла записало 22 байти. Жоден `EgressPolicy` не мав `*`. `kagent sandbox create` друкує таблицю, перша колонка якої — ID. Не запускали: `sandbox-session.sh` як скрипт (він питає ID), політику з credential `11`, шаблони Go і Java, дві проби known gaps.
+
+**Запис:** [recording.gif](recording.gif) (заблоковано, потім дозволено через `EgressPolicy`), зроблений [VHS](https://github.com/charmbracelet/vhs) з [recording.tape](recording.tape) 2026-12-13, на кластері, встановленому з нуля. Щоб записати знову: `vhs recording.tape` у цій теці.
+
 ## Мета
 Точка розширення 2 з 3: `SandboxTemplate` (середовище на Substrate) і мережеве правило для нього — `EgressPolicy`. За замовчуванням заборонено все: standalone sandbox не має egress. Час: 45 хв.
 
@@ -53,7 +57,7 @@ spec:
 - Fork `v1.0.0`: #3881 і #3969 у ньому **немає** (`resolved_address_filter` немає ні на тезі, ні в fork `main` від 2026-11-23; жоден PR форка його не переносить, див. `github/kagent.dev/substrate/`). Очікувано на fork: gateway не відмовляє (це прогалина).
 - Як читати результат: якщо fork відмовляє, ADR-0013 — **додатковий захист**, а не виправлення прогалини, і речення лекції «у fork немає фільтра» треба виправити. Якщо не відмовляє, ADR-0013 закриває прогалину.
 
-**Перевірка 2: resume timeout (upstream #3361).**
+**Перевірка 2: resume timeout (upstream #3361).Запускали 2026-12-14 на Platform, з pool з одного worker** (тимчасові `WorkerPool` і `SandboxTemplate`; один worker бере 12 Actors по 1 CPU). З 12 працюючими sandbox 13-й `sandbox create` менш ніж за секунду завершився з `rpc error: code = Unavailable desc = Sandbox operation failed`. Призупинений sandbox, місце якого зайняли, так само не відновився; він лишився в `RUNTIME_STATE_SUSPENDED` з операцією `RUNTIME_OPERATION_RESUME` і приміткою "Runtime operation is pending; retry the lifecycle request". Після звільнення місця він сам не відновився за 60 с; другий `sandbox resume` спрацював одразу. Отже, на fork клієнт бачить `Unavailable` і має повторити запит. Чого тут немає: resume, який почався і перевищив свій бюджет часу (випадок #3361), і HTTP-статус, який отримує A2A-клієнт, — цього не бачили.
 - Підготовка: перевантажте пул worker (пропозиція вказує на backlog #72, `demos/parking`) і зафіксуйте статус, який отримує клієнт, коли resume перевищує бюджет.
 - Upstream `v1.0.1`: `503 actor <ref> is still resuming, retry`. Fork `v1.0.0`: очікується порожній 504 або gRPC `Unavailable`.
 - Чому це тут: клієнт може повторити запит на 503 з повідомленням, але не знає, що означає порожній 504; A2A-клієнт курсу (L3.5) і демо Suspend та resume (L1.5, L3.6) залежать від цієї поведінки.

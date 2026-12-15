@@ -22,7 +22,7 @@ Two kinds of entry in `components/postgres/values.yaml`:
 | Kind | Clusters | What you get |
 |---|---|---|
 | `databases` (the consumer ships a `setup.sql`) | `kagent-pg` in `kagent` (database `kagent`, schema `kagent`), `substrate-pg` in `ate-system` (database `atepg`, schema `substrate`) | owner `<database>_admin`, `enableSuperuserAccess: true`, a NetworkPolicy, and a PostSync Job `<name>-setup` that runs the upstream SQL and writes two Secrets: `<prefix>-postgres-owner` (key `ownerConnectionString`) and `<prefix>-postgres-readwrite` (key `readWriteConnectionString`), each a DSN with a password and `sslmode=require` |
-| `plainDatabases` (the consumer only needs a database and its owner) | `keycloak-pg` in `keycloak`, `langfuse-pg` in `langfuse` | owner named like the database; the consumer reads the Secret `<name>-app` that CloudNativePG writes (keys `username`, `password`). No Job, no extra Secret |
+| `plainDatabases` (the consumer only needs a database and its owner) | `keycloak-pg` in `keycloak`, `agentgateway-pg` in `agentgateway-system` (the gateway's request log; it reads key `uri`), `langfuse-pg` in `langfuse` | owner named like the database; the consumer reads the Secret `<name>-app` that CloudNativePG writes (keys `username`, `password`). No Job, no extra Secret |
 
 Service name for clients: `<name>-rw.<namespace>.svc:5432`.
 
@@ -58,7 +58,7 @@ Read-only, from the install test (step 4):
 ```sh
 C="--context kind-platform"
 kubectl $C -n argocd get applications.argoproj.io cnpg-operator postgres
-kubectl $C get cluster.postgresql.cnpg.io -A        # STATUS "Cluster in healthy state" for all four
+kubectl $C get cluster.postgresql.cnpg.io -A        # STATUS "Cluster in healthy state" for every Cluster
 kubectl $C -n kagent get secret kagent-postgres-owner kagent-postgres-readwrite
 kubectl $C -n ate-system get secret substrate-postgres-owner substrate-postgres-readwrite
 kubectl $C -n keycloak get secret keycloak-pg-app; kubectl $C -n langfuse get secret langfuse-pg-app

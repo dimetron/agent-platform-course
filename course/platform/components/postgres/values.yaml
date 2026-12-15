@@ -2,6 +2,9 @@
 toolsImage: ""
 postgresImage: ""
 storage: 1Gi
+# Set by the app-of-apps: the namespaces in the ambient mesh when the Istio Add-on is on. The
+# NetworkPolicy of a database in one of them also lets port 15008 in (templates/networkpolicy.yaml).
+ambientNamespaces: []
 # One entry per consumer. "prefix" is the psql variable prefix of the consumer's setup.sql and the prefix of the
 # two connection Secrets its chart reads (<prefix>-postgres-owner, <prefix>-postgres-readwrite).
 databases:
@@ -23,5 +26,9 @@ plainDatabases:
   - name: keycloak-pg
     namespace: keycloak
     database: keycloak
+  # agentgateway's request log (components/agentgateway, templates/ui.yaml). The gateway makes its own tables.
+  - name: agentgateway-pg
+    namespace: agentgateway-system
+    database: agentgateway
 # Set by the app-of-apps: true when observability.provider is langfuse. Adds langfuse-pg (namespace langfuse, database langfuse).
 langfuse: false

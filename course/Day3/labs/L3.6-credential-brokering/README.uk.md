@@ -2,9 +2,39 @@
 
 > Переклад з `README.md` (джерело: англійська). Технічні терміни, команди, шляхи й імена CRD лишаються англійською.
 
-Результати кроків узяті із записаного запуску книги на її власному кластері. Pin: ADR-0008 (kagent `v1.0.1`, fork `v1.0.1`, agentgateway `v1.8.1`).
+**Нова 2026-11-27, оновлено 2026-12-13.** Шість кроків запускали на Platform 2026-12-13 власним `EgressPolicy` kagent (перший розділ нижче). **Адаптер курсу, що запускає скрипти самої книги на Substrate Platform, не побудований**, і нічого з розділів на основі книги далі на Platform не запускали. Pin: ADR-0008 (kagent `v1.0.1`, fork `v1.0.1`, agentgateway `v1.8.1`).
 
 Стоїть поруч із [L3.3](../L3.3-keycloak-authz/README.uk.md) навмисно: L3.3 — **людська** ідентичність (JWT Keycloak, перевіряє agentgateway курсу); L3.6 — **workload**-ідентичність (Actor JWT, його випускає Substrate і підставляє egress gateway). Час: близько 45 хв `inferred`.
+
+## На Platform, об'єктами самого kagent (запускали 2026-12-13)
+
+**Запис:** [recording.gif](recording.gif), зроблений [VHS](https://github.com/charmbracelet/vhs) з [recording.tape](recording.tape). Щоб записати знову: `vhs recording.tape` у цій теці.
+
+Скрипти книги й далі потребують адаптера, якого немає. Але kagent `v1.0.1` має той самий механізм у власному `EgressPolicy`: `destinations[].authentication` із `secretKeyRef` або `actorJwt`. З файлами в [`platform/`](platform/) шість кроків працюють на Platform, як вона є.
+
+Передумови: образ із L3.2 там, звідки кластер може його взяти; далі
+```bash
+kubectl create namespace l36
+TOKEN=$(openssl rand -hex 16)
+kubectl -n l36    create secret generic svc-token         --from-literal=MCP_AUTH_TOKEN="$TOKEN"
+kubectl -n kagent create secret generic l36-publish-token --from-literal=token="$TOKEN"; unset TOKEN
+kubectl apply -f platform/00-services.yaml -f platform/10-workbench.yaml     # спершу впишіть ім'я свого образу в 00-services.yaml
+kubectl -n kagent wait --for=condition=Ready sandboxtemplate/l36-workbench --timeout=300s
+K=../../../platform/bootstrap/kagent-cli.sh
+ID=$($K sandbox create l36-workbench --request-id l36-$(date +%s) --name l36 | awk 'NR==2{print $1}')
+call() { $K sandbox exec $ID -- python -c "$(cat platform/call.py)" $1 2>&1 | grep -v ^Process; }
+```
+
+| Крок | Зробіть | Побачено |
+|---|---|---|
+| 1 | `call echo` (політика ще не називає цей хост) | `no answer: … Name or service not known`: із sandbox нічого не виходить |
+| 2 | `call publish` (політика називає лише хост) | `publish: HTTP 401 unauthorized`: сервіс отримав слово `placeholder` |
+| 3 | `kubectl apply -f platform/20-policy-secret.yaml`, зачекайте 10 с, `call publish` | `publish: HTTP 200`, у тому самому працюючому sandbox |
+| 4 | `kubectl apply -f platform/40-policy-missing-secret.yaml`, `call publish` | шаблон повідомляє `EgressPoliciesApplied=False`, `InvalidEgressPolicy: … secrets "no-such-secret" not found`, і хост більше не резолвиться |
+| 5 | `kubectl apply -f platform/30-policy-actor-jwt.yaml`, зачекайте 10 с, `call echo` | `echo saw a JWT: {"iss": "https://idp.ate-system.svc", "sub": "actor/kagent/session-<id>", "aud": ["l36-echo"]} lifetime 600 s` |
+| 6 | `$K sandbox suspend $ID`, `$K sandbox resume $ID`, `call publish` | знову `publish: HTTP 200` |
+
+Чим це відрізняється від прогону книги: Secret лежить у namespace самої політики (немає grant між namespace, тому немає `403` кроку 4, як у книзі); сервіс відповідає `200`, а не `201`; Actor тут — окремий sandbox, а не агент. Обмеження з розділу про межі grant нижче на Platform не перевіряли.
 
 ## ID лаби
 `L3.6` — наступний вільний ID у схемі Day 3; жодну теку не перенумеровано. L3.4 лишає основи `EgressPolicy`/`SandboxTemplate` і правила ADR-0013. Варіант OpenBao — бонус, запропонований як `L3.7`; він описаний наприкінці цього README, доки його ніхто не збудує.
