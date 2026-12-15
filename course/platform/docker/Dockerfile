@@ -79,10 +79,10 @@ RUN fetch "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_V
 
 # pi, the pi-go coding agent: harnesses.piGo.version in platform-lock.json. This is the binary that
 # pi-go's scripts/install.sh installs, taken at a fixed release instead of "the newest one".
-ARG PI_GO_VERSION=0.4.6
+ARG PI_GO_VERSION=0.4.8
 RUN fetch "https://github.com/dimetron/pi-go/releases/download/v${PI_GO_VERSION}/pi-go_${PI_GO_VERSION}_linux_${TARGETARCH}.tar.gz" \
-      1891672db140b1e8bfaa140a74b069da8f303437545bc48e7c926980e5508c9e \
-      4b2c9530cafed04ccc2b1dc0e12c3cdd4589726d11bcc33c1b45c50ff0a88f03 \
+      7698969f9c761b465012b34d938e5089d5419ef759d782cf71c928baa9b526c6 \
+      44d825ba09d66332aabc9154f12e55831e8097935795afcd5738c81c9ba21732 \
       pi.tar.gz && tar -xzf pi.tar.gz -C bin pi && rm pi.tar.gz
 
 # claude, the Claude Code CLI: the native binary of the "stable" channel as of 2026-12-11. The checksums

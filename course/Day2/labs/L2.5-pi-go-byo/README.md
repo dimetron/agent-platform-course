@@ -1,7 +1,7 @@
-# L2.5 Bonus: pi-go v0.4.6 as a `byo` harness
+# L2.5 Bonus: pi-go v0.4.8 as a `byo` harness
 
 > — Local deploy (macOS arm64, kind), kagent v1.0.1, fork v1.0.1, agentgateway v1.8.1. Ukrainian: [README.uk.md](README.uk.md). Index: [../README.md](../README.md).
-> Not run: whether a `byo` runtime receives the MCP tools of a template. pi-go `v0.4.6`, the pin in `course/platform/platform-lock.json`. This is a stretch exercise, not a graded lab.
+> Not run: whether a `byo` runtime receives the MCP tools of a template. pi-go `v0.4.8`, the pin in `course/platform/platform-lock.json` since 2026-12-15; the run of 2026-12-11 used `v0.4.6`, and `v0.4.8` has not been run (it differs only in the image, whose `linux/amd64` variant now holds amd64 binaries). This is a stretch exercise, not a graded lab.
 
 ## Goal
 

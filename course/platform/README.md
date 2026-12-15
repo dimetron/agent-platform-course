@@ -276,7 +276,7 @@ Turn it off with `agents.phoenixLlmProvider.enabled: false` in `apps/values.yaml
 
 ## Optional: the pi-go Harness
 
-([record]): the Agent `pi-go` reached Ready and answered a turn. Not tested: the Agent using its MCP tools, WSL, Linux, a Codespace. No Day needs it.
+([record]): the Agent `pi-go` reached Ready and answered a turn, with pi-go `v0.4.6`. Not tested: pi-go `v0.4.8` (the pin since 2026-12-15; its image now holds amd64 binaries in the `linux/amd64` variant), the Agent using its MCP tools, WSL, Linux, a Codespace. No Day needs it.
 
 [pi-go](https://github.com/dimetron/pi-go) is a coding agent with its own runtime. With `HARNESS_PI_GO=true` the Platform adds it as a fourth Harness (a `byo` image), and an Agent to chat with:
 

@@ -28,7 +28,7 @@ ADR-0008 (accepted 2026-11-27) фіксує GA-стек. Його доповне
 | S3 store | bucket `ate-snapshots`, RustFS | ADR-0010. Одне сховище для snapshots Substrate і Langfuse (його файли подій і медіа). |
 | ADK Go | власний ADK-код курсу (L2.3, L2.4, L1.6 Дня 1) використовує `v2.9.1`; керований harness kagent v1.0.1 лінкує `v2.6.0` | pin у lock-файлі — `v2.6.0`. `byo`-образ, зібраний з `v2.9.x`, піднімає `a2a-go` до `v2.8.0` і працював з controller v1.0.1 (L2.3, 2026-12-11). Go `>= 1.26.10` |
 | Go toolchain | `1.27.5` | заявлено у файлах `go.mod` курсу (випуск безпеки Go від 2026-12-08); `go/go.mod` kagent v1.0.1 заявляє `1.27.3` |
-| pi-go | `v0.4.6` | pin у lock-файлі (`harnesses.piGo`); опційний Harness Platform і предмет L2.5. L2.5 запускали 2026-12-11: він відповідав у чаті; його MCP tools не перевіряли |
+| pi-go | `v0.4.8` | pin у lock-файлі (`harnesses.piGo`); опційний Harness Platform і предмет L2.5. L2.5 запускали 2026-12-11 на `v0.4.6`: він відповідав у чаті; його MCP tools не перевіряли |
 | Workflows module (M-W) | **preview** | прийнятий у межах фіксованого Дня 2; PROPOSAL-2026-11-04 — передісторія; API ADK workflow і `adk.declarative/v0.2` ще можуть змінитись |
 
 ## Outcomes
@@ -483,7 +483,7 @@ BeforeToolCallbacks: []llmagent.BeforeToolCallback{
 
 **Session store, як прочитано в коді.** Компілятор задає `session_db_url` як `sqlite+aiosqlite:////data/sessions.db` і для Harness `byo` (компілятор `byo` викликає той самий `Build`, `go/core/internal/translator/byo/compiler.go:36`). `main.go` лаби відкриває його через `session.NewService` (`go/adk/pkg/session/local.go:71`). Store пережив suspend, а ADK executor і TaskStore kagent узгодились (L2.3, 2026-12-11). `main.go` лаби також не викликає `telemetry.Init` kagent (розділ 5.6), тож spans ADK створюються й губляться.
 
-pi-go v0.4.6 (L2.5) — той самий контракт із циклом, який написав хтось інший. На v1.0.1 він став Ready і відповідав, щойно отримав адресу task store, маршрут до моделі (`PI_MODEL`, `PI_BASE_URL`) і EgressPolicy для gateway та controller. Чи отримує `byo` runtime MCP tools свого template, не перевіряли.
+pi-go (L2.5) — той самий контракт із циклом, який написав хтось інший. На v1.0.1 він став Ready і відповідав, щойно отримав адресу task store, маршрут до моделі (`PI_MODEL`, `PI_BASE_URL`) і EgressPolicy для gateway та controller (pin з 2026-12-15 — `v0.4.8`, не запускали). Чи отримує `byo` runtime MCP tools свого template, не перевіряли.
 
 ## 8. ADK Go workflows (proposed module M-W) (25 хв)
 

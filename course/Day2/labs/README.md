@@ -14,7 +14,7 @@ Each lab ran once, on one machine (`observed 2026-12-11, kind platform-e2e, macO
 | [L2.2](L2.2-harness-and-template/README.md) | A custom `Harness` and a shared `AgentTemplate`; sessions pinned to revisions | yes | 45 min | 2026-12-11, PASS | a bad `modelConfig` keeps new Sessions on the last good revision |
 | [L2.3](L2.3-byo-harness-adk-go/README.md) | A `byo` harness in ADK Go: build, digest-pin, deploy | yes | 60-90 min, plus part B (tool and guard) | 2026-12-11, PASS | the Agent names `modelConfig: default-model-config` to get a virtual key. Not run: the MCP toolset of part B (design) |
 | [L2.4](L2.4-workflow-graph/README.md) | ADK Go workflow graph: routing, parallel, human step, run locally | part A: no; part B needs the gateway | 30 min, plus part B (LLM node) | 2026-12-11, PASS | part B sends the `default` virtual key. Not run: the refinement loop and the tool node |
-| [L2.5](L2.5-pi-go-byo/README.md) | Bonus: pi-go `v0.4.6` as `byo` | yes | about 20 min | 2026-12-11, PASS | a lab copy (`day2-pi-go`) of the Platform's optional pi-go Harness. Not run: whether a `byo` runtime receives the MCP tools of a template |
+| [L2.5](L2.5-pi-go-byo/README.md) | Bonus: pi-go `v0.4.8` as `byo` | yes | about 20 min | 2026-12-11, PASS (on `v0.4.6`) | a lab copy (`day2-pi-go`) of the Platform's optional pi-go Harness. Not run: whether a `byo` runtime receives the MCP tools of a template |
 
 L2.4 part A and the Go build in L2.3 work without a cluster; do them first if the cluster is not ready. Order before Day 3: L2.1, L2.2, L2.3, L2.4. L2.5 is optional.
 
