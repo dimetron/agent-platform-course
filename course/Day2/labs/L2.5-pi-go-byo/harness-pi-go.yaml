@@ -1,4 +1,4 @@
-# pi-go v0.4.6 as a byo Harness on kagent v1.0.1, as a lab copy under its own names (day2-pi-go).
+# pi-go v0.4.8 as a byo Harness on kagent v1.0.1, as a lab copy under its own names (day2-pi-go).
 # The image is the digest in course/platform/platform-lock.json (harnesses.piGo). A tag is refused by the CRD.
 # REPLACE_MODEL is the model your Platform serves; the README renders it from the ModelConfig default-model-config.
 apiVersion: api.kagent.dev/v1alpha3
@@ -9,7 +9,7 @@ metadata:
 spec:
   byo: {}
   workload:
-    image: ghcr.io/dimetron/pi-go-kagent@sha256:13287226259b0d94365081a286589b664b6d7668dfd68114a8079c11fed11fb6
+    image: ghcr.io/dimetron/pi-go-kagent@sha256:54e85ebaa6a7fd2a63e40be2c77f3f5434e602c15f834fd2c33b6884ca0bf5e0
     command: ["pi", "a2a"]           # a byo Harness must name its command
   env:                               # literals only: a Harness has no secret-backed env
     # kagent reads task state from the controller's store. Without this address pi-go keeps its tasks in

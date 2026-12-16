@@ -12,9 +12,9 @@ This folder is what a learner's **Platform repo** contains. ArgoCD installs the 
 | 0 | `namespaces`, `kagent-crds`, `substrate-crds`, `cnpg-operator`, `gateway-api-crds`, `agentgateway-crds`, `keycloak-operator` | namespaces, CRDs, operators |
 | 1 | `substrate-bootstrap`, `sso-secrets` | a Job that creates Substrate's 5 CA pools, the JWT pool, `actor-id-ca-certs`, the `ate-api-authentication` ConfigMap and the RustFS credentials; a Job that creates the OIDC client secrets, the cookie secrets and the learner's password. Both only create what is missing |
 | 2 | `substrate-podcert`, `postgres` | the pod-certificate controller; three CloudNativePG Clusters (`kagent-pg`, `substrate-pg`, `keycloak-pg`), the upstream setup SQL and the four connection Secrets |
-| 3 | `trust-bundle-gate`, `keycloak` | waits until the three pod-certificate trust bundles are live; Keycloak and the realm `platform` (user `learner`, group `platform-admins`, one client per UI) |
+| 3 | `trust-bundle-gate` | waits until the three pod-certificate trust bundles are live |
 | 4 | `substrate-atelet` | the node agent |
-| 5 | `substrate` | the Substrate control plane, its gateways and RustFS (bucket `ate-snapshots`) |
+| 5 | `substrate`, `keycloak` | the Substrate control plane, its gateways and RustFS (bucket `ate-snapshots`); Keycloak and the realm `platform` (user `learner`, group `platform-admins`, one client per UI). Keycloak needs only waves 1 and 2; it is here so that the Substrate waves do not wait for it |
 | 6 | `kagent`, `agentgateway` | kagent with the WorkerPool `kagent-default`, the three default Harnesses and oauth2-proxy in front of its UI; the gateway controller |
 | 7 | `agentgateway-routes`, `ingress` | the Gateway `agentgateway-proxy`, the backend `llm` with its route to the chosen model provider, and the agentgateway UI behind oauth2-proxy; the Gateway `platform-ingress` with one route per UI |
 
@@ -31,7 +31,9 @@ kind maps port `8080` of your machine to the Gateway `platform-ingress`. A brows
 | `http://argocd.localhost:8080` | ArgoCD | **Log in via Keycloak** (ArgoCD's Dex asks Keycloak); `platform-admins` is ArgoCD admin |
 | `http://kagent.localhost:8080` | kagent UI | Keycloak, through oauth2-proxy |
 | `http://agentgateway.localhost:8080` | agentgateway admin UI | Keycloak, through oauth2-proxy |
-| `http://langfuse.localhost:8080` | Langfuse: traces of every model and tool call | the button **Keycloak** on the login page (Langfuse asks Keycloak itself); the email `learner@platform.localhost` with the same password also works |
+| `http://phoenix.localhost:8080` | Phoenix: traces of every model and tool call (the default trace store) | none |
+| `http://langfuse.localhost:8080` | Langfuse, only with `OBSERVABILITY_PROVIDER=langfuse` | the button **Keycloak** on the login page (Langfuse asks Keycloak itself); the email `learner@platform.localhost` with the same password also works |
+| `http://tempo.localhost:8080/api/search` | Tempo's query API, only with `OBSERVABILITY_PROVIDER=tempo` (no UI) | none |
 | `http://keycloak.localhost:8080` | Keycloak | the admin console uses the Secret `keycloak/keycloak-initial-admin` |
 | `http://gitea.localhost:8080` | Gitea, the Platform repo | user `platform`, Secret `gitea/gitea-admin`; not on SSO |
 
@@ -132,7 +134,7 @@ task chat AGENT=agent-builder TASK="Show me the traces of the kagent Session <id
 | What it has | Why |
 |---|---|
 | a system prompt with a short kagent reference | the shapes of Agent, ModelConfig, RemoteMCPServer, AgentTemplate and EgressPolicy as this Platform uses them, and its rules |
-| `kagent-tools`: read tools, `k8s_apply_manifest`, `k8s_patch_resource` | to look at the cluster and create the objects; no delete tool |
+| `kagent-tools`: read tools only | to look at the cluster. With the Gitea in the cluster it has no tool that writes to the cluster: it creates and changes agents only through Git (a file in `components/agents/custom/` or `workflows/`), then syncs Argo CD. Without that Gitea it also has `k8s_apply_manifest` and `k8s_patch_resource` |
 | `kagent-api-tools` | Sessions and checkpoints |
 | `langfuse`: thirteen read tools | Langfuse's own MCP server (`/api/public/mcp`), through agentgateway like the others: the traces of a Session turn by turn, metrics, scores |
 | `workflow-validator`: validate, dry run, reference | to build a workflow agent: it checks the document and runs each route offline before it applies anything, then sends a test turn |
@@ -159,7 +161,7 @@ task push                                                                       
 task chat AGENT=my-agent TASK="Hi"
 ```
 
-With the Gitea in the cluster, `agent-builder` can do the same for you: ask it to "save it in Git", and it commits the file to that folder through the Gitea MCP server (`gitea`, behind agentgateway like the other tool servers), syncs the Application `agents` through the Argo CD MCP server and tells you when the agent is Ready. `push-to-gitea.sh` copies such files into your working tree before it pushes, so your next push does not remove them.
+With the Gitea in the cluster, `agent-builder` does the same for you, and it is the only way it creates an agent: it commits the file to that folder through the Gitea MCP server (`gitea`, behind agentgateway like the other tool servers), syncs the Application `agents` through the Argo CD MCP server and tells you when the agent is Ready. `push-to-gitea.sh` copies such files into your working tree before it pushes, so your next push does not remove them.
 
 ### Demo Workflows
 
@@ -176,9 +178,105 @@ Ask `agent-builder` for your own: "Create a workflow agent named ticket-triage: 
 
 Turn them off with `agents.demoWorkflow.enabled: false` in `apps/values.yaml`.
 
+### Health check
+
+([record]), on a cluster installed from scratch that day: 9 Agents, all answered within 13 s; a 4 s limit failed the slowest one as it should. Not tested: WSL, Linux, a Codespace.
+
+`task health` answers "is the Platform fine right now?" in one command. It checks that every ArgoCD Application is Synced and Healthy, that no pod is stuck, and that every Agent is Ready. Then it pings every Agent: one short turn each (a codeword to repeat; a workflow agent must produce a reply), all at the same time. An Agent that has not answered when the SLA ends has failed.
+
+On a terminal it shows a small dashboard while it runs. In a pipe or in CI it prints plain lines. Either way the report is printed at the end, with `health: OK` or `health: FAIL`, and the exit code is non-zero when anything failed.
+
+```bash
+task health                          # the checks, then a ping of every Agent
+task health SLA=60                   # an Agent has 60 seconds to answer (default 120)
+task health PARALLEL=3               # at most 3 pings at the same time (default: all)
+task health AGENTS="hello claude"    # ping only these
+task health PING=0                   # the checks only, no model calls
+task health -- --plain               # plain lines on a terminal too
+```
+
+A ping is one model call per Agent (a workflow agent makes several). The Sessions it opens are deleted when the run ends. It needs Go, like `task up-tui`, and the pinned kagent CLI (`task install-kagent`); it says so when the `kagent` it finds is another version. `task test-agents` below is the deeper check: it also makes the agents use their tools.
+
+### Test every agent
+
+([record]): 11 agents, 11 passed. Not tested: WSL, Linux, a Codespace.
+
+`task test` checks that the Platform is installed. `task test-agents` checks that the agents work: it gives every Agent in `kagent` one real turn (a new Session, one message, the model and the tools behind agentgateway) and compares the answer with what that agent must be able to do.
+
+```bash
+task test-agents                              # every Agent
+task test-agents AGENTS="k8s-agent llm-router"   # only these
+```
+
+| Agent | What it is asked | It passes when |
+|---|---|---|
+| a plain agent (`claude`, `pi-go`, one you added) | to repeat a codeword | the reply holds the codeword |
+| `k8s-agent` | how many nodes, and the first one's name | the reply names the node, which only its tool knows |
+| `agent-builder` | which Harnesses exist, without changing anything | the reply lists `kagent-default` |
+| `monitor-*` | the latest release tag of its project | the reply holds a version number from GitHub |
+| a workflow agent (Harness `workflow`) | a question | the workflow produces a reply |
+
+It prints one line per agent and ends with a non-zero exit code if any agent failed. Each turn calls your model provider, so the run costs tokens; an agent with tools makes several model calls.
+
+## The trace store: Phoenix, Langfuse or Tempo
+
+([record]): with `phoenix` the install test passed (65 checks) and `agent-builder` read a Session's trace through Phoenix's MCP server; with `tempo` the install test passed in an earlier form, beside Langfuse. Not tested: a from-scratch install with any provider, `langfuse` after this change (a switch back to it on the same cluster failed on its old volumes, see below), WSL, Linux, a Codespace.
+
+The Platform has one trace store. The OTel Collector sends every trace to it. You choose it with `OBSERVABILITY_PROVIDER`:
+
+```bash
+OBSERVABILITY_PROVIDER=langfuse task up     # or put it in .env; without it the provider is phoenix
+```
+
+| Value | What you get | Where | Sign-in | Tool server for agents | Applications |
+|---|---|---|---|---|---|
+| `phoenix` (default) | Arize Phoenix: one pod, SQLite on a volume, a UI for LLM traces | `http://phoenix.localhost:8080` | none | `phoenix` (`/mcp/phoenix` on the gateway) | `phoenix` |
+| `langfuse` | Langfuse with ClickHouse, Valkey, PostgreSQL and a bucket; the largest | `http://langfuse.localhost:8080` | Keycloak | `langfuse` (`/mcp/langfuse`) | `clickhouse-operator`, `langfuse`, the Cluster `langfuse-pg` |
+| `tempo` | Grafana Tempo: one pod, the smallest, no UI | `http://tempo.localhost:8080/api/search`, `/api/traces/<id>` | none | none | `tempo` |
+
+What follows the provider:
+
+- **The route.** Only the chosen store has an address on the entry point.
+- **The tool server.** An Agent names the RemoteMCPServer `phoenix` or `langfuse` under `tools`. `agent-builder` gets the read-only tools of the chosen store and reads the traces of a Session with them. With `tempo` no agent can read traces.
+- **Phoenix has no sign-in here**, and its MCP server has tools that delete traces and projects. The entry point listens on `127.0.0.1` only, and agents reach the MCP server only through the gateway with a virtual key. Give an agent of your own a list of tool names, as `agent-builder` has, not the whole server.
+
+**Changing the provider on a running Platform** starts the new store empty; traces are not copied. ArgoCD removes the old store's Applications. **Leaving Phoenix deletes its volume: its traces, evaluators, datasets and prompts are gone for good**, and going back to `phoenix` starts an empty Phoenix. The same holds for Tempo's traces. Left behind when you leave Langfuse are the database `langfuse-pg` and the volumes of ClickHouse and its Keeper. Before you go back to `langfuse`, delete those two volumes, or ClickHouse does not start ("Not authenticated"):
+
+```bash
+kubectl delete pvc -n langfuse clickhouse-storage-volume-langfuse-clickhouse-0-0-0 clickhouse-storage-volume-langfuse-keeper-0-0
+```
+
+Find the trace of a model call in Tempo:
+
+```bash
+curl -sG http://tempo.localhost:8080/api/search --data-urlencode 'q={ name = "POST /v1/chat/completions" }' | jq '.traces[] | {traceID, rootServiceName, durationMs}'
+curl -s http://tempo.localhost:8080/api/traces/<traceID> | jq '[.batches[].scopeSpans[].spans[].name]'
+```
+
+### Evaluations in Phoenix: `evals-agent`
+
+([record]), on an existing cluster, not from scratch: the agent created three code evaluators and two LLM judges, and all five scored new turns. Not tested: a SESSION evaluator, a from-scratch install, WSL, Linux, a Codespace.
+
+With `phoenix` as the trace store the Platform also sets up what an evaluation needs:
+
+- **The project is `kagent`.** The OTel Collector files every span under the Phoenix project `kagent`, named after the namespace the agents live in (`observability.phoenix.project` in `apps/values.yaml`). Open `http://phoenix.localhost:8080/projects`.
+- **Phoenix can call the models.** A custom provider named `agentgateway` (Phoenix: Settings, AI Providers) sends the Phoenix playground and LLM judges through agentgateway, with Phoenix's own virtual key. Its model list is the default model and each extra provider's model. It is made as code, like the Langfuse connection: a ConfigMap with the request and a Job that sends it to Phoenix's API after each sync (`components/agents/templates/phoenix-llm-provider.yaml`). Phoenix holds no provider key.
+- **`evals-agent` sets up evaluations.** Ask it in the kagent UI, for example: "Add an LLM judge named answers-question: does the reply answer the user's last message, labels yes and no." It looks at real spans, proposes the evaluation, waits for your yes, creates it through Phoenix's tool server, and tells you what it could verify. It writes two kinds: a code evaluator (a Python function in Phoenix's sandbox) and an LLM judge (a prompt on a model of the `agentgateway` provider).
+- **Seven default evaluators are installed.** They score every agent's turns from the first one: four code evaluators (`answer_substance`: the final answer has real text; `session_turn_integrity`: the turn belongs to a Session and has a user message; `tool_call_failed`: a tool answered with an error; `model_call_outcome`: a model call through the gateway ended `ok`, `truncated` or `failed`) and two LLM judges with their prompts (`answers_question`: does the reply answer the user's last message; `follows_instructions`: does the reply stay within the agent's system prompt). They are files in Git (`components/agents/files/phoenix-evaluators/`, listed in `components/agents/values.yaml` under `phoenixEvaluators`), and a Job brings them back after every sync (`components/agents/templates/phoenix-evaluators.yaml`), so they survive a new Phoenix volume. A judge costs one model call for each answer it scores, so the judges score one answer in ten; change the rate, or switch one off, in Phoenix (Evaluators), and that stays. To change a judge's prompt or an evaluator's code for good, edit the file and run `task push`. The agents `claude` and `pi-go` run on Harnesses that send no spans of their own. For them the gateway writes the prompt and the answer of every model call on its own span, and a third judge, `harness_answers_question`, scores their final answers there with the same prompt as `answers_question`; `model_call_outcome` scores them too. The other evaluators do not see these two agents.
+- **`evals-agent` can improve them.** It reads Phoenix's own skills on demand (finding failure patterns, checking a judge against your labels, comparing experiments). Ask, for example: "Can we trust the judge answers_question? Tell me what you need from me."
+
+What to know:
+
+- An evaluation scores **new** turns, usually within a minute, and writes the score on the span of the agent's final answer. Look at it in Phoenix on that span, under Annotations.
+- A judge costs one model call for every answer it scores. `task health` and `task test-agents` send a turn to every Agent, so each judge scores those too.
+- The agent has no tool that deletes. It can switch an evaluation off; removing one is done in the Phoenix UI.
+- **A Session keeps the agent revision it was started with.** After a change to an Agent (a new tool, a new prompt), start a new chat: an open Session still runs the old tools.
+
+Turn it off with `agents.phoenixLlmProvider.enabled: false` in `apps/values.yaml` (the provider and the agent go together).
+
 ## Optional: the pi-go Harness
 
-([record]): the Agent `pi-go` reached Ready and answered a turn. Not tested: the Agent using its MCP tools, WSL, Linux, a Codespace. No Day needs it.
+([record]): the Agent `pi-go` reached Ready and answered a turn, with pi-go `v0.4.6`. Not tested: pi-go `v0.4.8` (the pin since 2026-12-15; its image now holds amd64 binaries in the `linux/amd64` variant), the Agent using its MCP tools, WSL, Linux, a Codespace. No Day needs it.
 
 [pi-go](https://github.com/dimetron/pi-go) is a coding agent with its own runtime. With `HARNESS_PI_GO=true` the Platform adds it as a fourth Harness (a `byo` image), and an Agent to chat with:
 
@@ -210,6 +308,7 @@ GITHUB_TOKEN=github_pat_... task up     # or put the token in .env
 | `AgentgatewayBackend` `mcp-github` and `HTTPRoute` `mcp-github` | `agentgateway-system` | the route `/mcp/github` on the gateway's MCP listener |
 | RemoteMCPServer `github` | `kagent` | the MCP server an Agent names under `tools`; it points at the gateway |
 | tool `github` on the Agent `claude` and the AgentTemplate `pi-go` | `kagent` | the Platform's own agents get it without more work |
+| Agents `monitor-kagent`, `monitor-substrate`, `monitor-adk` | `kagent` | three read-only agents, each watching one upstream project (`kagent-dev/kagent`, `agent-substrate/substrate`, `google/adk-go`): releases, pull requests, issues, commits. Try `task chat AGENT=monitor-kagent TASK="What was released since the version this Platform runs?"` |
 
 Use a fine-grained token with only the repositories and permissions the agents should have: every agent that lists the tool acts with this token.
 
@@ -264,7 +363,7 @@ The two listeners have different ports on purpose: kagent gives an agent one cre
 | OpenAI | `openai` | `OPENAI_API_KEY` | `gpt-5.4-mini` | OpenAI's own |
 | Anthropic | `anthropic` | `ANTHROPIC_API_KEY` | `claude-haiku-5-5` | Anthropic's own |
 | Google AI Studio | `gemini` | `GEMINI_API_KEY` | `gemini-2.5-flash` | Google's own |
-| OpenRouter | `openrouter` | `OPENROUTER_API_KEY` | `openai/gpt-oss-120b` | `openrouter.ai`, path prefix `/api/v1` |
+| OpenRouter | `openrouter` | `OPENROUTER_API_KEY` | `meta/muse-ember-1.1:free` | `openrouter.ai`, path prefix `/api/v1` |
 
 The table is `model.providers` in `apps/values.yaml`. Ollama Cloud has no free tier (the cheapest plan is $20 a month); the other four bill per use.
 
@@ -289,7 +388,7 @@ Observed 2026-12-07 on the running kind cluster `platform` (macOS arm64), one sh
 | OpenAI | the route reached OpenAI; the test account had no credits (HTTP 429 `insufficient_quota`): an answer was **not** observed |
 | Anthropic | the route reached Anthropic; the test key was invalid (HTTP 401 `invalid x-api-key`): an answer was **not** observed |
 
-The default model IDs of OpenAI, Google and OpenRouter were seen in each provider's model list on 2026-12-07; `claude-haiku-5-5` was not checked. The full install test was not re-run after this change; its last run (50 PASS) used Ollama Cloud.
+The default model IDs of OpenAI and Google were seen in each provider's model list on 2026-12-07, OpenRouter's (`meta/muse-ember-1.1:free`) on 2026-12-13; `claude-haiku-5-5` was not checked. The full install test was not re-run after this change; its last run (50 PASS) used Ollama Cloud.
 
 ### More than one provider
 
@@ -312,11 +411,13 @@ An Agent chooses a provider with `modelConfig.name`, for example `gemini-model-c
 | `platform-lock.json` | the one lock file: kind, ArgoCD, Keycloak, chart versions and digests, helper images, `kubectl-ate` and kagent CLI checksums, the host port |
 | `kind/` | the cluster config (Kubernetes 1.37, no feature gates, host port 8080) and the 1.35 fallback |
 | `bootstrap/bootstrap.sh` | the only imperative steps: cluster, proxy ARP, ArgoCD and its SSO settings, Gitea, the provider key Secret, the root Application |
+| `bootstrap/argocd/` | ArgoCD as this Platform runs it, as a kustomize overlay: the upstream manifest at the pinned version plus the Platform's configuration (URL, the Dex connector for Keycloak, health checks, RBAC, Dex waiting for Keycloak). `bootstrap.sh` applies it in one go. `ARGOCD_RENDER_ONLY=1 ./bootstrap/bootstrap.sh` prints it |
+| `bootstrap/health.sh` | the health check behind `task health` |
 | `bootstrap/push-to-gitea.sh` | pushes the working tree to Gitea again after you change a file |
 | `bootstrap/install-kubectl-ate.sh` | installs the pinned `kubectl-ate` on your machine, with a checksum |
 | `bootstrap/install-kagent-cli.sh` | installs the pinned kagent CLI (checksum from the lock file) |
 | `bootstrap/kagent-cli.sh` | runs one kagent CLI command through a port-forward to the kagent controller |
-| `Taskfile.yml` | short names for the above: `task up`, `task status`, `task urls`, `task push`, `task test`; the kagent CLI (`task agents`, `task chat`, `task sessions`) and the pinned tool installs (`task install`). The repository root has a Taskfile that runs these from there |
+| `Taskfile.yml` | short names for the above: `task up`, `task status`, `task urls`, `task push`, `task health`, `task test`; the kagent CLI (`task agents`, `task chat`, `task sessions`) and the pinned tool installs (`task install`). The repository root has a Taskfile that runs these from there |
 | `apps/` | the app-of-apps: one ArgoCD `Application` per component, ordered by sync wave; versions come from the lock file |
 | `components/` | what the Applications point at when it is not an upstream chart |
 

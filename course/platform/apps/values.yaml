@@ -18,7 +18,7 @@ model:
     openai:     { type: openai,                        model: gpt-5.4-mini }
     anthropic:  { type: anthropic,                     model: claude-haiku-5-5 }
     gemini:     { type: gemini,                        model: gemini-2.5-flash }
-    openrouter: { type: openai,    host: openrouter.ai, pathPrefix: /api/v1, model: openai/gpt-oss-120b }
+    openrouter: { type: openai,    host: openrouter.ai, pathPrefix: /api/v1, model: "meta/muse-ember-1.1:free" }
   # More providers beside the default one. bootstrap.sh fills this in when it finds more than one key:
   # every other provider with a key (or the ones named in LLM_EXTRA_PROVIDERS) gets its own Secret
   # llm-secret-<provider>, its own models on the gateway (its default model by name, any other as
@@ -42,6 +42,29 @@ tailscale:
   # The browser UIs are not listed: their sign-in is bound to http://<name>.localhost:8080.
   expose:
     - { name: kagent, namespace: kagent, service: kagent-controller, port: 8083 }
+# The trace store: one, chosen by name. bootstrap.sh sets it from OBSERVABILITY_PROVIDER (shell or .env);
+# without it the provider is phoenix. The OTel Collector sends every trace to it.
+#   phoenix:  Arize Phoenix, a UI for LLM traces at http://phoenix.localhost:<port>. One pod, SQLite on a
+#             volume. No sign-in here.
+#   tempo:    Grafana Tempo in one pod, the smallest. No UI of its own; its query API is at
+#             http://tempo.localhost:<port>.
+#   langfuse: Langfuse (ADR-0006) with its ClickHouse, Valkey, PostgreSQL and bucket, at
+#             http://langfuse.localhost:<port>, sign-in through Keycloak. The largest. Only with it do the
+#             agents have a tool that reads traces (Langfuse's MCP server).
+# Changing the provider on a running Platform removes the old store's Applications, and nothing is copied
+# to the new store. Leaving Phoenix or Tempo deletes its volume: the traces and, in Phoenix, the evaluators,
+# datasets and prompts are gone for good. Leaving Langfuse keeps its volumes and its database (prune is off
+# for them), unused.
+observability:
+  provider: phoenix
+  phoenix:
+    # The Phoenix project every trace of the Platform lands in. It is named after the namespace the
+    # agents live in. The OTel Collector sets it on every span it forwards (Phoenix reads the resource
+    # attribute openinference.project.name; a span without it goes to the project "default").
+    project: kagent
+  tempo:
+    # How long Tempo keeps a trace.
+    retention: 72h
 # GitHub's MCP server for agents (optional, off by default). When bootstrap.sh finds GITHUB_TOKEN it writes
 # the token to the Secret agentgateway-system/github-mcp-token and turns this on: agentgateway gets the MCP
 # backend and route /mcp/github, kagent gets the RemoteMCPServer "github" (it points at the gateway), and
@@ -49,6 +72,8 @@ tailscale:
 # stays in the gateway; an agent only has a virtual key.
 githubMcp:
   enabled: false
+# With it the Platform also installs three monitor agents (components/agents, monitors.yaml):
+# monitor-kagent, monitor-substrate and monitor-adk, each read-only on one upstream GitHub project.
 # The Platform's own Agents. agent-builder writes kagent objects for you and applies them (it uses the
 # kagent tool server, which is cluster-admin), and reads traces in Langfuse. Set enabled to false to leave it out.
 # Your own agents: put a YAML file in components/agents/custom/ and push (see the README there).
@@ -63,6 +88,11 @@ agents:
   # Langfuse's LLM connection to agentgateway, made through Langfuse's API after each sync: the Langfuse
   # playground and evaluators then call the Platform's models through the gateway.
   langfuseLlmConnection:
+    enabled: true
+  # Phoenix's model provider at agentgateway, made through Phoenix's API after each sync: the Phoenix
+  # playground and LLM evaluators then call the Platform's models through the gateway. With it comes the
+  # Agent evals-agent, which configures evaluations in Phoenix. Only with observability.provider phoenix.
+  phoenixLlmProvider:
     enabled: true
 # Extra Harnesses (optional, off by default). The image and version are harnesses.piGo in platform-lock.json.
 # pi-go v0.4.6 answered chat turns on kagent v1.0.1 on 2026-12-11 (existing cluster, default model through
@@ -88,3 +118,4 @@ harnesses:
 # bootstrap.sh sets it from WORKERS (shell or .env); without it there is one worker.
 workerPool:
   replicas: 1
+# The pin is v0.4.8 since 2026-12-15 (amd64 image fixed), not run on a cluster yet.

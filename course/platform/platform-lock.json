@@ -35,7 +35,9 @@
     "clickhouseOperator": { "repo": "ghcr.io/clickhouse",             "chart": "clickhouse-operator-helm", "version": "0.0.8" },
     "langfuse":        { "repo": "https://langfuse.github.io/langfuse-k8s", "chart": "langfuse",    "version": "2.3.2",  "appVersion": "4.88.0" },
     "otelCollector":   { "repo": "https://open-telemetry.github.io/opentelemetry-helm-charts", "chart": "opentelemetry-collector", "version": "0.184.3", "appVersion": "0.166.0" },
-    "tailscaleOperator": { "repo": "https://pkgs.tailscale.com/helmcharts", "chart": "tailscale-operator", "version": "1.106.4", "appVersion": "v1.106.4" }
+    "tailscaleOperator": { "repo": "https://pkgs.tailscale.com/helmcharts", "chart": "tailscale-operator", "version": "1.106.4", "appVersion": "v1.106.4" },
+    "phoenix":         { "repo": "registry-1.docker.io/arizephoenix", "chart": "phoenix-helm",      "version": "15.0.0", "appVersion": "23.0.0", "ociDigest": "sha256:cc9f23e1c8630c5075937fe628afc20b162fcb913fb564fbbe534876d9eb37ac" },
+    "tempo":           { "repo": "https://grafana-community.github.io/helm-charts", "chart": "tempo", "version": "3.2.2", "appVersion": "3.1.2" }
   },
   "images": {
     "workerGvisor": "ghcr.io/kagent-dev/substrate/ateworker-gvisor:v1.0.1",
@@ -51,7 +53,7 @@
       "source": "course/harness/workflow-agent (built by the learner repo workflow byo-images)",
       "image": "ghcr.io/dimetron/agent-platform-course/workflow-agent@sha256:4a985bbf3c87af1a7689bd84990ed56a86a8216726ed865906a9526091567dfc"
     },
-    "piGo": { "version": "v0.4.6", "source": "https://github.com/dimetron/pi-go/releases/download/v0.4.6/kagent-manifests.yaml", "sourceSha256": "8516b121a0a2375516bd9a12d4e77f6cdba0afb58cffae3847ca8f38ed031dc0", "image": "ghcr.io/dimetron/pi-go-kagent@sha256:13287226259b0d94365081a286589b664b6d7668dfd68114a8079c11fed11fb6" }
+    "piGo": { "version": "v0.4.8", "source": "https://github.com/dimetron/pi-go/releases/download/v0.4.8/kagent-manifests.yaml", "sourceSha256": "4d8eb472b73e71d8e0f21a6d9f6e7918fa605c6eeac0197481f88e1da3c36cc8", "image": "ghcr.io/dimetron/pi-go-kagent@sha256:54e85ebaa6a7fd2a63e40be2c77f3f5434e602c15f834fd2c33b6884ca0bf5e0" }
   },
   "gatewayApi": { "version": "v1.7.0" },
   "metricsServer": { "repo": "https://github.com/kagent-dev/kagent.git", "path": "contrib/addons", "file": "metrics-server.yaml", "revision": "v1.0.1", "image": "registry.k8s.io/metrics-server/metrics-server:v0.7.2" },
