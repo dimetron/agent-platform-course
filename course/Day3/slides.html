@@ -15,7 +15,7 @@
 <p class="big rise" style="--d:.2s">Day 3: governed traffic, enterprise security, extensions</p>
 <p class="muted rise" style="--d:.3s">Dmytro Rashko, Platform Architect</p>
 <p class="muted small">kagent v1.0.1 · agentgateway v1.8.1 · Substrate fork v1.0.1</p>
-<aside class="notes">Вітаю на третьому дні. Сьогодні керований трафік: усе, що агент викликає (моделі, інструменти)</aside>
+<aside class="notes">Вітаю на третьому дні. Сьогодні керований трафік: усе, що агент викликає (моделі, інструменти), проходить через точку контролю. Day 3 нічого не встановлює: Platform працює з Day 1. Усі демо дня записані з реальних запусків (2026-12-13 і 2026-12-14).</aside>
 </section>
 <section class="slide">
 <h2>Today you will be able to…</h2>
@@ -29,19 +29,18 @@
 <aside class="notes">Одинадцять результатів із Lecture.md, згорнуті в сім. 1: шлях і credential на кожній стрілці. 2: моделі й CEL по JWT. 3: роль змінюємо через Git (keycloak-config-cli, ArgoCD), SSO і trusted-proxy; хто може викликати control plane. 4: Keycloak JWT проти Actor JWT, credential brokering (401 → 201 → 403). 6: kagent як MCP-сервер і A2A із власним токеном. Лабораторні L3.1–L3.7 — домашнє завдання; невдала лаба не блокує день 4.</aside>
 </section>
 <section class="slide">
-<h2>Three hours, two breaks, eight recorded demos</h2>
-<table><tr><th>Min</th><th>Block</th></tr>
-<tr><td>0:00</td><td>Why governed traffic; models and failover (D1)</td></tr>
-<tr><td>0:20</td><td>MCP: allowlist, per-tool authorization (D2)</td></tr>
-<tr><td>0:50</td><td>Identity: Keycloak through Git, SSO, TLS, brokering (D3, D6)</td></tr>
-<tr><td>1:15</td><td>Tenancy: one namespace per team</td></tr>
-<tr><td>1:25</td><td>ADK Workflows on the governed Platform (D8)</td></tr>
-<tr><td>2:00</td><td>Extensions: kagent as an MCP server (D7)</td></tr>
-<tr><td>2:10</td><td>Egress: rules, known gaps (D4)</td></tr>
-<tr><td>2:30</td><td>A2A clients (D5)</td></tr>
-<tr><td>2:45</td><td>Checkpoint, caveats, homework, Q&amp;A</td></tr></table>
-<p class="caption">Breaks: 0:40–0:50 and 1:50–2:00, inside the MCP and ADK rows · demos are numbered by lab, not by order</p>
-<aside class="notes">Новий розділ 4d — ADK Workflows на керованій Platform, 25 хв, демо D8. Місце для нього дали: Extensions скоротили з 30 до 10 хв (лишилось демо kagent-як-MCP-сервер), MCP і Identity втратили по 5 хв, wrap-up став 15 хв. Те, що скорочені розділи прибрали наживо, лишилось у Lecture.md під заголовком «Reading, not shown live». Якщо розділ затягується: D1 до огляду конфіга, D6 до таблиці з шести кроків, D3 до декодування токенів. L3.6 лишається в слоті як демо D6; руками — лише як домашнє. A2A лишається в Day 3. Точні межі: 0–5 вступ, 5–20 моделі, 20–40 MCP, 40–50 перерва, 50–75 identity і 4b, 75–85 tenancy, 85–110 ADK (4d), 110–120 перерва, 120–130 Extensions, 130–150 egress, 150–165 A2A, 165–180 wrap-up.</aside>
+<h2>Two and a half hours, two breaks, eight recorded demos</h2>
+<table><tr><th>Time</th><th>Block</th></tr>
+<tr><td>18:30</td><td>Why governed traffic; models and failover (D1)</td></tr>
+<tr><td>18:50</td><td>MCP: allowlist, per-tool authorization (D2)</td></tr>
+<tr><td>19:05</td><td class="muted">Break, 10 minutes</td></tr>
+<tr><td>19:15</td><td>Identity: Keycloak through Git, SSO, TLS, brokering (D3, D6); tenancy</td></tr>
+<tr><td>19:45</td><td>ADK Workflows on the governed Platform (D8)</td></tr>
+<tr><td>20:05</td><td class="muted">Break, 10 minutes</td></tr>
+<tr><td>20:15</td><td>kagent as an MCP server (D7); egress (D4); A2A clients (D5)</td></tr>
+<tr><td>20:50</td><td>Caveats, checkpoint, homework, Q&amp;A</td></tr></table>
+<p class="caption">Kyiv time · demos are numbered by lab, not by order</p>
+<aside class="notes">Опублікована програма: 18:30–21:00 за Києвом, 130 хв змісту і дві перерви по 10 хв. Блоки: 35 хв моделі й MCP, 30 хв ідентичність і tenancy, 20 хв ADK Workflows, 35 хв kagent як MCP, egress і A2A, 10 хв підсумок. Якщо блок затягується, скорочуйте так: D1 до перегляду конфігурації, D6 до таблиці з шести кроків, D3 до двох токенів. Що не вмістилося, лежить наприкінці, у групі «Reading, not shown live».</aside>
 </section>
 <section class="slide">
 <h2>The pinned stack runs since Day 1; Day 3 installs no component</h2>
@@ -278,11 +277,11 @@ config:
 <section class="slide">
 <h2>trusted-proxy trusts what it cannot verify</h2>
 <ul><li class="step">Controller <strong class="warn">decodes JWT claims without checking the signature</strong></li>
-<li class="step">The chart installs <strong>no NetworkPolicy</strong>, and the Platform adds none for the UI or the controller yet: the lab adds two</li>
-<li class="step">UI reachable only from oauth2-proxy; controller only from UI and trusted internals</li>
+<li class="step">The chart installs <strong>no NetworkPolicy</strong>: the Platform adds two, for the UI and the controller</li>
+<li class="step">UI only from oauth2-proxy; controller only from <code>kagent</code>, the gateway and Substrate</li>
 <li class="step">One ingress to the proxy: no second route to UI or controller</li>
 <li class="step"><code>insecure</code> mode trusts <code>X-User-Id</code>: never expose it</li></ul>
-<aside class="notes">Це найважливіший слайд про безпеку. ClusterIP не захищає від іншого pod. Потрібен NetworkPolicy на CNI, що його виконує. kindnet у kind v0.33.0 виконує: admin-порт gateway (15000) з іншого namespace не відповів, порт 80 відповів (observed 2026-12-13). У Platform для UI й контролера kagent такої політики ще немає: у namespace kagent є лише політики для бази, workers і workflow-validator. Файл networkpolicy-ui-controller.yaml у лабі має припущення щодо міток pod — перевірте.</aside>
+<aside class="notes">Найважливіший слайд про безпеку. ClusterIP не захищає від іншого pod, потрібна NetworkPolicy на CNI, який її виконує; kindnet у kind v0.33.0 виконує (observed 2026-12-13). Чарт kagent політик не ставить, тому з 2026-12-14 їх додає Platform (components/agents/templates/kagent-networkpolicy.yaml): kagent-ui-only-from-oauth2-proxy і kagent-controller-from-platform-only. Обидві є на кластері ментора. Хто встановлював Platform раніше, отримає їх після git pull і task up. Показати: kubectl get networkpolicy -n kagent. Контролер і далі в режимі insecure: політика обмежує, звідки можна прийти, а не хто прийшов.</aside>
 </section>
 <section class="slide">
 <h2>Where TLS ends on the Platform, hop by hop</h2>
@@ -305,17 +304,6 @@ config:
 </ul>
 <p class="caption">Istio 1.32.1 · every NetworkPolicy must let port <code>15008</code> in · outside the mesh: <code>ate-system</code> (Substrate)</p>
 <aside class="notes">Питання слайда те саме: хто захищає трафік pod-to-pod, якщо RemoteMCPServer.tls цього не вміє? Відповідь — mesh, і в ambient mode він нічого не змінює у workload: ztunnel на вузлі перехоплює трафік pod-ів, які мають label, і несе його в mTLS-тунелі (HBONE, порт 15008). Запущено 2026-12-13 на наявному кластері, не з нуля: чотири Applications Istio (istio-base, istiod, istio-cni, ztunnel) Synced і Healthy менш ніж за хвилину, потім Kiali 2.36.0 з малим Prometheus для метрик mesh; 10 pod-ів у mesh без рестарту; потім Application istio-mesh із двома waypoint (keycloak і observability, по одному Envoy). Разом близько 330 Mi (istiod 98, cni 40, ztunnel 9, Kiali 51, Prometheus 56, два waypoint по 35); без waypoint було близько 190. Друга реальна знахідка: waypoint у agentgateway-system ламає зв’язок gateway зі своїм контролером (waypoint вважає порт grpc-xds-agw звичайним gRPC, а там TLS) — після рестарту контролера proxy не могли під’єднатися і працювали з останньою конфігурацією, маршрут Kiali застиг на старому pod-і; тому в цьому namespace waypoint немає, і install test це перевіряє. Namespace kagent теж у mesh: контролер, UI, tools і workers Substrate працювали (чат, трейси, вхід — PASS; 21 pod у mesh). Третя знахідка, найважливіша для ноутбука: під час прогону перезапустився Docker, і з увімкненим Add-on Platform сама не відновилась — сім pod-ів стартували раніше за node agent istio-cni й опинились поза mesh, хоча mesh і далі слав до них трафік на 15008; контролер kagent не міг дістати свою базу. Тепер Add-on має pod mesh-repair, який сам перезапускає pod-и, яких ztunnel не обслуговує: після другого, навмисного перезапуску вузла Platform була здорова за 6,5 хв без жодної команди (task mesh-repair робить те саме руками). Також запускали: вимкнення Add-on (mesh зник за хвилину, CRD лишились), повторне ввімкнення, bootstrap.sh та інсталятор TUI. Перша Session після ввімкнення чи вимкнення один раз не створюється. Це головні аргументи, чому Add-on вимкнений за замовчуванням. Kiali — http://kiali.localhost:8080, без входу і лише для читання. Що показує Kiali, залежить від того, хто звітує: ztunnel бачить лише TCP (байти за секунду, хто з ким говорить, mutual_tls), а waypoint читає HTTP і дає istio_requests_total із кодом відповіді — до waypoint таких рядів у Prometheus не було, після — були для phoenix-svc, agentgateway-proxy і keycloak-service. Порт 15008: без нього в NetworkPolicy виклики з mesh зависають на 10 с. Install test із усім увімкненим: PASS 83, FAIL 0. Реальна знахідка: Keycloak Operator сам створює NetworkPolicy для своїх pod-ів (8080, 9000), і вона відкидала 15008 — вхід через platform-ingress зависав на 10 с; Platform тепер додає власну політику keycloak-ambient. Режим PERMISSIVE: pod поза mesh і далі дістає pod у mesh відкритим текстом, тому Add-on нічого не ламає, але й не гарантує, що весь трафік шифрований. Поза mesh свідомо: ate-system (Substrate: власні сертифікати й політики, не пробували). Тобто відрізок worker → egress gateway Substrate → agentgateway mesh НЕ шифрує: egress gateway не в mesh. Встановлення з нуля з Add-on запускали (PASS 83; Keycloak Operator у mesh реагував із затримкою кілька хвилин). Не запускали: AuthorizationPolicy. В інсталяторі TUI Add-on — рядок «Istio Add-on» у блоці Optional components (запускали).</aside>
-</section>
-<section class="slide">
-<h2>Proof, not a promise: ztunnel names both ends</h2>
-<pre><code>src.identity="spiffe://cluster.local/ns/agentgateway-system/sa/platform-ingress"
-dst.identity="spiffe://cluster.local/ns/keycloak/sa/default"
-<span class="hl">dst.addr=10.244.0.43:15008   dst.hbone_addr=10.244.0.43:8080</span></code></pre>
-<table><tr><th>Policy on <code>keycloak</code></th><th>Pod in the mesh</th><th>Pod outside the mesh</th></tr>
-<tr><td><code>PERMISSIVE</code> (the default)</td><td>200, mutual TLS</td><td>200, plain text</td></tr>
-<tr><td><code>STRICT</code></td><td>200, mutual TLS</td><td>refused by ztunnel</td></tr></table>
-<p class="caption"><code>kubectl logs ds/ztunnel -n istio-system</code> · the same picture as a graph: Kiali at <code>http://kiali.localhost:8080</code></p>
-<aside class="notes">Як довести, що з’єднання справді в mTLS, без istioctl (observed 2026-12-13). Журнал ztunnel має рядок на кожне з’єднання. Якщо обидві сторони в mesh, у рядку є src.identity і dst.identity — SPIFFE-ідентичності з ServiceAccount — і адреса призначення на порту 15008, а справжній порт — у dst.hbone_addr. Якщо викликач поза mesh, ідентичностей немає і порт звичайний: це відкритий текст. Таблиця — тимчасова перевірка з PeerAuthentication у namespace keycloak: у STRICT pod із default отримав обрив («explicitly denied by: istio-system/istio_converted_static_strict» у журналі), pod з observability — 200. У Platform лишається PERMISSIVE: у STRICT зламалися б Dex ArgoCD і виклики з ate-system, бо ці namespace не в mesh. Kiali (Traffic Graph, namespaces keycloak, agentgateway-system, observability) малює ті самі з’єднання графом із метрик ztunnel; відкрийте його поруч із журналом. Висновок для аудиторії: mesh дає ідентичність workload і шифрування; хто кому може дзвонити — це вже AuthorizationPolicy; правила на рівні HTTP виконує waypoint.</aside>
 </section>
 <section class="slide">
 <h2>Who may call the control plane?</h2>
@@ -358,22 +346,12 @@ dst.identity="spiffe://cluster.local/ns/keycloak/sa/default"
 <p class="caption">kagent <code>EgressPolicy</code>, <code>destinations[].authentication</code> · the book's run (chapter 6) shows the same six steps with Substrate's own objects</p>
 <aside class="notes">Лабораторна L3.6, розділ 4b. Таблиця тепер — observed 2026-12-13 на Platform, об’єктами самого kagent: EgressPolicy з destinations[].authentication (secretKeyRef або actorJwt) — файли в labs/L3.6-credential-brokering/platform. Крок 1: хост, якого політика не називає, не резолвиться. Крок 2: лише хост — 401. Крок 3: secretKeyRef — 200 через 8–10 с у тому самому sandbox, без нової ревізії. Крок 4 (у нашому варіанті): Secret, якого немає, — умова EgressPoliciesApplied=False, InvalidEgressPolicy, і хост перестає резолвитись (закрито, а не відкрито). Крок 5: actorJwt — сервіс бачить JWT з iss https://idp.ate-system.svc, sub actor/kagent/session-…, aud із політики, 600 с. Крок 6: suspend і resume — знову 200. Нижче — як ті самі кроки описує книга Agent Substrate (розділ 6, solo-io/substrate-book-src, Apache-2.0, коміт e655c83; її прогін, documented): адаптер курсу для її власних скриптів і далі не побудований. Actor шле Authorization: placeholder і ніколи не тримає токен; egress gateway atenet-egress (Substrate, не курсовий agentgateway) підставляє значення. Крок 1: політики немає — DNS не резолвить. Крок 2: тільки hostname — 401. Крок 3: replaceHeaders з credentialUri ate-secret://... — 201. Крок 4: namespace без grant для Atespace — 403 «actor egress policy denied». Крок 5: Actor-Assertion з actorJwt (audiences, expirationSeconds 600). Крок 6: Suspend/resume — політика належить Actor, а не Worker.</aside>
 </section>
-<section class="slide">
-<h2>Limits of the grant</h2>
-<ul><li class="step">The grant is per Atespace and covers a whole namespace</li>
-<li class="step">No TTL and no revocation handle</li>
-<li class="step">The gateway caches a Secret: 300 s per Actor and URI in the book's run</li>
-<li class="step">A recreated Actor can inherit a JWT: the cache is keyed by name, not UID</li>
-<li class="step">Cleartext HTTP only; HTTPS interception is not covered</li></ul>
-<p class="caption">Upstream v1.0.1 shortens the provider cache to 10 s · the variant with OpenBao (a secret store) is bonus</p>
-<aside class="notes">Обмеження з книги (documented): grant на Atespace і на весь namespace, без TTL чи handle для відкликання; gateway кешує resolved Secret (300 с у прогоні книги, per Actor і URI) і виданий JWT, ключ — ім'я, а не UID, тож перестворений Actor може успадкувати JWT; перехоплення HTTPS не покрите.</aside>
-</section>
 <section class="slide lab">
 <h2>Demo D6 · the Actor never holds the token</h2>
 <ul><li>A sandbox that always sends <code>Bearer placeholder</code>: <code>call publish</code> answers 401</li>
 <li>Apply <code>platform/20-policy-secret.yaml</code>: 200; then <code>30-policy-actor-jwt.yaml</code>: the service sees an Actor JWT</li>
 <li>Suspend and resume the sandbox: still 200</li></ul>
-<p><strong>Shown:</strong> the recording on the next slide, about 2 min, then questions · a live run is optional (5 min)</p>
+<p><strong>Shown:</strong> the recording on the next slide, about 3 min, then questions · a live run is optional (5 min)</p>
 <aside class="notes">D6 — observed 2026-12-13 на Platform, об’єктами kagent (labs/L3.6-credential-brokering/platform): 401 з політикою лише на хост, 200 після secretKeyRef, Actor JWT на другому хості, 200 після suspend і resume. Потрібні namespace l36, два Secret з одним токеном і образ сервера з L3.2 — зробіть до заняття. Скрипт книги live-demo.sh через адаптер курсу не запускали: адаптера немає.</aside>
 </section>
 <section class="slide recording">
@@ -390,13 +368,6 @@ dst.identity="spiffe://cluster.local/ns/keycloak/sa/default"
 <aside class="notes">Межа — namespace на команду: Agents, AgentTemplate, Secrets, EgressPolicy; namespace уже межа спільного доступу для egress-політик. Sharing in: платформний namespace володіє спільним ModelConfig і MCP-серверами; тенант-namespace може їх посилатися лише якщо allowedNamespaces цілі містить його. RemoteMCPServer.allowedNamespaces — observed як поле в типах v1alpha3; міжnamespace-посилання Agent на ModelConfig і RemoteMCPServer прийшли в kagent #3382 (merged to main 2026-10-28; documented)</aside>
 </section>
 
-<section class="slide">
-<h2>Tenancy: owned-resource RBAC and revocation</h2>
-<div class="cols"><div class="card"><h3>Owned-resource RBAC</h3><ul><li>Resources kagent creates carry their own RBAC</li><li>A team Agent needs no cluster-wide rights</li></ul></div>
-<div class="card"><h3>Revocation caveat</h3><ul><li>A denied reference keeps the last good revision serving</li><li>Remove the reference, then replace the revision</li></ul></div></div>
-<p class="caption">Reading material: the controller RBAC audit, kagent #3378</p>
-<aside class="notes">Owned-resource RBAC: те, що kagent створює для Agent, має власний RBAC, список не викладаємо. Відкликання (з #3382, documented для main): при відмові остання хороша ревізія й далі обслуговує нові сесії, доки не підготовлена заміна; плануйте «прибрати посилання, потім замінити ревізію». Матеріал для читання, не live: аудит RBAC контролера — на rc1 контролер мав core "*"; kagent #3378 (main) його звужує.</aside>
-</section>
 <section class="slide lab">
 <h2>Tenancy checkpoint · one written answer</h2>
 <ul><li>In your Platform repo, name the namespace that holds the shared model and MCP server</li>
@@ -406,8 +377,8 @@ dst.identity="spiffe://cluster.local/ns/keycloak/sa/default"
 <aside class="notes">Одне питання, відповідь письмово; студенти фіксують те, що побачать на своїй інсталяції.</aside>
 </section>
 <section class="slide divider">
-<h1>4d · ADK Workflows</h1><p class="big">Yesterday's graph on the governed Platform · 25 minutes</p>
-<aside class="notes">Вчорашній граф workflow із Day 2 (L2.4) зустрічає сьогоднішні засоби контролю. Граф той самий, питання нові: чию ідентичність несе виклик інструмента, як відмова виглядає для графа, хто остання лінія захисту; код L3.7 зібрано й протестовано локально проти ADK Go v2.9.0 із фальшивим MCP-сервером (observed locally 2026-12-07) — це доводить лише сторону ADK. План: 3 хв картина, 6 хв вузол і ідентичність, 4 хв маршрут відмови, 3 хв guard, 4 хв людина, 1 хв модель, 4 хв демо.</aside>
+<h1>4d · ADK Workflows</h1><p class="big">The Day 2 graph on the governed Platform · 20 minutes</p>
+<aside class="notes">Граф workflow із Day 2 (L2.4) зустрічає сьогоднішні засоби контролю. Граф той самий, питання нові: чию ідентичність несе виклик інструмента, як відмова виглядає для графа, хто остання лінія захисту; код L3.7 зібрано й протестовано локально проти ADK Go v2.9.0 із фальшивим MCP-сервером (observed locally 2026-12-07) — це доводить лише сторону ADK. План: 3 хв картина, 6 хв вузол і ідентичність, 3 хв маршрут відмови, 4 хв guard і людина, 4 хв демо.</aside>
 </section>
 <section class="slide">
 <h2>The same graph now meets the gateway</h2>
@@ -477,7 +448,7 @@ call_tool ─ok──────→ report_ok
 <aside class="notes">Запис зроблено VHS 2026-12-13; на слайді він починається з першого кадру, клавіша R запускає його знову. Це запасний варіант демо і те, що слайд обіцяє: живий запуск — за бажанням. Що видно: go test — дев’ять тестів PASS; go run . — три запуски графа: alice схвалює, purge виконується (report_ok); bob схвалює, заглушка gateway відмовляє, запуск завершується в report_denied; сума не потребує схвалення. Gateway тут — заглушка всередині тесту.</aside>
 </section>
 <section class="slide divider">
-<h1>5 · Extensions</h1><p class="big">kagent as an MCP server · 10 minutes</p>
+<h1>5 · Extensions</h1><p class="big">kagent as an MCP server</p>
 <aside class="notes">Живий слот скорочено до одного демо; решта точок розширення (власний MCP-сервер, SandboxTemplate, byo harness, кейс mcp-desktop-demo) — у bonus pack.</aside>
 </section>
 <section class="slide">
@@ -504,7 +475,7 @@ call_tool ─ok──────→ report_ok
 <aside class="notes">Запис зроблено VHS 2026-12-13; на слайді він починається з першого кадру, клавіша R запускає його знову. Це запасний варіант демо і те, що слайд обіцяє: живий запуск — за бажанням. Що видно: ./mcp.sh tools/list — 27 імен інструментів; list_agents для namespace kagent — одинадцять Agents Platform; invoke_agent для k8s-agent — нова Session і відповідь агента про кількість вузлів. Контролер у режимі insecure, тож викликач бачить усі Agents.</aside>
 </section>
 <section class="slide divider">
-<h1>5b · Egress</h1><p class="big">EgressPolicy, Platform rules, known gaps · 20 minutes</p>
+<h1>5b · Egress</h1><p class="big">EgressPolicy, Platform rules, known gaps</p>
 <aside class="notes"></aside>
 </section>
 <section class="slide">
@@ -526,8 +497,8 @@ call_tool ─ok──────→ report_ok
 <aside class="notes">Правило 1 виконується: чотири EgressPolicy у namespace kagent, кожна називає свої хости, жодної з «*». Правила 2 у Platform repo ще немає: NetworkPolicy на 169.254.169.254/32 не знайдено ні в repo, ні на кластері — ADR її вимагає, реалізація попереду. Не кажіть, що вона є. Вчіть причину: fork не має egress-hardening, який додав upstream agent-substrate/substrate v1.0.1 (gateway відмовляється з’єднуватися з loopback, link-local і metadata адресами після DNS-резолву, #3881; documented). Перевіряли fork v1.0.0 (observed 2026-11-27); fork v1.0.1, на якому Platform зараз</aside>
 </section>
 <section class="slide diagram">
-<iframe src="diagrams/egress-defaults.html?depth" title="Default egress rules of the Platform: no EgressPolicy may allow a wildcard, a NetworkPolicy blocks the cloud metadata address 169.254.169.254; upstream Substrate v1.0.1 refuses loopback, link-local and metadata addresses with 403 after DNS resolution, while the kagent fork has no such filter, so the Platform closes the gap itself"></iframe>
-<aside class="notes">Чому: upstream Substrate v1.0.1 (#3881, у release-1.0 як #3969) відмовляється з'єднуватися з loopback, link-local і metadata адресами після DNS-резолву — очікуваний 403. Fork v1.0.0 цього фільтра не має (observed 2026-11-27: тег 563df06 від 2026-11-06, фільтра немає ні в тезі, ні в main від 2026-11-23). Тобто ADR закриває реальну прогалину, а не просто додає захист. Що робить fork для актора з «*» — inferred, яке починає сам egress gateway. kagent v1.0.1 ≠ Substrate v1.0.1. Статус.</aside>
+<iframe src="diagrams/egress-defaults.html?depth" title="Egress rules of the Platform: no EgressPolicy allows a wildcard, which is in force; a NetworkPolicy that blocks the cloud metadata address 169.254.169.254 is still to add; upstream Substrate v1.0.1 refuses loopback, link-local and metadata addresses with 403 after DNS resolution, while the kagent fork did not refuse a loopback address"></iframe>
+<aside class="notes">Та сама думка, що на попередньому слайді, картинкою. Правило 1 виконується: жодна EgressPolicy у Platform repo не дозволяє «*». Правило 2, NetworkPolicy на 169.254.169.254/32, ще треба додати: на діаграмі це пунктир «to add». Чому правила потрібні: upstream Substrate v1.0.1 (#3881) відмовляється з’єднуватися з loopback, link-local і metadata адресами після DNS-резолву, відповідь 403. Fork v1.0.1 на Platform 2026-12-13 loopback не відхилив: виклик дійшов до самого gateway (HTTP 405). Адресу metadata не пробували: на kind за нею нічого не відповідає.</aside>
 </section>
 <section class="slide">
 <h2>Known gaps: two probes next to the rules</h2>
@@ -569,7 +540,7 @@ spec:
 </section>
 <section class="slide diagram">
 <iframe src="diagrams/a2a-through-gateway.html?depth" title="A client calls an agent over A2A with its own token through agentgateway and the kagent controller, never directly to an Actor port"></iframe>
-<aside class="notes">Клієнти — веб, CLI, мобільний застосунок — ходять через gateway з власним токеном. CLI kagent має --gateway-url і --user-id, але прапора bearer-токена в коді v1.0.1 немає: для клієнта з токеном — SDK або HTTP. Маршрут A2A через gateway ще не перевірений: L3.5 має це зафіксувати.</aside>
+<aside class="notes">Клієнти — веб, CLI, мобільний застосунок — ходять через gateway з власним токеном. CLI kagent має --gateway-url і --user-id, але прапора bearer-токена в коді v1.0.1 немає: для клієнта з токеном — SDK або HTTP. Маршрут A2A через gateway є в Platform з 2026-12-14 (/agents/ на listener mcp) і працює: запис D5 через два слайди.</aside>
 </section>
 <section class="slide">
 <h2>An A2A call with curl (v1 JSON-RPC)</h2>
@@ -579,7 +550,7 @@ spec:
   -d &#x27;{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:&quot;1&quot;,&quot;method&quot;:&quot;SendMessage&quot;,
        &quot;params&quot;:{&quot;message&quot;:{&quot;messageId&quot;:&quot;m-1&quot;,&quot;role&quot;:&quot;ROLE_USER&quot;,
 <span class="hl">       &quot;parts&quot;:[{&quot;text&quot;:&quot;Use get-sum to add 2 and 3.&quot;}]}}}&#x27;</span></code></pre><p class="caption"><code>$GW</code> the gateway · <code>$VKEY</code> a virtual key · <code>$TOKEN</code> your Keycloak token · without either: 401</p>
-<aside class="notes">Форма тіла отримана маршалінгом типів a2a-go v2.7.0 локально. Observed 2026-12-13 (кластер з нуля, L3.5): цей самий виклик прямо до контролера kagent (port-forward svc/kagent-controller 8083, шлях /agents/kagent/&lt;agent&gt;) повернув task з викликом get-sum і {"sum":5}; Agent Card називає інтерфейси JSON-RPC і gRPC. Через gateway маршруту A2A в Platform немає, а контролер у режимі insecure токен не перевіряє — тож заголовок Authorization на слайді показує ціль, а не поточний стан. Без contextId створюється нова Session. Go-клієнт у client/main.go збирається; він лише додає Authorization через RoundTripper.</aside>
+<aside class="notes">Форма тіла отримана маршалінгом типів a2a-go v2.7.0 локально. Observed 2026-12-13 (кластер з нуля, L3.5): цей самий виклик прямо до контролера kagent (port-forward svc/kagent-controller 8083, шлях /agents/kagent/&lt;agent&gt;) повернув task з викликом get-sum і {"sum":5}; Agent Card називає інтерфейси JSON-RPC і gRPC. Через gateway це теж працює з 2026-12-14: маршрут /agents/ у Platform, gateway перевіряє virtual key і токен Keycloak, без них 401. Контролер за маршрутом у режимі insecure, тож токен перевіряє саме gateway. Без contextId створюється нова Session. Go-клієнт у client/main.go збирається; він лише додає Authorization через RoundTripper.</aside>
 </section>
 <section class="slide recording">
 <h2>Demo D5 · recorded: A2A through the gateway</h2>
@@ -611,44 +582,73 @@ spec:
 
 <section class="slide">
 <h2>Checkpoint (2/2): can you answer these?</h2>
-<ul><li class="step">One namespace per team: what does <code>allowedNamespaces</code> allow, and what is the revocation caveat?</li>
+<ul><li class="step">One namespace per team: what does <code>allowedNamespaces</code> allow?</li>
 <li class="step">The two Platform egress rules, why the fork needs them, the two probes</li>
 <li class="step">Keycloak JWT vs Actor JWT: what did 401, 200 and the JWT at the second host each show in L3.6?</li>
 <li class="step">Why must a gateway denial be a route in an ADK workflow, and why is a guard not the authority?</li>
 <li class="step">What do <code>list_agents</code> and <code>invoke_agent</code> do, and why does a caller see every Agent today?</li>
 <li class="step">Name one claim of today that is not proven yet, and what would prove it</li></ul>
-<aside class="notes">Чекпойнт, частина 2. Три нові пункти: tenancy із застереженням про відкликання; правила egress і дві проби з очікуваними результатами; Keycloak JWT проти Actor JWT і що показали 401</aside>
+<aside class="notes">Чекпойнт, частина 2. Три нові пункти: tenancy; правила egress і дві проби з очікуваними результатами; Keycloak JWT проти Actor JWT і що показали 401</aside>
 </section>
 <section class="slide lab">
-<h2>Labs L3.1 to L3.7: homework on the running Platform</h2>
+<h2>Homework 3 is L3.2 and L3.3; the other labs are practice</h2>
 <table><tr><th>Lab</th><th>Goal</th></tr>
 <tr><td>L3.1</td><td>multi-provider routing and failover in agentgateway</td></tr>
-<tr><td>L3.2</td><td>Go MCP server, <code>RemoteMCPServer</code>, tool allowlist</td></tr>
-<tr><td>L3.3</td><td>Keycloak roles through Git, per-tool CEL, UI SSO read-through</td></tr>
+<tr><td><strong>L3.2</strong></td><td>Go MCP server, <code>RemoteMCPServer</code>, tool allowlist</td></tr>
+<tr><td><strong>L3.3</strong></td><td>Keycloak roles through Git, per-tool CEL, UI SSO read-through</td></tr>
 <tr><td>L3.4</td><td><code>EgressPolicy</code>, the two egress rules, two known-gaps probes</td></tr>
 <tr><td>L3.5</td><td>A2A client through the gateway (curl + Go)</td></tr>
 <tr><td>L3.6</td><td>credential brokering: placeholder, Secret, Actor JWT, 401 → 200</td></tr>
 <tr><td>L3.7</td><td>ADK workflow: denial route, guard, human approval · part 1 offline</td></tr></table>
 <p class="small">Each lab folder has a recording of its run. L3.7 part 2 is a design to try. A failed lab never blocks Day 4.</p>
-<aside class="notes">Огляд лабораторних. Залежності: L3.2 → L3.3 → L3.5 і L3.2 + L3.3 → L3.7; L3.1, L3.4</aside>
+<aside class="notes">Домашнє завдання 3 — «Керований доступ до інструментів»: L3.2 і L3.3, частина 1. MCP-сервер із трьома інструментами за gateway, дві ролі: одна бачить два інструменти, друга всі три. Решта лаб — практика за бажанням. Залежності: L3.2 → L3.3 → L3.5; L3.2 і L3.3 → L3.7; L3.1, L3.4 і L3.6 самостійні. L3.7: частина 1 працює офлайн, частина 2 — дизайн. Невдала лаба не блокує день 4.</aside>
 </section>
 <section class="slide lead">
 <div class="kicker">Day 3 wrap</div>
 <h1>Next: Day 4 — observability, evals, operations, capstone</h1>
-<ul><li><strong>Before Day 4:</strong> L3.2 (MCP server) and L3.3 part 1 (Keycloak roles + gateway)</li>
-<li><strong>Homework:</strong> L3.1–L3.7; record the denial response and the <code>EgressPoliciesApplied</code> condition</li>
-<li><strong>Lab pack:</strong> <code>course/Day3/labs/README.md</code> (skip-ahead table inside)</li></ul>
+<ul><li><strong>Homework 3, due 25 December:</strong> L3.2 and L3.3 part 1: your MCP server, two roles, one refusal</li>
+<li><strong>Put in <code>homework/hw3/</code>:</strong> the tool list per role, the answer with no token, the refused call</li>
+<li><strong>Lab pack:</strong> <code>course/Day3/labs/README.md</code> · <strong>Day 4:</strong> Saturday 19 December, 11:00</li></ul>
 <p class="muted small">Dmytro Rashko · Platform Architect · FWDays Academy</p>
-<aside class="notes">Закриття. Що далі: день 4 — зв'язані трейси gateway → A2A → actor → MCP, evals, операційні процедури, capstone. До дня 4 бажано зробити L3.2 і L3.3 частину 1, бо трейси будуть по них. Нагадайте про skip-ahead: невдала лаба не блокує.</aside>
+<aside class="notes">Закриття. Що далі: день 4 — зв'язані трейси gateway → A2A → actor → MCP, evals, операційні процедури, capstone. ДЗ 3: список інструментів для кожної ролі, відповідь gateway без токена і точний текст відмови. Здача — тека homework/hw3/ у власному репозиторії, дедлайн для всіх ДЗ 25 грудня. Сертифікат вимагає лише ДЗ 1. День 4 — субота, 19 грудня, 11:00–13:30. Невдала лаба не блокує день 4.</aside>
 </section>
 <section class="slide lead">
 <div class="kicker">Backup</div>
 <h1>Reading, not shown live</h1>
-<ul><li>Headroom: compressing tool results before the gateway</li>
+<ul><li>Proof of mutual TLS; limits of a credential grant; tenancy RBAC and revocation</li>
+<li>Headroom: compressing tool results before the gateway</li>
 <li>Cross-App Access: the gateway exchanges the user's token for another app</li>
 <li>Agent deployment shape: the request path, then grants and signals</li>
 <li>Credential brokering as the book ran it (201, and 403 across namespaces)</li></ul>
-<aside class="notes">Резервні слайди: чотири діаграми для читання після заняття або для відповіді на запитання. У хвилини заняття вони не входять. Headroom — проксі, що стискає результати інструментів та історію перед agentgateway; Cross-App Access — обмін токена користувача (ID-JAG) для доступу до іншого застосунку; дві діаграми «deployment shape» — шлях запиту і те, хто кому видає grant та сигнали. Терміни ID-JAG, EMA, OBO на занятті не вводимо.</aside>
+<aside class="notes">Резервні слайди: три текстові (ztunnel, межі grant, RBAC tenancy) і п’ять діаграм для читання після заняття або для відповіді на запитання. У хвилини заняття вони не входять. Headroom — проксі, що стискає результати інструментів та історію перед agentgateway; Cross-App Access — обмін токена користувача (ID-JAG) для доступу до іншого застосунку; дві діаграми «deployment shape» — шлях запиту і те, хто кому видає grant та сигнали. Терміни ID-JAG, EMA, OBO на занятті не вводимо.</aside>
+</section>
+<section class="slide">
+<h2>Proof, not a promise: ztunnel names both ends</h2>
+<pre><code>src.identity="spiffe://cluster.local/ns/agentgateway-system/sa/platform-ingress"
+dst.identity="spiffe://cluster.local/ns/keycloak/sa/default"
+<span class="hl">dst.addr=10.244.0.43:15008   dst.hbone_addr=10.244.0.43:8080</span></code></pre>
+<table><tr><th>Policy on <code>keycloak</code></th><th>Pod in the mesh</th><th>Pod outside the mesh</th></tr>
+<tr><td><code>PERMISSIVE</code> (the default)</td><td>200, mutual TLS</td><td>200, plain text</td></tr>
+<tr><td><code>STRICT</code></td><td>200, mutual TLS</td><td>refused by ztunnel</td></tr></table>
+<p class="caption"><code>kubectl logs ds/ztunnel -n istio-system</code> · the same picture as a graph: Kiali at <code>http://kiali.localhost:8080</code></p>
+<aside class="notes">Як довести, що з’єднання справді в mTLS, без istioctl (observed 2026-12-13). Журнал ztunnel має рядок на кожне з’єднання. Якщо обидві сторони в mesh, у рядку є src.identity і dst.identity — SPIFFE-ідентичності з ServiceAccount — і адреса призначення на порту 15008, а справжній порт — у dst.hbone_addr. Якщо викликач поза mesh, ідентичностей немає і порт звичайний: це відкритий текст. Таблиця — тимчасова перевірка з PeerAuthentication у namespace keycloak: у STRICT pod із default отримав обрив («explicitly denied by: istio-system/istio_converted_static_strict» у журналі), pod з observability — 200. У Platform лишається PERMISSIVE: у STRICT зламалися б Dex ArgoCD і виклики з ate-system, бо ці namespace не в mesh. Kiali (Traffic Graph, namespaces keycloak, agentgateway-system, observability) малює ті самі з’єднання графом із метрик ztunnel; відкрийте його поруч із журналом. Висновок для аудиторії: mesh дає ідентичність workload і шифрування; хто кому може дзвонити — це вже AuthorizationPolicy; правила на рівні HTTP виконує waypoint.</aside>
+</section>
+<section class="slide">
+<h2>Limits of the grant</h2>
+<ul><li class="step">The grant is per Atespace and covers a whole namespace</li>
+<li class="step">No TTL and no revocation handle</li>
+<li class="step">The gateway caches a Secret: 300 s per Actor and URI in the book's run</li>
+<li class="step">A recreated Actor can inherit a JWT: the cache is keyed by name, not UID</li>
+<li class="step">Cleartext HTTP only; HTTPS interception is not covered</li></ul>
+<p class="caption">Upstream v1.0.1 shortens the provider cache to 10 s · the variant with OpenBao (a secret store) is bonus</p>
+<aside class="notes">Обмеження з книги (documented): grant на Atespace і на весь namespace, без TTL чи handle для відкликання; gateway кешує resolved Secret (300 с у прогоні книги, per Actor і URI) і виданий JWT, ключ — ім'я, а не UID, тож перестворений Actor може успадкувати JWT; перехоплення HTTPS не покрите.</aside>
+</section>
+<section class="slide">
+<h2>Tenancy: owned-resource RBAC and revocation</h2>
+<div class="cols"><div class="card"><h3>Owned-resource RBAC</h3><ul><li>Resources kagent creates carry their own RBAC</li><li>A team Agent needs no cluster-wide rights</li></ul></div>
+<div class="card"><h3>Revocation caveat</h3><ul><li>A denied reference keeps the last good revision serving</li><li>Remove the reference, then replace the revision</li></ul></div></div>
+<p class="caption">Reading material: the controller RBAC audit, kagent #3378</p>
+<aside class="notes">Owned-resource RBAC: те, що kagent створює для Agent, має власний RBAC, список не викладаємо. Відкликання (з #3382, documented для main): при відмові остання хороша ревізія й далі обслуговує нові сесії, доки не підготовлена заміна; плануйте «прибрати посилання, потім замінити ревізію». Матеріал для читання, не live: аудит RBAC контролера — на rc1 контролер мав core "*"; kagent #3378 (main) його звужує.</aside>
 </section>
 <section class="slide diagram">
 <iframe src="diagrams/headroom-compression.html?depth" title="A Headroom proxy compresses tool results and history before agentgateway; the provider key stays in the gateway; big payloads get cheaper, small ones can get more expensive because the prefix cache stops hitting"></iframe>

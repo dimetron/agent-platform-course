@@ -73,3 +73,8 @@ claude:
 collector:
   service: otel-opentelemetry-collector
   namespace: observability
+
+# A2A clients through the gateway (templates/a2a.yaml): the route /agents/ on the listener "mcp", with a
+# Keycloak token checked at the gateway. Since 2026-12-14.
+a2a:
+  enabled: true

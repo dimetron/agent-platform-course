@@ -60,26 +60,22 @@ After Day 3 a learner can:
 10. Describe the tenancy model: one namespace per team, `allowedNamespaces` for shared models and MCP servers, kagent's owned-resource RBAC.
 11. Run yesterday's ADK workflow under today's controls: a tool node through the gateway, a denied call that routes to a failure node, a `BeforeToolCallback` as a second guard, and a human approval node before a destructive tool (section 4d, L3.7).
 
-## Timing (180 min live; labs are homework)
+## Timing (150 min live; labs are homework)
 
-Retimed 2026-12-07 to fit an ADK section into the same 180 minutes. MCP gives 5 minutes and identity 5 minutes to make room. What each shrunk section cut is kept under its "Reading, not shown live" heading. Keycloak, credential brokering (4b / L3.6), egress and A2A keep their slots.
+The published programme: 18:30 to 21:00 Kyiv time, 130 minutes of content and two 10-minute breaks. The deck's slides 1 to 71 are live; 72 to 80 are the backup group. `lecture.html` has the minute of every slide.
 
-| Min | Section | Type |
+| Time | Section | Type |
 |---|---|---|
-| 0–5 | 1. Why governed traffic; the traffic path | lecture |
-| 5–20 | 2. Models: aliases, multi-provider routing, failover | lecture + demo D1 (demo-only; L3.1 is homework) |
-| 20–40 | 3. MCP: tools, allowlist, per-tool authorization (was 25 min) | lecture + demo D2 |
-| 40–50 | break | — |
-| 50–75 | 4. Identity: Keycloak (configured, not installed), UI SSO, who may call what; 4b. workload identity and credential brokering (was 30 min) | lecture + demos D3, D6 |
-| 75–85 | 4c. Tenancy: one namespace per team | short lecture + one checkpoint |
-| 85–110 | 4d. ADK Workflows on the governed Platform (new, 25 min, L3.7) | lecture + demo D8 |
-| 110–120 | break | — |
-| 120–130 | 5. Extensions: kagent as an MCP server (`list_agents`, `invoke_agent`) (was 30 min) | short lecture + demo D7 |
-| 130–150 | 5b. Egress: EgressPolicy, Platform rules, known gaps | lecture + demo D4 + two probes |
-| 150–165 | 6. Clients over A2A through the gateway | lecture + demo D5 |
-| 165–180 | Checkpoint, caveats, homework, Q&A (was 10 min) | wrap-up |
+| 18:30 | 1. Why governed traffic; 2. Models: routing, failover | lecture + demo D1 |
+| 18:50 | 3. MCP: tools, allowlist, per-tool authorization | lecture + demo D2 |
+| 19:05 | break | — |
+| 19:15 | 4. Identity: Keycloak, UI SSO, TLS; 4b. workload identity and credential brokering; 4c. tenancy | lecture + demos D3, D6 + one checkpoint |
+| 19:45 | 4d. ADK Workflows on the governed Platform (L3.7) | lecture + demo D8 |
+| 20:05 | break | — |
+| 20:15 | 5. kagent as an MCP server; 5b. Egress; 6. Clients over A2A | lecture + demos D7, D4, D5 |
+| 20:50 | Caveats, checkpoint, homework, Q&A | wrap-up |
 
-Total: 160 min of content plus 20 min of breaks. If a section runs over, cut in this order: D1 to a config walk-through; D6 to the six-step table (it is the likely path anyway, the adapter is not built); D3 to decoding the two tokens. Headroom and Cross-App Access stay as one slide each. L3.6 stays in its slot as a demo (D6), hands-on only as homework. A2A stays in Day 3 (the 11-04 proposal's move to Day 4 was not accepted).
+If a section runs over, cut in this order: D1 to a config walk-through; D6 to the six-step table; D3 to decoding the two tokens.
 
 ## 1. Why governed traffic
 
@@ -169,7 +165,7 @@ Live: the first two bullets (Keycloak through Git, UI SSO and the `trusted-proxy
 
 - **Keycloak** (26.8.2) is the authorization server; agentgateway is the resource server that validates tokens; MCP servers stay token-unaware. Fix the issuer: `iss` must equal the gateway's `issuer` exactly. Roles reach the token through a mapper (`realm_access.roles`); the audience through an audience mapper.
 - **Keycloak is already running; Day 3 configures it.** The Keycloak Operator is installed by ArgoCD. The realm `platform` is created once with `KeycloakRealmImport`, which only creates realms. What must keep following Git, the realm roles and the users that carry them, is the list `realmConfig` in `components/keycloak/values.yaml`; the PostSync Job `keycloak-realm-config` runs keycloak-config-cli `6.6.0` after every sync of the Application `keycloak`. Teach the four facts of that run: a role added to a user in Git was in a new token 21 s after the push; a role removed from Git is deleted; a **user** removed from Git stays in Keycloak and can still sign in; a change made by hand stays until the next sync, because the Job runs only with a sync and ArgoCD does not see the drift. A token issued before a change keeps its roles until it expires (300 s). The users of the list share one generated password (`task password-users`); it is never in Git. Clients are still made only by the realm import: the audience mapper `mcp-gateway` and the service client `agent-svc` of L3.3 are not in the Platform yet. The old `install.sh` of L3.3 is superseded. Each Client app gets its own public PKCE client (no secret) in the same realm as the kagent UI (mention only; L3.5 uses a token).
-- **kagent UI SSO** (on from Day 1; L3.3 part 3 reads it): `oauth2-proxy.enabled: true` puts oauth2-proxy in front of the UI; it owns sign-in, cookies and token refresh. **On the Platform the controller still runs in `insecure` mode**: `config.server.auth.mode: trusted-proxy` with `userIdClaim` is the hardening step of this Day and is not applied, because the kagent CLI cannot send a token. In `trusted-proxy` mode the controller **decodes JWT claims without verifying the signature**, so the controller and UI must be reachable only through the proxy: the chart installs no NetworkPolicy, and the Platform has none for them yet. Authorization defaults to `NoopAuthorizer`; "roles → tool permissions" is enforced at the gateway, not by kagent.
+- **kagent UI SSO** (on from Day 1; L3.3 part 3 reads it): `oauth2-proxy.enabled: true` puts oauth2-proxy in front of the UI; it owns sign-in, cookies and token refresh. **On the Platform the controller still runs in `insecure` mode**: `config.server.auth.mode: trusted-proxy` with `userIdClaim` is the hardening step of this Day and is not applied, because the kagent CLI cannot send a token. In `trusted-proxy` mode the controller **decodes JWT claims without verifying the signature**, so the controller and UI must be reachable only through the proxy: the chart installs no NetworkPolicy, so since 2026-12-14 the Platform adds two, for the UI and the controller (`components/agents/templates/kagent-networkpolicy.yaml`). Authorization defaults to `NoopAuthorizer`; "roles → tool permissions" is enforced at the gateway, not by kagent.
 - **Who may call the control plane**: users and clients through the controller's authenticated API/A2A/MCP listener (default mode `insecure`: trusts `X-User-Id`; do not expose). Actors authenticate with **actor JWTs**, verified and bound to the current session; an invalid actor credential cannot fall back to user auth. Control-plane MCP calls cannot authenticate as an Actor. The Substrate `Control` API has its own access policies.
 - Re-checked at fork `v1.0.1` on 2026-12-14: authorization is always enforced, and `Control.MintActorJwt` needs the relation `can_mint_actor_jwt` on the Actor, which the model gives only to the egress gateway of the Actor's atespace (`cmd/ateapi/internal/authz/model.fga`, `docs/guides/authorization.md`: "`atenet-egress` only"). On the Platform the API server starts with two bootstrap owners, the kagent controller and the `ate-client` service account. Not tried: a call to `MintActorJwt` with another identity, to see it refused. The older finding (fork `v0.5.0-alpha2`, 2026-10-24: `TODO(authz)`, no rule) no longer describes `MintActorJwt` at this pin. One `TODO(authz)` is still in the source, in the worker service's certificate call (`cmd/ateapi/internal/workerservice/certificate.go`); it was not looked into.
 
@@ -389,7 +385,7 @@ flowchart TB
 
 ## 6. Clients over A2A through the gateway (L3.5)
 
-Clients (web UI, CLI, mobile) call `POST /agents/{ns}/{name}` with **their own** token. The card is at `/agents/{ns}/{name}/.well-known/agent-card.json`; `contextId` is the Session id; header `A2A-Version: 1.0`. A2A stays in Day 3 (the 11-04 proposal's move to Day 4 was not accepted). Put agentgateway (or oauth2-proxy) in front; never expose the controller port or an Actor. The Client apps (pi-bot, kagent-mobile) each use their own PKCE client from the same realm; this section only mentions that. The `kagent` CLI has `--gateway-url` and `--user-id` but no bearer-token flag in `v1.0.1` source: a token-based client uses the SDK or HTTP.
+Clients (web UI, CLI, mobile) call `POST /agents/{ns}/{name}` with **their own** token. The card is at `/agents/{ns}/{name}/.well-known/agent-card.json`; `contextId` is the Session id; header `A2A-Version: 1.0`. A2A stays in Day 3 (the 11-04 proposal's move to Day 4 was not accepted). Put agentgateway (or oauth2-proxy) in front; never expose the controller port or an Actor. The Client apps (pi-bot, kagent-mobile) each use their own PKCE client from the same realm; this section only mentions that. The `kagent` CLI has `--gateway-url` and `--user-id` but no bearer-token flag in `v1.0.1` source: a token-based client uses the SDK or HTTP. Since 2026-12-14 the Platform has the route `/agents/` on the gateway's `mcp` listener (`components/agentgateway/templates/a2a.yaml`): a virtual key and a Keycloak token, `401` without either (streaming through the gateway not run).
 
 ## Demo script
 

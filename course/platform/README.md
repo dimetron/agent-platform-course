@@ -34,7 +34,7 @@ kind maps port `8080` of your machine to the Gateway `platform-ingress`. A brows
 | `http://phoenix.localhost:8080` | Phoenix: traces of every model and tool call (the default trace store) | none |
 | `http://langfuse.localhost:8080` | Langfuse, only with `OBSERVABILITY_PROVIDER=langfuse` | the button **Keycloak** on the login page (Langfuse asks Keycloak itself); the email `learner@platform.localhost` with the same password also works |
 | `http://tempo.localhost:8080/api/search` | Tempo's query API, only with `OBSERVABILITY_PROVIDER=tempo` (no UI) | none |
-| `http://keycloak.localhost:8080` | Keycloak | the admin console uses the Secret `keycloak/keycloak-initial-admin` |
+| `http://keycloak.localhost:8080` | Keycloak | the admin console uses the Secret `keycloak/keycloak-initial-admin` (print it with `task password-keycloak`; every login: `task passwords`) |
 | `http://gitea.localhost:8080` | Gitea, the Platform repo | user `platform`, Secret `gitea/gitea-admin`; not on SSO |
 
 One user for the four SSO logins: `learner`. The password is made in the cluster:

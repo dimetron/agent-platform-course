@@ -1,0 +1,56 @@
+{{- if .Values.a2a.enabled }}
+# A2A clients through the gateway: /agents/<namespace>/<agent> on the listener "mcp" (port {{ .Values.mcp.port }}) goes to
+# the kagent controller's A2A endpoints. A caller needs two things: a virtual key of the gateway (every route
+# of agentgateway-proxy asks for one) and a token of the realm {{ .Values.realm }}, which this policy checks: issuer,
+# signature and expiry. No "audiences": the realm has no audience mapper yet. The controller behind the
+# route does not check the token itself while it runs in insecure mode.
+# The issuer is the public one; the keys are fetched from Keycloak's Service, because *.localhost in a pod
+# points at the pod itself. Ran as lab objects on 2026-12-14 (lab L3.5), then moved here.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: kagent-a2a
+  namespace: agentgateway-system
+spec:
+  a2a:
+    host: kagent-controller.kagent.svc.cluster.local
+    port: 8083
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: kagent-agents
+  namespace: agentgateway-system
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: agentgateway-proxy
+      sectionName: mcp
+  rules:
+    - matches:
+        - path: {type: PathPrefix, value: /agents/}
+      backendRefs:
+        - group: agentgateway.dev
+          kind: AgentgatewayBackend
+          name: kagent-a2a
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: kagent-agents-client-auth
+  namespace: agentgateway-system
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: kagent-agents
+  traffic:
+    jwtAuthentication:
+      mode: Strict
+      providers:
+        - issuer: {{ .Values.keycloakPublicUrl }}/realms/{{ .Values.realm }}
+          jwks:
+            remote:
+              url: {{ .Values.keycloakServiceUrl }}/realms/{{ .Values.realm }}/protocol/openid-connect/certs
+{{- end }}

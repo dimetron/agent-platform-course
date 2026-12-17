@@ -152,6 +152,28 @@ tasks:
     cmds:
       - kubectl --context {{.CTX}} get secret platform-realm-secrets -n keycloak -o jsonpath='{.data.REALM_USERS_PASSWORD}' | base64 -d; echo
 
+  password-keycloak:
+    desc: Print the user and the password of the Keycloak admin console (http://keycloak.localhost:8080)
+    silent: true
+    cmds:
+      - kubectl --context {{.CTX}} get secret keycloak-initial-admin -n keycloak -o jsonpath='{.data.username}' | base64 -d; echo
+      - kubectl --context {{.CTX}} get secret keycloak-initial-admin -n keycloak -o jsonpath='{.data.password}' | base64 -d; echo
+
+  passwords:
+    desc: Print every Keycloak login - learner, the users from Git (alice, bob, ...) and the admin console
+    silent: true
+    cmds:
+      - |
+        set -e
+        learner=$(task password CLUSTER={{.CLUSTER}})
+        shared=$(task password-users CLUSTER={{.CLUSTER}})
+        admin=$(task password-keycloak CLUSTER={{.CLUSTER}})
+        users=$(cd tools/realmctl && go run . list | awk '/^  users:/ {u=1; next} u && NF {print $1}')
+        printf '%-12s %-34s %s\n' USER PASSWORD 'SIGN IN TO'
+        printf '%-12s %-34s %s\n' learner "$learner" 'Platform UIs (SSO)'
+        for u in $users; do printf '%-12s %-34s %s\n' "$u" "$shared" 'Platform UIs (SSO)'; done
+        printf '%-12s %-34s %s\n' $admin 'Keycloak admin console'
+
   # ---------------------------------------------------------------- kagent CLI (each call opens a port-forward to the controller)
   kagent:
     desc: 'Run any kagent CLI command against the Platform, e.g. task kagent -- agent list'
