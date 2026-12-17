@@ -1,0 +1,89 @@
+# The ADK web UI on your own machine. List: task --list
+# The UI uses port 8090, because the Platform's entry point already has 8080. Other port: PORT=9000 task web
+version: '3'
+
+silent: true
+
+vars:
+  PORT: '{{.PORT | default "8090"}}'
+  GATEWAY_PORT: '{{.GATEWAY_PORT | default "8081"}}'
+  CLUSTER: '{{.CLUSTER | default "platform"}}'
+  KUBECTL: kubectl --context kind-{{.CLUSTER}}
+  UI: http://localhost:{{.PORT}}/ui/
+  # The browser calls the API, so both addresses must name the port. include_debug_api feeds the Traces and
+  # graph panels: for local development only. The write timeout must be longer than a slow model turn.
+  WEB_ARGS: >-
+    web -port {{.PORT}} -write-timeout 5m
+    api -webui_address localhost:{{.PORT}} -sse-write-timeout 5m -include_debug_api
+    webui -api_server_address http://localhost:{{.PORT}}/api
+
+tasks:
+  default:
+    desc: List the tasks
+    cmds: [task --list]
+
+  web:
+    desc: Web UI, with the Platform's model through agentgateway
+    cmds:
+      - task: live
+        vars: { ARGS: '{{.WEB_ARGS}}' }
+
+  web:offline:
+    desc: Web UI with a scripted model (no cluster, no key)
+    env: { OFFLINE: '1' }
+    cmds:
+      - echo "Open {{.UI}}"
+      - go run . {{.WEB_ARGS}}
+
+  console:
+    desc: The same agent in the terminal, with the Platform's model
+    cmds:
+      - task: live
+        vars: { ARGS: console }
+
+  console:offline:
+    desc: The same agent in the terminal, with the scripted model
+    env: { OFFLINE: '1' }
+    cmds: [go run . console]
+
+  open:
+    desc: Open the web UI in the browser
+    cmds:
+      - cmd: open {{.UI}}
+        platforms: [darwin]
+      - cmd: xdg-open {{.UI}}
+        platforms: [linux]
+
+  test:
+    desc: Vet and test (offline)
+    cmds:
+      - go vet ./...
+      - go test ./...
+
+  # Port-forward to the gateway for as long as the agent runs. The key is a virtual key of the gateway,
+  # not a provider key; it is passed in the environment and never printed.
+  live:
+    internal: true
+    interactive: true
+    requires: { vars: [ARGS] }
+    preconditions:
+      - sh: command -v kubectl
+        msg: kubectl is not installed. Without a cluster, use the offline tasks.
+      - sh: '{{.KUBECTL}} -n agentgateway-system get svc agentgateway-proxy'
+        msg: The Platform on kind-{{.CLUSTER}} does not answer. Without a cluster, use the offline tasks.
+    cmds:
+      - |
+        set -eu
+        OPENAI_API_KEY="$({{.KUBECTL}} -n kagent get secret agentgateway-virtual-keys -o jsonpath='{.data.default}' | base64 -d)"
+        OPENAI_MODEL="$({{.KUBECTL}} -n kagent get modelconfig default-model-config -o jsonpath='{.spec.model}')"
+        OPENAI_BASE_URL="http://127.0.0.1:{{.GATEWAY_PORT}}/v1"
+        export OPENAI_API_KEY OPENAI_MODEL OPENAI_BASE_URL
+        go build -o .bin/writer-critic .
+        {{.KUBECTL}} -n agentgateway-system port-forward svc/agentgateway-proxy {{.GATEWAY_PORT}}:80 >/dev/null &
+        forward=$!
+        trap 'kill $forward 2>/dev/null || true' EXIT
+        sleep 2
+        kill -0 $forward 2>/dev/null || { echo "Port {{.GATEWAY_PORT}} is in use. Choose another: GATEWAY_PORT=8082 task web" >&2; exit 1; }
+        echo "Model: $OPENAI_MODEL through agentgateway"
+        case "{{.ARGS}}" in web*) echo "Open {{.UI}}";; esac
+        ./.bin/writer-critic {{.ARGS}}

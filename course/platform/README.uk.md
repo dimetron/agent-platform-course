@@ -36,7 +36,7 @@ kind відображає порт `8080` вашої машини на Gateway `
 | `http://phoenix.localhost:8080` | Phoenix: traces кожного виклику моделі та tool (типове сховище traces) | немає |
 | `http://langfuse.localhost:8080` | Langfuse, лише з `OBSERVABILITY_PROVIDER=langfuse` | кнопка **Keycloak** на сторінці входу (Langfuse сам звертається до Keycloak); email `learner@platform.localhost` із тим самим паролем теж працює |
 | `http://tempo.localhost:8080/api/search` | API запитів Tempo, лише з `OBSERVABILITY_PROVIDER=tempo` (без UI) | немає |
-| `http://keycloak.localhost:8080` | Keycloak | адмін-консоль використовує Secret `keycloak/keycloak-initial-admin` |
+| `http://keycloak.localhost:8080` | Keycloak | адмін-консоль використовує Secret `keycloak/keycloak-initial-admin` (показати: `task password-keycloak`; усі логіни: `task passwords`) |
 | `http://gitea.localhost:8080` | Gitea, Platform repo | користувач `platform`, Secret `gitea/gitea-admin`; не на SSO |
 
 Один користувач для чотирьох входів через SSO: `learner`. Пароль створюється в кластері:

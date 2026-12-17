@@ -140,3 +140,8 @@ monitors:
   - { name: monitor-kagent, project: kagent, owner: kagent-dev, repo: kagent, pinned: "" }
   - { name: monitor-substrate, project: Agent Substrate, owner: agent-substrate, repo: substrate, pinned: "" }
   - { name: monitor-adk, project: ADK Go, owner: google, repo: adk-go, pinned: "" }
+
+# NetworkPolicies for the kagent UI and controller (templates/kagent-networkpolicy.yaml): the UI only from
+# oauth2-proxy, the controller only from kagent, the gateway and Substrate. Since 2026-12-14.
+kagentNetworkPolicy:
+  enabled: true

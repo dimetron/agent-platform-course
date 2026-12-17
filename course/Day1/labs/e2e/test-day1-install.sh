@@ -355,6 +355,33 @@ if [[ -n "$realm_file" ]]; then
 else
   record INFO 5b-realm-config "no ConfigMap keycloak-realm-config: this Platform repo is older than 2026-12-13"
 fi
+# A2A through the gateway (since 2026-12-14): a virtual key and a Keycloak token, both needed.
+if k get httproute kagent-agents -n agentgateway-system >/dev/null 2>&1; then
+  kubectl --context "$CTX" port-forward -n agentgateway-system svc/agentgateway-proxy 18482:8080 > "$WORK/a2a-pf.log" 2>&1 & A2A_PF_PID=$!
+  sleep 3
+  vk="$(k get secret agentgateway-virtual-keys -n kagent -o jsonpath='{.data.mcp}' 2>/dev/null | base64 -d 2>/dev/null)"
+  a2a_user="$(jq -r '.users[0].username // empty' <<<"${realm_file:-{\}}" 2>/dev/null)"
+  a2a_pw="$(k get secret platform-realm-secrets -n keycloak -o jsonpath='{.data.REALM_USERS_PASSWORD}' 2>/dev/null | base64 -d)"
+  a2a_tok="$(curl -s --max-time 10 -d grant_type=password -d client_id=platform-cli --data-urlencode "username=$a2a_user" \
+    --data-urlencode "password=$a2a_pw" "http://keycloak.localhost:$PORT/realms/$REALM/protocol/openid-connect/token" | jq -r '.access_token // empty')"
+  a2a_agent="$(k get agents -n kagent -o jsonpath='{.items[0].metadata.name}' 2>/dev/null)"
+  a2a_url="http://127.0.0.1:18482/agents/kagent/$a2a_agent/.well-known/agent-card.json"
+  c_nokey="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$a2a_url")"
+  c_notok="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 -H "x-api-key: $vk" "$a2a_url")"
+  c_both="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -H "x-api-key: $vk" -H "Authorization: Bearer $a2a_tok" -H 'A2A-Version: 1.0' "$a2a_url")"
+  unset vk a2a_pw a2a_tok; kill "$A2A_PF_PID" 2>/dev/null
+  [[ "$c_nokey" == 401 && "$c_notok" == 401 && "$c_both" == 200 ]] &&
+    record PASS 5b-a2a-gateway "Agent Card of $a2a_agent through the gateway: no key 401, key without a token 401, key and a token of $a2a_user 200" ||
+    record FAIL 5b-a2a-gateway "Agent Card of ${a2a_agent:-no Agent}: no key $c_nokey (want 401), no token $c_notok (want 401), both $c_both (want 200)"
+fi
+# The kagent UI and controller are closed to other namespaces (since 2026-12-14).
+if k get networkpolicy kagent-controller-from-platform-only -n kagent >/dev/null 2>&1; then
+  np_out="$(k run "np-probe-$RANDOM" -n default --rm -i --restart=Never --quiet --image="$(jq -r .images.tools "$PLATFORM/platform-lock.json")" --command -- sh -c '
+    for u in kagent-controller.kagent:8083/api/agents kagent-ui.kagent:8080/; do curl -s -o /dev/null -m 6 -w "%{http_code} " "http://$u"; done' 2>/dev/null)"
+  [[ "$(tr -d ' ' <<<"$np_out")" == 000000 ]] &&
+    record PASS 5b-kagent-netpol "a pod in the namespace default cannot connect to the kagent controller or UI" ||
+    record FAIL 5b-kagent-netpol "from the namespace default: HTTP codes '${np_out:-no output}' for the controller and the UI (want 000 000)"
+fi
 
 # ---------------------------------------------------------------- 5d. optional: HTTPS listener, Istio Add-on
 if k get certificate platform-ingress-tls -n agentgateway-system >/dev/null 2>&1; then
