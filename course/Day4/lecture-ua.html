@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="uk" data-lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 4 — lecture companion · Спостережуваність, evals, експлуатація, capstone</title>
+<link rel="stylesheet" href="../assets/tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--page); color: var(--fg-1); font-family: var(--sans); font-size: 16px; line-height: 1.55; }
+  a { color: var(--tron-cyan); text-underline-offset: 2px; }
+  a:hover { color: var(--fg-0); }
+  code, pre { font-family: var(--code); font-size: 13.5px; }
+  code { color: var(--fg-0); background: var(--card); padding: 1px 5px; border-radius: var(--radius-sm); }
+  pre { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; overflow-x: auto; color: var(--fg-0); margin: 10px 0; }
+  pre code { background: none; padding: 0; }
+  html[data-lang="uk"] .en, html[data-lang="en"] .uk { display: none !important; }
+
+  .top { position: sticky; top: 0; z-index: 5; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 10px 20px; background: color-mix(in srgb, var(--page) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .top h1 { font-family: var(--head); font-size: 17px; margin: 0; color: var(--fg-0); font-weight: 600; }
+  .top .sub { font-family: var(--mono); font-size: 13px; color: var(--fg-2); }
+  .top .sp { flex: 1; }
+  button, .btn { font: 500 13px var(--mono); color: var(--fg-0); background: var(--card); border: 1px solid var(--line-2); border-radius: var(--radius-sm); padding: 5px 10px; cursor: pointer; text-decoration: none; }
+  button:hover, .btn:hover { border-color: var(--neon-blue); }
+  button[aria-pressed="true"] { border-color: var(--neon-mint); color: var(--neon-mint); }
+  #clock { font: 500 14px var(--mono); color: var(--fg-0); min-width: 13ch; text-align: right; }
+  #clock .late { color: var(--bad); } #clock .ok { color: var(--ok); }
+
+  .layout { display: grid; grid-template-columns: 220px minmax(0, 1fr) minmax(360px, 40vw); gap: 24px; padding: 20px; align-items: start; }
+  nav.toc { position: sticky; top: 70px; font-size: 14px; max-height: calc(100vh - 90px); overflow: auto; }
+  nav.toc a { display: block; padding: 4px 8px; border-left: 2px solid var(--line); color: var(--fg-2); text-decoration: none; }
+  nav.toc a:hover, nav.toc a.on { color: var(--fg-0); border-left-color: var(--neon-blue); }
+  nav.toc .t { font-family: var(--mono); font-size: 12px; color: var(--fg-3); margin-right: 6px; }
+  aside.preview { position: sticky; top: 70px; }
+  aside.preview .frame { aspect-ratio: 16 / 9; border: 1px solid var(--line-2); border-radius: var(--radius); overflow: hidden; background: #000; }
+  aside.preview iframe { width: 100%; height: 100%; border: 0; display: block; }
+  aside.preview .bar { display: flex; gap: 8px; align-items: center; margin-top: 8px; font: 13px var(--mono); color: var(--fg-2); }
+  aside.preview .next { margin-top: 12px; font-size: 14px; color: var(--fg-2); }
+  aside.preview .keys { margin-top: 14px; font: 12px var(--mono); color: var(--fg-3); }
+
+  main > section { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 14px; scroll-margin-top: 80px; }
+  main > section.slide { cursor: pointer; }
+  main > section.active { border-color: var(--tron-cyan); box-shadow: 0 0 0 1px var(--tron-cyan); }
+  main > section.divider { background: transparent; border-style: dashed; }
+  main > section.divider h2 { font-size: 22px; }
+  main > section.break { background: transparent; border-style: dashed; text-align: center; color: var(--fg-2); font-family: var(--mono); padding: 8px; }
+  section header { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  section h2 { font-family: var(--head); font-size: 18px; color: var(--fg-0); margin: 0; flex-basis: 100%; line-height: 1.3; }
+  section h3 { font-family: var(--head); font-size: 15px; color: var(--fg-0); margin: 14px 0 6px; }
+  .n { font: 600 13px var(--mono); color: var(--page); background: var(--tron-cyan); border-radius: 3px; padding: 0 7px; }
+  .at, .min { font: 13px var(--mono); color: var(--fg-2); }
+  .kind { font: 12px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--fg-3); border: 1px solid var(--line-2); border-radius: 3px; padding: 0 6px; }
+  .kind.demo { color: var(--ok); border-color: currentColor; }
+  .kind.diagram { color: var(--violet); border-color: currentColor; }
+  .say { margin: 10px 0 4px; color: var(--fg-1); }
+  .say p { margin: 6px 0; }
+  .say ul { margin: 6px 0; padding-left: 20px; }
+  .tip { border-left: 3px solid var(--warn); padding: 4px 10px; margin: 10px 0; color: var(--fg-1); font-size: 15px; }
+  .tip b { color: var(--warn); font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; margin-right: 6px; }
+  ul.links { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; }
+  ul.links li::before { content: "↗ "; color: var(--fg-3); }
+  ul.links .vid::before { content: "▶ "; color: var(--neon-pink); }
+  .prep ol, .materials ul { padding-left: 20px; margin: 6px 0; }
+  .prep li, .materials li { margin: 4px 0; }
+  .materials h3 { margin-top: 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0; }
+  td, th { border-bottom: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; }
+  th { font: 12px var(--mono); color: var(--fg-2); text-transform: uppercase; letter-spacing: .06em; }
+
+  @media (max-width: 1100px) { .layout { grid-template-columns: minmax(0, 1fr); } nav.toc, aside.preview { display: none; } }
+  @media print {
+    .top, nav.toc, aside.preview { display: none; }
+    .layout { display: block; padding: 0; }
+    main > section { break-inside: avoid; border-color: #999; background: none; color: #000; }
+    html, body { background: #fff; color: #000; }
+    section h2, .say, .tip { color: #000; }
+  }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Day 4 · <span class="uk">Спостережуваність, evals, експлуатація, capstone</span></h1>
+  <span class="sub">19.12.2026 · 11:00–13:30 Kyiv · slides.html</span>
+  <span class="sp"></span>
+  <a class="btn" id="lang" title="L" href="lecture.html">English</a>
+  <button id="go" title="T" aria-pressed="false"><span class="uk">Старт таймера</span></button>
+  <span id="clock">--:--</span>
+  <a class="btn" href="slides.html" target="deck" id="opendeck"><span class="uk">Відкрити слайди</span></a>
+  <button onclick="window.print()">Print</button>
+</div>
+
+<div class="layout">
+<nav class="toc" id="toc"></nav>
+
+<main id="cards">
+
+<section class="prep" id="prep" data-title="Перед заняттям">
+  <h2><span class="uk">За годину до старту</span></h2>
+  <div class="uk"><ol>
+    <li>Час київський: старт об 11:00 (10:00 у Празі), кінець о 13:30. Годинник угорі показує Київ.</li>
+    <li>Platform здорова: <code>task health</code> — усі Applications <code>Synced</code> і <code>Healthy</code>, агенти відповідають. Усі сім демо записані, тож заняття відбудеться і без кластера.</li>
+    <li>Phoenix відкривається: <a href="http://phoenix.localhost:8080">phoenix.localhost:8080</a>, проєкт <code>kagent</code>. Заздалегідь зробіть один хід <code>k8s-agent</code> і відкрийте його trace та вкладку Annotations: це живе доповнення до демо 1 і 2.</li>
+    <li>Судді на 0.1: <code>cd course/Day4/demos/D2-phoenix-evaluators &amp;&amp; ./evaluators.sh</code>. Якщо плануєте живе демо 2, <code>./sampling.sh 1</code> перед ним і <code>./sampling.sh 0.1</code> одразу після.</li>
+    <li>Відкрити <code>slides.html</code> у Chrome на весь екран (<kbd>F</kbd>), цю сторінку — на другому екрані. <kbd>N</kbd> відкриває нотатки просто на слайді: не натискайте його під час показу екрана.</li>
+    <li>Перевірити один запис: слайд 18 стартує сам, <kbd>R</kbd> повторює. Найдовший запис — слайд 28, 2 хв 18 с.</li>
+    <li>Вкладки: Phoenix, ArgoCD, agentgateway (<code>/ui/llm/logs</code>), файл <code>answers_question.system.md</code> у редакторі. Паролі не показувати.</li>
+    <li>Термінал: великий шрифт, історія очищена; не друкувати <code>*_API_KEY</code>, virtual keys і токени.</li>
+  </ol><p><b>Одна історія на весь день.</b> Агент відповів. (1) Що він зробив по дорозі? — trace. (2) Чи зробив добре? — оцінки на живому трафіку і gate на записаному trace. (3) Як змінити Platform і повернути назад? — Git. (4) Що робити, коли зламалось? — сигнал, потім гіпотеза. (5) Як описати агента без коду? — документ. (6) Як зробити його кращим? — цикл, у якому вирішує людина. Блоки 1, 2 і 6 — одне коло: зміна, trace, оцінка, наступна зміна.</p></div>
+  
+  <table>
+    <tr><th><span class="uk">Час</span></th><th><span class="uk">Блок</span></th><th><span class="uk">Слайди</span></th></tr>
+    <tr><td>11:00</td><td><span class="uk">Вступ: результати, що вже працює, версії</span></td><td>1–5</td></tr>
+    <tr><td>11:05</td><td><span class="uk">1. Телеметрія, встановлення Phoenix і один зв’язаний trace (D1)</span></td><td>6–18</td></tr>
+    <tr><td>11:30</td><td><span class="uk">2. Evals: оцінки Phoenix (D2), траєкторія, gate agentevals (D3), CI</span></td><td>19–37</td></tr>
+    <tr><td>12:00</td><td><span class="uk">3. Операції: версії через Git, відкат, ротація CA</span></td><td>38–42</td></tr>
+    <tr><td>12:10</td><td><span class="uk">4. Збої, runbook, демо 6, домашнє 4</span></td><td>43–48</td></tr>
+    <tr><td>12:20</td><td><span class="uk">Перерва</span></td><td></td></tr>
+    <tr><td>12:30</td><td><span class="uk">5. Декларативні агенти з CEL (D4)</span></td><td>49–57</td></tr>
+    <tr><td>12:50</td><td><span class="uk">6. Цикл оптимізації: звідки набір, hill climbing (D7), суддя і instruction (D5)</span></td><td>58–70</td></tr>
+    <tr><td>13:10</td><td><span class="uk">Лаби, застереження, capstone, сертифікат</span></td><td>71–80</td></tr>
+    <tr><td>13:20</td><td><span class="uk">Q&amp;A</span></td><td>80</td></tr>
+  </table>
+</section>
+
+<section class="slide" data-at="11:00" data-min="0.5" data-kind="lecture">
+  <header><h2>Crash Course: Enterprise Agent Platform on Kubernetes and Agent Substrate</h2></header>
+  <div class="say uk"><p>Вітаю на останньому, четвертому дні. Три дні ми будували: Platform, агент у sandbox, керований трафік. Сьогодні не будуємо нічого. Сьогодні вчимося з цим жити: бачити, що агент зробив, оцінювати, чи зробив добре, оновлювати Platform і ремонтувати її, коли зламається.</p><p><b>На екрані:</b> титульний слайд із версіями: kagent v1.0.2, agentgateway v1.8.1, fork Substrate v1.0.1, Phoenix 23.1.0.</p><p><b>Навіщо це групі:</b> день звучить як «чотири різні теми»; насправді це одна історія — що відбувається з платформою після того, як демо закінчилось.</p><p><b>Перехід:</b> одразу до результатів дня.</p></div>
+  
+  <ul class="links"><li><a href="Lecture.md">Lecture.md</a> · <a href="Lecture.uk.md">UK</a></li></ul>
+</section>
+
+<section class="slide" data-min="1.5" data-kind="lecture">
+  <header><h2>By the end you read, score, gate, operate, break, declare and tune</h2></header>
+  <div class="say uk"><p>Сім результатів. Назвіть уголос три головні: прочитати один trace від агента до провайдера моделі; прочитати оцінки, які Phoenix ставить на кожну відповідь; заповнити рядок runbook із повідомлення в status. Решту група прочитає сама.</p><p><b>На екрані:</b> сім пунктів; кожен відповідає блоку дня.</p><p><b>Навіщо це групі:</b> учасник має знати, що з цього він зробить сам після заняття: демо 1 і 2 повторюються на його Platform двома скриптами, домашнє 4 — це п’ятий пункт.</p><p><b>Перехід:</b> але спершу — чому сьогодні нічого не встановлюємо.</p></div>
+  
+</section>
+
+<section class="slide" data-min="1" data-kind="lecture">
+  <header><h2>Day 4 installs nothing: it goes deeper into the observe Layer</h2></header>
+  <div class="say uk"><p>Головна думка вступу: усе, про що сьогодні говоримо, вже працює у вас із Дня 1. ArgoCD поставив OTel Collector, сховище trace Phoenix, сім оцінювачів і агента evals-agent. Сховище одне, і його обирає одна змінна: phoenix, langfuse або tempo.</p><p><b>На екрані:</b> три картки: що вже працює; один перемикач; зміна = Git.</p><p><b>Навіщо це групі:</b> програма курсу називала Langfuse. Типовим став Phoenix, бо він у рази легший (один pod) і має оцінювачі; Langfuse лишається варіантом. Скажіть це прямо, щоб ніхто не шукав Langfuse у своєму кластері.</p><p><b>Перехід:</b> тепер версії, на яких усе це зібрано.</p></div>
+  
+  <div class="tip"><b>Warn</b><span class="uk">Хто перемкне сховище з Phoenix на інше, втратить його trace та оцінки: том видаляється. Оцінювачі повернуться з Git, дані — ні.</span></div>
+  <ul class="links"><li><a href="http://phoenix.localhost:8080">phoenix.localhost:8080</a></li></ul>
+</section>
+
+<section class="slide" data-min="1" data-kind="lecture">
+  <header><h2>The lock file holds every version; nine patch bumps went in last night</h2></header>
+  <div class="say uk"><p>Учора ввечері ми підняли дев’ять patch-версій через lock-файл: kagent v1.0.2, ArgoCD v3.6.7, Gateway API v1.7.1, cert-manager v1.21.4, Keycloak 26.8.3, Istio 1.32.2, Kiali 2.36.1, Phoenix 23.1.0. Fork Substrate і agentgateway без змін. Якщо ваш кластер на вчорашніх версіях — усе сьогоднішнє працює і там. Усі версії лежать в одному файлі, platform-lock.json. Команда task check-versions показує, що відстало від найновішого, і нічого не змінює.</p><p><b>На екрані:</b> шість рядків стека з версіями.</p><p><b>Навіщо це групі:</b> цей файл знадобиться в третьому блоці: оновлення Platform — це зміна одного рядка в ньому.</p><p><b>Перехід:</b> розклад на 2,5 години.</p></div>
+  
+  <ul class="links"><li><a href="../platform/platform-lock.json">platform-lock.json</a></li></ul>
+</section>
+
+<section class="slide" data-min="1" data-kind="lecture">
+  <header><h2>150 minutes: six blocks, seven recorded demos, one break</h2></header>
+  <div class="say uk"><p>Час київський: 11:00–13:30, одна перерва о 12:20. Шість блоків і capstone. Усі сім демо — записи на слайдах; живий запуск лише там, де є час.</p></div>
+  
+  <div class="tip"><b>If late</b><span class="uk">Скорочуйте так: слайд 15 (capture) одним реченням; слайд 37 (CI) одним реченням; слайд 52 (Go проти CEL); слайд 64 (таблиця запуску). Демо 2 не скорочуйте: це центр дня.</span></div>
+</section>
+
+<section class="slide divider" data-at="11:05" data-min="0.5" data-kind="divider" data-title="1. Telemetry on the running Platform">
+  <header><h2>1. Telemetry on the running Platform</h2></header>
+  <div class="say uk"><p>Перший блок, 25 хвилин. Питання блоку: агент відповів — що саме він зробив по дорозі? Відповідь — один trace на хід.</p></div>
+  
+</section>
+
+<section class="slide" data-min="2.5" data-kind="diagram">
+  <header><h2>Every Layer emits spans to one shared collector</h2></header>
+  <div class="say uk"><p>Це наближення шару observe з мапи Дня 1. Дайте анімації пройти двічі. Перший раз — із заходу на схід: gateway, kagent, Actor і виклик MCP кожен сам шле spans в один collector, а той — у Phoenix. Другий раз — згори вниз: один чат проходить усі чотири ланки і лишає один trace.</p><p><b>На екрані:</b> зони govern (День 3), run (День 2) і observe (сьогодні); зелені стрілки — spans; унизу справа підпис про демо 1.</p><p><b>Навіщо це групі:</b> це єдина картинка блоку: якщо учасник запам’ятає «чотири джерела, один collector, одне сховище», решту слайдів він відновить сам. Блок «evaluators» під Phoenix — це другий блок дня.</p><p><b>Перехід:</b> collector один, а сховищ на вибір три.</p></div>
+  
+  <ul class="links"><li><a href="diagrams/observe-layer.html">diagrams/observe-layer.html</a></li></ul>
+</section>
+
+<section class="slide" data-min="2" data-kind="lecture">
+  <header><h2>One collector, one trace store: you choose which</h2></header>
+  <div class="say uk"><p>Три варіанти сховища, і це справжній вибір архітектора. Phoenix: trace, оцінки, оцінювачі з Git, один pod. Langfuse: ще й prompts і datasets, але з ним приходять ClickHouse, Valkey, PostgreSQL і S3. Tempo: лише trace, для команди, що вже має Grafana. Агенти про цей вибір не знають: вони бачать лише collector.</p><p><b>На екрані:</b> три картки з чесними плюсами й ціною кожного варіанта.</p><p><b>Навіщо це групі:</b> у робочому проєкті це питання прийде першим: «у нас уже є X». Відповідь платформи: міняється один exporter у collector, жоден агент не змінюється.</p><p><b>Перехід:</b> як саме kagent дізнається адресу collector.</p></div>
+  
+</section>
+
+<section class="slide" data-min="1.5" data-kind="lecture">
+  <header><h2>Phoenix is installed by one switch and ArgoCD</h2></header>
+  <div class="say uk"><p>Як Phoenix потрапив у ваш кластер: ви його не ставили. Один перемикач OBSERVABILITY_PROVIDER, далі ArgoCD. Хвиля 2 — сам Phoenix: один pod, SQLite на томі 5 Gi, без входу. Хвиля 7 — collector з exporter на Phoenix. Хвиля 8 — два Jobs, які налаштовують Phoenix зсередини. Маршрут і tool server для агентів приходять з двох інших Applications.</p><p><b>На екрані:</b> таблиця з шести рядків: від рядка в .env до адреси в браузері.</p><p><b>Навіщо це групі:</b> учасник має вміти відповісти «звідки воно взялось» про кожну частину. Без цього Phoenix — чорна скринька, яку страшно міняти. З цим зрозуміло, який файл відкрити: chart і його values — у <code>apps/templates/wave1-7-observability.yaml</code>, версія — у lock-файлі. Скажіть про хвилі: Phoenix стартує за пів хвилини й нічого, крім namespace, не потребує, тому стоїть рано і готовий до першого агента.</p><p><b>Перехід:</b> а тепер перевіримо це двома командами.</p></div>
+  
+  <ul class="links"><li><a href="../platform/apps/templates/wave1-7-observability.yaml">wave1-7-observability.yaml</a></li><li><a href="../platform/platform-lock.json">platform-lock.json</a></li><li><a href="../platform/README.md">platform/README.md</a></li></ul>
+</section>
+
+<section class="slide" data-min="1" data-kind="lecture">
+  <header><h2>Check the install: three Applications, one volume, two Jobs</h2></header>
+  <div class="say uk"><p>Перевірка встановлення: дві команди. Три Applications — Synced і Healthy. У namespace observability: pod Phoenix, pod collector, том на 5 Gi і два Jobs у стані Complete. Це перший крок лаби L4.1.</p><p><b>На екрані:</b> справжній вивід із кластера курсу, скорочений (без колонок віку й рестартів).</p><p><b>Навіщо це групі:</b> це те, що учасник зробить удома першим, коли «у Phoenix порожньо». Порядок читання: Application не Healthy — дивіться ArgoCD; pod не Running — <code>kubectl describe</code>; Job не Complete — його лог. Зверніть увагу на том: у ньому все, що є у Phoenix, тому перемикання на інше сховище ці дані видаляє.</p><p><b>Перехід:</b> встановлено; тепер — що саме воно отримує.</p></div>
+  
+  <pre><code>kubectl -n argocd get applications phoenix otel-collector agents
+kubectl -n observability get pods,pvc,jobs
+kubectl -n observability logs job/phoenix-evaluators</code></pre>
+  <ul class="links"><li><a href="labs/L4.1-otel-langfuse/README.md">L4.1</a> · <a href="labs/L4.1-otel-langfuse/README.uk.md">UK</a></li><li><a href="http://phoenix.localhost:8080">phoenix.localhost:8080</a></li></ul>
+</section>
+
+<section class="slide" data-min="1.5" data-kind="lecture">
+  <header><h2>Two Helm keys turn kagent telemetry on</h2></header>
+  <div class="say uk"><p>Телеметрію kagent вмикають два ключі у values чарта: один для controller, другий для runtime кожного агента. Їх виставила Platform на Дні 1; ви їх читаєте. Третій рядок, captureContent: true, кладе тексти на spans — до нього повернемось.</p><p><b>На екрані:</b> фрагмент values із двома підсвіченими ключами.</p><p><b>Навіщо це групі:</b> якщо у когось немає trace — це перше місце перевірки. І друге: telemetry є частиною revision агента, тож після зміни треба дочекатись нової revision.</p><p><b>Перехід:</b> gateway налаштовується інакше: не values, а політика.</p></div>
+  
+  <pre><code>kubectl -n argocd get application kagent -o yaml | grep -A8 telemetry</code></pre>
+</section>
+
+<section class="slide" data-min="2" data-kind="lecture">
+  <header><h2>The gateway traces with one policy</h2></header>
+  <div class="say uk"><p>У gateway трасування — один об’єкт AgentgatewayPolicy. Покажіть два місця. randomSampling: gateway сам починає trace, якщо запит прийшов без нього. І два атрибути внизу: вони кладуть текст запиту й відповіді на span gateway. Навіщо дублювати текст — через чотири слайди.</p><p><b>На екрані:</b> політика tracing, скорочена.</p><p><b>Навіщо це групі:</b> коли запит приходить від агента з traceparent, gateway продовжує його trace. Тому в демо 1 spans агента і gateway лежать разом — це не магія, а заголовок.</p><p><b>Перехід:</b> spans летять у collector; що він із ними робить.</p></div>
+  
+  <pre><code>kubectl -n agentgateway-system get agentgatewaypolicy tracing -o yaml</code></pre>
+</section>
+
+<section class="slide" data-min="2" data-kind="lecture">
+  <header><h2>The collector filters, names the project and exports</h2></header>
+  <div class="say uk"><p>Collector робить три речі. Викидає шумні spans TaskStore. Ставить ім’я проєкту, щоб усе лягло в один проєкт kagent. І експортує: один рядок exporter — це і є вибір сховища. Exporter debug лишається завжди: якщо trace немає, спершу дивимось лог collector.</p><p><b>На екрані:</b> конфігурація collector, скорочена; підсвічено процесор з іменем проєкту.</p><p><b>Навіщо це групі:</b> це місце, де платформна команда керує телеметрією всіх агентів одразу: фільтр, семплінг, маскування — тут, а не в кожному агенті.</p><p><b>Перехід:</b> що саме лежить у trace: імена spans.</p></div>
+  
+  <pre><code>kubectl -n observability logs deploy/otel-opentelemetry-collector --tail=20</code></pre>
+</section>
+
+<section class="slide" data-min="2.5" data-kind="lecture">
+  <header><h2>GenAI conventions name every span the same way</h2></header>
+  <div class="say uk"><p>Імена, які ви побачите у Phoenix: invoke_agent, generate_content для кожного виклику моделі, execute_tool для кожного інструмента і POST /v1/chat/completions від gateway. Праворуч — що їх пов’язує: session.id, тобто id Session kagent. За ним ми й шукаємо trace у демо.</p><p><b>На екрані:</b> дві картки: spans одного ходу й атрибути.</p><p><b>Навіщо це групі:</b> ці імена — стандарт GenAI в OpenTelemetry, а не вигадка kagent. Оцінювачі з другого блоку фільтрують саме за ними: «span LLM, ім’я містить generate_content, finish_reason stop» означає «фінальна відповідь».</p><p><b>Перехід:</b> на spans є ще й текст розмови — і це окреме рішення.</p></div>
+  
+</section>
+
+<section class="slide" data-min="2" data-kind="lecture">
+  <header><h2>Content capture is on here; it is a data-protection decision</h2></header>
+  <div class="say uk"><p>Capture тут увімкнено: prompts, відповіді й аргументи інструментів лежать на spans. У навчальному середовищі це правильно: дані ваші, вони на localhost, а суддя без тексту нічого не оцінить. У спільному середовищі це рішення про захист даних: або вхід і обмежений доступ до сховища, або capture вимкнено.</p><p><b>На екрані:</b> п’ять пунктів; останній — про спільне середовище.</p><p><b>Навіщо це групі:</b> це питання вам поставить служба безпеки першого ж дня. Чесна відповідь: кожен prompt зберігається, деякі двічі; Phoenix тут без входу; вимкнути можна одним ключем, але тоді LLM-судді не працюють.</p><p><b>Перехід:</b> і чому текст на span gateway взагалі потрібен.</p></div>
+  
+</section>
+
+<section class="slide" data-min="2.5" data-kind="lecture">
+  <header><h2>Two Harnesses send no spans: the gateway span is all you get</h2></header>
+  <div class="say uk"><p>Знахідка з наших прогонів. З одинадцяти агентів Platform дев’ять шлють повний trace. Два — claude і pi-go — не шлють нічого: їхні Harnesses не інструментовані. Про них ми знаємо лише те, що бачить gateway. Тому політика кладе текст на span gateway: це єдине місце, де можна прочитати, що такий агент відповів.</p><p><b>На екрані:</b> дві картки: дев’ять агентів і два агенти.</p><p><b>Навіщо це групі:</b> висновок для архітектури: gateway — спільний знаменник спостережуваності. Завтра ви принесете свій Harness на чужому фреймворку; його видно з першого виклику моделі, бо повз gateway він не пройде (День 3).</p><p><b>Перехід:</b> досить теорії — один хід і його trace.</p></div>
+  
+</section>
+
+<section class="slide" data-min="1" data-kind="demo">
+  <header><h2>Demo 1: find one linked trace</h2></header>
+  <div class="say uk"><p>Що зараз побачимо: нова Session для k8s-agent, одне питання, потім усі spans цього trace за порядком. У браузері це Phoenix, проєкт kagent, вкладка Sessions.</p></div>
+  
+  <pre><code>cd course/Day4/demos/D1-linked-trace
+SID=$(task -s -d ../../../platform session-new AGENT=k8s-agent)
+task -s -d ../../../platform chat SESSION=$SID TASK="What is 17 plus 25?"
+./trace.sh $SID</code></pre>
+  <ul class="links"><li><a href="demos/D1-linked-trace/README.md">D1</a> · <a href="demos/D1-linked-trace/README.uk.md">UK</a></li><li><a href="labs/L4.1-otel-langfuse/README.md">L4.1</a> · <a href="labs/L4.1-otel-langfuse/README.uk.md">UK</a></li><li><a href="http://phoenix.localhost:8080">phoenix.localhost:8080</a></li></ul>
+</section>
+
+<section class="slide" data-min="4" data-kind="demo">
+  <header><h2>Demo 1 · recorded: one turn, one trace, agent to provider</h2></header>
+  <div class="say uk"><p>Читайте список згори вниз як історію ходу: запит A2A; invoke_agent; агент питає MCP-сервер про інструменти; generate_content — виклик моделі; POST /v1/chat/completions — той самий виклик очима gateway; і POST до провайдера. Один trace містить і агента, і gateway. Після запису відкрийте цей самий trace у Phoenix.</p><p><b>На екрані:</b> термінал: Session, відповідь 42, список spans.</p><p><b>Навіщо це групі:</b> поставте групі питання: де в цьому списку ви шукали б причину, якщо відповідь прийшла за 40 секунд? (Тривалість кожного span видно у Phoenix: модель, інструмент чи gateway.)</p><p><b>Перехід:</b> без перерви — чи була відповідь доброю.</p></div>
+  
+  <div class="tip"><b>Recording</b><span class="uk">Запис 68 с, стартує сам; <kbd>R</kbd> — спочатку. Говоріть поверх, не чекайте мовчки.</span></div>
+  <ul class="links"><li><a href="demos/D1-linked-trace/recording.gif">recording.gif</a></li><li><a href="http://phoenix.localhost:8080">phoenix.localhost:8080</a></li></ul>
+</section>
+
+<section class="slide divider" data-at="11:30" data-min="0.5" data-kind="divider" data-title="2. Evals: scores on live traffic, a gate on a recorded trace">
+  <header><h2>2. Evals: scores on live traffic, a gate on a recorded trace</h2></header>
+  <div class="say uk"><p>Другий блок, 25 хвилин. Trace каже, що агент зробив. Eval каже, чи зробив добре. Дві частини: Phoenix оцінює живий трафік; agentevals оцінює записаний trace і повертає код виходу.</p></div>
+  
+</section>
+
+<section class="slide" data-min="2" data-kind="lecture">
+  <header><h2>Two kinds of eval answer two questions</h2></header>
+  <div class="say uk"><p>Два види eval — і це найважливіше розрізнення дня. Онлайн: оцінювач працює на кожному новому span, пише мітку, нічого не блокує. Питання: чи здоровий трафік зараз? Офлайн: один записаний trace проти еталонного набору, код виходу. Питання: чи ця зміна зламала агента? Обидва їдять ті самі spans.</p><p><b>На екрані:</b> дві картки: онлайн і офлайн.</p><p><b>Навіщо це групі:</b> люди часто хочуть одного інструмента на обидва питання. Не вийде: моніторинг має бути дешевим і постійним, gate — детермінованим і суворим. Це як метрики і тести в звичайному сервісі.</p><p><b>Перехід:</b> почнемо з онлайн: що Platform оцінює сама.</p></div>
+  
+</section>
+
+<section class="slide" data-min="2" data-kind="lecture">
+  <header><h2>Seven evaluators arrive with the Platform</h2></header>
+  <div class="say uk"><p>Сім оцінювачів приходять із Platform. Чотири — код: чи є у відповіді текст, чи цілий хід, чи впав інструмент, чим закінчився виклик моделі. Три — LLM-судді: чи відповідь відповідає на питання, чи дотримано інструкцій, і те саме для двох агентів без власних spans. Ставить їх Job після кожної синхронізації.</p><p><b>На екрані:</b> таблиця: ім’я, вид, де працює, що каже.</p><p><b>Навіщо це групі:</b> зверніть увагу на колонку «де працює»: фінальна відповідь, виклик інструмента, span gateway. Оцінювач — це завжди пара «фільтр + критерій». Спочатку вирішуєте, які spans, потім — що про них сказати.</p><p><b>Перехід:</b> як виглядає найпростіший із них.</p></div>
+  
+  <pre><code>curl -s http://phoenix.localhost:8080/v1/projects/kagent/evaluators | jq -r '.data[] | "\(.name) \(.evaluator_type) \(.sampling_rate)"'</code></pre>
+</section>
+
+<section class="slide" data-min="1.5" data-kind="lecture">
+  <header><h2>Two Jobs finish the install inside Phoenix</h2></header>
+  <div class="say uk"><p>Друга половина встановлення — всередині Phoenix. Chart дає порожній Phoenix. Два Jobs після кожного sync доробляють решту: один створює провайдера моделей agentgateway через GraphQL API, другий ставить сім оцінювачів із файлів у Git. Жоден нічого не видаляє.</p><p><b>На екрані:</b> дві картки: Job провайдера і Job оцінювачів.</p><p><b>Навіщо це групі:</b> це відповідь на питання «як поставити evals у себе». Не клацати в UI, а покласти файл у Git: Job прочитає його з ConfigMap і створить оцінювач. Провайдер потрібен суддям: без нього LLM-суддя не має як викликати модель. Ключ судді — virtual key зі Secret, у Git його немає. Якщо у Phoenix немає оцінювачів, перше місце для перевірки — лог Job.</p><p><b>Перехід:</b> тепер подивимось на один оцінювач зблизька.</p></div>
+  
+  <ul class="links"><li><a href="../platform/components/agents/templates/phoenix-llm-provider.yaml">phoenix-llm-provider.yaml</a></li><li><a href="../platform/components/agents/templates/phoenix-evaluators.yaml">phoenix-evaluators.yaml</a></li><li><a href="../platform/components/agents/files/phoenix-evaluators/">files/phoenix-evaluators/</a></li></ul>
+</section>
+
+<section class="slide" data-min="1.5" data-kind="lecture">
+  <header><h2>A code evaluator is one Python function</h2></header>
+  <div class="say uk"><p>Оцінювач-код — це одна функція Python. Вона отримує span і повертає мітку. Тут: чи є у відповіді інструмента слово error. Модель не викликається, тому він працює на кожному span і нічого не коштує.</p><p><b>На екрані:</b> сім рядків функції evaluate.</p><p><b>Навіщо це групі:</b> правило: усе, що можна перевірити кодом, перевіряйте кодом. Суддя потрібен лише там, де питання про зміст.</p><p><b>Перехід:</b> і ось суддя.</p></div>
+  
+  <ul class="links"><li><a href="../platform/components/agents/files/phoenix-evaluators/tool_call_failed.py">tool_call_failed.py</a></li></ul>
+</section>
+
+<section class="slide" data-min="2" data-kind="lecture">
+  <header><h2>An LLM judge is two prompt files and a mapping</h2></header>
+  <div class="say uk"><p>Суддя — це запис у YAML і два файли prompt. Три місця на слайді. Фільтр: лише фінальні відповіді. Mapping: звідки взяти системний prompt, розмову і відповідь — без нього суддя читав ім’я моделі замість відповіді. І sampling 0.1: кожна десята відповідь.</p><p><b>На екрані:</b> запис answers_question, підсвічено sampling.</p><p><b>Навіщо це групі:</b> відкрийте файл system.md у сусідній вкладці й прочитайте два речення критерію: «yes — відповідь стосується того, що спитав користувач; no — порожня, не на тему, або лише обіцяє зробити». Суддя — це звичайний текст, який можна рецензувати в pull request.</p><p><b>Перехід:</b> суддя теж викликає модель — і це має ціну.</p></div>
+  
+  <ul class="links"><li><a href="../platform/components/agents/values.yaml">values.yaml</a></li><li><a href="../platform/components/agents/files/phoenix-evaluators/answers_question.system.md">answers_question.system.md</a></li></ul>
+</section>
+
+<section class="slide" data-min="2" data-kind="lecture">
+  <header><h2>The judge calls its model through the gateway, and it costs</h2></header>
+  <div class="say uk"><p>Суддя ходить до моделі через agentgateway, з власним virtual key — як будь-який агент із Дня 3. І коштує один виклик моделі на оцінену відповідь. Наш досвід: два судді з sampling 1 потроїли виклики кожного ходу. Тому типово 0.1.</p><p><b>На екрані:</b> дві картки: керований, як агент; скільки коштує.</p><p><b>Навіщо це групі:</b> це місце, де Дні 3 і 4 сходяться: оцінювання — теж трафік до моделі, і він має бути під тими самими ключами, лімітами й журналом.</p><p><b>Перехід:</b> хто чим володіє: Git чи Phoenix.</p></div>
+  
+  <div class="tip"><b>Trap</b><span class="uk">Не вішайте суддю на всі spans POST /v1/chat/completions: виклики самого судді — теж такі spans. Він оцінював би власні вердикти, і кожна оцінка породжувала б наступну.</span></div>
+</section>
+
+<section class="slide" data-min="1.5" data-kind="lecture">
+  <header><h2>Git owns what an evaluator is; Phoenix owns whether it runs</h2></header>
+  <div class="say uk"><p>Git володіє тим, чим оцінювач є: код, prompts, фільтр, mapping. Phoenix володіє тим, чи він працює: увімкнено, sampling. Наслідок, на який ми самі наступили: prompt, виправлений у UI Phoenix, наступна синхронізація повертає назад.</p><p><b>На екрані:</b> дві картки: Git перемагає; Phoenix перемагає.</p><p><b>Навіщо це групі:</b> це той самий GitOps, що й для всієї Platform, із однією свідомою дірою: оператор має могти швидко приглушити дорогого суддю без pull request.</p><p><b>Перехід:</b> час побачити оцінки на справжньому ході.</p></div>
+  
+</section>
+
+<section class="slide" data-min="1" data-kind="demo">
+  <header><h2>Demo 2: Phoenix scores one turn</h2></header>
+  <div class="say uk"><p>Що зараз побачимо: список оцінювачів; на час демо двом суддям ставимо sampling 1; один хід із викликом інструмента; оцінки на spans цього ходу; повертаємо 0.1.</p></div>
+  
+  <pre><code>cd course/Day4/demos/D2-phoenix-evaluators
+./evaluators.sh
+./sampling.sh 1
+SID=$(task -s -d ../../../platform session-new AGENT=k8s-agent)
+task -s -d ../../../platform chat SESSION=$SID TASK="How many namespaces does this cluster have?"
+./scores.sh $SID
+./sampling.sh 0.1</code></pre>
+  <ul class="links"><li><a href="demos/D2-phoenix-evaluators/README.md">D2</a> · <a href="demos/D2-phoenix-evaluators/README.uk.md">UK</a></li><li><a href="http://phoenix.localhost:8080">phoenix.localhost:8080</a></li></ul>
+</section>
+
+<section class="slide" data-min="3.5" data-kind="demo">
+  <header><h2>Demo 2 · recorded: five code scores and two judge verdicts</h2></header>
+  <div class="say uk"><p>Читайте результат у два кроки. Код: answer_substance і session_turn_integrity — true на фінальній відповіді; tool_call_failed — false на виклику інструмента; model_call_outcome — ok на двох викликах моделі в gateway. Судді: answers_question і follows_instructions — yes, і кожен пояснює чому. Прочитайте пояснення вголос.</p><p><b>На екрані:</b> термінал: сім оцінювачів, хід про 19 namespaces, сім оцінок із двома поясненнями.</p><p><b>Навіщо це групі:</b> пояснення судді — головне. Мітка «no» без пояснення нічого не варта; з поясненням ви за хвилину бачите, хто помилився: агент чи суддя. У браузері це вкладка Annotations на span відповіді. Запис довгий (2 хв 18 с): під час очікування суддів розкажіть, що скрипт чекає, поки судді зроблять свої виклики моделі.</p><p><b>Перехід:</b> це був моніторинг. Тепер gate.</p></div>
+  
+  <div class="tip"><b>Recording</b><span class="uk">Запис 138 с, стартує сам; <kbd>R</kbd> — спочатку. Говоріть поверх, не чекайте мовчки.</span></div>
+  <ul class="links"><li><a href="demos/D2-phoenix-evaluators/recording.gif">recording.gif</a></li><li><a href="http://phoenix.localhost:8080">phoenix.localhost:8080</a></li></ul>
+</section>
+
+<section class="slide" data-min="1.5" data-kind="diagram">
+  <header><h2>The exit code of agentevals is the gate</h2></header>
+  <div class="say uk"><p>Офлайн-частина. Ліворуч два входи: записаний trace і еталонний набір із Git. agentevals порівнює і повертає код: 0 — зміну пропущено, 1 — заблоковано. Код виходу розуміє будь-яка CI-система.</p><p><b>На екрані:</b> trace і eval set входять, два виходи: зелений і червоний.</p><p><b>Навіщо це групі:</b> trace записаний, тож оцінювання не коштує токенів агента і дає той самий результат щоразу. Це і робить його придатним для gate.</p><p><b>Перехід:</b> яку метрику можна робити блокуючою.</p></div>
+  
+  <ul class="links"><li><a href="diagrams/agentevals-exit-code-gate.html">diagrams/agentevals-exit-code-gate.html</a></li></ul>
+</section>
+
+<section class="slide" data-min="1.5" data-kind="lecture">
+  <header><h2>Gate on deterministic scores, report judge scores</h2></header>
+  <div class="say uk"><p>Правило блоку: блокує лише детермінована метрика. tool_trajectory_avg_score перевіряє, чи агент викликав очікувані інструменти в очікуваному порядку. Суддя лише звітує — ви щойно бачили, що він модель і може помилятись.</p><p><b>На екрані:</b> дві картки: детерміноване блокує; суддя звітує.</p><p><b>Навіщо це групі:</b> якщо червоний pull request може бути помилкою судді, за тиждень команда навчиться його ігнорувати, і gate помре. Спитайте групу: що у вашому агенті можна перевірити детерміновано? (Який інструмент викликано, з якими аргументами, чи є у відповіді обов’язкове поле.)</p><p><b>Перехід:</b> подивимось, як gate перемикається.</p></div>
+  
+</section>
+
+<section class="slide" data-min="2" data-kind="lecture">
+  <header><h2>The span tree is the trajectory</h2></header>
+  <div class="say uk"><p>Траєкторія вже лежить у trace. Це spans одного ходу llm-router: classify, route, answer_question. Оцінювач траєкторії — звичайна функція над цими іменами: точний збіг, у порядку або будь-який порядок. Без моделі.</p><p><b>На екрані:</b> шість рядків зі справжнього trace у Phoenix і три пункти.</p><p><b>Навіщо це групі:</b> це знімає магію з «оцінки траєкторії». Метрика tool_trajectory_avg_score з попереднього слайда робить саме це: порівнює список очікуваних викликів зі списком фактичних. Якщо хочете власну перевірку, наприклад «маршрутизатор обрав правильну гілку», — це десять рядків коду над іменами spans.</p><p><b>Перехід:</b> і таких перевірок є три шари.</p></div>
+  
+  <ul class="links"><li><a href="http://phoenix.localhost:8080">phoenix.localhost:8080</a></li></ul>
+</section>
+
+<section class="slide" data-min="1.5" data-kind="lecture">
+  <header><h2>Three layers of checks for a workflow</h2></header>
+  <div class="say uk"><p>Три шари перевірок workflow. Статичний — до запуску: сам документ. Траєкторія — з trace: які вузли й у якому порядку. Якість вузла — чи правильно обрав маршрутизатор, чи правильна відповідь.</p><p><b>На екрані:</b> таблиця з трьох рядків.</p><p><b>Навіщо це групі:</b> перші два шари безкоштовні й детерміновані, тож починайте з них. Суддя потрібен лише в третьому, і лише для нечіткої частини. Оцінка на кожному вузлі каже, де зламалось, а не лише що зламалось. Статичний шар ми побачимо в демо 4: валідатор відмовляє документу з ребром на відсутній вузол.</p><p><b>Перехід:</b> ще одне розрізнення перед демо.</p></div>
+  
+</section>
+
+<section class="slide" data-min="1.5" data-kind="lecture">
+  <header><h2>Evals look back; guardrails block now</h2></header>
+  <div class="say uk"><p>Evals дивляться назад, guardrails блокують зараз. Evals: після запуску, хвилини, оцінки й gate. Guardrails: кожен хід, мілісекунди, дозволити, заблокувати або передати людині. Guards у нас уже є: CEL callbacks, політики gateway, EgressPolicy.</p><p><b>На екрані:</b> дві картки і підпис.</p><p><b>Навіщо це групі:</b> групу часто питають «а чи зупинить eval погану відповідь?». Ні: eval її виміряє після. Зупиняє guard. Але guard — теж класифікатор, і йому потрібен власний розмічений набір: атаки й нормальні запити. Guard, який блокує 10% чесних запитів, — це баг. Ті самі traces живлять і evals, і набір для guards.</p><p><b>Перехід:</b> тепер gate наживо: демо 3.</p></div>
+  
+</section>
+
+<section class="slide" data-min="0.5" data-kind="demo">
+  <header><h2>Demo 3: watch the gate flip</h2></header>
+  <div class="say uk"><p>Що зараз побачимо: той самий записаний trace оцінюється двічі. Вдруге в еталонному наборі перейменовано один очікуваний інструмент — так ми імітуємо регресію.</p></div>
+  
+  <pre><code>cd course/Day4/labs/L4.2-agentevals-gate
+./04-offline-demo.sh</code></pre>
+  <ul class="links"><li><a href="labs/L4.2-agentevals-gate/README.md">L4.2</a> · <a href="labs/L4.2-agentevals-gate/README.uk.md">UK</a></li></ul>
+</section>
+
+<section class="slide" data-min="1.5" data-kind="demo">
+  <header><h2>Demo 3 · recorded: PASSED, exit 0; one tool renamed, exit 1</h2></header>
+  <div class="say uk"><p>Два рядки: PASSED, exit 0; потім FAILED, exit 1, з очікуваним і фактичним іменем інструмента. З повідомлення видно, що зламалось, без відкривання trace. Кластер і модель не знадобились.</p></div>
+  
+  <div class="tip"><b>Recording</b><span class="uk">Запис 31 с, стартує сам; <kbd>R</kbd> — спочатку. Говоріть поверх, не чекайте мовчки.</span></div>
+  <ul class="links"><li><a href="labs/L4.2-agentevals-gate/recording.gif">recording.gif</a></li></ul>
+</section>
+
+<section class="slide" data-min="1.5" data-kind="diagram">
+  <header><h2>The eval gate in CI: a runner inside your cluster</h2></header>
+  <div class="say uk"><p>Як gate стає частиною CI — це план, і на діаграмі так і написано. Runner живе у вашому кластері, бо хмарний runner GitHub не бачить Platform на localhost. Другий тригер — нічний запуск: він питає не «що зламала зміна», а «що змінилось само».</p></div>
+  
+  <div class="tip"><b>Honest</b><span class="uk">Runner у кластері та нічний ScheduledRun у Platform ще не збудовані. Офлайн-gate з демо 3 працює вже сьогодні.</span></div>
+  <ul class="links"><li><a href="diagrams/eval-gate-in-cluster.html">diagrams/eval-gate-in-cluster.html</a></li></ul>
+</section>
+
+<section class="slide" data-min="1" data-kind="lecture">
+  <header><h2>In CI the gate needs a Platform it can reach</h2></header>
+  <div class="say uk"><p>Два способи дати gate платформу. Runner у вашому кластері — план. Або платформа всередині runner: job сам ставить Platform на kind і тестує — так уже працює workflow platform-install у репозиторії курсу. Для детермінованого gate досить другого: записаний trace оцінюється без моделі.</p><p><b>На екрані:</b> дві картки і підпис про два тригери.</p><p><b>Навіщо це групі:</b> практична порада для capstone: почніть із офлайн-gate як кроку звичайного workflow на runner GitHub; runner у кластері потрібен лише тоді, коли gate має говорити з живими агентами.</p><p><b>Перехід:</b> від оцінювання — до експлуатації.</p></div>
+  
+</section>
+
+<section class="slide divider" data-at="12:00" data-min="0.5" data-kind="divider" data-title="3. Operations: change Git, watch the sync">
+  <header><h2>3. Operations: change Git, watch the sync</h2></header>
+  <div class="say uk"><p>Третій блок, 10 хвилин. Platform встановлено через Git; отже й оновлюється, і відкочується вона через Git.</p></div>
+  
+</section>
+
+<section class="slide" data-min="2" data-kind="diagram">
+  <header><h2>Rollback is Git; rotate the CA pools before one year ends</h2></header>
+  <div class="say uk"><p>Дві половини. Вгорі: ви змінюєте версію в lock-файлі, ArgoCD котить компоненти хвилями, кожна чекає на Healthy. Відкат — revert у Git. Внизу, жовтим: CA-пули Substrate живуть один рік; їх треба перестворити до спливання.</p><p><b>На екрані:</b> ліворуч ви, lock-файл і ArgoCD; праворуч кластер із трьома хвилями і двома жовтими блоками CA.</p><p><b>Навіщо це групі:</b> зміну версії ми проходили кілька разів — цифри на наступному слайді. Ротацію CA підписано як план для репетиції: чесно скажіть, що її ми не проходили.</p><p><b>Перехід:</b> справжні цифри.</p></div>
+  
+  <ul class="links"><li><a href="diagrams/upgrade-and-ca-rotation.html">diagrams/upgrade-and-ca-rotation.html</a></li><li><a href="labs/L4.4-upgrade-drill/README.md">L4.4</a> · <a href="labs/L4.4-upgrade-drill/README.uk.md">UK</a></li></ul>
+</section>
+
+<section class="slide" data-min="3" data-kind="lecture">
+  <header><h2>A version bump is a change of the lock file; rollback is Git</h2></header>
+  <div class="say uk"><p>Справжні цифри з нашого кластера. Istio: вгору, назад і знову вгору — близько хвилини кожен крок. kagent 1.0.1 на 1.0.2 — 131 секунда до Healthy; потім вирішили повернутись — 221 секунда, і всі 11 агентів відповіли. Сховище trace туди й назад — без ручних кроків. Учора ввечері: дев’ять patch-версій п’ятьма push, від 53 до 104 секунд кожен, install-тест 82 з 82, усі 11 агентів відповіли. Несподіванка: patch chart Phoenix приніс застосунок 23.1.0, де GraphQL-поле projects вимагає аргумент first — тому й читаємо release notes. Процедура завжди одна: рядок у lock-файлі, diff, release notes, злиття.</p><p><b>На екрані:</b> таблиця з чотирьох змін і три кроки процедури.</p><p><b>Навіщо це групі:</b> історія з kagent 1.0.2 варта хвилини: реліз вийшов, ми оновились за дві хвилини, CLI повівся інакше, і за чотири хвилини ми були назад. Саме для цього потрібен Git: рішення «назад» має бути таким самим дешевим, як «вперед».</p><p><b>Перехід:</b> що читати перед оновленням.</p></div>
+  
+  <pre><code>task check-versions -- --behind    # what is behind, changes nothing</code></pre>
+  <div class="tip"><b>Caveat</b><span class="uk">Відкат через Git повертає маніфести, а не схему бази даних. Перед оновленням компонента з базою — backup кластерів CNPG.</span></div>
+</section>
+
+<section class="slide" data-min="2" data-kind="lecture">
+  <header><h2>GA release, alpha API: read the diff first</h2></header>
+  <div class="say uk"><p>Реліз GA, API ще alpha: усі CRD kagent — v1alpha3. Перед оновленням читайте, що змінилось у CRD і values. Дві речі з практики: Session прив’язана до revision, на якій почалась, — після зміни агента починайте нову; і Substrate приймає образи лише за digest.</p><p><b>На екрані:</b> п’ять пунктів.</p><p><b>Навіщо це групі:</b> пункт про Session ловить усіх: «я додав агентові інструмент, а він його не бачить». Бачить — у новій Session. Ми самі втратили на цьому пів години.</p><p><b>Перехід:</b> остання операційна тема — сертифікати.</p></div>
+  
+</section>
+
+<section class="slide" data-min="2.5" data-kind="lecture">
+  <header><h2>CA pools expire after one year: rotate before, not after</h2></header>
+  <div class="say uk"><p>CA-пули Substrate живуть рік. Після спливання ламаються mTLS і identity Actors — тобто все. Сім Secrets: п’ять CA-пулів, пул ключів JWT і набір сертифікатів. План ротації: видалити шість пулів, синхронізувати substrate-bootstrap, перезапустити навантаження. Це план, не пройдена процедура: зробіть репетицію на запасному кластері.</p></div>
+  
+  <pre><code>kubectl get secret -A | grep -E "ca-pool|jwt-pool|ca-certs"</code></pre>
+  <div class="tip"><b>Do today</b><span class="uk">Запишіть у календар дату: день встановлення Platform плюс 11 місяців. Platform сама не попередить.</span></div>
+</section>
+
+<section class="slide divider" data-at="12:10" data-min="0.5" data-kind="divider" data-title="4. Break it on purpose">
+  <header><h2>4. Break it on purpose</h2></header>
+  <div class="say uk"><p>Четвертий блок, 10 хвилин. Одне правило: спершу прочитай сигнал, який система вже дала, потім будуй гіпотези. Це ж і домашнє завдання 4.</p></div>
+  
+</section>
+
+<section class="slide" data-min="1.5" data-kind="diagram">
+  <header><h2>Read the documented signal first</h2></header>
+  <div class="say uk"><p>Три питання по порядку. Агент Ready? Якщо ні — читаємо conditions, trace не буде. Trace є? Якщо ні — telemetry і лог collector. Яка помилка на виклику моделі? 401, 429, 5xx ведуть до gateway; 403 — до egress.</p><p><b>На екрані:</b> три сині питання і під кожним червоний блок-сигнал.</p><p><b>Навіщо це групі:</b> порядок економить час: немає сенсу шукати trace для агента, який не Ready. А 403 на egress лікується одним хостом у EgressPolicy, ніколи не зірочкою (День 3).</p><p><b>Перехід:</b> як виглядає перший сигнал насправді.</p></div>
+  
+  <ul class="links"><li><a href="diagrams/triage-ready-trace-error.html">diagrams/triage-ready-trace-error.html</a></li><li><a href="labs/L4.3-fault-injection/README.md">L4.3</a> · <a href="labs/L4.3-fault-injection/README.uk.md">UK</a></li></ul>
+</section>
+
+<section class="slide" data-min="2" data-kind="lecture">
+  <header><h2>Agent status names the failing input</h2></header>
+  <div class="say uk"><p>Справжній вивід із drill, зробленого вчора на Platform: Agent називає ModelConfig, якого немає. ResolvedRefs False, і повідомлення прямо називає об’єкт. Нижчі умови лише кажуть «blocked». Отже: читаємо умови згори вниз і зупиняємось на першій False.</p><p><b>На екрані:</b> п’ять рядків умов, перша причина підсвічена.</p><p><b>Навіщо це групі:</b> це найдешевший drill для домашнього: один YAML із хибним іменем, одна команда, один рядок runbook. Той самий вигляд має відсутній Harness.</p><p><b>Перехід:</b> але не все видно у status.</p></div>
+  
+  <pre><code>kubectl -n kagent describe agent &lt;name&gt;      # Conditions, at the end
+kubectl -n kagent get agent &lt;name&gt; -o jsonpath='{range .status.conditions[*]}{.type}={.status} {.reason}: {.message}{"\n"}{end}'</code></pre>
+</section>
+
+<section class="slide" data-min="2.5" data-kind="lecture">
+  <header><h2>Some failures are not in the status: know the second place</h2></header>
+  <div class="say uk"><p>Шість збоїв, які ми зустріли самі; у кожного свій сигнал і своє місце. Розкажіть два. Хибний документ workflow: status каже лише «rebuilding after golden failure», а справжня причина — у лозі worker pod: unknown node "nowhere". І понад 50 інструментів на агенті: падає не агент, а весь Application agents у ArgoCD.</p><p><b>На екрані:</b> таблиця: симптом, сигнал, де дивитись.</p><p><b>Навіщо це групі:</b> це і є runbook: не «що робити», а «де прочитати причину». Кожен рядок коштував нам від десяти хвилин до години; з таблицею це хвилина.</p><p><b>Перехід:</b> ваша черга: домашнє 4.</p></div>
+  
+  <pre><code>for p in $(kubectl -n kagent get pods -o name | grep kagent-default); do kubectl -n kagent logs $p --since=10m | grep -i "agents\["; done</code></pre>
+</section>
+
+<section class="slide" data-min="1.5" data-kind="demo">
+  <header><h2>Demo 6 · recorded: ask an agent why an Agent is not Ready</h2></header>
+  <div class="say uk"><p>Демо 6. Ламаємо один Agent і питаємо k8s-agent, чому він не Ready. Агент читає об’єкт, називає ResolvedRefs і відсутній ModelConfig, перелічує наявні й пропонує команду. Сам нічого не змінює: він лише для читання.</p><p><b>На екрані:</b> термінал: зламаний Agent, питання, відповідь агента з причиною і командою.</p><p><b>Навіщо це групі:</b> це той самий сигнал, який ми щойно читали руками, тільки читає агент. Так виглядає ідея «адміністративного агента» на тому, що вже встановлено: агент лише для читання знаходить причину, людина застосовує виправлення. Скажіть межу: агент читає статус, а не лог worker — для зламаного документа workflow він причини не знайде. Окремого Admin Agent з інструментами запису в Platform немає.</p><p><b>Перехід:</b> тепер ваша черга: домашнє завдання 4.</p></div>
+  
+  <pre><code>kubectl apply -f ../../labs/L4.3-fault-injection/drills/1-missing-modelconfig.yaml
+SID=$(task -s -d ../../../platform session-new AGENT=k8s-agent)
+task -s -d ../../../platform chat SESSION=$SID TASK="The Agent zz-drill-model in the namespace kagent is not Ready. Why, and what is the fix?"
+kubectl delete -f ../../labs/L4.3-fault-injection/drills/1-missing-modelconfig.yaml</code></pre>
+  <div class="tip"><b>Recording</b><span class="uk">Запис 80 с, стартує сам; <kbd>R</kbd> — спочатку. Говоріть поверх, не чекайте мовчки.</span></div>
+  <ul class="links"><li><a href="demos/D6-ask-what-is-broken/recording.gif">recording.gif</a></li><li><a href="demos/D6-ask-what-is-broken/README.md">D6</a> · <a href="demos/D6-ask-what-is-broken/README.uk.md">UK</a></li><li><a href="labs/L4.3-fault-injection/README.md">L4.3</a> · <a href="labs/L4.3-fault-injection/README.uk.md">UK</a></li></ul>
+</section>
+
+<section class="slide" data-min="2" data-kind="lab">
+  <header><h2>Homework 4: two drills, two runbook rows</h2></header>
+  <div class="say uk"><p>Домашнє 4: два drills на власній Platform, по одному. Зламали, знайшли причину за сигналом, полагодили, записали рядок. У лабі L4.3 є вісім готових drills: від відсутнього ModelConfig до вбитого worker. Таблицю покладіть у homework/hw4/.</p></div>
+  
+  <div class="tip"><b>Honest</b><span class="uk">Вісім drills першого розділу L4.3 запускались на Platform 18 грудня. Старіші сценарії нижче в лабі L4.3 не запускали: якщо крок не збігається з вашим кластером, запишіть це як знахідку.</span></div>
+  <ul class="links"><li><a href="labs/L4.3-fault-injection/README.md">L4.3</a> · <a href="labs/L4.3-fault-injection/README.uk.md">UK</a></li><li><a href="labs/L4.3-fault-injection/drills/">drills/</a></li></ul>
+</section>
+
+<section class="break" data-at="12:20" data-min="10" data-title="Break 12:20"><span class="uk">12:20 — єдина перерва, 10 хв, до 12:30. Повернути суддям 0.1 (<code>./sampling.sh 0.1</code>). Зібрати запитання з чату.</span></section>
+
+<section class="slide divider" data-at="12:30" data-min="0.5" data-kind="divider" data-title="5. Declarative agents: a YAML document with CEL">
+  <header><h2>5. Declarative agents: a YAML document with CEL</h2></header>
+  <div class="say uk"><p>П’ятий блок, 20 хвилин. На Днях 2 і 3 ми писали workflow на Go. Тут той самий workflow — YAML-документ. Одразу статус: формат — гілка форку kagent, не реліз; на Platform його виконує образ курсу.</p></div>
+  
+</section>
+
+<section class="slide" data-min="2" data-kind="lecture">
+  <header><h2>A document lists agents; a Workflow agent lists nodes and edges</h2></header>
+  <div class="say uk"><p>Форма документа: список агентів; агент класу Workflow має вузли і ребра. Типи вузлів ви знаєте з Дня 2: llm, tool, join, hitl. START — вхід, DEFAULT — маршрут за замовчуванням. Документ компілюється у звичайні агенти ADK: нового рушія немає.</p><p><b>На екрані:</b> сім рядків YAML, підсвічено agent_class: Workflow.</p><p><b>Навіщо це групі:</b> навіщо це платформі: документ можна рецензувати, валідувати і викочувати як дані. Команда, яка не пише Go, усе одно може описати граф.</p><p><b>Перехід:</b> а код між викликами моделі замінює CEL.</p></div>
+  
+  <ul class="links"><li><a href="../platform/components/agents/workflows/llm-router.yaml">llm-router.yaml</a></li><li><a href="../platform/components/agents/workflows/writer-critics.yaml">writer-critics.yaml</a></li></ul>
+</section>
+
+<section class="slide" data-min="2.5" data-kind="lecture">
+  <header><h2>CEL does the glue between the model calls</h2></header>
+  <div class="say uk"><p>Вузол cel — це клей без Go. П’ять полів: vars — іменовані значення; routes — перше істинне правило перемагає; output — що передати далі; state_delta — запис у стан сесії; retry.when — коли повторювати. CEL ви бачили в політиках gateway на Дні 3 — та сама мова.</p><p><b>На екрані:</b> таблиця з п’яти полів.</p><p><b>Навіщо це групі:</b> вирази компілюються під час валідації документа, тож помилка у виразі видна до першого запуску, а не о третій ночі.</p><p><b>Перехід:</b> порівняймо з кодом Go для того самого вузла.</p></div>
+  
+</section>
+
+<section class="slide" data-min="3" data-kind="lecture">
+  <header><h2>The Go router and the CEL node do the same job</h2></header>
+  <div class="say uk"><p>Ліворуч Go зі зразків ADK: нормалізуємо мітку класифікатора і кладемо її в Routes. Праворуч те саме в YAML: vars нормалізує, routes обирає гілку, а все несподіване іде на DEFAULT. Останній рядок — output: user.content: далі передаємо початкове повідомлення, а не мітку.</p><p><b>На екрані:</b> два стовпці коду однакової довжини.</p><p><b>Навіщо це групі:</b> чесне порівняння: YAML не коротший. Він інший за властивостями: його можна перевірити валідатором, показати людині без Go і змінити без нового образу.</p><p><b>Перехід:</b> guard-правила — теж CEL.</p></div>
+  
+</section>
+
+<section class="slide" data-min="2" data-kind="lecture">
+  <header><h2>Callbacks are CEL rules: a condition, then reject or accept</h2></header>
+  <div class="say uk"><p>Callbacks: чотири точки — перед і після моделі, перед і після інструмента. Кожна — список правил: умова на CEL, потім reject із повідомленням або accept. Це декларативна форма guard callback із Дня 3: «не видаляй клієнтів» стає трьома рядками YAML.</p><p><b>На екрані:</b> два правила: before_model і before_tool.</p><p><b>Навіщо це групі:</b> нагадайте межу з Дня 3: callback у процесі агента — це зручність, а не безпека. Справжня заборона живе на gateway, де агент її не обійде.</p><p><b>Перехід:</b> що валідатор не пропустить.</p></div>
+  
+</section>
+
+<section class="slide" data-min="2.5" data-kind="lecture">
+  <header><h2>The validator refuses graphs that would mislead a client</h2></header>
+  <div class="say uk"><p>Валідатор відхиляє графи, які обдурили б клієнта: гілку, що закінчується вузлом tool (жоден клієнт не покаже результат), і два паралельні вузли, що пишуть в один ключ. Ще два антипатерни відхиляє сам рушій ADK — безумовний цикл і злиття взаємовиключних маршрутів не в join. Кожне повідомлення має шлях до поля.</p><p><b>На екрані:</b> три картки і приклад повідомлення в підписі.</p><p><b>Навіщо це групі:</b> приклад у підписі — справжній, з учорашнього drill: ребро на вузол, якого немає. Шлях agents[0].edges[0].to каже, який рядок правити.</p><p><b>Перехід:</b> де все це працює.</p></div>
+  
+</section>
+
+<section class="slide" data-min="3.5" data-kind="lecture">
+  <header><h2>On the Platform two Agents run from a YAML document</h2></header>
+  <div class="say uk"><p>На Platform так уже працюють два агенти. Harness workflow — образ курсу типу byo, за digest. Документ їде як system prompt агента, тож CRD і controller kagent не змінено. model: reviewer зіставляється з ModelConfig агента — ключів у документі немає. Агенти: llm-router і writer-critics — той самий граф із трьома критиками, що вчора був на Go. Новий файл у теці workflows стає новим агентом.</p><p><b>На екрані:</b> дві картки: як це працює; два агенти.</p><p><b>Навіщо це групі:</b> зв’язок із першими двома блоками: кожен хід llm-router — це два виклики моделі в одному trace (класифікатор і гілка), і кожен крок оцінюють ті самі оцінювачі. Саме на цих агентах судді спершу помилялись — про це шостий блок.</p><p><b>Перехід:</b> покажемо валідатор у роботі.</p></div>
+  
+  <pre><code>kubectl -n kagent get agent llm-router writer-critics
+task chat AGENT=llm-router TASK="Why is the sky blue?"</code></pre>
+  <div class="tip"><b>Status</b><span class="uk">Формат — гілка форку, не реліз kagent. Шлях через controller (workflowFrom) є лише в гілці: не розраховуйте на нього.</span></div>
+</section>
+
+<section class="slide" data-min="1" data-kind="demo">
+  <header><h2>Demo 4: a document, a validator, a refused graph</h2></header>
+  <div class="say uk"><p>Що зараз побачимо: тести harness; валідатор приймає справжній документ; валідатор відхиляє антиприклад і каже чому. Усе офлайн.</p></div>
+  
+  <pre><code>cd course/harness/workflow-agent
+go test ./...
+go run ./cmd/workflow-agent validate examples/llm-router.yaml
+go run ./cmd/workflow-agent validate examples/anti/converging_routes.yaml</code></pre>
+  <ul class="links"><li><a href="demos/D4-declarative-workflow/README.md">D4</a> · <a href="demos/D4-declarative-workflow/README.uk.md">UK</a></li><li><a href="labs/L4.5-declarative-cel-agent/README.md">L4.5</a> · <a href="labs/L4.5-declarative-cel-agent/README.uk.md">UK</a></li></ul>
+</section>
+
+<section class="slide" data-min="3" data-kind="demo">
+  <header><h2>Demo 4 · recorded: a valid document, a refused one</h2></header>
+  <div class="say uk"><p>Три моменти: тести зелені; llm-router.yaml — valid; антиприклад — відмова з причиною. Якщо є дві хвилини, один живий хід llm-router на Platform і його trace у Phoenix: два виклики моделі.</p></div>
+  
+  <div class="tip"><b>Recording</b><span class="uk">Запис 92 с, стартує сам; <kbd>R</kbd> — спочатку. Говоріть поверх, не чекайте мовчки.</span></div>
+  <ul class="links"><li><a href="demos/D4-declarative-workflow/recording.gif">recording.gif</a></li><li><a href="http://phoenix.localhost:8080">phoenix.localhost:8080</a></li></ul>
+</section>
+
+<section class="slide divider" data-at="12:50" data-min="0.5" data-kind="divider" data-title="6. The optimisation loop">
+  <header><h2>6. The optimisation loop</h2></header>
+  <div class="say uk"><p>Шостий блок, 15 хвилин. І prompt судді, і instruction агента — текстові файли в Git. Отже «покращити» — це цикл: виміряти, запропонувати, перевірити, і рішення за людиною.</p></div>
+  
+</section>
+
+<section class="slide" data-min="1.5" data-kind="lecture">
+  <header><h2>The eval set grows out of real use</h2></header>
+  <div class="say uk"><p>Звідки береться набір evals: зі справжнього використання. Користуємось агентом, анотуємо traces у Phoenix, кожен анотований trace стає кейсом у Git, перевіряємо оцінювачі на власних мітках, міряємо baseline і піднімаємось. Нові збої стають новими кейсами.</p><p><b>На екрані:</b> п’ять кроків і рядок про те, що лишається людським.</p><p><b>Навіщо це групі:</b> учасники зазвичай застрягають на «у мене немає тестів». Відповідь: вони у вас уже є — у traces. Година на 20–30 анотацій дає перший набір. Синтетичні кейси — лише для шляхів, які ніхто не пройшов руками, і з позначкою; ключ відповідей завжди перевіряє людина. Це план, за яким ми налаштовували суддю: анотації, набір, раунди.</p><p><b>Перехід:</b> у цього процесу є назва й правила.</p></div>
+  
+  <ul class="links"><li><a href="http://phoenix.localhost:8080">phoenix.localhost:8080</a></li></ul>
+</section>
+
+<section class="slide" data-min="2" data-kind="lecture">
+  <header><h2>Hill climbing: the eval suite is the loss function</h2></header>
+  <div class="say uk"><p>Алгоритм називається hill climbing. Ліворуч справжній графік нашого нічного прогону: хвилини проти якості за evals. Зелена лінія — що лишили: baseline 0,49, один прийнятий крок до 0,74, далі плато. Помаранчеві кола — відхилені кандидати. Праворуч аналогія: набір evals — функція втрат, заморожена під час підйому. Єдине правило: не міняйте набір і агента в одному кроці.</p><p><b>На екрані:</b> графік ліворуч, таблиця з шести рядків праворуч.</p><p><b>Навіщо це групі:</b> графік показує те, чого не видно в таблиці: більшість спроб не дає нічого, і це нормально. Сім із восьми кандидатів відхилено: вони лягли в шум. Блакитні квадрати — той самий документ, запущений удруге: baseline дав 0,49 і 0,46, прийнятий — 0,74 і 0,69. Це і є шум, з яким порівнюють. Якщо збій — провина кейсу, зупиніть цикл, виправте кейс окремим комітом і лише тоді продовжуйте: у нас так і сталося між четвертим і п’ятим раундом.</p><p><b>Перехід:</b> цифри цього прогону.</p></div>
+  
+  <ul class="links"><li><a href="../harness/workflow-agent/evals/RESULTS.md">evals/RESULTS.md</a></li></ul>
+</section>
+
+<section class="slide" data-min="2" data-kind="lecture">
+  <header><h2>Last night: one hour of hill climbing on writer-critics</h2></header>
+  <div class="say uk"><p>Нічний звіт: одна година hill climbing на writer-critics. До і після на 78 запусках: усі оцінювачі 71 проти 78; з першого ходу 0,47 проти 0,72; токенів 6150 проти 3221; секунд 14,8 проти 8. Вісім кандидатів, один прийнято: чотири рядки в інструкції письменника. Один збій був провиною набору. Після шести відмов поспіль — плато.</p><p><b>На екрані:</b> таблиця «до і після», три пункти і підпис із межами.</p><p><b>Навіщо це групі:</b> це чесний приклад усього блоку на одному слайді. Скажіть межі вголос: 20 синтетичних кейсів — це мало; «схвалено трьома критиками» — це агент оцінює сам себе, незалежного судді й людини не було; письменник, що обережніше формулює, проходить швидше, але чи текст такий самий змістовний — не міряли. Агент на кластері не змінено: документ лежить у Git, викочує його task push. Програма wfeval і всі результати — у репозиторії.</p><p><b>Перехід:</b> той самий цикл на двох об’єктах, які ми налаштовували раніше.</p></div>
+  
+  <ul class="links"><li><a href="../harness/workflow-agent/evals/RESULTS.md">evals/RESULTS.md</a></li></ul>
+</section>
+
+<section class="slide" data-min="1" data-kind="lecture">
+  <header><h2>The eval suite is five files and four commands</h2></header>
+  <div class="say uk"><p>З чого складається набір: п’ять файлів і чотири команди. Кейси, оцінювачі з поділом 13 і 7, програма wfeval, результати як JSON, запис прогону. apply створює тимчасового агента, run оцінює, show показує збережене, delete прибирає. Кандидат — другий агент, тож агента з Git не чіпають.</p><p><b>На екрані:</b> дві картки: файли ліворуч, команди праворуч.</p><p><b>Навіщо це групі:</b> без цього слайда запис демо 7 набирає wfeval show і wfeval run без пояснення. Тут група бачить, що набір evals — це звичайні файли в Git поруч з агентом, а не окрема система, і що таку програму можна написати за вечір.</p><p><b>Перехід:</b> ці команди в записі.</p></div>
+  
+  <ul class="links"><li><a href="../harness/workflow-agent/evals/README.md">evals/README.md</a> · <a href="../harness/workflow-agent/evals/README.uk.md">UK</a></li><li><a href="../harness/workflow-agent/evals/RESULTS.md">evals/RESULTS.md</a></li></ul>
+</section>
+
+<section class="slide" data-min="2" data-kind="demo">
+  <header><h2>Demo 7 · recorded: the commits, the stored rounds, one evaluation live</h2></header>
+  <div class="say uk"><p>Демо 7, запис. Коміти прогону по порядку; потім по рядку на збережене оцінювання: baseline, прийнятий раунд, той самий документ ще раз; потім одне оцінювання наживо на 13 кейсах. Дивіться на gate, частку з першого ходу і токени.</p><p><b>На екрані:</b> запис термінала, близько двох хвилин.</p><p><b>Навіщо це групі:</b> запис показує, що за слайдом зі звітом стоять справжні коміти й файли. Оцінювання наживо — один повтор, тож його цифри можуть відрізнятись від збережених середніх; скажіть це, а не ховайте. Якщо є час і кластер під рукою, ту саму команду можна запустити наживо: спершу apply тимчасового агента zz-opt-after, наприкінці delete.</p><p><b>Перехід:</b> той самий цикл на двох об’єктах, які ми налаштовували раніше.</p></div>
+  
+  <div class="tip"><b>Recording</b><span class="uk">Запис 120 с, стартує сам; <kbd>R</kbd> — спочатку. Говоріть поверх, не чекайте мовчки.</span></div>
+  <ul class="links"><li><a href="demos/D7-eval-loop/README.md">D7 README</a> · <a href="demos/D7-eval-loop/README.uk.md">UK</a></li><li><a href="../harness/workflow-agent/evals/RESULTS.md">evals/RESULTS.md</a></li></ul>
+</section>
+
+<section class="slide" data-min="1.5" data-kind="lecture">
+  <header><h2>One loop, two things to tune</h2></header>
+  <div class="say uk"><p>Одна форма циклу, два об’єкти. Читайте таблицю рядками: виміряти, знайти помилки, запропонувати, перевірити до викочування, вирішити. Ліва колонка — суддя у Phoenix, права — instruction агента. В обох останній рядок однаковий: вирішує людина.</p><p><b>На екрані:</b> таблиця з п’яти кроків і двох колонок.</p><p><b>Навіщо це групі:</b> слово «оптимізація» обіцяє автоматику. Насправді автоматичні лише вимірювання й пропозиція; решта — інженерна дисципліна.</p><p><b>Перехід:</b> спершу історія з суддею: вона справжня.</p></div>
+  
+</section>
+
+<section class="slide" data-min="2.5" data-kind="lecture">
+  <header><h2>We tuned a judge in three rounds; the judge was wrong first</h2></header>
+  <div class="say uk"><p>Розкажіть це як історію. Раунд 1: суддя сказав «ні» на 71 відповідь зі 119. Агенти були в порядку — суддя читав не те поле. Раунд 2: 7 з 48, і всі сім — кроки workflow: критик відповідає APPROVE, а суддя чекав відповіді користувачеві. Ми попросили evals-agent розібрати 12 міток: він відповів, що жодна не правильна, і запропонував правило. Раунд 3: 0 з 45. А потім суддя знайшов справжню проблему: Writer порушує власне правило довжини.</p><p><b>На екрані:</b> таблиця трьох раундів і три пункти під нею.</p><p><b>Навіщо це групі:</b> evals-agent — це агент Platform з інструментами MCP Phoenix і навичками Phoenix (error analysis, judge alignment). Він читає spans і мітки, пише нотатки і називає файл, який треба змінити; сам типовий оцінювач змінити не може — так задумано, бо джерело — Git.</p><p><b>Перехід:</b> те саме для instruction агента, але з формальним правилом.</p></div>
+  
+  <pre><code>task chat AGENT=evals-agent TASK="Do a small error analysis of the judge answers_question: its 20 most recent labels, the no labels first; say how many were right. Change nothing."</code></pre>
+  <div class="tip"><b>Point</b><span class="uk">Суддя — теж модель. Перш ніж вірити його оцінкам агентів, виміряйте самого суддю. Довіра потребує людських міток; наші набори малі.</span></div>
+</section>
+
+<section class="slide" data-min="1.5" data-kind="lecture">
+  <header><h2>Keep a candidate only if tuning rises and no held-out item regresses</h2></header>
+  <div class="say uk"><p>Правило прийняття — це код із тестами. Оцінка на tuning має строго зрости; жоден відкладений елемент, що проходив, не має впасти. І три запобіжники: відкладені елементи, яких оптимізатор не бачить; жорсткий ліміт викликів моделі; промотує людина.</p><p><b>На екрані:</b> дві картки: правило і запобіжники.</p><p><b>Навіщо це групі:</b> без відкладених елементів оптимізатор просто завчить ваш набір. Без ліміту викликів він витратить бюджет за ніч. Обидві речі — рядки коду, а не добрі наміри.</p><p><b>Перехід:</b> один справжній запуск.</p></div>
+  
+  <ul class="links"><li><a href="labs/L4.6-langfuse-optimisation-loop/README.md">L4.6</a> · <a href="labs/L4.6-langfuse-optimisation-loop/README.uk.md">UK</a></li></ul>
+</section>
+
+<section class="slide" data-min="1.5" data-kind="lecture">
+  <header><h2>One run of the loop on an agent's instruction</h2></header>
+  <div class="say uk"><p>Один запуск програми з L4.6. Виробнича instruction: 10 з 10 — виправляти нема чого, цикл зупиняється, і це правильна поведінка. Навмисно слабка baseline: 0 з 7 і 0 з 3; після однієї пропозиції 7 з 7 і 2 з 3 — прийнято. Програма записала версію з міткою candidate і patch-файл. Кластер і Git вона не чіпає.</p></div>
+  
+  <div class="tip"><b>Honest</b><span class="uk">Запуск один, 7 грудня, зі сховищем langfuse (його datasets і версії prompts). Однаковий попередній запуск дав інші цифри. Pull request після нього не відкривали.</span></div>
+</section>
+
+<section class="slide" data-min="1.5" data-kind="lecture">
+  <header><h2>"Auto" means score and propose; people curate, promote and merge</h2></header>
+  <div class="say uk"><p>Що означає «auto». Автоматично: запуск набору, оцінка, пропозиція, порівняння, patch. Людина: набір і мітки, правило, бюджет, перегляд і злиття, спостереження після викочування. Джерело істини — YAML у Git: агент не читає prompt зі сховища trace.</p><p><b>На екрані:</b> дві картки: автоматично; людина.</p><p><b>Навіщо це групі:</b> замкніть коло дня: після злиття нова instruction стає новою revision агента, її хід лишає trace, оцінювачі ставлять мітки — і ви бачите, чи стало краще. Блоки 1, 2 і 6 — це одне коло.</p><p><b>Перехід:</b> запис запуску.</p></div>
+  
+</section>
+
+<section class="slide" data-min="1" data-kind="demo">
+  <header><h2>Demo 5: replay one run of the loop and its patch</h2></header>
+  <div class="say uk"><p>Що зараз побачимо: рядки оцінок записаного запуску, patch, який змінює лише instruction, і тести програми.</p></div>
+  
+  <ul class="links"><li><a href="labs/L4.6-langfuse-optimisation-loop/README.md">L4.6</a> · <a href="labs/L4.6-langfuse-optimisation-loop/README.uk.md">UK</a></li></ul>
+</section>
+
+<section class="slide" data-min="1.5" data-kind="demo">
+  <header><h2>Demo 5 · recorded: the scores, the patch, the tests</h2></header>
+  <div class="say uk"><p>Три моменти: 0/7 і 0/3 стають 7/7 і 2/3; у patch змінюється лише instruction вузла classify; go vet і go test зелені.</p></div>
+  
+  <div class="tip"><b>Recording</b><span class="uk">Запис 57 с, стартує сам; <kbd>R</kbd> — спочатку. Говоріть поверх, не чекайте мовчки.</span></div>
+  <ul class="links"><li><a href="labs/L4.6-langfuse-optimisation-loop/recording.gif">recording.gif</a></li></ul>
+</section>
+
+<section class="slide" data-at="13:10" data-min="1" data-kind="lab">
+  <header><h2>Six labs: one is homework 4, two are optional extras</h2></header>
+  <div class="say uk"><p>Шість лаб. L4.3 — це домашнє 4. L4.5 і L4.6 необов’язкові. Найшвидший шлях повторити сьогоднішнє — два скрипти демо: D1 і D2 працюють на вашій Platform як є.</p></div>
+  
+  <div class="tip"><b>Honest</b><span class="uk">L4.1 переписано під Phoenix. У L4.3 вісім drills запускались 18 грудня. L4.2: офлайн-gate записано; runner у кластері — план. L4.4: кроки для читання запускались, зміна версії в написаному вигляді — ні.</span></div>
+  <ul class="links"><li><a href="labs/README.md">labs/README.md</a> · <a href="labs/README.uk.md">UK</a></li><li><a href="demos/D1-linked-trace/README.md">D1</a> · <a href="demos/D1-linked-trace/README.uk.md">UK</a></li><li><a href="demos/D2-phoenix-evaluators/README.md">D2</a> · <a href="demos/D2-phoenix-evaluators/README.uk.md">UK</a></li></ul>
+</section>
+
+<section class="slide" data-min="1" data-kind="lecture">
+  <header><h2>What is not proven yet</h2></header>
+  <div class="say uk"><p>Слайд чесності, чотири пункти. Не збудовано: gate у CI і runner у кластері. Не запускали: нічний ScheduledRun і ротацію CA. Суддів налаштовано без людських міток, на малих наборах.</p><p><b>На екрані:</b> чотири пункти.</p><p><b>Навіщо це групі:</b> курс про платформу вчить і цього: називати, що перевірено, а що ні. Усе, що було в демо, запускалось на цьому кластері; ці чотири речі — ні.</p><p><b>Перехід:</b> і останнє — capstone.</p></div>
+  
+</section>
+
+<section class="slide divider" data-min="0.5" data-kind="divider" data-title="7. Capstone: your always-on agent team">
+  <header><h2>7. Capstone: your always-on agent team</h2></header>
+  <div class="say uk"><p>Capstone: необов’язковий, самостійний, близько 8 годин. На сертифікат не впливає.</p></div>
+  
+</section>
+
+<section class="slide" data-min="1.5" data-kind="lecture">
+  <header><h2>The capstone is your own always-on agent team</h2></header>
+  <div class="say uk"><p>Capstone — ваша команда агентів, що працює щодня, на Platform, яку ви вже маєте. Рутини за розкладом, конектори за EgressPolicy, Client apps через Tailscale, eval gate, оцінки у вашому сховищі trace. Агент може бути workflow на Go або документом.</p></div>
+  
+  <ul class="links"><li><a href="labs/CAPSTONE.md">CAPSTONE.md</a> · <a href="labs/CAPSTONE.uk.md">UK</a></li></ul>
+</section>
+
+<section class="slide" data-min="1.5" data-kind="lecture">
+  <header><h2>Always-on defaults: sleep is automatic, wake is external</h2></header>
+  <div class="say uk"><p>Як мислити про «бота». Сон автоматичний: Actor призупиняється після ходу. Пробудження зовнішнє: повідомлення, push або розклад. Пам’ять у процесі сон не переживає, а неактивні Sessions зникають за 7 днів. Отже: стан — поза процесом, і свіжа Session на кожен запуск.</p></div>
+  
+  <div class="tip"><b>Honest</b><span class="uk">API ScheduledRun у kagent ми на Platform не запускали. Перевірте його першим або будіть агента ззовні: CronJob, що шле A2A-повідомлення через gateway.</span></div>
+</section>
+
+<section class="slide" data-min="1" data-kind="diagram">
+  <header><h2>Sleep is automatic; wake is external</h2></header>
+  <div class="say uk"><p>За стрілками: розклад створює свіжу Session; вона працює як Actor; конектори — MCP-сервери за EgressPolicy; результат іде до Client apps через Tailscale; gate стереже зміни. Це ваш дизайн — оберіть власну рутину і власні конектори.</p></div>
+  
+  <ul class="links"><li><a href="diagrams/capstone-always-on-team.html">diagrams/capstone-always-on-team.html</a></li></ul>
+</section>
+
+<section class="slide" data-min="1.5" data-kind="lecture">
+  <header><h2>The rubric: 100 points, pass at 70</h2></header>
+  <div class="say uk"><p>Рубрика: 100 балів, прохідний 70. Чотири критерії по 15 — агенти, конектори, observability, eval gate; чотири по 10. Часткові бали за чесне «не спрацювало» з доказом спроби.</p></div>
+  
+  <div class="tip"><b>Note</b><span class="uk">CAPSTONE.md називає сховище Langfuse: читайте «ваше сховище trace».</span></div>
+</section>
+
+<section class="slide" data-min="0.5" data-kind="lecture">
+  <header><h2>Checkpoint: end of Day 4</h2></header>
+  <div class="say uk"><p>Чекпойнт: що мати наприкінці дня. Один trace; оцінки одного власного ходу; офлайн-gate з 0 і 1; runbook із двома рядками.</p></div>
+  
+</section>
+
+<section class="slide" data-min="1" data-kind="lecture">
+  <header><h2>Submit your homework by 25 December 2026</h2></header>
+  <div class="say uk"><p>Закриття курсу. Домашнє 4 — два drills і таблиця runbook. Один дедлайн для всіх домашніх: 25 грудня. Для сертифіката потрібне лише ДЗ 1; решту ментор теж переглядає. Подякуйте групі — і до запитань.</p></div>
+  
+  <div class="tip"><b>Q&amp;A</b><span class="uk">13:20–13:30. Якщо питань немає, спитайте самі: що з побаченого ви поставите у своїй команді першим — trace, оцінювачі чи gate?</span></div>
+</section>
+
+<section class="slide" data-min="0.5" data-kind="lecture">
+  <header><h2>What is next</h2></header>
+  <div class="say uk"><p>Що далі: спробуйте agents-cli від Google (CLI і skills для coding-асистента: будувати, оцінювати, розгортати агентів). Стежте за спільнотами kagent і agentgateway. LinkedIn ведучого. Подякуйте і переходьте до запитань.</p><p><b>На екрані:</b> дві картки: що спробувати і за ким стежити.</p><p><b>Навіщо це групі:</b> курс закінчується, а проєкти рухаються щотижня: спільноти — це місце, де видно нові релізи й можна поставити запитання авторам.</p><p><b>Перехід:</b> запитання.</p></div>
+  
+  <ul class="links"><li><a href="https://github.com/google/agents-cli">agents-cli</a></li><li><a href="https://kagent.dev/community">kagent community</a></li><li><a href="https://github.com/agentgateway/community">agentgateway community</a></li></ul>
+</section>
+
+<section class="materials" id="materials" data-title="Матеріали">
+  <h2><span class="uk">Усі матеріали</span></h2>
+  <h3><span class="uk">Курс</span></h3>
+  <ul>
+    <li><a href="slides.html">Day 4 slides</a> · <a href="Lecture.md">Lecture.md</a> · <a href="Lecture.uk.md">Lecture.uk.md</a></li>
+    <li><a href="labs/README.md">Labs L4.1–L4.6</a> · <a href="labs/README.uk.md">UK</a> · <a href="labs/CAPSTONE.md">CAPSTONE.md</a> · <a href="labs/CAPSTONE.uk.md">UK</a></li>
+    <li><a href="../Day1/lecture.html">Day 1 companion</a> · <a href="../Day2/lecture.html">Day 2 companion</a> · <a href="../Day3/lecture.html">Day 3 companion</a> · <a href="../platform/README.md">The Platform repo (course/platform)</a> · <a href="../platform/platform-lock.json">platform-lock.json</a></li>
+  </ul>
+  <h3><span class="uk">Лаби і демо</span></h3>
+  <ul>
+    <li><a href="demos/D1-linked-trace/README.md">D1</a> · <a href="demos/D1-linked-trace/README.uk.md">UK</a> · <a href="demos/D2-phoenix-evaluators/README.md">D2</a> · <a href="demos/D2-phoenix-evaluators/README.uk.md">UK</a> · <a href="demos/D4-declarative-workflow/README.md">D4</a> · <a href="demos/D4-declarative-workflow/README.uk.md">UK</a> · <a href="demos/D6-ask-what-is-broken/README.md">D6</a> · <a href="demos/D6-ask-what-is-broken/README.uk.md">UK</a></li>
+    <li><a href="labs/L4.1-otel-langfuse/README.md">L4.1</a> · <a href="labs/L4.1-otel-langfuse/README.uk.md">UK</a> · <a href="labs/L4.2-agentevals-gate/README.md">L4.2</a> · <a href="labs/L4.2-agentevals-gate/README.uk.md">UK</a> · <a href="labs/L4.3-fault-injection/README.md">L4.3</a> · <a href="labs/L4.3-fault-injection/README.uk.md">UK</a> · <a href="labs/L4.4-upgrade-drill/README.md">L4.4</a> · <a href="labs/L4.4-upgrade-drill/README.uk.md">UK</a> · <a href="labs/L4.5-declarative-cel-agent/README.md">L4.5</a> · <a href="labs/L4.5-declarative-cel-agent/README.uk.md">UK</a> · <a href="labs/L4.6-langfuse-optimisation-loop/README.md">L4.6</a> · <a href="labs/L4.6-langfuse-optimisation-loop/README.uk.md">UK</a></li>
+  </ul>
+  <h3><span class="uk">Оцінювачі Phoenix у Platform</span></h3>
+  <ul>
+    <li><a href="../platform/components/agents/values.yaml">values.yaml (phoenixEvaluators)</a> · <a href="../platform/components/agents/files/phoenix-evaluators/tool_call_failed.py">tool_call_failed.py</a> · <a href="../platform/components/agents/files/phoenix-evaluators/answer_substance.py">answer_substance.py</a> · <a href="../platform/components/agents/files/phoenix-evaluators/model_call_outcome.py">model_call_outcome.py</a></li>
+    <li><a href="../platform/components/agents/files/phoenix-evaluators/answers_question.system.md">answers_question.system.md</a> · <a href="../platform/components/agents/files/phoenix-evaluators/answers_question.user.md">answers_question.user.md</a> · <a href="../platform/components/agents/files/phoenix-evaluators/follows_instructions.system.md">follows_instructions.system.md</a></li>
+    <li><a href="../platform/components/agents/workflows/llm-router.yaml">workflows/llm-router.yaml</a> · <a href="../platform/components/agents/workflows/writer-critics.yaml">workflows/writer-critics.yaml</a> · <a href="../platform/components/agentgateway/templates/tracing.yaml">tracing.yaml</a></li>
+  </ul>
+  <h3><span class="uk">Діаграми (відкрити на весь екран)</span></h3>
+  <ul><li><a href="diagrams/agentevals-exit-code-gate.html">agentevals-exit-code-gate</a> · <a href="diagrams/capstone-always-on-team.html">capstone-always-on-team</a> · <a href="diagrams/eval-gate-in-cluster.html">eval-gate-in-cluster</a> · <a href="diagrams/observe-layer.html">observe-layer</a> · <a href="diagrams/triage-ready-trace-error.html">triage-ready-trace-error</a> · <a href="diagrams/upgrade-and-ca-rotation.html">upgrade-and-ca-rotation</a></li></ul>
+  <h3><span class="uk">UI Platform</span></h3>
+  <ul><li><a href="http://phoenix.localhost:8080">phoenix.localhost:8080</a> · <a href="http://argocd.localhost:8080">argocd.localhost:8080</a> · <a href="http://kagent.localhost:8080">kagent.localhost:8080</a> · <a href="http://agentgateway.localhost:8080">agentgateway.localhost:8080</a> · <a href="http://keycloak.localhost:8080">keycloak.localhost:8080</a></li></ul>
+  <h3><span class="uk">Документація компонентів</span></h3>
+  <ul>
+    <li><a href="https://github.com/kagent-dev/kagent/tree/v1.0.1">kagent v1.0.1</a> · <a href="https://github.com/kagent-dev/substrate/tree/v1.0.1">kagent-dev/substrate v1.0.1</a> · <a href="https://github.com/agentgateway/agentgateway/tree/v1.8.1">agentgateway v1.8.1</a> · <a href="https://github.com/google/adk-go/releases/tag/v2.9.1">ADK Go v2.9.1</a></li>
+    <li><a href="https://arize.com/docs/phoenix">Arize Phoenix docs</a> · <a href="https://github.com/Arize-ai/phoenix">Arize-ai/phoenix</a> · <a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/">OpenTelemetry GenAI conventions</a> · <a href="https://github.com/agentevals-dev/agentevals">agentevals</a> · <a href="https://cel.dev/">CEL</a></li>
+  </ul>
+</section>
+
+</main>
+
+<aside class="preview">
+  <div class="frame"><iframe id="pv" title="Slide preview" src="slides.html?built#1"></iframe></div>
+  <div class="bar"><span id="pvn">1</span><span class="sp" style="flex:1"></span><a class="btn" id="pvopen" href="slides.html#1" target="deck"><span class="uk">Слайди тут</span></a></div>
+  <div class="next" id="pvnext"></div>
+  <div class="keys">J / K: <span class="uk">наступна / попередня</span> · O: <span class="uk">відкрити слайд</span> · L: UK/EN · T: <span class="uk">таймер</span></div>
+</aside>
+</div>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const cards = [...document.querySelectorAll("main > section.slide")];
+  const all = [...document.querySelectorAll("main > section")];
+  const pv = document.getElementById("pv"), pvn = document.getElementById("pvn"), pvopen = document.getElementById("pvopen"), pvnext = document.getElementById("pvnext");
+  const toc = document.getElementById("toc"), clock = document.getElementById("clock");
+
+  // Slide numbers come from the order of the cards, so they match slides.html.
+  const toMin = (s) => { const [h, m] = s.split(":").map(Number); return h * 60 + m; };
+  const fmt = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(Math.round(m % 60)).padStart(2, "0")}`;
+  let t = null;
+  cards.forEach((c, i) => {
+    const n = i + 1; c.id = `s${n}`; c.dataset.n = n;
+    if (c.dataset.at) t = toMin(c.dataset.at);
+    c.dataset.plan = t;
+    const head = c.querySelector("header");
+    head.insertAdjacentHTML("afterbegin",
+      `<span class="n">${n}</span><span class="at">${fmt(t)}</span><span class="kind ${c.dataset.kind || "lecture"}">${c.dataset.kind || "lecture"}</span><span class="min">${c.dataset.min || 1} min</span>`);
+    t += Number(c.dataset.min || 1);
+  });
+
+  // Table of contents: dividers, breaks, prep and materials.
+  all.forEach((s) => {
+    if (!s.dataset.title) return;
+    if (!s.id) s.id = "x" + Math.random().toString(36).slice(2, 7);
+    const at = s.dataset.at || (s.dataset.plan ? fmt(+s.dataset.plan) : "");
+    toc.insertAdjacentHTML("beforeend", `<a href="#${s.id}" data-for="${s.id}"><span class="t">${at}</span>${s.dataset.title}</a>`);
+  });
+
+  let active = null;
+  function activate(c, scroll) {
+    if (!c || c === active) return;
+    active?.classList.remove("active"); active = c; c.classList.add("active");
+    const n = c.dataset.n;
+    pv.src = `slides.html?built#${n}`; pvopen.href = `slides.html#${n}`; pvn.textContent = `${n} / ${cards.length}`;
+    const nx = cards[n];
+    pvnext.innerHTML = nx ? `→ ${nx.dataset.n}. ${nx.querySelector("h2").textContent}` : "";
+    if (scroll) c.scrollIntoView({ behavior: "smooth", block: "start" });
+    tick();
+  }
+  cards.forEach((c) => c.addEventListener("click", (e) => { if (!e.target.closest("a")) activate(c, false); }));
+
+  // Follow the reader: the card nearest the top of the viewport becomes active.
+  const io = new IntersectionObserver((es) => {
+    const vis = es.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+    if (vis[0] && !stepping) activate(vis[0].target, false);
+  }, { rootMargin: "-80px 0px -60% 0px" });
+  cards.forEach((c) => io.observe(c));
+  let stepping = false;
+  function step(d) {
+    const i = active ? cards.indexOf(active) : -1;
+    const c = cards[Math.max(0, Math.min(cards.length - 1, i + d))];
+    stepping = true; activate(c, true); setTimeout(() => (stepping = false), 600);
+  }
+
+  // Language
+  const otherLang = () => { location.href = "lecture.html" + location.hash; };
+
+  // Timer: wall clock vs the plan of the active card (plan starts 11:00).
+  const go = document.getElementById("go");
+  let start = Number(localStorage.getItem("d4-start")) || 0;
+  function tick() {
+    if (!start) { clock.textContent = new Date().toLocaleTimeString("en-GB", { timeZone: "Europe/Kyiv", hour: "2-digit", minute: "2-digit" }); return; }
+    const el = (Date.now() - start) / 60000, now = toMin("11:00") + el;
+    let s = fmt(now);
+    if (active) {
+      const d = Math.round(now - Number(active.dataset.plan));
+      s += ` <span class="${d > 2 ? "late" : "ok"}">${d >= 0 ? "+" : ""}${d}m</span>`;
+    }
+    clock.innerHTML = s;
+  }
+  function toggleTimer() {
+    start = start ? 0 : Date.now();
+    start ? localStorage.setItem("d4-start", start) : localStorage.removeItem("d4-start");
+    go.setAttribute("aria-pressed", String(!!start)); tick();
+  }
+  go.setAttribute("aria-pressed", String(!!start));
+  go.onclick = toggleTimer;
+  setInterval(tick, 15000); tick();
+
+  document.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest("input,textarea")) return;
+    const k = e.key.toLowerCase();
+    if (k === "j") step(1);
+    else if (k === "k") step(-1);
+    else if (k === "o" && active) window.open(`slides.html#${active.dataset.n}`, "deck");
+    else if (k === "l") otherLang();
+    else if (k === "t") toggleTimer();
+  });
+
+  const h = /^#s(\d+)$/.exec(location.hash);
+  activate(cards[h ? h[1] - 1 : 0], !!h);
+})();
+</script>
+</body>
+</html>
