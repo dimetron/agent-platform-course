@@ -1,6 +1,6 @@
 # Enterprise Agent Platform on Kubernetes and Agent Substrate — матеріали курсу
 
-> Переклад з [README.md](README.md) (джерело — англійська).
+> Переклад з [README.md](README.md) (джерело — англійська). · **Як виглядає Platform:** [знімки екрана](course/platform/screens/README.uk.md)
 
 Навчальні матеріали Crash Course **«AI-агенти на ADK 2.x у Kubernetes»** від FWDays Academy (10–19 грудня 2026). Ментор: Дмитро Рашко.
 
