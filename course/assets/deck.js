@@ -151,6 +151,27 @@
     if (f) f.addEventListener("load", () => tell(s, slides[current] !== s ? "stop" : built ? "end" : "play"));
   });
 
+  // Lite mode, for phones and tablets (or ?lite in the URL): mobile Safari ends a page that asks for too much
+  // memory, and a deck holds every slide and every diagram page at once. In lite mode only the open slide's
+  // diagram page is loaded, and depth.css leaves out the tilted floor and the blurred glass (body.lite).
+  const lite = new URLSearchParams(location.search).has("lite") || window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+  if (lite) {
+    document.body.classList.add("lite");
+    slides.forEach((s) => {
+      const f = frameOf(s);
+      if (f) { f.dataset.src = f.getAttribute("src"); f.removeAttribute("src"); }
+    });
+  }
+  function loadFrames() {
+    if (!lite) return;
+    slides.forEach((s, j) => {
+      const f = frameOf(s);
+      if (!f) return;
+      if (j === current) { if (f.getAttribute("src") !== f.dataset.src) f.setAttribute("src", f.dataset.src); }
+      else if (f.getAttribute("src") === f.dataset.src) f.setAttribute("src", "about:blank");
+    });
+  }
+
   let current = 0;
   function fit() {
     const k = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
@@ -174,6 +195,7 @@
     const prev = current;
     current = Math.max(0, Math.min(slides.length - 1, i));
     slides.forEach((s, j) => s.classList.toggle("active", j === current));
+    loadFrames();
     setSteps(slides[current], back || built ? stepsOf(slides[current]).length : 0);
     if (prev !== current) tell(slides[prev], "stop");
     tell(slides[current], back || built ? "end" : "play");
