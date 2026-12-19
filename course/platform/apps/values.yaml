@@ -14,7 +14,7 @@ model:
   apiFormat: chatCompletions
   secretName: llm-secret
   providers:
-    ollama:     { type: openai,    host: ollama.com,   model: "gpt-oss:120b" }
+    ollama: { type: openai, host: host.docker.internal, port: 11434, model: "qwen3:8b" }
     openai:     { type: openai,                        model: gpt-5.4-mini }
     anthropic:  { type: anthropic,                     model: claude-haiku-5-5 }
     gemini:     { type: gemini,                        model: gemini-2.5-flash }
