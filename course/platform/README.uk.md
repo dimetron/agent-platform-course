@@ -5,6 +5,8 @@
 Один записаний прогін з нуля встановив усе з таблиці нижче, увів `learner` в ArgoCD, UI kagent і UI agentgateway через Keycloak і довів тестовий Agent до Ready: 44 checkpoints пройдено, жоден не впав, один пропущено. Не перевірено: Codespace, Platform repo на GitHub. Двох компонентів Platform у цьому репозиторії ще немає: agentevals і CI runner.
 English: [README.md](README.md). Рішення: ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0008, ADR-0009.
 
+Як це виглядає після встановлення: [screens/README.uk.md](screens/README.uk.md).
+
 Ця тека — вміст **Platform repo** слухача. ArgoCD встановлює з неї Platform (**Production install**). Вона стане шаблонним репозиторієм курсу, коли в ній будуть усі компоненти Platform; доти вона живе тут.
 
 ## Що вона встановлює сьогодні

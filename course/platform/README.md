@@ -3,6 +3,8 @@
 One recorded run from scratch installed everything in the table below, signed the `learner` in to ArgoCD, the kagent UI and the agentgateway UI through Keycloak, and brought a test Agent to Ready: 44 checkpoints passed, none failed, one skipped. Not tested: the Codespace, a GitHub-hosted Platform repo. Two Platform components are not in this repo yet: agentevals and the CI runner.
 Ukrainian: [README.uk.md](README.uk.md). Decisions: ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0008, ADR-0009.
 
+What it looks like once installed: [screens/README.md](screens/README.md).
+
 This folder is what a learner's **Platform repo** contains. ArgoCD installs the Platform from it (the **Production install**). It becomes the course template repository once every Platform component is in it; until then it lives here.
 
 ## What it installs today

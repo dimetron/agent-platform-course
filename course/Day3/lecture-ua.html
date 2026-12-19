@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="uk" data-lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 3 — lecture companion · Керований трафік, безпека, розширення</title>
+<link rel="stylesheet" href="../assets/tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--page); color: var(--fg-1); font-family: var(--sans); font-size: 16px; line-height: 1.55; }
+  a { color: var(--tron-cyan); text-underline-offset: 2px; }
+  a:hover { color: var(--fg-0); }
+  code, pre { font-family: var(--code); font-size: 13.5px; }
+  code { color: var(--fg-0); background: var(--card); padding: 1px 5px; border-radius: var(--radius-sm); }
+  pre { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; overflow-x: auto; color: var(--fg-0); margin: 10px 0; }
+  pre code { background: none; padding: 0; }
+  html[data-lang="uk"] .en, html[data-lang="en"] .uk { display: none !important; }
+
+  .top { position: sticky; top: 0; z-index: 5; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 10px 20px; background: color-mix(in srgb, var(--page) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .top h1 { font-family: var(--head); font-size: 17px; margin: 0; color: var(--fg-0); font-weight: 600; }
+  .top .sub { font-family: var(--mono); font-size: 13px; color: var(--fg-2); }
+  .top .sp { flex: 1; }
+  button, .btn { font: 500 13px var(--mono); color: var(--fg-0); background: var(--card); border: 1px solid var(--line-2); border-radius: var(--radius-sm); padding: 5px 10px; cursor: pointer; text-decoration: none; }
+  button:hover, .btn:hover { border-color: var(--neon-blue); }
+  button[aria-pressed="true"] { border-color: var(--neon-mint); color: var(--neon-mint); }
+  #clock { font: 500 14px var(--mono); color: var(--fg-0); min-width: 13ch; text-align: right; }
+  #clock .late { color: var(--bad); } #clock .ok { color: var(--ok); }
+
+  .layout { display: grid; grid-template-columns: 220px minmax(0, 1fr) minmax(360px, 40vw); gap: 24px; padding: 20px; align-items: start; }
+  nav.toc { position: sticky; top: 70px; font-size: 14px; max-height: calc(100vh - 90px); overflow: auto; }
+  nav.toc a { display: block; padding: 4px 8px; border-left: 2px solid var(--line); color: var(--fg-2); text-decoration: none; }
+  nav.toc a:hover, nav.toc a.on { color: var(--fg-0); border-left-color: var(--neon-blue); }
+  nav.toc .t { font-family: var(--mono); font-size: 12px; color: var(--fg-3); margin-right: 6px; }
+  aside.preview { position: sticky; top: 70px; }
+  aside.preview .frame { aspect-ratio: 16 / 9; border: 1px solid var(--line-2); border-radius: var(--radius); overflow: hidden; background: #000; }
+  aside.preview iframe { width: 100%; height: 100%; border: 0; display: block; }
+  aside.preview .bar { display: flex; gap: 8px; align-items: center; margin-top: 8px; font: 13px var(--mono); color: var(--fg-2); }
+  aside.preview .next { margin-top: 12px; font-size: 14px; color: var(--fg-2); }
+  aside.preview .keys { margin-top: 14px; font: 12px var(--mono); color: var(--fg-3); }
+
+  main > section { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 14px; scroll-margin-top: 80px; }
+  main > section.slide { cursor: pointer; }
+  main > section.active { border-color: var(--tron-cyan); box-shadow: 0 0 0 1px var(--tron-cyan); }
+  main > section.divider { background: transparent; border-style: dashed; }
+  main > section.divider h2 { font-size: 22px; }
+  main > section.break { background: transparent; border-style: dashed; text-align: center; color: var(--fg-2); font-family: var(--mono); padding: 8px; }
+  section header { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  section h2 { font-family: var(--head); font-size: 18px; color: var(--fg-0); margin: 0; flex-basis: 100%; line-height: 1.3; }
+  section h3 { font-family: var(--head); font-size: 15px; color: var(--fg-0); margin: 14px 0 6px; }
+  .n { font: 600 13px var(--mono); color: var(--page); background: var(--tron-cyan); border-radius: 3px; padding: 0 7px; }
+  .at, .min { font: 13px var(--mono); color: var(--fg-2); }
+  .kind { font: 12px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--fg-3); border: 1px solid var(--line-2); border-radius: 3px; padding: 0 6px; }
+  .kind.demo { color: var(--ok); border-color: currentColor; }
+  .kind.diagram { color: var(--violet); border-color: currentColor; }
+  .say { margin: 10px 0 4px; color: var(--fg-1); }
+  .say p { margin: 6px 0; }
+  .say ul { margin: 6px 0; padding-left: 20px; }
+  .tip { border-left: 3px solid var(--warn); padding: 4px 10px; margin: 10px 0; color: var(--fg-1); font-size: 15px; }
+  .tip b { color: var(--warn); font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; margin-right: 6px; }
+  ul.links { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; }
+  ul.links li::before { content: "↗ "; color: var(--fg-3); }
+  ul.links .vid::before { content: "▶ "; color: var(--neon-pink); }
+  .prep ol, .materials ul { padding-left: 20px; margin: 6px 0; }
+  .prep li, .materials li { margin: 4px 0; }
+  .materials h3 { margin-top: 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0; }
+  td, th { border-bottom: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; }
+  th { font: 12px var(--mono); color: var(--fg-2); text-transform: uppercase; letter-spacing: .06em; }
+
+  @media (max-width: 1100px) { .layout { grid-template-columns: minmax(0, 1fr); } nav.toc, aside.preview { display: none; } }
+  @media print {
+    .top, nav.toc, aside.preview { display: none; }
+    .layout { display: block; padding: 0; }
+    main > section { break-inside: avoid; border-color: #999; background: none; color: #000; }
+    html, body { background: #fff; color: #000; }
+    section h2, .say, .tip { color: #000; }
+  }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Day 3 · <span class="uk">Керований трафік, безпека, розширення</span></h1>
+  <span class="sub">17.12.2026 · 18:30–21:00 Kyiv · slides.html</span>
+  <span class="sp"></span>
+  <a class="btn" id="lang" title="L" href="lecture.html">English</a>
+  <button id="go" title="T" aria-pressed="false"><span class="uk">Старт таймера</span></button>
+  <span id="clock">--:--</span>
+  <a class="btn" href="slides.html" target="deck" id="opendeck"><span class="uk">Відкрити слайди</span></a>
+  <button onclick="window.print()">Print</button>
+</div>
+
+<div class="layout">
+<nav class="toc" id="toc"></nav>
+
+<main id="cards">
+
+<section class="prep" id="prep" data-title="Перед заняттям">
+  <h2><span class="uk">За годину до старту</span></h2>
+  <div class="uk"><ol>
+    <li>Час київський: старт о 18:30 (17:30 у Празі). Годинник угорі теж показує Київ.</li>
+    <li>Platform здорова: <code>task health</code> або <code>kubectl get applications -n argocd</code> — усі <code>Synced</code> і <code>Healthy</code>. Демо записані, тож без кластера заняття теж відбудеться.</li>
+    <li>Відкрити <code>slides.html</code> у Chrome на весь екран (<kbd>F</kbd>), цю сторінку — на другому екрані. <kbd>N</kbd> відкриває нотатки просто на слайді: не натискайте його під час показу екрана.</li>
+    <li>Перевірити один запис: слайд 14 стартує сам, <kbd>R</kbd> повторює.</li>
+    <li>Вкладки з логіном <code>learner</code>: ArgoCD, kagent, agentgateway (<code>/ui/llm/logs</code>), Kiali. Паролі не показувати.</li>
+    <li>Необов’язкове живе демо після слайда 50: <code>cd course/Day3/demos/ADK-local-webui &amp;&amp; task web</code>, один прогін заздалегідь.</li>
+    <li>Термінал: великий шрифт, історія очищена; не друкувати <code>*_API_KEY</code>, virtual keys і токени.</li>
+  </ol></div>
+  
+  <table>
+    <tr><th><span class="uk">Час</span></th><th><span class="uk">Блок</span></th><th><span class="uk">Слайди</span></th></tr>
+    <tr><td>18:30</td><td><span class="uk">Керований трафік; моделі й failover (D1)</span></td><td>1–15</td></tr>
+    <tr><td>18:50</td><td><span class="uk">MCP: allowlist і авторизація інструментів (D2)</span></td><td>16–24</td></tr>
+    <tr><td>19:05</td><td><span class="uk">Перерва</span></td><td></td></tr>
+    <tr><td>19:15</td><td><span class="uk">Keycloak через Git, SSO, TLS, credential brokering (D3, D6); tenancy</span></td><td>25–42</td></tr>
+    <tr><td>19:45</td><td><span class="uk">ADK Workflows на керованій Platform (D8)</span></td><td>43–50</td></tr>
+    <tr><td>20:05</td><td><span class="uk">Перерва</span></td><td></td></tr>
+    <tr><td>20:15</td><td><span class="uk">kagent як MCP-сервер (D7); egress (D4); A2A (D5)</span></td><td>51–66</td></tr>
+    <tr><td>20:50</td><td><span class="uk">Застереження, checkpoint, ДЗ 3, Q&amp;A</span></td><td>67–71</td></tr>
+    <tr><td>—</td><td><span class="uk">Резерв, наживо не показуємо</span></td><td>72–80</td></tr>
+  </table>
+</section>
+
+<section class="slide" data-at="18:30" data-min="0.5" data-kind="lecture">
+  <header><h2>Crash Course: Enterprise Agent Platform on Kubernetes and Agent Substrate</h2></header>
+  <div class="say uk"><p>Вітаю на Дні 3. Сьогодні керований трафік: усе, що агент викликає — моделі, інструменти, інші хости — проходить через точку контролю. Нового компонента не ставимо: Platform працює з Дня 1.</p></div>
+  
+  <ul class="links"><li><a href="Lecture.md">Lecture.md</a> · <a href="Lecture.uk.md">UK</a></li></ul>
+</section>
+
+<section class="slide" data-min="1" data-kind="lecture">
+  <header><h2>Today you will be able to…</h2></header>
+  <div class="say uk"><p>Сім результатів. Назвіть три: підписати credential на кожній стрілці; дозволити кожен виклик інструмента за роллю; провести ADK workflow під цими правилами. Решту учасники прочитають самі.</p></div>
+  
+</section>
+
+<section class="slide" data-min="0.5" data-kind="lecture">
+  <header><h2>Two and a half hours, two breaks, eight recorded demos</h2></header>
+  <div class="say uk"><p>Час київський: 18:30–21:00, дві перерви по 10 хвилин, о 19:05 і 20:05. Усі вісім демо записані; живий запуск — лише якщо є час.</p></div>
+  
+  <div class="tip"><b>If late</b><span class="uk">Скорочуйте так: D1 до конфігурації, D6 до таблиці з шести кроків, D3 до двох токенів.</span></div>
+</section>
+
+<section class="slide" data-min="0.5" data-kind="lecture">
+  <header><h2>The pinned stack runs since Day 1; Day 3 installs no component</h2></header>
+  <div class="say uk"><p>Піни ті самі: kagent v1.0.1, fork Substrate v1.0.1, agentgateway v1.8.1, Keycloak 26.8.2. Попросіть зробити <code>git pull</code> і <code>task up</code>: з 14 грудня в Platform є маршрут A2A і NetworkPolicy для UI та контролера kagent.</p></div>
+  
+  <div class="tip"><b>Check first</b><span class="uk">Оновлення діє для учасників лише після публікації репозиторію учнів.</span></div>
+  <ul class="links"><li><a href="../platform/platform-lock.json">platform-lock.json</a></li></ul>
+</section>
+
+<section class="slide divider" data-min="0.5" data-kind="divider" data-title="1 · Why governed traffic">
+  <header><h2>1 · Why governed traffic</h2></header>
+  <div class="say uk"><p>Без gateway кожен агент тримає ключі, а кожен інструмент довіряє всім, хто під’єднався.</p></div>
+  
+</section>
+
+<section class="slide" data-min="2.5" data-kind="diagram">
+  <header><h2>The Actor holds no key. Each gateway adds its own.</h2></header>
+  <div class="say uk"><p>Карта дня: північ — зовні, південь — усередині. Запит входить із заходу, виходить на північ східним боком. Ви маєте JWT із ролями, Actor — лише Actor JWT і жодного ключа. Назовні два gateway: спершу egress gateway Substrate (allowlist), потім agentgateway (правила й ключі).</p></div>
+  
+  <ul class="links"><li><a href="diagrams/credential-layers.html">diagrams/credential-layers.html</a></li></ul>
+</section>
+
+<section class="slide" data-min="1.5" data-kind="lecture">
+  <header><h2>Two gateways, two different jobs</h2></header>
+  <div class="say uk"><p>Їх часто плутають. <code>atenet-egress</code> іде разом із Substrate: allowlist для кожного Actor і підстановка credential. <code>agentgateway</code> окремий: автентифікація клієнта, маршрути моделей, авторизація інструментів.</p></div>
+  
+</section>
+
+<section class="slide" data-min="2" data-kind="diagram">
+  <header><h2>Each hop has its own credential. The real keys live at the gateways.</h2></header>
+  <div class="say uk"><p>Центральна діаграма дня. Credential змінюється на кожному hop: токен клієнта, placeholder в Actor, значення Secret від egress gateway, ключ провайдера від agentgateway. Запитайте: де справжній ключ? Лише на gateway.</p></div>
+  
+  <ul class="links"><li><a href="diagrams/traffic-path.html">diagrams/traffic-path.html</a></li></ul>
+</section>
+
+<section class="slide divider" data-min="0.5" data-kind="divider" data-title="2 · Models">
+  <header><h2>2 · Models</h2></header>
+  <div class="say uk"><p>Моделі: маршрут за іменем, ключі, failover, журнал.</p></div>
+  
+</section>
+
+<section class="slide" data-min="2" data-kind="lecture">
+  <header><h2>The model name picks the provider, not the agent</h2></header>
+  <div class="say uk"><p>Це об’єкт із Platform, не приклад. Агент називає лише модель і один URL gateway. Ім’я <code>gemini/…</code> веде до Gemini, префікс знімає CEL, решта йде до <code>default</code>. Змінити провайдера — правка в Git, агент той самий.</p></div>
+  
+  <ul class="links"><li><a href="labs/L3.1-llm-routing/README.md">L3.1</a> · <a href="labs/L3.1-llm-routing/README.uk.md">UK</a></li></ul>
+</section>
+
+<section class="slide" data-min="2" data-kind="lecture">
+  <header><h2>The gateway issues its own keys</h2></header>
+  <div class="say uk"><p>Два рівні ключів. Ключ провайдера лежить у Secret, його пише <code>bootstrap.sh</code>, читає лише gateway. Virtual key видає сам gateway, по одному на клієнта; він відкриває gateway і більше нічого. Без ключа — 401 ще до провайдера.</p></div>
+  
+</section>
+
+<section class="slide" data-min="2" data-kind="lecture">
+  <header><h2>Failover = priority groups + health eviction (standalone form)</h2></header>
+  <div class="say uk"><p>Група 0 основна, група 1 запасна. <code>unhealthyExpression</code> каже, що вважати збоєм; <code>eviction</code> виводить групу після трьох збоїв на 60 секунд. Без eviction перемикання не буде. На слайді standalone-форма; у Platform це <code>AgentgatewayPolicy</code>.</p></div>
+  
+</section>
+
+<section class="slide" data-min="0.5" data-kind="demo">
+  <header><h2>Demo D1 · break the primary, watch the fallback</h2></header>
+  <div class="say uk"><p>Що зараз побачимо: неправильний ключ OpenAI, три помилки 401, потім відповідає Anthropic. Маршрут окремий, <code>/failover</code>.</p></div>
+  
+  <ul class="links"><li><a href="labs/L3.1-llm-routing/README.md">L3.1</a> · <a href="labs/L3.1-llm-routing/README.uk.md">UK</a></li></ul>
+</section>
+
+<section class="slide" data-min="2" data-kind="demo">
+  <header><h2>Demo D1 · recorded: three 401s, then the fallback answers</h2></header>
+  <div class="say uk"><p>Дивіться на коди: 401, 401, 401, потім 200. Той самий запит у форматі OpenAI, а відповідає інший провайдер: gateway перекладає формат. Клієнт нічого не змінював.</p></div>
+  
+  <div class="tip"><b>Recording</b><span class="uk">Запис 57 с, стартує сам; <kbd>R</kbd> — спочатку. Говоріть поверх, не чекайте мовчки.</span></div>
+  <ul class="links"><li><a href="labs/L3.1-llm-routing/recording.gif">recording.gif</a></li></ul>
+</section>
+
+<section class="slide" data-min="1.5" data-kind="lecture">
+  <header><h2>Every model call leaves a record in the gateway</h2></header>
+  <div class="say uk"><p>Кожен виклик — рядок у журналі: статус, модель, тривалість, токени, а всередині prompt і відповідь. Зберігається в PostgreSQL. Питання до чату: хто має право відкривати сторінку з усіма prompt?</p></div>
+  
+  <ul class="links"><li><a href="http://agentgateway.localhost:8080/ui/llm/logs">/ui/llm/logs</a></li><li><a href="http://agentgateway.localhost:8080/ui/llm/analytics">/ui/llm/analytics</a></li></ul>
+</section>
+
+<section class="slide divider" data-at="18:50" data-min="0.5" data-kind="divider" data-title="3 · MCP tools">
+  <header><h2>3 · MCP tools</h2></header>
+  <div class="say uk"><p>Інструменти: хто що бачить і хто що може викликати.</p></div>
+  
+</section>
+
+<section class="slide" data-min="1.5" data-kind="lecture">
+  <header><h2>Three layers answer three different questions</h2></header>
+  <div class="say uk"><p>Три шари, три питання. Allowlist агента: що бачить модель. Gateway: хто може викликати. Сервер: чи це справді gateway. Жоден не замінює інший. Порожній <code>tools</code> відкриває всі інструменти.</p></div>
+  
+</section>
+
+<section class="slide" data-min="2.5" data-kind="lecture">
+  <header><h2>Per-tool authorization by JWT claim (CEL)</h2></header>
+  <div class="say uk"><p>Правила — альтернативи: досить одного істинного. <code>echo</code> для всіх, <code>get-sum</code> для <code>mcp-user</code>, <code>purge-cache</code> для <code>mcp-admin</code>. Заборонений інструмент зникає зі списку, а виклик повертає <code>-32602 unknown resource</code>: ніби його немає.</p></div>
+  
+  <ul class="links"><li><a href="labs/L3.3-keycloak-authz/README.md">L3.3</a> · <a href="labs/L3.3-keycloak-authz/README.uk.md">UK</a></li></ul>
+</section>
+
+<section class="slide" data-min="1.5" data-kind="diagram">
+  <header><h2>The agent holds a placeholder. Real tokens are added at the gateways.</h2></header>
+  <div class="say uk"><p>За хвилину: runtime шле placeholder, egress gateway ставить значення Secret, agentgateway перевіряє JWT і правила, додає токен сервера. Агент не тримає жодного справжнього токена.</p></div>
+  
+  <ul class="links"><li><a href="diagrams/credential-flow.html">diagrams/credential-flow.html</a></li></ul>
+</section>
+
+<section class="slide" data-min="1.5" data-kind="lecture">
+  <header><h2>The lab's direct registration: RemoteMCPServer + headersFrom</h2></header>
+  <div class="say uk"><p>Пряма реєстрація з лаби: <code>headersFrom</code> бере весь заголовок, разом зі словом <code>Bearer</code>, із Secret. Це простіша форма; наступний слайд показує, як зроблено в Platform.</p></div>
+  
+</section>
+
+<section class="slide" data-min="2" data-kind="lecture">
+  <header><h2>On the Platform the MCP servers sit behind the gateway</h2></header>
+  <div class="say uk"><p>У Platform <code>RemoteMCPServer</code> показує на gateway, а не на сервер, і тримає один virtual key. Токени Argo CD, Gitea й GitHub має лише gateway. Чесно: правил за роллю користувача на цих маршрутах ще немає, їх ви додаєте в L3.3.</p></div>
+  
+</section>
+
+<section class="slide" data-min="1" data-kind="lecture">
+  <header><h2>A minimal Go MCP server (go-sdk v1.8.0)</h2></header>
+  <div class="say uk"><p>Увесь сервер — кілька десятків рядків. Головний рядок виділено: <code>/mcp</code> за перевіркою bearer. Решту читаємо в лабі.</p></div>
+  
+  <ul class="links"><li><a href="labs/L3.2-go-mcp-server/main.go">main.go</a></li></ul>
+</section>
+
+<section class="slide" data-min="0.5" data-kind="demo">
+  <header><h2>Demo D2 · the MCP server and its tools</h2></header>
+  <div class="say uk"><p>Побачимо сервер у кластері, три знайдені інструменти і один хід агента.</p></div>
+  
+  <ul class="links"><li><a href="labs/L3.2-go-mcp-server/README.md">L3.2</a> · <a href="labs/L3.2-go-mcp-server/README.uk.md">UK</a></li></ul>
+</section>
+
+<section class="slide" data-min="3" data-kind="demo">
+  <header><h2>Demo D2 · recorded: three tools, one Agent turn</h2></header>
+  <div class="say uk"><p>Три моменти: <code>Discovered 3 MCP tools</code>; Agent стає Ready; відповідь 2 + 3 = 5 через <code>get-sum</code>. Очікування на golden snapshot вирізано, насправді це хвилина-дві.</p></div>
+  
+  <div class="tip"><b>Recording</b><span class="uk">Запис 94 с, стартує сам; <kbd>R</kbd> — спочатку. Говоріть поверх, не чекайте мовчки.</span></div>
+  <ul class="links"><li><a href="labs/L3.2-go-mcp-server/recording.gif">recording.gif</a></li></ul>
+</section>
+
+<section class="break" data-at="19:05" data-min="10" data-title="Break 19:05"><span class="uk">19:05 — перерва 10 хв, до 19:15. Перевірити чат: у кого Platform не піднялась? Запустити <code>task web</code>, якщо плануєте живе демо.</span></section>
+
+<section class="slide divider" data-at="19:15" data-min="0.5" data-kind="divider" data-title="4 · Identity">
+  <header><h2>4 · Identity</h2></header>
+  <div class="say uk"><p>Хто прийшов, від чийого імені і що йому можна.</p></div>
+  
+</section>
+
+<section class="slide" data-min="1.5" data-kind="lecture">
+  <header><h2>Keycloak is already running: its roles and users follow Git</h2></header>
+  <div class="say uk"><p>Realm створюється один раз: <code>KeycloakRealmImport</code> його не оновлює. Ролі й користувачі живуть у Git, їх після кожного sync застосовує <code>keycloak-config-cli</code>. Від push до нової ролі — 20–25 секунд.</p></div>
+  
+</section>
+
+<section class="slide" data-min="1.5" data-kind="lecture">
+  <header><h2>The realm file is a short list in Git</h2></header>
+  <div class="say uk"><p>Скажіть вголос: «прибрав із Git» не означає «заблокував». Роль, прибрану з Git, видалено; користувач лишається й може увійти. Ручна правка в консолі живе до наступного sync.</p></div>
+  
+  <ul class="links"><li><a href="../platform/components/keycloak/values.yaml">components/keycloak/values.yaml</a></li></ul>
+</section>
+
+<section class="slide" data-min="1.5" data-kind="lecture">
+  <header><h2>Roles in the token become tool permissions</h2></header>
+  <div class="say uk"><p>Keycloak видає токен, gateway його перевіряє. Найчастіша помилка — issuer не збігається: він завжди <code>http://keycloak.localhost:8080/realms/platform</code>, а ключі gateway бере з адреси Service. Audience треба додати mapper-ом, це в L3.3.</p></div>
+  
+</section>
+
+<section class="slide" data-min="0.5" data-kind="demo">
+  <header><h2>Demo D3 · bob gets mcp-admin through Git</h2></header>
+  <div class="say uk"><p>Питання перед записом: bob має <code>mcp-user</code>. Скільки інструментів він бачить? Два. Що зміниться після push?</p></div>
+  
+  <pre><code>task users -- grant bob mcp-admin
+task users -- apply</code></pre>
+  <ul class="links"><li><a href="labs/L3.3-keycloak-authz/README.md">L3.3</a> · <a href="labs/L3.3-keycloak-authz/README.uk.md">UK</a></li></ul>
+</section>
+
+<section class="slide" data-min="3" data-kind="demo">
+  <header><h2>Demo D3 · recorded: a role through Git adds a tool</h2></header>
+  <div class="say uk"><p>bob бачить два інструменти, <code>purge-cache</code> відхилено; alice бачить три. Потім роль через Git, 23 секунди, новий токен — і в bob три. Старий токен і далі показує два: gateway вірить токену, а не Keycloak.</p></div>
+  
+  <div class="tip"><b>Recording</b><span class="uk">Запис 117 с, стартує сам; <kbd>R</kbd> — спочатку. Говоріть поверх, не чекайте мовчки.</span></div>
+  <ul class="links"><li><a href="labs/L3.3-keycloak-authz/recording.gif">recording.gif</a></li></ul>
+</section>
+
+<section class="slide" data-min="1" data-kind="lecture">
+  <header><h2>SSO guards the kagent UI since Day 1; the API is the next step</h2></header>
+  <div class="say uk"><p>Чесно про стан: вхід у UI захищає oauth2-proxy з Дня 1, а API контролера працює в режимі <code>insecure</code>, бо kagent CLI не вміє слати токен. Виділений рядок — наступний крок, його ще не ввімкнено.</p></div>
+  
+</section>
+
+<section class="slide" data-min="1.5" data-kind="lecture">
+  <header><h2>trusted-proxy trusts what it cannot verify</h2></header>
+  <div class="say uk"><p>Найважливіший слайд про безпеку. У <code>trusted-proxy</code> контролер читає claims без перевірки підпису. Тому мережа має бути закрита: Platform ставить дві NetworkPolicy, одну для UI, другу для контролера. Вони обмежують, звідки можна прийти, а не хто прийшов.</p></div>
+  
+  <pre><code>kubectl get networkpolicy -n kagent</code></pre>
+  <ul class="links"><li><a href="../platform/components/agents/templates/kagent-networkpolicy.yaml">kagent-networkpolicy.yaml</a></li></ul>
+</section>
+
+<section class="slide" data-min="1.5" data-kind="lecture">
+  <header><h2>Where TLS ends on the Platform, hop by hop</h2></header>
+  <div class="say uk"><p>Ідіть рядок за рядком. Браузер: http лише на 127.0.0.1, HTTPS — опція. Pod → pod: відкритий текст і NetworkPolicy, mTLS — опція. Останній рядок дивує: агентові не можна вказати приватний CA.</p></div>
+  
+</section>
+
+<section class="slide" data-min="1.5" data-kind="lecture">
+  <header><h2>Istio Add-on: mutual TLS between pods, off by default</h2></header>
+  <div class="say uk"><p>Необов’язковий Add-on, вимкнений за замовчуванням. Дає mTLS між pod-ами без sidecar. Межі: Substrate (<code>ate-system</code>) поза mesh, pod поза mesh і далі проходить відкритим текстом, порт 15008 потрібен у кожній NetworkPolicy. Доказ із журналу — слайд 73, у резерві.</p></div>
+  
+  <ul class="links"><li><a href="http://kiali.localhost:8080">kiali.localhost:8080</a></li></ul>
+</section>
+
+<section class="slide" data-min="1" data-kind="lecture">
+  <header><h2>Who may call the control plane?</h2></header>
+  <div class="say uk"><p>Три викликачі, три входи. Клієнт зупиняється на контролері або gateway і ніколи не ходить на порт Actor. Причина: хто може видати Actor JWT, той може видати себе за будь-який Actor.</p></div>
+  
+</section>
+
+<section class="slide" data-min="1.5" data-kind="lecture">
+  <header><h2>Human identity vs workload identity</h2></header>
+  <div class="say uk"><p>Людина: JWT від Keycloak, з ролями, перевіряє agentgateway. Workload: Actor JWT від Substrate, для одного Actor, перевіряє кінцевий сервіс. Різні видавці, різні перевіряльники.</p></div>
+  
+</section>
+
+<section class="slide" data-min="2" data-kind="lecture">
+  <header><h2>Who is the agent acting for? Three answers</h2></header>
+  <div class="say uk"><p>Від чийого імені діє агент? Impersonation: інструмент бачить лише людину. Agent only: лише агента. Delegation: обох. Третього токена на наших версіях ніхто не видає. Запитайте: що з цього ви хотіли б бачити в audit log?</p></div>
+  
+</section>
+
+<section class="slide" data-min="2.5" data-kind="lecture">
+  <header><h2>Credential brokering: the policy decides what the service sees</h2></header>
+  <div class="say uk"><p>Шість кроків, одна думка: дозволити хост не означає дати credential. Хост без автентифікації — 401; Secret у політиці — 200, хоча Actor шле <code>placeholder</code>; <code>actorJwt</code> — сервіс бачить ідентичність Actor; після suspend і resume усе так само.</p></div>
+  
+  <ul class="links"><li><a href="labs/L3.6-credential-brokering/README.md">L3.6</a> · <a href="labs/L3.6-credential-brokering/README.uk.md">UK</a></li></ul>
+</section>
+
+<section class="slide" data-min="0.5" data-kind="demo">
+  <header><h2>Demo D6 · the Actor never holds the token</h2></header>
+  <div class="say uk"><p>Пам’ятайте: sandbox увесь час шле те саме слово, <code>placeholder</code>. Змінюється лише політика.</p></div>
+  
+</section>
+
+<section class="slide" data-min="3.5" data-kind="demo">
+  <header><h2>Demo D6 · recorded: 401, then 200, then an Actor JWT</h2></header>
+  <div class="say uk"><p>Чотири моменти: 401; 200 через 10 секунд після зміни політики; JWT із <code>sub: actor/kagent/session-…</code>; 200 після suspend і resume.</p></div>
+  
+  <div class="tip"><b>Recording</b><span class="uk">Найдовший запис, 175 с. Якщо відстаєте — зупиніться після 200 і йдіть далі.</span></div>
+  <ul class="links"><li><a href="labs/L3.6-credential-brokering/recording.gif">recording.gif</a></li></ul>
+</section>
+
+<section class="slide" data-min="1.5" data-kind="lecture">
+  <header><h2>Tenancy: one namespace per team</h2></header>
+  <div class="say uk"><p>Межа команди — namespace: її Agents, Secrets, EgressPolicy. Спільну модель чи MCP-сервер команда бере, лише якщо її названо в <code>allowedNamespaces</code>. Скажіть чесно: на v1.0.1 цього ми не перевіряли.</p></div>
+  
+</section>
+
+<section class="slide" data-min="1" data-kind="lab">
+  <header><h2>Tenancy checkpoint · one written answer</h2></header>
+  <div class="say uk"><p>Одна відповідь письмово, в чат або собі. Не підказуйте, яку умову покаже kagent: її треба побачити на своїй інсталяції. Якщо немає часу, лишіть як завдання після заняття.</p></div>
+  
+</section>
+
+<section class="slide divider" data-at="19:45" data-min="0.5" data-kind="divider" data-title="4d · ADK Workflows">
+  <header><h2>4d · ADK Workflows</h2></header>
+  <div class="say uk"><p>Граф із Дня 2 зустрічає сьогоднішні правила. Граф той самий, питання нові.</p></div>
+  
+</section>
+
+<section class="slide" data-min="3" data-kind="lecture">
+  <header><h2>The same graph now meets the gateway</h2></header>
+  <div class="say uk"><p>Пройдіть граф пальцем: план, схвалення, рішення, виклик. З <code>call_tool</code> чотири виходи, і кожен має власний кінець. Схвалення потрібне лише для <code>purge-cache</code>.</p></div>
+  
+  <ul class="links"><li><a href="labs/L3.7-adk-workflow-governed/README.md">L3.7</a> · <a href="labs/L3.7-adk-workflow-governed/README.uk.md">UK</a></li></ul>
+</section>
+
+<section class="slide" data-min="2" data-kind="lecture">
+  <header><h2>The tool node points at the gateway, not the server</h2></header>
+  <div class="say uk"><p>Змінюється одна річ: <code>Endpoint</code> — це gateway. <code>Auth</code> повертає токен на кожен запит, і саме цей токен сервер бачить у заголовку. Який це токен — наступний слайд.</p></div>
+  
+</section>
+
+<section class="slide" data-min="3" data-kind="lecture">
+  <header><h2>Which identity does the call carry?</h2></header>
+  <div class="say uk"><p>Сервісний токен однаковий для всіх, тож правило за користувачем нікого не розділяє. Токен викликача розділяє, але образ <code>byo</code> має прочитати його сам. Actor JWT — третій варіант, gateway мусить довіряти другому issuer. Головне: ADK несе <code>UserID</code>, а не токен.</p></div>
+  
+</section>
+
+<section class="slide" data-min="2.5" data-kind="lecture">
+  <header><h2>A denied call must be a route, not a crash</h2></header>
+  <div class="say uk"><p>Пастка: <code>NewToolNode</code> перетворює помилку інструмента на помилку вузла, і запуск падає. Обгорніть виклик у function-вузол, перетворіть помилку на статус, дайте маршрут <code>denied</code> і <code>Default</code>. Відмову не повторюйте.</p></div>
+  
+</section>
+
+<section class="slide" data-min="3" data-kind="lecture">
+  <header><h2>A guard in the process, a human in the graph</h2></header>
+  <div class="say uk"><p>Guard швидкий і дешевий, але живе в тому самому процесі, що й агент: це не влада. Схвалення зупиняє граф до відповіді, але ADK не перевіряє, хто відповів. Останнє слово за gateway: схвалений виклик може закінчитися в <code>report_denied</code>.</p></div>
+  
+</section>
+
+<section class="slide" data-min="1" data-kind="demo">
+  <header><h2>Demo D8 · the graph under three controls, offline</h2></header>
+  <div class="say uk"><p>Три запуски: alice схвалює, bob схвалює, сума без схвалення. Скажіть одразу: gateway тут — заглушка в тесті, усе офлайн.</p></div>
+  
+  <pre><code>cd course/Day3/labs/L3.7-adk-workflow-governed
+go test -v ./... &amp;&amp; go run .</code></pre>
+</section>
+
+<section class="slide" data-min="2" data-kind="demo">
+  <header><h2>Demo D8 · recorded: nine tests, three runs of the graph</h2></header>
+  <div class="say uk"><p>bob схвалив, а правило відхилило: запуск закінчується в <code>report_denied</code>, а не аварією. Це і є думка розділу.</p><p><b>Якщо є 3 хвилини до 20:05:</b> живе демо в web UI ADK: writer і три критики паралельно в циклі; публікація лише після трьох APPROVE, щонайбільше 5 чернеток. Напишіть <code>Привіт</code>, агент спитає тему; історія займає близько пів хвилини. Запустіть його в перерві заздалегідь.</p></div>
+  
+  <pre><code>cd course/Day3/demos/ADK-local-webui
+task web            # or: task web:offline
+# http://localhost:8090/ui/</code></pre>
+  <div class="tip"><b>Recording</b><span class="uk">Запис 41 с, стартує сам; <kbd>R</kbd> — спочатку. Говоріть поверх, не чекайте мовчки.</span></div>
+  <ul class="links"><li><a href="labs/L3.7-adk-workflow-governed/recording.gif">recording.gif</a></li></ul>
+</section>
+
+<section class="break" data-at="20:05" data-min="10" data-title="Break 20:05"><span class="uk">20:05 — перерва 10 хв, до 20:15. Зібрати запитання з чату для слайда 66.</span></section>
+
+<section class="slide divider" data-at="20:15" data-min="0.5" data-kind="divider" data-title="5 · Extensions">
+  <header><h2>5 · Extensions</h2></header>
+  <div class="say uk"><p>Останній блок: розширення, вихід назовні, клієнти.</p></div>
+  
+</section>
+
+<section class="slide" data-min="2" data-kind="lecture">
+  <header><h2>kagent exposes its own MCP endpoint</h2></header>
+  <div class="say uk"><p>kagent сам є MCP-сервером: Claude Code чи Cursor можуть перелічити ваших агентів і поговорити з ними. 27 інструментів. Межа: контролер у режимі <code>insecure</code>, тому викликач бачить усіх агентів.</p></div>
+  
+</section>
+
+<section class="slide" data-min="0.5" data-kind="demo">
+  <header><h2>Demo D7 · an MCP client lists and invokes agents</h2></header>
+  <div class="say uk"><p>Три виклики: список інструментів, список агентів, одне питання агентові.</p></div>
+  
+  <ul class="links"><li><a href="demos/D7-kagent-mcp/README.md">D7</a> · <a href="demos/D7-kagent-mcp/README.uk.md">UK</a></li></ul>
+</section>
+
+<section class="slide" data-min="2" data-kind="demo">
+  <header><h2>Demo D7 · recorded: 27 tools, the Agents, one answer</h2></header>
+  <div class="say uk"><p>Наприкінці <code>k8s-agent</code> відповідає, скільки вузлів у кластері. Session після цього видно в UI kagent.</p></div>
+  
+  <div class="tip"><b>Recording</b><span class="uk">Запис 66 с, стартує сам; <kbd>R</kbd> — спочатку. Говоріть поверх, не чекайте мовчки.</span></div>
+  <ul class="links"><li><a href="demos/D7-kagent-mcp/recording.gif">recording.gif</a></li></ul>
+</section>
+
+<section class="slide divider" data-min="0.5" data-kind="divider" data-title="5b · Egress">
+  <header><h2>5b · Egress</h2></header>
+  <div class="say uk"><p>Куди агентові можна ходити.</p></div>
+  
+</section>
+
+<section class="slide" data-min="2" data-kind="lecture">
+  <header><h2>EgressPolicy rules to remember</h2></header>
+  <div class="say uk"><p>Origin — це схема й ім’я, без шляхів та IP. Політики додаються одна до одної й ніколи не звужують доступ до моделі чи MCP. Зміна доходить до працюючих Actors, але не миттєво: дивіться умову <code>EgressPoliciesApplied</code>.</p></div>
+  
+  <ul class="links"><li><a href="labs/L3.4-egress-sandbox/README.md">L3.4</a> · <a href="labs/L3.4-egress-sandbox/README.uk.md">UK</a></li></ul>
+</section>
+
+<section class="slide" data-min="2" data-kind="lecture">
+  <header><h2>Two Platform egress rules, and where each stands</h2></header>
+  <div class="say uk"><p>Правило 1 діє: жодна політика в Platform не дозволяє <code>*</code>. Правило 2 ще попереду: NetworkPolicy на адресу metadata. Не кажіть, що вона є. Причина правил: у fork немає фільтра адрес, який має upstream.</p></div>
+  
+  <pre><code>kubectl get egresspolicy -A</code></pre>
+</section>
+
+<section class="slide" data-min="1.5" data-kind="diagram">
+  <header><h2>No policy allows *. The metadata block is still to add.</h2></header>
+  <div class="say uk"><p>Та сама думка картинкою. Upstream відповідає 403 на loopback і metadata. Fork на нашій Platform loopback пропустив: виклик дійшов до самого gateway. Нижня лінія — правило, яке ще треба додати.</p></div>
+  
+  <ul class="links"><li><a href="diagrams/egress-defaults.html">diagrams/egress-defaults.html</a></li></ul>
+</section>
+
+<section class="slide" data-min="2.5" data-kind="lecture">
+  <header><h2>Known gaps: two probes next to the rules</h2></header>
+  <div class="say uk"><p>Дві проби, які учасник повторює в L3.4. Loopback: fork не відмовив. Повний pool: gRPC <code>Unavailable</code> одразу, sandbox лишається призупиненим, повтор спрацьовує, коли звільниться місце. Тому клієнт має вміти повторити.</p></div>
+  
+</section>
+
+<section class="slide" data-min="1.5" data-kind="lecture">
+  <header><h2>One SandboxTemplate per language</h2></header>
+  <div class="say uk"><p>Один шаблон на мову: образ за digest і рівно ті хости, з яких вона тягне пакети. Без політики sandbox не дістає нічого. Код на слайді не читайте, покажіть два виділені рядки.</p></div>
+  
+</section>
+
+<section class="slide" data-min="0.5" data-kind="demo">
+  <header><h2>Demo D4 · blocked, then allowed, then the rules</h2></header>
+  <div class="say uk"><p>Питання: sandbox без політики питає pypi.org. Що буде?</p></div>
+  
+</section>
+
+<section class="slide" data-min="3" data-kind="demo">
+  <header><h2>Demo D4 · recorded: no egress, then PyPI answers 200</h2></header>
+  <div class="say uk"><p>Спершу код виходу 1, нічого не вийшло. Потім політика й шаблон, <b>новий</b> sandbox — <code>pypi status 200</code>.</p></div>
+  
+  <div class="tip"><b>Recording</b><span class="uk">Запис 123 с, стартує сам; <kbd>R</kbd> — спочатку. Говоріть поверх, не чекайте мовчки.</span></div>
+  <ul class="links"><li><a href="labs/L3.4-egress-sandbox/recording.gif">recording.gif</a></li></ul>
+</section>
+
+<section class="slide" data-min="1.5" data-kind="diagram">
+  <header><h2>One front door. The client’s own token. Never a port on the Actor.</h2></header>
+  <div class="say uk"><p>Одні двері. Клієнт приходить на gateway з власним токеном, gateway перевіряє його й передає контролеру. На порт Actor — ніколи.</p></div>
+  
+  <ul class="links"><li><a href="diagrams/a2a-through-gateway.html">diagrams/a2a-through-gateway.html</a></li></ul>
+</section>
+
+<section class="slide" data-min="1.5" data-kind="lecture">
+  <header><h2>An A2A call with curl (v1 JSON-RPC)</h2></header>
+  <div class="say uk"><p>Два заголовки — два різні питання: virtual key відкриває gateway, токен Keycloak каже, хто ви. Без будь-якого з них — 401. <code>messageId</code> щоразу новий: на повторений kagent поверне старий task.</p></div>
+  
+  <ul class="links"><li><a href="labs/L3.5-a2a-client/README.md">L3.5</a> · <a href="labs/L3.5-a2a-client/README.uk.md">UK</a></li></ul>
+</section>
+
+<section class="slide" data-min="2" data-kind="demo">
+  <header><h2>Demo D5 · recorded: A2A through the gateway</h2></header>
+  <div class="say uk"><p>Agent Card показує адресу gateway, <code>SendMessage</code> повертає <code>TASK_STATE_COMPLETED</code>, виклик без токена — 401. У записі маршрут застосовують руками; тепер він уже в Platform.</p></div>
+  
+  <div class="tip"><b>Recording</b><span class="uk">Запис 54 с, стартує сам; <kbd>R</kbd> — спочатку. Говоріть поверх, не чекайте мовчки.</span></div>
+  <ul class="links"><li><a href="labs/L3.5-a2a-client/recording.gif">recording.gif</a></li></ul>
+</section>
+
+<section class="slide" data-min="3" data-kind="lecture">
+  <header><h2>Six threats, the control for each, and the gaps</h2></header>
+  <div class="say uk"><p>Підсумок дня одним слайдом. Читайте праву колонку: жоден рядок не вирішено повністю. Останній рядок найчесніший: якщо інструмент змінився після схвалення, контролю немає. Це найкращий момент для запитань.</p></div>
+  
+  <div class="tip"><b>Buffer</b><span class="uk">У блоці близько 8 хвилин запасу. Віддайте їх запитанням тут, до 20:50.</span></div>
+</section>
+
+<section class="slide" data-at="20:50" data-min="2" data-kind="lecture" data-title="Wrap-up: caveats, checkpoint, homework">
+  <header><h2>Caveats: what is not proven</h2></header>
+  <div class="say uk"><p>Прочитайте вголос, без пом’якшень. Усі прогони — на машині ментора. Ще не зроблено: <code>trusted-proxy</code> і політика для metadata. Не перевіряли: tenancy на v1.0.1 і як ADK-вузол бачить відмову справжнього gateway.</p></div>
+  
+</section>
+
+<section class="slide" data-min="1.5" data-kind="lecture">
+  <header><h2>Checkpoint (1/2): can you answer these?</h2></header>
+  <div class="say uk"><p>Відповіді в чат, по одному рядку. Ключові: що бачить модель, хто викликає, чи це gateway; контролер не перевіряє підпис; прибраний із Git користувач може увійти; mesh не покриває Substrate.</p></div>
+  
+</section>
+
+<section class="slide" data-min="1.5" data-kind="lecture">
+  <header><h2>Checkpoint (2/2): can you answer these?</h2></header>
+  <div class="say uk"><p>Оберіть два питання, решту — додому. 401: хост дозволено без credential; 200: gateway підставив Secret; JWT: сервіс бачить Actor. Guard не влада, бо живе в процесі агента. Усіх агентів видно через режим <code>insecure</code>.</p></div>
+  
+</section>
+
+<section class="slide" data-min="1.5" data-kind="lab">
+  <header><h2>Homework 3 is L3.2 and L3.3; the other labs are practice</h2></header>
+  <div class="say uk"><p>ДЗ 3 — L3.2 і L3.3, частина 1: свій MCP-сервер за gateway, дві ролі, одна відмова. Решта лаб — практика за бажанням. Запис кожної лаби лежить у її теці.</p></div>
+  
+  <ul class="links"><li><a href="labs/L3.2-go-mcp-server/README.md">L3.2</a> · <a href="labs/L3.2-go-mcp-server/README.uk.md">UK</a></li><li><a href="labs/L3.3-keycloak-authz/README.md">L3.3</a> · <a href="labs/L3.3-keycloak-authz/README.uk.md">UK</a></li><li><a href="labs/README.md">labs/README</a> · <a href="labs/README.uk.md">UK</a></li></ul>
+</section>
+
+<section class="slide" data-min="1.5" data-kind="lecture">
+  <header><h2>Next: Day 4 — observability, evals, operations, capstone</h2></header>
+  <div class="say uk"><p>У <code>homework/hw3/</code>: список інструментів для кожної ролі, відповідь без токена, точний текст відмови. Дедлайн — 25 грудня. День 4: субота, 19 грудня, 11:00. Решта часу — запитання.</p></div>
+  
+  <div class="tip"><b>Stop here</b><span class="uk">Заняття закінчується на цьому слайді. Далі — резерв.</span></div>
+</section>
+
+<section class="slide" data-at="21:00" data-min="0" data-kind="reading" data-title="Backup: reading, not shown live">
+  <header><h2>Reading, not shown live</h2></header>
+  <div class="say uk"><p><b>Наживо не показуємо.</b> Вісім слайдів для запитань і читання. Перейти швидко: номер слайда в цій сторінці, потім <kbd>O</kbd>.</p></div>
+  
+</section>
+
+<section class="slide" data-min="0" data-kind="reading">
+  <header><h2>Proof, not a promise: ztunnel names both ends</h2></header>
+  <div class="say uk"><p><b>Якщо спитають «а як довести mTLS?»</b> Журнал ztunnel називає обидві сторони. У STRICT pod поза mesh отримує відмову, у PERMISSIVE — проходить відкритим текстом.</p></div>
+  
+</section>
+
+<section class="slide" data-min="0" data-kind="reading">
+  <header><h2>Limits of the grant</h2></header>
+  <div class="say uk"><p><b>Якщо спитають про відкликання credential.</b> Grant діє на весь namespace, без строку й без відкликання; кеш Secret у прогоні книги — 300 секунд.</p></div>
+  
+</section>
+
+<section class="slide" data-min="0" data-kind="reading">
+  <header><h2>Tenancy: owned-resource RBAC and revocation</h2></header>
+  <div class="say uk"><p><b>Якщо спитають про відкликання доступу команди.</b> Остання хороша revision і далі працює: приберіть посилання, потім замініть revision. На v1.0.1 не перевіряли.</p></div>
+  
+</section>
+
+<section class="slide" data-min="0" data-kind="reading">
+  <header><h2>Compression is a trade-off, not a default.</h2></header>
+  <div class="say uk"><p><b>Про вартість токенів.</b> Стиснення допомагає на великих відповідях і шкодить на малих, бо ламає prefix cache. Цифри — один сторонній прогін.</p></div>
+  
+  <ul class="links"><li><a href="diagrams/headroom-compression.html">diagrams/headroom-compression.html</a></li></ul>
+</section>
+
+<section class="slide" data-min="0" data-kind="reading">
+  <header><h2>Cross-App Access: the enterprise IdP mediates.</h2></header>
+  <div class="say uk"><p><b>Про доступ агента до чужого застосунку.</b> Корпоративний IdP видає проміжний токен, другого екрана згоди немає. Keycloak 26.8.2 такий токен ще не видає, тому лаби немає.</p></div>
+  
+  <ul class="links"><li><a href="diagrams/cross-app-access.html">diagrams/cross-app-access.html</a></li></ul>
+</section>
+
+<section class="slide" data-min="0" data-kind="reading">
+  <header><h2>Deployment shape (1): the request path.</h2></header>
+  <div class="say uk"><p><b>Карта без вендорів.</b> Коробки — категорії продуктів, стрілки — стандарти. Корисна, коли питають, куди стає їхній продукт.</p></div>
+  
+  <ul class="links"><li><a href="diagrams/deployment-shape-path.html">diagrams/deployment-shape-path.html</a></li></ul>
+</section>
+
+<section class="slide" data-min="0" data-kind="reading">
+  <header><h2>Deployment shape (2): grants and signals.</h2></header>
+  <div class="say uk"><p><b>Друга половина карти:</b> хто видає grant і які сигнали повертаються.</p></div>
+  
+  <ul class="links"><li><a href="diagrams/deployment-shape-grants.html">diagrams/deployment-shape-grants.html</a></li></ul>
+</section>
+
+<section class="slide" data-min="0" data-kind="reading">
+  <header><h2>Credential brokering as the book ran it.</h2></header>
+  <div class="say uk"><p><b>Прогін книги Agent Substrate</b>, не наш: там 201 замість 200 і ще 403 для Secret поза grant. Цього 403 ми на Platform не відтворювали.</p></div>
+  
+  <ul class="links"><li><a href="diagrams/credential-brokering.html">diagrams/credential-brokering.html</a></li><li><a href="https://github.com/solo-io/substrate-book-src">solo-io/substrate-book-src</a></li></ul>
+</section>
+
+<section class="materials" id="materials" data-title="Матеріали">
+  <h2><span class="uk">Усі матеріали</span></h2>
+  <h3><span class="uk">Курс</span></h3>
+  <ul>
+    <li><a href="slides.html">Day 3 slides</a> · <a href="Lecture.md">Lecture.md</a> · <a href="Lecture.uk.md">Lecture.uk.md</a></li>
+    <li><a href="labs/README.md">Labs L3.1–L3.7</a> · <a href="labs/README.uk.md">UK</a></li>
+    <li><a href="../Day1/lecture.html">Day 1 companion</a> · <a href="../Day2/lecture.html">Day 2 companion</a> · <a href="../platform/README.md">The Platform repo (course/platform)</a> · <a href="../platform/platform-lock.json">platform-lock.json</a></li>
+  </ul>
+  <h3><span class="uk">Лаби і демо</span></h3>
+  <ul>
+    <li><a href="labs/L3.1-llm-routing/README.md">L3.1</a> · <a href="labs/L3.1-llm-routing/README.uk.md">UK</a> · <a href="labs/L3.2-go-mcp-server/README.md">L3.2</a> · <a href="labs/L3.2-go-mcp-server/README.uk.md">UK</a> · <a href="labs/L3.3-keycloak-authz/README.md">L3.3</a> · <a href="labs/L3.3-keycloak-authz/README.uk.md">UK</a> · <a href="labs/L3.4-egress-sandbox/README.md">L3.4</a> · <a href="labs/L3.4-egress-sandbox/README.uk.md">UK</a></li>
+    <li><a href="labs/L3.5-a2a-client/README.md">L3.5</a> · <a href="labs/L3.5-a2a-client/README.uk.md">UK</a> · <a href="labs/L3.6-credential-brokering/README.md">L3.6</a> · <a href="labs/L3.6-credential-brokering/README.uk.md">UK</a> · <a href="labs/L3.7-adk-workflow-governed/README.md">L3.7</a> · <a href="labs/L3.7-adk-workflow-governed/README.uk.md">UK</a> · <a href="demos/D7-kagent-mcp/README.md">D7</a> · <a href="demos/D7-kagent-mcp/README.uk.md">UK</a></li>
+    <li><a href="demos/ADK-local-webui/README.md">ADK-local-webui</a> · <a href="demos/ADK-local-webui/README.uk.md">UK</a></li>
+  </ul>
+  <h3><span class="uk">Діаграми (відкрити на весь екран)</span></h3>
+  <ul><li><a href="diagrams/a2a-through-gateway.html">a2a-through-gateway</a> · <a href="diagrams/credential-brokering.html">credential-brokering</a> · <a href="diagrams/credential-flow.html">credential-flow</a> · <a href="diagrams/credential-layers.html">credential-layers</a> · <a href="diagrams/cross-app-access.html">cross-app-access</a> · <a href="diagrams/deployment-shape-grants.html">deployment-shape-grants</a> · <a href="diagrams/deployment-shape-path.html">deployment-shape-path</a> · <a href="diagrams/egress-defaults.html">egress-defaults</a> · <a href="diagrams/headroom-compression.html">headroom-compression</a> · <a href="diagrams/traffic-path.html">traffic-path</a></li></ul>
+  <h3><span class="uk">UI Platform</span></h3>
+  <ul><li><a href="http://argocd.localhost:8080">argocd.localhost:8080</a> · <a href="http://kagent.localhost:8080">kagent.localhost:8080</a> · <a href="http://agentgateway.localhost:8080">agentgateway.localhost:8080</a> · <a href="http://keycloak.localhost:8080">keycloak.localhost:8080</a> · <a href="http://phoenix.localhost:8080">phoenix.localhost:8080</a> · <a href="http://kiali.localhost:8080">kiali.localhost:8080</a></li></ul>
+  <h3><span class="uk">Документація компонентів</span></h3>
+  <ul>
+    <li><a href="https://github.com/kagent-dev/kagent/tree/v1.0.1">kagent v1.0.1</a> · <a href="https://github.com/kagent-dev/substrate/tree/v1.0.1">kagent-dev/substrate v1.0.1</a> · <a href="https://github.com/agentgateway/agentgateway/tree/v1.8.1">agentgateway v1.8.1</a> · <a href="https://github.com/google/adk-go/releases/tag/v2.9.1">ADK Go v2.9.1</a> · <a href="https://a2a-protocol.org/">A2A</a></li>
+  </ul>
+</section>
+
+</main>
+
+<aside class="preview">
+  <div class="frame"><iframe id="pv" title="Slide preview" src="slides.html?built#1"></iframe></div>
+  <div class="bar"><span id="pvn">1</span><span class="sp" style="flex:1"></span><a class="btn" id="pvopen" href="slides.html#1" target="deck"><span class="uk">Слайди тут</span></a></div>
+  <div class="next" id="pvnext"></div>
+  <div class="keys">J / K: <span class="uk">наступна / попередня</span> · O: <span class="uk">відкрити слайд</span> · L: UK/EN · T: <span class="uk">таймер</span></div>
+</aside>
+</div>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const cards = [...document.querySelectorAll("main > section.slide")];
+  const all = [...document.querySelectorAll("main > section")];
+  const pv = document.getElementById("pv"), pvn = document.getElementById("pvn"), pvopen = document.getElementById("pvopen"), pvnext = document.getElementById("pvnext");
+  const toc = document.getElementById("toc"), clock = document.getElementById("clock");
+
+  // Slide numbers come from the order of the cards, so they match slides.html.
+  const toMin = (s) => { const [h, m] = s.split(":").map(Number); return h * 60 + m; };
+  const fmt = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(Math.round(m % 60)).padStart(2, "0")}`;
+  let t = null;
+  cards.forEach((c, i) => {
+    const n = i + 1; c.id = `s${n}`; c.dataset.n = n;
+    if (c.dataset.at) t = toMin(c.dataset.at);
+    c.dataset.plan = t;
+    const head = c.querySelector("header");
+    head.insertAdjacentHTML("afterbegin",
+      `<span class="n">${n}</span><span class="at">${fmt(t)}</span><span class="kind ${c.dataset.kind || "lecture"}">${c.dataset.kind || "lecture"}</span><span class="min">${c.dataset.min || 1} min</span>`);
+    t += Number(c.dataset.min || 1);
+  });
+
+  // Table of contents: dividers, breaks, prep and materials.
+  all.forEach((s) => {
+    if (!s.dataset.title) return;
+    if (!s.id) s.id = "x" + Math.random().toString(36).slice(2, 7);
+    const at = s.dataset.at || (s.dataset.plan ? fmt(+s.dataset.plan) : "");
+    toc.insertAdjacentHTML("beforeend", `<a href="#${s.id}" data-for="${s.id}"><span class="t">${at}</span>${s.dataset.title}</a>`);
+  });
+
+  let active = null;
+  function activate(c, scroll) {
+    if (!c || c === active) return;
+    active?.classList.remove("active"); active = c; c.classList.add("active");
+    const n = c.dataset.n;
+    pv.src = `slides.html?built#${n}`; pvopen.href = `slides.html#${n}`; pvn.textContent = `${n} / ${cards.length}`;
+    const nx = cards[n];
+    pvnext.innerHTML = nx ? `→ ${nx.dataset.n}. ${nx.querySelector("h2").textContent}` : "";
+    if (scroll) c.scrollIntoView({ behavior: "smooth", block: "start" });
+    tick();
+  }
+  cards.forEach((c) => c.addEventListener("click", (e) => { if (!e.target.closest("a")) activate(c, false); }));
+
+  // Follow the reader: the card nearest the top of the viewport becomes active.
+  const io = new IntersectionObserver((es) => {
+    const vis = es.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+    if (vis[0] && !stepping) activate(vis[0].target, false);
+  }, { rootMargin: "-80px 0px -60% 0px" });
+  cards.forEach((c) => io.observe(c));
+  let stepping = false;
+  function step(d) {
+    const i = active ? cards.indexOf(active) : -1;
+    const c = cards[Math.max(0, Math.min(cards.length - 1, i + d))];
+    stepping = true; activate(c, true); setTimeout(() => (stepping = false), 600);
+  }
+
+  // Language
+  // The other language is its own page; open it at the card that is active here.
+  const otherLang = () => { location.href = "lecture.html" + (active ? "#" + active.id : ""); };
+  document.getElementById("lang").onclick = (e) => { e.preventDefault(); otherLang(); };
+
+  // Timer: wall clock vs the plan of the active card (plan starts 18:30).
+  const go = document.getElementById("go");
+  let start = Number(localStorage.getItem("d3-start")) || 0;
+  function tick() {
+    if (!start) { clock.textContent = new Date().toLocaleTimeString("en-GB", { timeZone: "Europe/Kyiv", hour: "2-digit", minute: "2-digit" }); return; }
+    const el = (Date.now() - start) / 60000, now = toMin("18:30") + el;
+    let s = fmt(now);
+    if (active) {
+      const d = Math.round(now - Number(active.dataset.plan));
+      s += ` <span class="${d > 2 ? "late" : "ok"}">${d >= 0 ? "+" : ""}${d}m</span>`;
+    }
+    clock.innerHTML = s;
+  }
+  function toggleTimer() {
+    start = start ? 0 : Date.now();
+    start ? localStorage.setItem("d3-start", start) : localStorage.removeItem("d3-start");
+    go.setAttribute("aria-pressed", String(!!start)); tick();
+  }
+  go.setAttribute("aria-pressed", String(!!start));
+  go.onclick = toggleTimer;
+  setInterval(tick, 15000); tick();
+
+  document.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest("input,textarea")) return;
+    const k = e.key.toLowerCase();
+    if (k === "j") step(1);
+    else if (k === "k") step(-1);
+    else if (k === "o" && active) window.open(`slides.html#${active.dataset.n}`, "deck");
+    else if (k === "l") otherLang();
+    else if (k === "t") toggleTimer();
+  });
+
+  const h = /^#s(\d+)$/.exec(location.hash);
+  activate(cards[h ? h[1] - 1 : 0], !!h);
+  // Arriving from the other language: stay on the card named in the address while the page scrolls to it.
+  const from = /^#s\d+$/.test(location.hash) && document.getElementById(location.hash.slice(1));
+  if (from) { stepping = true; activate(from, true); setTimeout(() => (stepping = false), 600); }
+})();
+</script>
+</body>
+</html>
