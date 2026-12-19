@@ -126,8 +126,8 @@
     <tr><td>12:20</td><td><span class="uk">Перерва</span><span class="en">Break</span></td><td></td></tr>
     <tr><td>12:30</td><td><span class="uk">5. Декларативні агенти з CEL (D4)</span><span class="en">5. Declarative agents with CEL (D4)</span></td><td>49–57</td></tr>
     <tr><td>12:50</td><td><span class="uk">6. Цикл оптимізації: звідки набір, hill climbing (D7), суддя і instruction (D5)</span><span class="en">6. The optimisation loop: where the set comes from, hill climbing (D7), a judge and an instruction (D5)</span></td><td>58–70</td></tr>
-    <tr><td>13:10</td><td><span class="uk">Лаби, застереження, capstone, сертифікат</span><span class="en">Labs, caveats, capstone, certificate</span></td><td>71–79</td></tr>
-    <tr><td>13:20</td><td><span class="uk">Q&amp;A</span><span class="en">Q&amp;A</span></td><td>79</td></tr>
+    <tr><td>13:10</td><td><span class="uk">Лаби, застереження, capstone, сертифікат</span><span class="en">Labs, caveats, capstone, certificate</span></td><td>71–80</td></tr>
+    <tr><td>13:20</td><td><span class="uk">Q&amp;A</span><span class="en">Q&amp;A</span></td><td>80</td></tr>
   </table>
 </section>
 
@@ -647,7 +647,7 @@ go run ./cmd/workflow-agent validate examples/anti/converging_routes.yaml</code>
   <ul class="links"><li><a href="labs/README.md">labs/README.md</a> · <a href="labs/README.uk.md">UK</a></li><li><a href="demos/D1-linked-trace/README.md">D1</a> · <a href="demos/D1-linked-trace/README.uk.md">UK</a></li><li><a href="demos/D2-phoenix-evaluators/README.md">D2</a> · <a href="demos/D2-phoenix-evaluators/README.uk.md">UK</a></li></ul>
 </section>
 
-<section class="slide" data-min="1.5" data-kind="lecture">
+<section class="slide" data-min="1" data-kind="lecture">
   <header><h2>What is not proven yet</h2></header>
   <div class="say uk"><p>Слайд чесності, чотири пункти. Не збудовано: gate у CI і runner у кластері. Не запускали: нічний ScheduledRun і ротацію CA. Суддів налаштовано без людських міток, на малих наборах.</p><p><b>На екрані:</b> чотири пункти.</p><p><b>Навіщо це групі:</b> курс про платформу вчить і цього: називати, що перевірено, а що ні. Усе, що було в демо, запускалось на цьому кластері; ці чотири речі — ні.</p><p><b>Перехід:</b> і останнє — capstone.</p></div>
   <div class="say en"><p>The honesty slide, four bullets. Not built: the gate in CI and the in-cluster runner. Not run: the nightly ScheduledRun and CA rotation. The judges were tuned without human labels, on small sets.</p><p><b>On screen:</b> four bullets.</p><p><b>Why the group needs it:</b> a platform course teaches this too: say what is verified and what is not. Everything in the demos ran on this cluster; these four things did not.</p><p><b>Bridge:</b> and last, the capstone.</p></div>
@@ -698,6 +698,13 @@ go run ./cmd/workflow-agent validate examples/anti/converging_routes.yaml</code>
   <div class="say uk"><p>Закриття курсу. Домашнє 4 — два drills і таблиця runbook. Один дедлайн для всіх домашніх: 25 грудня. Для сертифіката потрібне лише ДЗ 1; решту ментор теж переглядає. Подякуйте групі — і до запитань.</p></div>
   <div class="say en"><p>The close of the course. Homework 4: two drills and a runbook table. One deadline for all homework: 25 December. The certificate needs homework 1 only; the mentor reviews the rest too. Thank the group, then questions.</p></div>
   <div class="tip"><b>Q&amp;A</b><span class="uk">13:20–13:30. Якщо питань немає, спитайте самі: що з побаченого ви поставите у своїй команді першим — trace, оцінювачі чи gate?</span><span class="en">13:20–13:30. If there are no questions, ask one: which of these would you bring to your team first, traces, evaluators or the gate?</span></div>
+</section>
+
+<section class="slide" data-min="0.5" data-kind="lecture">
+  <header><h2>What is next</h2></header>
+  <div class="say uk"><p>Що далі: спробуйте agents-cli від Google (CLI і skills для coding-асистента: будувати, оцінювати, розгортати агентів). Стежте за спільнотами kagent і agentgateway. LinkedIn ведучого. Подякуйте і переходьте до запитань.</p><p><b>На екрані:</b> дві картки: що спробувати і за ким стежити.</p><p><b>Навіщо це групі:</b> курс закінчується, а проєкти рухаються щотижня: спільноти — це місце, де видно нові релізи й можна поставити запитання авторам.</p><p><b>Перехід:</b> запитання.</p></div>
+  <div class="say en"><p>What is next: try agents-cli from Google (a CLI and skills for a coding assistant: build, evaluate, deploy agents). Follow the kagent and agentgateway communities. The presenter's LinkedIn. Thank the group and go to questions.</p><p><b>On screen:</b> two cards: what to try and whom to follow.</p><p><b>Why the group needs it:</b> the course ends and the projects move every week: the communities are where new releases show and where you can ask the authors.</p><p><b>Bridge:</b> questions.</p></div>
+  <ul class="links"><li><a href="https://github.com/google/agents-cli">agents-cli</a></li><li><a href="https://kagent.dev/community">kagent community</a></li><li><a href="https://github.com/agentgateway/community">agentgateway community</a></li></ul>
 </section>
 
 <section class="materials" id="materials" data-title="Materials / Матеріали">
