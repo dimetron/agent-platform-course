@@ -618,9 +618,10 @@ spec:
 <ul><li>Proof of mutual TLS; limits of a credential grant; tenancy RBAC and revocation</li>
 <li>Headroom: compressing tool results before the gateway</li>
 <li>Cross-App Access: the gateway exchanges the user's token for another app</li>
+<li>Ahead of the pins: on-behalf-of exchange, and the Workload Authorization Grant</li>
 <li>Agent deployment shape: the request path, then grants and signals</li>
 <li>Credential brokering as the book ran it (201, and 403 across namespaces)</li></ul>
-<aside class="notes">Резервні слайди: три текстові (ztunnel, межі grant, RBAC tenancy) і п’ять діаграм для читання після заняття або для відповіді на запитання. У хвилини заняття вони не входять. Headroom — проксі, що стискає результати інструментів та історію перед agentgateway; Cross-App Access — обмін токена користувача (ID-JAG) для доступу до іншого застосунку; дві діаграми «deployment shape» — шлях запиту і те, хто кому видає grant та сигнали. Терміни ID-JAG, EMA, OBO на занятті не вводимо.</aside>
+<aside class="notes">Резервні слайди: три текстові (ztunnel, межі grant, RBAC tenancy) і п’ять діаграм для читання після заняття або для відповіді на запитання. У хвилини заняття вони не входять. Headroom — проксі, що стискає результати інструментів та історію перед agentgateway; Cross-App Access — обмін токена користувача (ID-JAG) для доступу до іншого застосунку; дві діаграми «deployment shape» — шлях запиту і те, хто кому видає grant та сигнали. Два текстові слайди після Cross-App Access — про те, що попереду закріплених версій: обмін on-behalf-of (OBO) у kagent і Workload Authorization Grant (WAG) в agentgateway 1.9; жодного з них на Platform немає. Терміни ID-JAG, EMA, OBO, WAG на занятті не вводимо.</aside>
 </section>
 <section class="slide">
 <h2>Proof, not a promise: ztunnel names both ends</h2>
@@ -657,6 +658,24 @@ dst.identity="spiffe://cluster.local/ns/keycloak/sa/default"
 <section class="slide diagram">
 <iframe src="diagrams/cross-app-access.html?depth" title="Cross-App Access: agentgateway exchanges the user's ID token at the enterprise IdP for an ID-JAG, presents it to the target app's authorization server with a jwt-bearer grant, and calls the MCP server with the access token it gets back"></iframe>
 <aside class="notes">Cross-App Access (XAA), драфт IETF draft-ietf-oauth-identity-assertion-authz-grant-06. Корпоративний IdP обмінює SSO ID token на ID-JAG для однієї audience (RFC 8693), authorization server цільового застосунку видає свій access token за jwt-bearer grant (RFC 7523). У MCP це розширення enterprise-managed-authorization. agentgateway v1.7.0 має backend.auth.crossAppAccess і робить обидва кроки. Чому без лабораторної: стандартний Keycloak 26.8.2 лише приймає ID-JAG (експериментально), видача — keycloak#48818, відкрите. Нотатка: research/identity/2026-11-15-cross-app-access-id-jag.md.</aside>
+</section>
+<section class="slide">
+<h2>Next: OBO, the real token never enters the Agent</h2>
+<div class="cols"><div><ol><li class="step">The UI sends the user's token to the kagent controller</li>
+<li class="step">The controller stores it encrypted and sends the Agent a placeholder</li>
+<li class="step">It compiles a Substrate egress policy for each target</li>
+<li class="step">On a call out, the egress gateway exchanges the user's token and an Actor JWT at the STS</li>
+<li class="step">The destination gets the exchanged token in place of the placeholder</li></ol></div>
+<div class="card hero"><h3>Why a placeholder?</h3><ul><li>The Agent runs an LLM</li><li>It cannot leak a token it never holds</li><li>The destination sees the user and the Agent that acts for them</li></ul></div></div>
+<p class="caption">On-behalf-of exchange (RFC 8693) · not in kagent v1.0.2 · nearest upstream: kagent #4065, open</p>
+<aside class="notes">Це напрямок, а не те, що працює на Platform. On-behalf-of (OBO): сервіс призначення отримує токен, у якому є і користувач (subject), і агент, що діє від його імені (actor); обмін робить STS за RFC 8693. Схема з п’яти кроків: контролер kagent приймає токен користувача, зберігає його зашифрованим і віддає агенту лише placeholder; для кожної цілі компілює політику egress у Substrate; egress gateway на виході дістає токен користувача, випускає Actor JWT, обмінює обидва на OBO-токен і підставляє його замість placeholder. У kagent v1.0.2 і в main станом на 2026-12-18 цього шляху в коді немає (перевірено пошуком у вихідному коді; не запускалося). Найближче: відкритий PR kagent #4065 від 2026-12-17 — tokenExchange у EgressPolicy, RemoteMCPServer і ModelConfig: gateway обмінює лише Actor JWT (без токена користувача) і вимагає Substrate v1.1.0, якого в курсі немає. Що вже є на Platform сьогодні: actorJwt і secretKeyRef у EgressPolicy (демо D6) та tokenPassthrough у RemoteMCPServer.</aside>
+</section>
+<section class="slide">
+<h2>Next: WAG, the provider sees which agent called</h2>
+<div class="cols"><div class="card"><h3>The problem</h3><ul><li>Agents share one OAuth client or one API key for GitHub, Linear, PostHog</li><li>The provider cannot tell which agent made a call</li><li>No scope, audit or revocation for one agent without touching the others</li></ul></div>
+<div class="card hero"><h3>Workload Authorization Grant</h3><ol><li class="step">The agent sends its own workload credential</li><li class="step">The gateway exchanges it for a WAG at the Workload Identity Provider</li><li class="step">The gateway exchanges the WAG for the resource's access token</li><li class="step">The agent never holds a credential for the target API</li></ol></div></div>
+<p class="caption">An IETF draft · in agentgateway v1.9.0-alpha.1 · the Platform pins v1.8.1 · works beside Cross-App Access</p>
+<aside class="notes">Workload Authorization Grant (WAG) — ранній драфт IETF (draft-carleton-workload-authz-grant-02), не RFC. Питання, на яке він відповідає: коли кілька агентів ходять до GitHub чи Linear з одним client_id або одним API-ключем, провайдер не бачить, який агент зробив виклик, і не може обмежити, проаудитувати чи відкликати доступ одного агента. Потік: агент показує власний workload credential (токен ServiceAccount або SPIFFE JWT-SVID); gateway обмінює його на WAG у Workload Identity Provider платформи (RFC 8693), потім обмінює WAG на access token ресурсу (RFC 7523) і викликає API. Агент не тримає credential цільового API. Різниця з Cross-App Access: там ідентичність користувача (ID-JAG), тут ідентичність workload; вони доповнюють одне одного. В agentgateway це backendAuth.workloadAuthorizationGrant, PR #4934, злитий 2026-12-16, є у v1.9.0-alpha.1 від 2026-12-19; Platform закріплена на v1.8.1, тому на Platform цього немає і ми його не запускали. Джерело: допис Christian Posta і опис PR.</aside>
 </section>
 <section class="slide diagram">
 <iframe src="diagrams/deployment-shape-path.html?depth" title="Agent deployment shape, request path: user, agent runtime, egress gateway, ingress gateway (PEP) and tools; edges are MCP, A2A and an OBO token from an embedded RFC 8693 STS; LLM API, guardrails and registry have no settled standard"></iframe>
