@@ -14,7 +14,7 @@
 <h1 class="rise" style="--d:.1s">Crash Course: Enterprise Agent Platform on Kubernetes and Agent Substrate</h1>
 <p class="big rise" style="--d:.2s">Day 1: platform foundations and the first sandboxed agent</p>
 <p class="muted rise" style="--d:.3s">Dmytro Rashko, Platform Architect</p>
-<p class="muted small">kagent v1.0.1 · agentgateway v1.8.1 · Substrate fork v1.0.1</p>
+<p class="muted small">kagent v1.0.2 · agentgateway v1.8.1 · Substrate fork v1.0.1</p>
 <aside class="notes">Вітаю на першому дні курсу. Сьогодні: чому агентам потрібен новий substrate, стек, встановлення на kind, стек — GA-кандидат, очікує затвердження.</aside>
 </section>
 
@@ -157,7 +157,7 @@ spec:
     inline:
       modelConfig: {name: default-model-config}
       systemPrompt: You are a helpful assistant.
-<span class="hl">  harnessRef: {name: kagent-default}</span></code></pre><p class="small muted">All kagent CRDs are v1alpha3, even at v1.0.1.</p>
+<span class="hl">  harnessRef: {name: kagent-default}</span></code></pre><p class="small muted">All kagent CRDs are v1alpha3, even at v1.0.2.</p>
 <aside class="notes">Найменший Agent: template.inline і harnessRef. Рядок harnessRef підсвічено — це зв’язок із Harness, який створив kagent install.</aside>
 </section>
 
