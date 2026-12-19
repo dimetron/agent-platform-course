@@ -1,0 +1,1159 @@
+{
+  "label": "round1",
+  "agent": "zz-opt-r1",
+  "set": "tune",
+  "cases": 13,
+  "repeat": 3,
+  "runs": 39,
+  "passed": 38,
+  "score": 0.9743589743589743,
+  "score_per_repeat": [
+    1,
+    0.9230769230769231,
+    1
+  ],
+  "failures_per_grader": {
+    "approved": 1
+  },
+  "passes_per_case": {
+    "facts-02": "3/3",
+    "format-01": "3/3",
+    "format-02": "3/3",
+    "length-01": "3/3",
+    "length-02": "2/3",
+    "plain-01": "3/3",
+    "plain-02": "3/3",
+    "plain-03": "3/3",
+    "question-01": "3/3",
+    "question-02": "3/3",
+    "short-01": "3/3",
+    "short-02": "3/3",
+    "uk-02": "3/3"
+  },
+  "first_pass_rate": 0.48717948717948717,
+  "mean_turns": 1.7692307692307692,
+  "mean_model_calls": 7.076923076923077,
+  "mean_tokens": 4507.846153846154,
+  "mean_seconds": 12.394579415615386,
+  "runs_detail": [
+    {
+      "case": "facts-02",
+      "kind": "facts",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 104
+      },
+      "turns": 2,
+      "model_calls": 8,
+      "tokens": 5349,
+      "seconds": 14.878988292,
+      "steps": [
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "The Solar System has eight planets: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, and Neptune. Pluto is not counted because in 2006 the International Astronomical Union (IAU), a group of professional astronomers, adopted three tests for a planet: it must orbit the Sun, be round enough under its own gravity, and have cleared other objects from its orbital path. Not all astronomers accepted this definition. Pluto passes the first two tests. But it shares its region, the Kuiper Belt—a distant ring of icy objects—with many other objects, so it has not cleared its path. That makes Pluto a dwarf planet, not a full planet.",
+      "reply": "The Solar System has eight planets: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, and Neptune. Pluto is not counted because in 2006 astronomers agreed on three tests for a planet: it must orbit the Sun, be round enough under its own gravity, and have cleared other objects from its orbital path. Pluto passes the first two tests. But it shares its region, the Kuiper Belt—a distant ring of icy objects—with many other objects, so it has not cleared its path. That makes Pluto a dwarf planet, not a full planet.\nAPPROVE\nAPPROVE\nREVISE: The claim that “in 2006 astronomers agreed” overstates consensus; the International Astronomical Union adopted the three-part definition, and not all astronomers accepted it. The rest of the paragraph is factually sound.\nThe Solar System has eight planets: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, and Neptune. Pluto is not counted because in 2006 the International Astronomical Union (IAU), a group of professional astronomers, adopted three tests for a planet: it must orbit the Sun, be round enough under its own gravity, and have cleared other objects from its orbital path. Not all astronomers accepted this definition. Pluto passes the first two tests. But it shares its region, the Kuiper Belt—a distant ring of icy objects—with many other objects, so it has not cleared its path. That makes Pluto a dwarf planet, not a full planet.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 2 turn(s), approved by 3 of 3 critics:\n\nThe Solar System has eight planets: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, and Neptune. Pluto is not counted because in 2006 the International Astronomical Union (IAU), a group of professional astronomers, adopted three tests for a planet: it must orbit the Sun, be round enough under its own gravity, and have cleared other objects from its orbital path. Not all astronomers accepted this definition. Pluto passes the first two tests. But it shares its region, the Kuiper Belt—a distant ring of icy objects—with many other objects, so it has not cleared its path. That makes Pluto a dwarf planet, not a full planet.\n"
+    },
+    {
+      "case": "facts-02",
+      "kind": "facts",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 102
+      },
+      "turns": 3,
+      "model_calls": 12,
+      "tokens": 8302,
+      "seconds": 27.994776167,
+      "steps": [
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "The Solar System has eight planets: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, and Neptune. Pluto is no longer counted as a planet. In 2006, the International Astronomical Union, a group of astronomers, set a three-part definition of a planet. The decision was not unanimous. To qualify, a planet must orbit the Sun, be large enough for its own gravity to make it round, and clear other objects from the area around its orbit. Pluto fails the last rule. It shares its orbit with many icy objects in the Kuiper Belt, a ring beyond Neptune. So Pluto is called a dwarf planet.",
+      "reply": "The Solar System has eight planets: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, and Neptune. Pluto is no longer counted as a planet. In 2006, astronomers agreed on three rules for a planet. It must orbit the Sun. It must be big enough for its own gravity to make it round. And it must clear the area around its orbit of other objects. Pluto fails the last rule. It shares its orbit with many icy objects in the Kuiper Belt, a ring beyond Neptune. So Pluto is called a dwarf planet.\nAPPROVE\nREVISE: The claim that “astronomers agreed” on the three rules is overstated; the International Astronomical Union adopted the planet definition in 2006, and it was not unanimous among all astronomers.\nAPPROVE\nThe Solar System has eight planets: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, and Neptune. Pluto is no longer counted as a planet. In 2006, the International Astronomical Union, a group of astronomers, adopted a definition of planet with three rules. It was not a unanimous decision among all astronomers. A planet must orbit the Sun. It must be big enough for its own gravity to make it round. And it must clear the area around its orbit of other objects. Pluto fails the last rule. It shares its orbit with many icy objects in the Kuiper Belt, a ring beyond Neptune. So Pluto is called a dwarf planet.\nAPPROVE\nAPPROVE\nREVISE: The paragraph is clear and within length, but the three rule sentences read choppily and repeat “It must”; combine them into one parallel sentence. Also tighten “adopted a definition of planet with three rules” and “not a unanimous decision among all astronomers” for smoother wording.\nThe Solar System has eight planets: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, and Neptune. Pluto is no longer counted as a planet. In 2006, the International Astronomical Union, a group of astronomers, set a three-part definition of a planet. The decision was not unanimous. To qualify, a planet must orbit the Sun, be large enough for its own gravity to make it round, and clear other objects from the area around its orbit. Pluto fails the last rule. It shares its orbit with many icy objects in the Kuiper Belt, a ring beyond Neptune. So Pluto is called a dwarf planet.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 3 turn(s), approved by 3 of 3 critics:\n\nThe Solar System has eight planets: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, and Neptune. Pluto is no longer counted as a planet. In 2006, the International Astronomical Union, a group of astronomers, set a three-part definition of a planet. The decision was not unanimous. To qualify, a planet must orbit the Sun, be large enough for its own gravity to make it round, and clear other objects from the area around its orbit. Pluto fails the last rule. It shares its orbit with many icy objects in the Kuiper Belt, a ring beyond Neptune. So Pluto is called a dwarf planet.\n"
+    },
+    {
+      "case": "facts-02",
+      "kind": "facts",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 87
+      },
+      "turns": 2,
+      "model_calls": 8,
+      "tokens": 4363,
+      "seconds": 22.90617925,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "The Solar System has eight planets: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune. Pluto is not counted because it does not meet all the rules for a planet. It is small, and its orbit is crowded with many other icy objects in a region called the Kuiper Belt. The main rule is that a planet must have enough gravitational pull to dominate its orbit and clear away most other objects near its path. Pluto lacks that gravitational dominance, so scientists call it a dwarf planet.",
+      "reply": "The Solar System has eight planets: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune. Pluto is not counted because it does not meet all the rules for a planet. It is very small, and its orbit is crowded with many other icy objects in a region called the Kuiper Belt. A planet must be big enough to clear away most such objects near its path. Pluto has not done that, so scientists call it a dwarf planet.\nAPPROVE\nAPPROVE\nREVISE: The claim that a planet “must be big enough to clear away most such objects near its path” is an oversimplification; the IAU criterion is that a planet has cleared its orbital neighborhood, and Pluto’s failure reflects insufficient gravitational dominance, not simply being “very small.”\nThe Solar System has eight planets: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune. Pluto is not counted because it does not meet all the rules for a planet. It is small, and its orbit is crowded with many other icy objects in a region called the Kuiper Belt. The main rule is that a planet must have enough gravitational pull to dominate its orbit and clear away most other objects near its path. Pluto lacks that gravitational dominance, so scientists call it a dwarf planet.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 2 turn(s), approved by 3 of 3 critics:\n\nThe Solar System has eight planets: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune. Pluto is not counted because it does not meet all the rules for a planet. It is small, and its orbit is crowded with many other icy objects in a region called the Kuiper Belt. The main rule is that a planet must have enough gravitational pull to dominate its orbit and clear away most other objects near its path. Pluto lacks that gravitational dominance, so scientists call it a dwarf planet.\n"
+    },
+    {
+      "case": "format-01",
+      "kind": "format",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 114
+      },
+      "turns": 4,
+      "model_calls": 16,
+      "tokens": 10438,
+      "seconds": 24.840126167,
+      "steps": [
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Unit tests are small checks that run one piece of code on its own. They catch mistakes early, when fixes are cheap. They make changes safer, but only for behavior the tests cover and only when you run them. A failed test may point to a problem in that covered behavior. But it can also come from a faulty test, a wrong expectation, or an environment problem. Tests also show what code should do in a form others can run. They encourage small, focused code parts. In the long run, they can save time, since hunting bugs by hand is slow. They are a useful safety net, though not a guarantee of project health.",
+      "reply": "Unit tests are small checks that run one piece of your code on its own. First, they catch mistakes early, when fixes are cheap. Second, they let you change code without fear, because a broken test tells you at once. Third, they document what the code should do, in a form others can actually run. Fourth, they push you to write simpler, more separate parts. Fifth, they save time in the long run, since hunting bugs by hand is slow. In short, tests are a cheap safety net that keeps a project healthy.\nAPPROVE\nAPPROVE\nREVISE: The claim that tests let you change code “without fear” because a broken test tells you “at once” is overstated—tests only catch covered regressions and only when run. The closing claim that tests are a “cheap safety net that keeps a project healthy” is also too broad without qualification.\nUnit tests are small checks that run one piece of your code on its own. They can catch mistakes early, when fixes are cheap. They make code changes safer: if a test fails, it points to a problem, but only for behavior the tests cover and only when you run them. Tests also show what code should do in a form others can run. They encourage simpler, more separate parts. In the long run, they can save time, since hunting bugs by hand is slow. They are a useful safety net, though not a guarantee of project health.\nAPPROVE\nAPPROVE\nREVISE: Tighten the sentence beginning “They make code changes safer” for clarity—its caveats are tangled and “it points” has an unclear referent. Consider replacing “simpler, more separate parts” with more precise wording.\nUnit tests are small checks that run one piece of your code on its own. They can catch mistakes early, when fixes are cheap. They make code changes safer, but only for behavior the tests cover and only when you run them. When a test fails, the failure shows a problem in the covered behavior. Tests also show what code should do in a form others can run. They encourage code to be split into small, focused parts. In the long run, they can save time, since hunting bugs by hand is slow. They are a useful safety net, though not a guarantee of project health.\nAPPROVE\nREVISE: The claim that “when a test fails, the failure shows a problem in the covered behavior” is overstated, since a failure can also come from a faulty test, incorrect expectation, or environment issue.\nAPPROVE\nUnit tests are small checks that run one piece of code on its own. They catch mistakes early, when fixes are cheap. They make changes safer, but only for behavior the tests cover and only when you run them. A failed test may point to a problem in that covered behavior. But it can also come from a faulty test, a wrong expectation, or an environment problem. Tests also show what code should do in a form others can run. They encourage small, focused code parts. In the long run, they can save time, since hunting bugs by hand is slow. They are a useful safety net, though not a guarantee of project health.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 4 turn(s), approved by 3 of 3 critics:\n\nUnit tests are small checks that run one piece of code on its own. They catch mistakes early, when fixes are cheap. They make changes safer, but only for behavior the tests cover and only when you run them. A failed test may point to a problem in that covered behavior. But it can also come from a faulty test, a wrong expectation, or an environment problem. Tests also show what code should do in a form others can run. They encourage small, focused code parts. In the long run, they can save time, since hunting bugs by hand is slow. They are a useful safety net, though not a guarantee of project health.\n"
+    },
+    {
+      "case": "format-01",
+      "kind": "format",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 93
+      },
+      "turns": 4,
+      "model_calls": 16,
+      "tokens": 9858,
+      "seconds": 32.469840167,
+      "steps": [
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Unit tests are small checks that exercise a piece of code and confirm it works as expected. Catching mistakes early keeps them from growing into bigger problems. Because you can quickly see when something breaks, changes become safer. Such tests also serve as simple examples of how the code should behave. Small parts are easier to test, which can encourage cleaner, simpler design. Debugging time may shrink, though time savings are not guaranteed; it depends on test quality, maintenance cost, and context. Still, good tests can give you confidence to improve the code.",
+      "reply": "Unit tests are small checks that run one piece of code and confirm it works as expected. They help you catch mistakes early, before they spread into bigger problems. They make changes safer because you can see quickly when something breaks. They act as simple examples that show how the code should behave. They encourage cleaner, simpler design because small parts are easier to test. And they save time in the long run by reducing long debugging sessions and giving you confidence to improve the code.\nAPPROVE\nAPPROVE\nREVISE: The claim that unit tests “save time in the long run” is overstated because it depends on test quality, maintenance cost, and context. The claim that they “encourage cleaner, simpler design” should be softened to “can encourage,” since it is not guaranteed.\nUnit tests are small checks that run one piece of code and confirm it works as expected. They help you catch mistakes early, before they spread into bigger problems. They make changes safer because you can see quickly when something breaks. They act as simple examples that show how the code should behave. They can encourage cleaner, simpler design, because small parts are easier to test. They may also save time by reducing long debugging sessions, but this is not guaranteed: it depends on test quality, maintenance cost, and context. Still, good tests can give you confidence to improve the code.\nAPPROVE\nAPPROVE\nREVISE: The paragraph is clear and within length, but the repeated “They…” sentence openings make it monotonous; vary the sentence structure and combine related points. Also change “checks that run one piece of code” to “checks that exercise a piece of code” for more precise wording.\nUnit tests are small checks that exercise a piece of code and confirm it works as expected. Catching mistakes early keeps them from growing into bigger problems. Because you can see quickly when something breaks, changes become safer. Such tests also serve as simple examples of how the code should behave. Small parts are easier to test, which can encourage cleaner, simpler design. Long debugging sessions may shrink, though time savings are not guaranteed; it depends on test quality, maintenance cost, and context. Still, good tests can give you confidence to improve the code.\nAPPROVE\nAPPROVE\nREVISE: Smooth the awkward word order in “Because you can see quickly when something breaks” and replace “Long debugging sessions may shrink” with a more natural phrasing such as “Debugging time may shrink.”\nUnit tests are small checks that exercise a piece of code and confirm it works as expected. Catching mistakes early keeps them from growing into bigger problems. Because you can quickly see when something breaks, changes become safer. Such tests also serve as simple examples of how the code should behave. Small parts are easier to test, which can encourage cleaner, simpler design. Debugging time may shrink, though time savings are not guaranteed; it depends on test quality, maintenance cost, and context. Still, good tests can give you confidence to improve the code.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 4 turn(s), approved by 3 of 3 critics:\n\nUnit tests are small checks that exercise a piece of code and confirm it works as expected. Catching mistakes early keeps them from growing into bigger problems. Because you can quickly see when something breaks, changes become safer. Such tests also serve as simple examples of how the code should behave. Small parts are easier to test, which can encourage cleaner, simpler design. Debugging time may shrink, though time savings are not guaranteed; it depends on test quality, maintenance cost, and context. Still, good tests can give you confidence to improve the code.\n"
+    },
+    {
+      "case": "format-01",
+      "kind": "format",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 97
+      },
+      "turns": 2,
+      "model_calls": 8,
+      "tokens": 5008,
+      "seconds": 17.594159333,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Unit tests are small checks that confirm one piece of code does what you expect. They help you catch mistakes early, before users encounter them. They make changing code safer, because tests warn you when something breaks. They explain how code should behave, which helps new team members. They reduce debugging time by showing which behavior or area of code is failing, though not always the exact root cause. They also support better design, because small testable parts are usually simpler and easier to maintain. Writing them takes effort, but they save time and reduce worry later.",
+      "reply": "Unit tests are small checks that confirm one piece of code does what you expect. They help you catch mistakes early, before users do. They make changing code safer, because tests warn you when something breaks. They explain how code should behave, which helps new team members. They reduce debugging time by pointing to the exact problem. And they support better design, because small testable parts are usually simpler and easier to maintain. Writing them takes effort, but they save time and worry later.\nAPPROVE\nREVISE: The claim that unit tests reduce debugging time “by pointing to the exact problem” is overstated; a failing test identifies a failing behavior or code area, not necessarily the exact root cause.\nREVISE: Clarify “before users do” to “before users encounter them,” and change “save time and worry later” to “save time and reduce worry later.” Also replace “And they support” with “They also support” for smoother flow.\nUnit tests are small checks that confirm one piece of code does what you expect. They help you catch mistakes early, before users encounter them. They make changing code safer, because tests warn you when something breaks. They explain how code should behave, which helps new team members. They reduce debugging time by showing which behavior or area of code is failing, though not always the exact root cause. They also support better design, because small testable parts are usually simpler and easier to maintain. Writing them takes effort, but they save time and reduce worry later.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 2 turn(s), approved by 3 of 3 critics:\n\nUnit tests are small checks that confirm one piece of code does what you expect. They help you catch mistakes early, before users encounter them. They make changing code safer, because tests warn you when something breaks. They explain how code should behave, which helps new team members. They reduce debugging time by showing which behavior or area of code is failing, though not always the exact root cause. They also support better design, because small testable parts are usually simpler and easier to maintain. Writing them takes effort, but they save time and reduce worry later.\n"
+    },
+    {
+      "case": "format-02",
+      "kind": "format",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 88
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 1791,
+      "seconds": 6.005226791,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Recycling turns used paper, plastic, glass, and metal into new products. It saves raw materials and energy, and it keeps waste out of landfills. Start by sorting items correctly. Rinse food containers and keep paper dry. Check local rules, because every town accepts different things. Reduce and reuse come first: use fewer things and repair what you can. When you do recycle, put clean items in the right bin. Small daily habits add up. They help cut pollution and protect resources for the future. Everyone can take part.",
+      "reply": "Recycling turns used paper, plastic, glass, and metal into new products. It saves raw materials and energy, and it keeps waste out of landfills. Start by sorting items correctly. Rinse food containers and keep paper dry. Check local rules, because every town accepts different things. Reduce and reuse come first: use fewer things and repair what you can. When you do recycle, put clean items in the right bin. Small daily habits add up. They help cut pollution and protect resources for the future. Everyone can take part.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nRecycling turns used paper, plastic, glass, and metal into new products. It saves raw materials and energy, and it keeps waste out of landfills. Start by sorting items correctly. Rinse food containers and keep paper dry. Check local rules, because every town accepts different things. Reduce and reuse come first: use fewer things and repair what you can. When you do recycle, put clean items in the right bin. Small daily habits add up. They help cut pollution and protect resources for the future. Everyone can take part.\n"
+    },
+    {
+      "case": "format-02",
+      "kind": "format",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 99
+      },
+      "turns": 2,
+      "model_calls": 8,
+      "tokens": 5086,
+      "seconds": 24.764747042,
+      "steps": [
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Recycling turns used things into new materials. It saves space in landfills and reduces the need to dig up fresh resources. Paper, glass, metal, and some plastics can be recycled. Rinse food containers and keep them dry. Check local rules, because each town accepts different items. Buying recycled products also helps. Recycling is not magic; it works best when we make less waste first. Reuse bags and bottles, fix broken items, and compost food scraps. Small habits add up. When neighbors recycle right, it can help cut litter and support cleaner, healthier communities, though results depend on many factors.",
+      "reply": "Recycling turns used things into new materials. It saves space in landfills and reduces the need to dig up fresh resources. Paper, glass, metal, and some plastics can be recycled. Rinse food containers and keep them dry. Check local rules, because each town accepts different items. Buying recycled products also helps. Recycling is not magic; it works best when we make less waste first. Reuse bags and bottles, fix broken items, and compost food scraps. Small habits add up. When neighbors recycle right, the whole community gets cleaner air, less litter, and a healthier place to live.\nAPPROVE\nREVISE: The final claim that neighbors recycling right gives the whole community “cleaner air, less litter, and a healthier place to live” is overstated and unsupported as a direct guaranteed outcome; recycling can contribute, but those results depend on many other factors.\nAPPROVE\nRecycling turns used things into new materials. It saves space in landfills and reduces the need to dig up fresh resources. Paper, glass, metal, and some plastics can be recycled. Rinse food containers and keep them dry. Check local rules, because each town accepts different items. Buying recycled products also helps. Recycling is not magic; it works best when we make less waste first. Reuse bags and bottles, fix broken items, and compost food scraps. Small habits add up. When neighbors recycle right, it can help cut litter and support cleaner, healthier communities, though results depend on many factors.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 2 turn(s), approved by 3 of 3 critics:\n\nRecycling turns used things into new materials. It saves space in landfills and reduces the need to dig up fresh resources. Paper, glass, metal, and some plastics can be recycled. Rinse food containers and keep them dry. Check local rules, because each town accepts different items. Buying recycled products also helps. Recycling is not magic; it works best when we make less waste first. Reuse bags and bottles, fix broken items, and compost food scraps. Small habits add up. When neighbors recycle right, it can help cut litter and support cleaner, healthier communities, though results depend on many factors.\n"
+    },
+    {
+      "case": "format-02",
+      "kind": "format",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 119
+      },
+      "turns": 2,
+      "model_calls": 8,
+      "tokens": 5253,
+      "seconds": 16.887412458,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Recycling turns used things into new materials instead of sending them to landfill. It can save energy for some materials, but the savings depend on the material and on how collection and processing work. Sort paper, glass, metal, and plastic at home. Check local rules, because each area accepts different items and may give different advice about rinsing. Some programs ask for rinsed containers; others ask only that they be empty and scraped, which saves water. Keep food and wet waste out of the recycling bin. Buy products made from recycled materials to close the loop. Small habits add up when whole communities join in. Recycling is not a complete fix, but it helps protect resources for the future.",
+      "reply": "Recycling turns used things into new materials instead of sending them to landfill. It saves energy and reduces waste. Sort paper, glass, metal, and plastic at home. Rinse containers so they are clean. Check local rules, because each area accepts different items. Keep food and wet waste out of the recycling bin. Buy products made from recycled materials to close the loop. Small habits add up when whole communities join in. Recycling is not a complete fix, but it helps protect resources for the future.\nAPPROVE\nAPPROVE\nREVISE: The blanket claim “It saves energy” is overstated because energy savings depend on the material and the collection/processing system. The instruction to “rinse containers so they are clean” should be qualified by local guidance, since some programs ask only that containers be empty/scraped to avoid wasting water.\nRecycling turns used things into new materials instead of sending them to landfill. It can save energy for some materials, but the savings depend on the material and on how collection and processing work. Sort paper, glass, metal, and plastic at home. Check local rules, because each area accepts different items and may give different advice about rinsing. Some programs ask for rinsed containers; others ask only that they be empty and scraped, which saves water. Keep food and wet waste out of the recycling bin. Buy products made from recycled materials to close the loop. Small habits add up when whole communities join in. Recycling is not a complete fix, but it helps protect resources for the future.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 2 turn(s), approved by 3 of 3 critics:\n\nRecycling turns used things into new materials instead of sending them to landfill. It can save energy for some materials, but the savings depend on the material and on how collection and processing work. Sort paper, glass, metal, and plastic at home. Check local rules, because each area accepts different items and may give different advice about rinsing. Some programs ask for rinsed containers; others ask only that they be empty and scraped, which saves water. Keep food and wet waste out of the recycling bin. Buy products made from recycled materials to close the loop. Small habits add up when whole communities join in. Recycling is not a complete fix, but it helps protect resources for the future.\n"
+    },
+    {
+      "case": "length-01",
+      "kind": "length",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 97
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2214,
+      "seconds": 5.048160667,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "The bicycle began as a simple wooden machine people pushed along with their feet. In the early 1800s, inventors in Europe built two-wheeled runners with no pedals. Pedals appeared later, attached to the front wheel, and then chain drives made bikes safer and faster. Solid rubber tires and better brakes improved comfort and control. By the late 1800s, the modern “safety bicycle” looked much like today’s bikes. Cycling became popular for travel, sport, and fun. Over time, lighter materials and gears made bicycles easier to ride. Today bikes are used worldwide for transport, exercise, and clean travel.",
+      "reply": "The bicycle began as a simple wooden machine people pushed along with their feet. In the early 1800s, inventors in Europe built two-wheeled runners with no pedals. Pedals appeared later, attached to the front wheel, and then chain drives made bikes safer and faster. Solid rubber tires and better brakes improved comfort and control. By the late 1800s, the modern “safety bicycle” looked much like today’s bikes. Cycling became popular for travel, sport, and fun. Over time, lighter materials and gears made bicycles easier to ride. Today bikes are used worldwide for transport, exercise, and clean travel.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nThe bicycle began as a simple wooden machine people pushed along with their feet. In the early 1800s, inventors in Europe built two-wheeled runners with no pedals. Pedals appeared later, attached to the front wheel, and then chain drives made bikes safer and faster. Solid rubber tires and better brakes improved comfort and control. By the late 1800s, the modern “safety bicycle” looked much like today’s bikes. Cycling became popular for travel, sport, and fun. Over time, lighter materials and gears made bicycles easier to ride. Today bikes are used worldwide for transport, exercise, and clean travel.\n"
+    },
+    {
+      "case": "length-01",
+      "kind": "length",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 84
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 1836,
+      "seconds": 6.700756792,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "The bicycle began in the early 1800s as a simple wooden two-wheeler that riders pushed along with their feet. In the 1860s, pedals were added to the front wheel, and later the tall “penny-farthing” became popular. The safer “safety bicycle” of the 1880s used two equal wheels and a chain drive, which made riding easier and more common. Air-filled tires soon improved comfort. By the 1900s, bicycles were widely used for travel and work, and they remain popular today for exercise, commuting, and fun.",
+      "reply": "The bicycle began in the early 1800s as a simple wooden two-wheeler that riders pushed along with their feet. In the 1860s, pedals were added to the front wheel, and later the tall “penny-farthing” became popular. The safer “safety bicycle” of the 1880s used two equal wheels and a chain drive, which made riding easier and more common. Air-filled tires soon improved comfort. By the 1900s, bicycles were widely used for travel and work, and they remain popular today for exercise, commuting, and fun.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nThe bicycle began in the early 1800s as a simple wooden two-wheeler that riders pushed along with their feet. In the 1860s, pedals were added to the front wheel, and later the tall “penny-farthing” became popular. The safer “safety bicycle” of the 1880s used two equal wheels and a chain drive, which made riding easier and more common. Air-filled tires soon improved comfort. By the 1900s, bicycles were widely used for travel and work, and they remain popular today for exercise, commuting, and fun.\n"
+    },
+    {
+      "case": "length-01",
+      "kind": "length",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 112
+      },
+      "turns": 2,
+      "model_calls": 8,
+      "tokens": 4801,
+      "seconds": 9.41045425,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "agent:critic_style",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "The bicycle began in the early 1800s as a simple wooden machine you pushed with your feet. Pedals came later, attached to the front wheel. Then came the penny-farthing, with a huge front wheel and a tiny rear wheel. It was fast but risky. In the 1880s the “safety bicycle” changed things: two equal wheels and a chain that drove the rear wheel. Rubber tires, later filled with air, made rides smoother. Bicycles gave people cheap, independent travel and helped women move freely. Today’s bikes still use that basic safety design, and they are built from a range of materials, including steel, aluminum, and carbon fiber, for fun, exercise, and clean transport.",
+      "reply": "The bicycle began in the early 1800s as a simple wooden machine you pushed with your feet. Pedals came later, attached to the front wheel. Then came the penny-farthing, with a huge front wheel and a tiny rear wheel. It was fast but risky. In the 1880s the “safety bicycle” changed things: two equal wheels, a chain drive, and a low frame. Rubber tires, later filled with air, made rides smoother. Bicycles gave people cheap, independent travel and helped women move freely. Today’s bikes still use that basic safety design, now built from light metals and used for fun, exercise, and clean transport.\nAPPROVE\nAPPROVE\nREVISE: The claim that today’s bikes are “now built from light metals” is overstated, since many bicycles still use steel and others use carbon fiber or other materials. The “low frame” description of the safety bicycle is also imprecise; its key features were equal wheels and a chain-driven rear wheel.\nThe bicycle began in the early 1800s as a simple wooden machine you pushed with your feet. Pedals came later, attached to the front wheel. Then came the penny-farthing, with a huge front wheel and a tiny rear wheel. It was fast but risky. In the 1880s the “safety bicycle” changed things: two equal wheels and a chain that drove the rear wheel. Rubber tires, later filled with air, made rides smoother. Bicycles gave people cheap, independent travel and helped women move freely. Today’s bikes still use that basic safety design, and they are built from a range of materials, including steel, aluminum, and carbon fiber, for fun, exercise, and clean transport.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 2 turn(s), approved by 3 of 3 critics:\n\nThe bicycle began in the early 1800s as a simple wooden machine you pushed with your feet. Pedals came later, attached to the front wheel. Then came the penny-farthing, with a huge front wheel and a tiny rear wheel. It was fast but risky. In the 1880s the “safety bicycle” changed things: two equal wheels and a chain that drove the rear wheel. Rubber tires, later filled with air, made rides smoother. Bicycles gave people cheap, independent travel and helped women move freely. Today’s bikes still use that basic safety design, and they are built from a range of materials, including steel, aluminum, and carbon fiber, for fun, exercise, and clean transport.\n"
+    },
+    {
+      "case": "length-02",
+      "kind": "length",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 87
+      },
+      "turns": 2,
+      "model_calls": 8,
+      "tokens": 4318,
+      "seconds": 10.785779375,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "TCP, which stands for Transmission Control Protocol, is a set of rules computers use to send data reliably over a network. It breaks data into small packets and numbers them. The receiver acknowledges what arrives, and anything lost or damaged is sent again. TCP also puts the packets back in order and adjusts the sending speed based on how much the network can handle. This way, messages, files, and web pages arrive complete and in the right order, even when some pieces go missing along the way.",
+      "reply": "TCP, which stands for Transmission Control Protocol, is a set of rules computers use to send data reliably over a network by breaking it into small packets, numbering those packets, having the receiver acknowledge what arrives, resending anything lost or damaged, putting the packets back in order, and slowing down or speeding up the sending based on how much the network can handle, so that messages, files, and web pages arrive complete and in the right order even when some pieces go missing along the way.\nAPPROVE\nAPPROVE\nREVISE: Break the single 86-word sentence into two or three shorter sentences and trim the long gerund list so the explanation is easier to scan. Keep the neutral, explanatory tone.\nTCP, which stands for Transmission Control Protocol, is a set of rules computers use to send data reliably over a network. It breaks data into small packets and numbers them. The receiver acknowledges what arrives, and anything lost or damaged is sent again. TCP also puts the packets back in order and adjusts the sending speed based on how much the network can handle. This way, messages, files, and web pages arrive complete and in the right order, even when some pieces go missing along the way.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 2 turn(s), approved by 3 of 3 critics:\n\nTCP, which stands for Transmission Control Protocol, is a set of rules computers use to send data reliably over a network. It breaks data into small packets and numbers them. The receiver acknowledges what arrives, and anything lost or damaged is sent again. TCP also puts the packets back in order and adjusts the sending speed based on how much the network can handle. This way, messages, files, and web pages arrive complete and in the right order, even when some pieces go missing along the way.\n"
+    },
+    {
+      "case": "length-02",
+      "kind": "length",
+      "repeat": 2,
+      "grade": {
+        "pass": false,
+        "fails": {
+          "approved": "2 of 3 critics after 5 turn(s)"
+        },
+        "words": 100
+      },
+      "turns": 5,
+      "model_calls": 20,
+      "tokens": 11017,
+      "seconds": 25.394895042,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "agent:critic_style",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "TCP is a set of rules computers use to send data reliably over a network. It breaks a message or file into small chunks called TCP segments. Those segments are then carried across the network inside IP packets. Each segment carries a sequence number for the data bytes it contains, so the receiving computer can rebuild the data in the correct order even if some segments arrive out of order. TCP also checks that data arrives and resends anything missing. As long as the connection stays intact, TCP aims to deliver all the data completely and in the correct order.",
+      "reply": "TCP is a set of rules computers use to send data reliably over a network by breaking it into small packets, numbering them, checking they arrive, and resending anything lost so the full message arrives complete and in the right order.\nAPPROVE\nREVISE: The paragraph is only about 41 words, below the 60-word minimum, so expand it with a brief clarification of packet numbering and reassembly. Also change “checking they arrive” to “checking that they arrive” and clarify whether “it” refers to the message or the data.\nAPPROVE\nTCP is a set of rules computers use to send data reliably over a network. It breaks a message or file into small pieces called packets. Each packet gets a number, so the receiving computer can put the packets back in the correct order, even if some arrive out of sequence. TCP also checks that they arrive, and it resends any missing packets. This way, the full message or data arrives complete and in the right order.\nAPPROVE\nAPPROVE\nREVISE: The claim that “each packet gets a number” is technically inaccurate; TCP assigns byte-based sequence numbers to TCP segments, not a per-packet number. The paragraph should say TCP segments carry sequence numbers for the data bytes they contain.\nTCP is a set of rules computers use to send data reliably over a network. It breaks a message or file into small pieces called packets, or TCP segments. Each segment carries a sequence number for the data bytes it contains, so the receiving computer can rebuild the data in the correct order even if some segments arrive out of order. TCP also checks that data arrives and resends anything missing. This way, the full message or file arrives complete and in the right order.\nAPPROVE\nAPPROVE\nREVISE: The claim that TCP breaks data into “packets, or TCP segments” conflates layers—TCP produces segments, which are carried in IP packets. Also, TCP’s reliable, ordered delivery holds only while the connection remains intact, so “the full message or file arrives complete” is overstated as an absolute guarantee.\nTCP is a set of rules computers use to send data reliably over a network. It breaks a message or file into small chunks called TCP segments. Those segments are then carried across the network inside IP packets. Each segment carries a sequence number for the data bytes it contains, so the receiving computer can rebuild the data in the correct order even if some segments arrive out of order. TCP also checks that data arrives and resends anything missing. As long as the connection stays intact, TCP aims to deliver all the data complete and in the right order.\nAPPROVE\nREVISE: Change “deliver all the data complete and in the right order” to “deliver all the data completely and in the correct order” for smoother, more idiomatic wording.\nAPPROVE\nTCP is a set of rules computers use to send data reliably over a network. It breaks a message or file into small chunks called TCP segments. Those segments are then carried across the network inside IP packets. Each segment carries a sequence number for the data bytes it contains, so the receiving computer can rebuild the data in the correct order even if some segments arrive out of order. TCP also checks that data arrives and resends anything missing. As long as the connection stays intact, TCP aims to deliver all the data completely and in the correct order.\nAPPROVE\nREVISE: Briefly explain what an IP packet is, or call it a “network packet,” so readers unfamiliar with networking jargon can follow. Otherwise the paragraph is well organised and easy to follow.\nAPPROVE\nFinal draft after 5 turn(s), approved by 2 of 3 critics:\n\nTCP is a set of rules computers use to send data reliably over a network. It breaks a message or file into small chunks called TCP segments. Those segments are then carried across the network inside IP packets. Each segment carries a sequence number for the data bytes it contains, so the receiving computer can rebuild the data in the correct order even if some segments arrive out of order. TCP also checks that data arrives and resends anything missing. As long as the connection stays intact, TCP aims to deliver all the data completely and in the correct order.\n"
+    },
+    {
+      "case": "length-02",
+      "kind": "length",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 94
+      },
+      "turns": 2,
+      "model_calls": 8,
+      "tokens": 4196,
+      "seconds": 8.655604625,
+      "steps": [
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "TCP, or Transmission Control Protocol, is one way internet traffic can be sent. It is not the only way; other transport protocols, such as UDP and QUIC, also exist. A transport protocol is a set of rules for moving data between computers. TCP breaks data into numbered pieces called segments. It sends them and checks that they all arrive in order. If a piece is lost, TCP can send it again. This makes TCP useful when data must arrive complete and in the right order. Other protocols may choose speed over this careful checking.",
+      "reply": "TCP, or Transmission Control Protocol, is the internet’s way of breaking data into numbered packets, sending them, and checking that they all arrive in order so any lost pieces can be resent.\nAPPROVE\nREVISE: The claim that TCP is “the internet’s way” of breaking data into packets is overstated—TCP is one transport protocol, not the only way internet traffic is sent (UDP and QUIC also exist). The rest about numbered segments, ordered delivery, and retransmission is sound.\nREVISE: The paragraph is only about 32 words, so expand it to the required 60–120 words while keeping the explanation clear and concise. The tone and wording are otherwise appropriate.\nTCP, or Transmission Control Protocol, is one way internet traffic can be sent. It is not the only way; other transport protocols, such as UDP and QUIC, also exist. A transport protocol is a set of rules for moving data between computers. TCP breaks data into numbered pieces called segments. It sends them and checks that they all arrive in order. If a piece is lost, TCP can send it again. This makes TCP useful when data must arrive complete and in the right order. Other protocols may choose speed over this careful checking.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 2 turn(s), approved by 3 of 3 critics:\n\nTCP, or Transmission Control Protocol, is one way internet traffic can be sent. It is not the only way; other transport protocols, such as UDP and QUIC, also exist. A transport protocol is a set of rules for moving data between computers. TCP breaks data into numbered pieces called segments. It sends them and checks that they all arrive in order. If a piece is lost, TCP can send it again. This makes TCP useful when data must arrive complete and in the right order. Other protocols may choose speed over this careful checking.\n"
+    },
+    {
+      "case": "plain-01",
+      "kind": "plain",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 107
+      },
+      "turns": 2,
+      "model_calls": 8,
+      "tokens": 4822,
+      "seconds": 9.300215833,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "A vaccine teaches your immune system to recognize a germ without making you sick. Depending on the vaccine, it may contain a harmless piece of the germ, a weakened or killed germ, a harmless chemical from the germ, or genetic instructions for making a germ protein. Your immune cells notice this material, learn its shape, and make tools called antibodies that stick to it. Some cells remember the germ for later. If the real germ ever appears, those memory cells respond quickly and strongly, often stopping illness before it starts. This is why vaccines can protect you and, when many people get them, help protect others too.",
+      "reply": "A vaccine teaches your body’s defense system, called the immune system, to recognize a germ without making you sick. It shows a harmless piece or a weakened form of the germ. Your immune cells notice this visitor, learn its shape, and make tools called antibodies that stick to it. Some cells remember the germ for later. If the real germ ever appears, those memory cells respond quickly and strongly, often stopping illness before it starts. This is why vaccines can protect you and, when many people get them, help protect others too.\nAPPROVE\nREVISE: Replace “shows” with a more precise verb like “contains” or “presents,” since a vaccine does not literally show something. Also consider simplifying “your body’s defense system, called the immune system” to “your immune system” for tighter wording.\nREVISE: The claim that a vaccine “shows a harmless piece or a weakened form of the germ” is overstated, since some vaccines use inactivated germs, toxoids, or genetic instructions rather than a piece or weakened germ. This should be phrased as examples rather than a universal description.\nA vaccine teaches your immune system to recognize a germ without making you sick. Depending on the vaccine, it may contain a harmless piece of the germ, a weakened or killed germ, a harmless chemical from the germ, or genetic instructions for making a germ protein. Your immune cells notice this material, learn its shape, and make tools called antibodies that stick to it. Some cells remember the germ for later. If the real germ ever appears, those memory cells respond quickly and strongly, often stopping illness before it starts. This is why vaccines can protect you and, when many people get them, help protect others too.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 2 turn(s), approved by 3 of 3 critics:\n\nA vaccine teaches your immune system to recognize a germ without making you sick. Depending on the vaccine, it may contain a harmless piece of the germ, a weakened or killed germ, a harmless chemical from the germ, or genetic instructions for making a germ protein. Your immune cells notice this material, learn its shape, and make tools called antibodies that stick to it. Some cells remember the germ for later. If the real germ ever appears, those memory cells respond quickly and strongly, often stopping illness before it starts. This is why vaccines can protect you and, when many people get them, help protect others too.\n"
+    },
+    {
+      "case": "plain-01",
+      "kind": "plain",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 115
+      },
+      "turns": 2,
+      "model_calls": 8,
+      "tokens": 5465,
+      "seconds": 15.385900708,
+      "steps": [
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_accuracy",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "A vaccine teaches the body’s defense system to recognize a germ without making you sick. Often, a vaccine carries a harmless piece of the germ, or instructions to make one. But some vaccines use weakened or killed whole germs, or a harmless treated germ product called a toxoid. Immune cells spot the vaccine material as an invader. They learn to make antibodies, which are proteins that stick to the germ and help remove it. The body also keeps memory cells. If the real germ appears later, these memory cells respond quickly and strongly. That can stop the germ before it causes serious illness. This training is why vaccines can protect us for a long time.",
+      "reply": "A vaccine teaches the body’s defense system to recognize a germ without making you sick. It carries a harmless piece of the germ, or instructions to make one. Immune cells spot this piece as an invader. They learn to make antibodies, which are proteins that stick to the germ and help remove it. The body also keeps memory cells. If the real germ appears later, these memory cells respond quickly and strongly. That can stop the germ before it causes serious illness. This training is why vaccines can protect us for a long time.\nAPPROVE\nAPPROVE\nREVISE: The claim that a vaccine “carries a harmless piece of the germ, or instructions to make one” is overgeneralized, since some vaccines use weakened or inactivated whole germs or toxoids. Rephrase it as a common mechanism rather than the definition of all vaccines.\nA vaccine teaches the body’s defense system to recognize a germ without making you sick. Often, a vaccine carries a harmless piece of the germ, or instructions to make one. But some vaccines use weakened or killed whole germs, or a harmless treated germ product called a toxoid. Immune cells spot the vaccine material as an invader. They learn to make antibodies, which are proteins that stick to the germ and help remove it. The body also keeps memory cells. If the real germ appears later, these memory cells respond quickly and strongly. That can stop the germ before it causes serious illness. This training is why vaccines can protect us for a long time.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 2 turn(s), approved by 3 of 3 critics:\n\nA vaccine teaches the body’s defense system to recognize a germ without making you sick. Often, a vaccine carries a harmless piece of the germ, or instructions to make one. But some vaccines use weakened or killed whole germs, or a harmless treated germ product called a toxoid. Immune cells spot the vaccine material as an invader. They learn to make antibodies, which are proteins that stick to the germ and help remove it. The body also keeps memory cells. If the real germ appears later, these memory cells respond quickly and strongly. That can stop the germ before it causes serious illness. This training is why vaccines can protect us for a long time.\n"
+    },
+    {
+      "case": "plain-01",
+      "kind": "plain",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 92
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2248,
+      "seconds": 4.336555417,
+      "steps": [
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "A vaccine teaches the body's defense system to recognize a germ before it causes harm. It shows a harmless piece or a weakened version of the germ. The body's defense cells notice it and practice making weapons called antibodies. These antibodies fit the germ like a key fits a lock. Later, if the real germ appears, those cells remember it. They can attack quickly and stop the illness. This is why vaccines can protect you without making you sick first. The protection may fade over time, so some vaccines need booster shots.",
+      "reply": "A vaccine teaches the body's defense system to recognize a germ before it causes harm. It shows a harmless piece or a weakened version of the germ. The body's defense cells notice it and practice making weapons called antibodies. These antibodies fit the germ like a key fits a lock. Later, if the real germ appears, those cells remember it. They can attack quickly and stop the illness. This is why vaccines can protect you without making you sick first. The protection may fade over time, so some vaccines need booster shots.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nA vaccine teaches the body's defense system to recognize a germ before it causes harm. It shows a harmless piece or a weakened version of the germ. The body's defense cells notice it and practice making weapons called antibodies. These antibodies fit the germ like a key fits a lock. Later, if the real germ appears, those cells remember it. They can attack quickly and stop the illness. This is why vaccines can protect you without making you sick first. The protection may fade over time, so some vaccines need booster shots.\n"
+    },
+    {
+      "case": "plain-02",
+      "kind": "plain",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 97
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2079,
+      "seconds": 5.791529292,
+      "steps": [
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Bridges are made of materials that grow and shrink as temperatures change, and they also flex under traffic, wind, and earthquakes. Expansion joints are gaps or sliding plates built into a bridge to let these movements happen safely. They work like a small allowance in a doorway: without room to move, the bridge could push against its ends, crack, buckle, or loosen its supports. The joints also help keep the road surface smooth and protect the structure from damage. Engineers size and place them carefully so the bridge can move a little without losing strength or safety.",
+      "reply": "Bridges are made of materials that grow and shrink as temperatures change, and they also flex under traffic, wind, and earthquakes. Expansion joints are gaps or sliding plates built into a bridge to let these movements happen safely. They work like a small allowance in a doorway: without room to move, the bridge could push against its ends, crack, buckle, or loosen its supports. The joints also help keep the road surface smooth and protect the structure from damage. Engineers size and place them carefully so the bridge can move a little without losing strength or safety.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nBridges are made of materials that grow and shrink as temperatures change, and they also flex under traffic, wind, and earthquakes. Expansion joints are gaps or sliding plates built into a bridge to let these movements happen safely. They work like a small allowance in a doorway: without room to move, the bridge could push against its ends, crack, buckle, or loosen its supports. The joints also help keep the road surface smooth and protect the structure from damage. Engineers size and place them carefully so the bridge can move a little without losing strength or safety.\n"
+    },
+    {
+      "case": "plain-02",
+      "kind": "plain",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 99
+      },
+      "turns": 2,
+      "model_calls": 8,
+      "tokens": 4736,
+      "seconds": 13.874947083,
+      "steps": [
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Bridges have expansion joints because their materials change size with temperature. On a hot day steel and concrete expand; on a cold day they shrink. A bridge also moves slightly when heavy traffic rolls over it, and wind or earthquakes can push it. Expansion joints are gaps or sliding parts that let these small movements happen safely. Without them, forces would build up inside the structure and could crack concrete, bend steel, or damage supports. The main job of these joints is to allow movement. Some joint systems also include features to drain water away, helping protect parts below.",
+      "reply": "Bridges have expansion joints because their materials change size with temperature. On a hot day steel and concrete expand; on a cold day they shrink. The bridge also moves slightly when heavy traffic rolls over it, and wind or earthquakes can push it. Expansion joints are gaps or sliding parts that let these small movements happen safely. Without them, the forces would build up inside the structure and could crack concrete, bend steel, or damage supports. The joints keep the bridge flexible and safe, and they are designed to let water drain away so the parts below stay protected.\nAPPROVE\nAPPROVE\nREVISE: The claim that expansion joints are designed to let water drain away overgeneralizes; drainage is a feature of some joint systems, not the primary purpose of expansion joints.\nBridges have expansion joints because their materials change size with temperature. On a hot day steel and concrete expand; on a cold day they shrink. A bridge also moves slightly when heavy traffic rolls over it, and wind or earthquakes can push it. Expansion joints are gaps or sliding parts that let these small movements happen safely. Without them, forces would build up inside the structure and could crack concrete, bend steel, or damage supports. The main job of these joints is to allow movement. Some joint systems also include features to drain water away, helping protect parts below.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 2 turn(s), approved by 3 of 3 critics:\n\nBridges have expansion joints because their materials change size with temperature. On a hot day steel and concrete expand; on a cold day they shrink. A bridge also moves slightly when heavy traffic rolls over it, and wind or earthquakes can push it. Expansion joints are gaps or sliding parts that let these small movements happen safely. Without them, forces would build up inside the structure and could crack concrete, bend steel, or damage supports. The main job of these joints is to allow movement. Some joint systems also include features to drain water away, helping protect parts below.\n"
+    },
+    {
+      "case": "plain-02",
+      "kind": "plain",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 102
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2146,
+      "seconds": 4.558902167,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Bridges are not rigid blocks. Their materials grow and shrink as temperatures change. Heavy traffic makes them flex. Wind and earthquakes can push them too. Expansion joints are small gaps or sliding parts built into the bridge. They let sections move a little without crashing into each other. This movement is tiny, but over a long bridge it adds up. Without joints, the bridge could crack, buckle, or break. Joints also help parts line up safely and keep the road surface usable. Engineers size them for local weather and traffic. So expansion joints are simple safety gaps that let a bridge breathe.",
+      "reply": "Bridges are not rigid blocks. Their materials grow and shrink as temperatures change. Heavy traffic makes them flex. Wind and earthquakes can push them too. Expansion joints are small gaps or sliding parts built into the bridge. They let sections move a little without crashing into each other. This movement is tiny, but over a long bridge it adds up. Without joints, the bridge could crack, buckle, or break. Joints also help parts line up safely and keep the road surface usable. Engineers size them for local weather and traffic. So expansion joints are simple safety gaps that let a bridge breathe.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nBridges are not rigid blocks. Their materials grow and shrink as temperatures change. Heavy traffic makes them flex. Wind and earthquakes can push them too. Expansion joints are small gaps or sliding parts built into the bridge. They let sections move a little without crashing into each other. This movement is tiny, but over a long bridge it adds up. Without joints, the bridge could crack, buckle, or break. Joints also help parts line up safely and keep the road surface usable. Engineers size them for local weather and traffic. So expansion joints are simple safety gaps that let a bridge breathe.\n"
+    },
+    {
+      "case": "plain-03",
+      "kind": "plain",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 93
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 1958,
+      "seconds": 7.979680958,
+      "steps": [
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "A load balancer is like a traffic cop for a web service. It receives incoming requests from users and spreads them across several servers instead of sending every request to one machine. This keeps any single server from getting too busy. As a result, pages load faster and the service can handle more visitors. If one server stops working, the load balancer can send new requests to the healthy servers, so the service stays available. In short, it helps a web service run smoothly, handle more traffic, and keep working when parts fail.",
+      "reply": "A load balancer is like a traffic cop for a web service. It receives incoming requests from users and spreads them across several servers instead of sending every request to one machine. This keeps any single server from getting too busy. As a result, pages load faster and the service can handle more visitors. If one server stops working, the load balancer can send new requests to the healthy servers, so the service stays available. In short, it helps a web service run smoothly, handle more traffic, and keep working when parts fail.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nA load balancer is like a traffic cop for a web service. It receives incoming requests from users and spreads them across several servers instead of sending every request to one machine. This keeps any single server from getting too busy. As a result, pages load faster and the service can handle more visitors. If one server stops working, the load balancer can send new requests to the healthy servers, so the service stays available. In short, it helps a web service run smoothly, handle more traffic, and keep working when parts fail.\n"
+    },
+    {
+      "case": "plain-03",
+      "kind": "plain",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 94
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 1696,
+      "seconds": 5.724901583,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "A load balancer is a traffic director for a web service. It sits between visitors and the servers that run the site. When many people arrive at once, it spreads their requests across several servers instead of sending them all to one. This keeps any single machine from getting overwhelmed, so pages load faster and outages are less likely. If one server fails, the load balancer can stop sending traffic to it and use the healthy ones. That makes the service more reliable and easier to grow by adding more servers as demand rises.",
+      "reply": "A load balancer is a traffic director for a web service. It sits between visitors and the servers that run the site. When many people arrive at once, it spreads their requests across several servers instead of sending them all to one. This keeps any single machine from getting overwhelmed, so pages load faster and outages are less likely. If one server fails, the load balancer can stop sending traffic to it and use the healthy ones. That makes the service more reliable and easier to grow by adding more servers as demand rises.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nA load balancer is a traffic director for a web service. It sits between visitors and the servers that run the site. When many people arrive at once, it spreads their requests across several servers instead of sending them all to one. This keeps any single machine from getting overwhelmed, so pages load faster and outages are less likely. If one server fails, the load balancer can stop sending traffic to it and use the healthy ones. That makes the service more reliable and easier to grow by adding more servers as demand rises.\n"
+    },
+    {
+      "case": "plain-03",
+      "kind": "plain",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 87
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 1545,
+      "seconds": 4.873678417,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "A load balancer is a traffic cop for a web service. It receives incoming requests from users and spreads them across several servers. This keeps any one server from getting too busy. If one server fails, the load balancer sends new requests to the servers that still work. That helps the service stay online and respond quickly. Users see one address, but behind it many servers share the work. In short, a load balancer makes a web service more reliable and better able to handle heavy traffic.",
+      "reply": "A load balancer is a traffic cop for a web service. It receives incoming requests from users and spreads them across several servers. This keeps any one server from getting too busy. If one server fails, the load balancer sends new requests to the servers that still work. That helps the service stay online and respond quickly. Users see one address, but behind it many servers share the work. In short, a load balancer makes a web service more reliable and better able to handle heavy traffic.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nA load balancer is a traffic cop for a web service. It receives incoming requests from users and spreads them across several servers. This keeps any one server from getting too busy. If one server fails, the load balancer sends new requests to the servers that still work. That helps the service stay online and respond quickly. Users see one address, but behind it many servers share the work. In short, a load balancer makes a web service more reliable and better able to handle heavy traffic.\n"
+    },
+    {
+      "case": "question-01",
+      "kind": "question",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 92
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2851,
+      "seconds": 7.276771667,
+      "steps": [
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "The sea is salty because rain slowly wears down rocks on land. Rivers carry tiny amounts of salt and minerals from those rocks into the ocean. When the sun heats the ocean, water evaporates—turns into vapor—and rises into the sky, but the salt stays behind. Over millions of years, this salt has built up. Water also moves between the ocean and the ground, and some salts come from the seafloor. The ocean is not getting saltier forever, because salt leaves in other ways, but it stays salty enough for us to taste.",
+      "reply": "The sea is salty because rain slowly wears down rocks on land. Rivers carry tiny amounts of salt and minerals from those rocks into the ocean. When the sun heats the ocean, water evaporates—turns into vapor—and rises into the sky, but the salt stays behind. Over millions of years, this salt has built up. Water also moves between the ocean and the ground, and some salts come from the seafloor. The ocean is not getting saltier forever, because salt leaves in other ways, but it stays salty enough for us to taste.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nThe sea is salty because rain slowly wears down rocks on land. Rivers carry tiny amounts of salt and minerals from those rocks into the ocean. When the sun heats the ocean, water evaporates—turns into vapor—and rises into the sky, but the salt stays behind. Over millions of years, this salt has built up. Water also moves between the ocean and the ground, and some salts come from the seafloor. The ocean is not getting saltier forever, because salt leaves in other ways, but it stays salty enough for us to taste.\n"
+    },
+    {
+      "case": "question-01",
+      "kind": "question",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 88
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2058,
+      "seconds": 7.245348417,
+      "steps": [
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Rain is slightly acidic. As it falls and runs over land, it slowly wears away rocks. This releases tiny amounts of salt and other minerals. Rivers carry them to the sea. The sea also gets salt from underwater rocks and volcanoes. When seawater evaporates, the water rises as vapor, but the salt stays behind. Over millions of years, this has made the sea salty. Some salt leaves when water gets trapped in rocks or is taken up by living things, but the ocean still keeps most of it.",
+      "reply": "Rain is slightly acidic. As it falls and runs over land, it slowly wears away rocks. This releases tiny amounts of salt and other minerals. Rivers carry them to the sea. The sea also gets salt from underwater rocks and volcanoes. When seawater evaporates, the water rises as vapor, but the salt stays behind. Over millions of years, this has made the sea salty. Some salt leaves when water gets trapped in rocks or is taken up by living things, but the ocean still keeps most of it.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nRain is slightly acidic. As it falls and runs over land, it slowly wears away rocks. This releases tiny amounts of salt and other minerals. Rivers carry them to the sea. The sea also gets salt from underwater rocks and volcanoes. When seawater evaporates, the water rises as vapor, but the salt stays behind. Over millions of years, this has made the sea salty. Some salt leaves when water gets trapped in rocks or is taken up by living things, but the ocean still keeps most of it.\n"
+    },
+    {
+      "case": "question-01",
+      "kind": "question",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 101
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2004,
+      "seconds": 6.524037084,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "The sea is salty because rain slowly wears down rocks on land. Rivers carry tiny amounts of dissolved minerals, especially salt, into the ocean. Water evaporates from the sea as water vapor and later falls as rain, but the salt stays behind. Over millions of years, this process has made the ocean salty. Some salt also comes from underwater volcanoes and deep-sea vents. The saltiness varies: places with lots of rain and river water can be less salty, while warm, dry areas where water evaporates quickly can be saltier. So the sea is salty because salt arrives and is left behind.",
+      "reply": "The sea is salty because rain slowly wears down rocks on land. Rivers carry tiny amounts of dissolved minerals, especially salt, into the ocean. Water evaporates from the sea as water vapor and later falls as rain, but the salt stays behind. Over millions of years, this process has made the ocean salty. Some salt also comes from underwater volcanoes and deep-sea vents. The saltiness varies: places with lots of rain and river water can be less salty, while warm, dry areas where water evaporates quickly can be saltier. So the sea is salty because salt arrives and is left behind.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nThe sea is salty because rain slowly wears down rocks on land. Rivers carry tiny amounts of dissolved minerals, especially salt, into the ocean. Water evaporates from the sea as water vapor and later falls as rain, but the salt stays behind. Over millions of years, this process has made the ocean salty. Some salt also comes from underwater volcanoes and deep-sea vents. The saltiness varies: places with lots of rain and river water can be less salty, while warm, dry areas where water evaporates quickly can be saltier. So the sea is salty because salt arrives and is left behind.\n"
+    },
+    {
+      "case": "question-02",
+      "kind": "question",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 97
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2199,
+      "seconds": 4.819929417,
+      "steps": [
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "A refrigerator keeps food cold by moving heat out of the food box. A special fluid, called a refrigerant, travels through pipes inside the fridge. It absorbs heat from the food and air, then turns into a gas. A pump, called a compressor, squeezes that gas, which makes it hot. The hot gas flows through coils on the back or bottom and gives its heat to the room. The fluid cools and turns back into a liquid. This cycle repeats. Thick walls and seals slow outside heat from getting in, and a thermostat keeps the temperature steady.",
+      "reply": "A refrigerator keeps food cold by moving heat out of the food box. A special fluid, called a refrigerant, travels through pipes inside the fridge. It absorbs heat from the food and air, then turns into a gas. A pump, called a compressor, squeezes that gas, which makes it hot. The hot gas flows through coils on the back or bottom and gives its heat to the room. The fluid cools and turns back into a liquid. This cycle repeats. Thick walls and seals slow outside heat from getting in, and a thermostat keeps the temperature steady.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nA refrigerator keeps food cold by moving heat out of the food box. A special fluid, called a refrigerant, travels through pipes inside the fridge. It absorbs heat from the food and air, then turns into a gas. A pump, called a compressor, squeezes that gas, which makes it hot. The hot gas flows through coils on the back or bottom and gives its heat to the room. The fluid cools and turns back into a liquid. This cycle repeats. Thick walls and seals slow outside heat from getting in, and a thermostat keeps the temperature steady.\n"
+    },
+    {
+      "case": "question-02",
+      "kind": "question",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 100
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2201,
+      "seconds": 8.912089,
+      "steps": [
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "A refrigerator moves heat out of the food compartment and releases it into your kitchen. A special liquid, called refrigerant, flows through pipes. Inside the fridge, it absorbs heat and turns into a gas. A pump, called a compressor, squeezes that gas, making it hot. The hot gas moves to coils on the back or bottom, where it gives off heat to the room. Then it cools and turns back into a liquid, and the cycle repeats. A thermostat switches the pump on and off to keep the inside at a steady cold temperature. Insulation helps the cold stay in.",
+      "reply": "A refrigerator moves heat out of the food compartment and releases it into your kitchen. A special liquid, called refrigerant, flows through pipes. Inside the fridge, it absorbs heat and turns into a gas. A pump, called a compressor, squeezes that gas, making it hot. The hot gas moves to coils on the back or bottom, where it gives off heat to the room. Then it cools and turns back into a liquid, and the cycle repeats. A thermostat switches the pump on and off to keep the inside at a steady cold temperature. Insulation helps the cold stay in.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nA refrigerator moves heat out of the food compartment and releases it into your kitchen. A special liquid, called refrigerant, flows through pipes. Inside the fridge, it absorbs heat and turns into a gas. A pump, called a compressor, squeezes that gas, making it hot. The hot gas moves to coils on the back or bottom, where it gives off heat to the room. Then it cools and turns back into a liquid, and the cycle repeats. A thermostat switches the pump on and off to keep the inside at a steady cold temperature. Insulation helps the cold stay in.\n"
+    },
+    {
+      "case": "question-02",
+      "kind": "question",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 105
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2185,
+      "seconds": 6.507357542,
+      "steps": [
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "A refrigerator keeps food cold by moving heat out of the inside and releasing it into the room. A special fluid called refrigerant travels through pipes. Inside the fridge, it absorbs heat and turns into a gas. A compressor then squeezes the gas, which makes it hotter. Next, the hot gas passes through coils on the back or bottom and gives off heat to the room. The fluid cools and turns back into a liquid, and the cycle repeats. A thermostat switches the compressor on and off to hold a steady cold temperature. Insulation and a tight door seal help keep the cold air in.",
+      "reply": "A refrigerator keeps food cold by moving heat out of the inside and releasing it into the room. A special fluid called refrigerant travels through pipes. Inside the fridge, it absorbs heat and turns into a gas. A compressor then squeezes the gas, which makes it hotter. Next, the hot gas passes through coils on the back or bottom and gives off heat to the room. The fluid cools and turns back into a liquid, and the cycle repeats. A thermostat switches the compressor on and off to hold a steady cold temperature. Insulation and a tight door seal help keep the cold air in.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nA refrigerator keeps food cold by moving heat out of the inside and releasing it into the room. A special fluid called refrigerant travels through pipes. Inside the fridge, it absorbs heat and turns into a gas. A compressor then squeezes the gas, which makes it hotter. Next, the hot gas passes through coils on the back or bottom and gives off heat to the room. The fluid cools and turns back into a liquid, and the cycle repeats. A thermostat switches the compressor on and off to hold a steady cold temperature. Insulation and a tight door seal help keep the cold air in.\n"
+    },
+    {
+      "case": "short-01",
+      "kind": "short",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 100
+      },
+      "turns": 2,
+      "model_calls": 8,
+      "tokens": 3872,
+      "seconds": 9.544569583,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Bees are small flying insects that do a big job for the world. They visit flowers to drink sweet nectar and collect pollen. As they move from flower to flower, they carry pollen with them. This helps plants make seeds and fruit. Most bee species live alone, but some, like honeybees, live together in hives with one queen and many workers. Workers gather food, care for young bees, and keep the hive safe. Bees can sting when they feel threatened, but most stay busy and peaceful. These insects help grow much of the food we eat, so protecting them matters.",
+      "reply": "Bees are small flying insects that do a big job for the world. They visit flowers to drink sweet nectar and collect pollen. As they move from flower to flower, they carry pollen with them. This helps plants make seeds and fruit. Many bees live together in hives with one queen and many workers. Workers gather food, care for young bees, and keep the hive safe. Bees can sting when they feel threatened, but most stay busy and peaceful. These insects help grow much of the food we eat, so protecting them matters.\nAPPROVE\nAPPROVE\nREVISE: The claim that “many bees live together in hives with one queen and many workers” is overstated, since most bee species are solitary and hive-living with a single queen mainly describes honeybees. Clarify that this applies to honeybees or social bees, not bees generally.\nBees are small flying insects that do a big job for the world. They visit flowers to drink sweet nectar and collect pollen. As they move from flower to flower, they carry pollen with them. This helps plants make seeds and fruit. Most bee species live alone, but some, like honeybees, live together in hives with one queen and many workers. Workers gather food, care for young bees, and keep the hive safe. Bees can sting when they feel threatened, but most stay busy and peaceful. These insects help grow much of the food we eat, so protecting them matters.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 2 turn(s), approved by 3 of 3 critics:\n\nBees are small flying insects that do a big job for the world. They visit flowers to drink sweet nectar and collect pollen. As they move from flower to flower, they carry pollen with them. This helps plants make seeds and fruit. Most bee species live alone, but some, like honeybees, live together in hives with one queen and many workers. Workers gather food, care for young bees, and keep the hive safe. Bees can sting when they feel threatened, but most stay busy and peaceful. These insects help grow much of the food we eat, so protecting them matters.\n"
+    },
+    {
+      "case": "short-01",
+      "kind": "short",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 95
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2099,
+      "seconds": 5.832421375,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Bees are small flying insects that feed on nectar and pollen from flowers. They are best known for making honey, but they do much more. As they move from flower to flower, they carry pollen. This helps many plants make fruit and seeds. Without bees, many foods we eat would be much harder to grow. There are thousands of kinds of bees, not just honeybees. Some live in hives, while others nest in soil or wood. Bees face dangers from lost habitats, chemicals, and disease. People can help by planting flowers and using fewer sprays.",
+      "reply": "Bees are small flying insects that feed on nectar and pollen from flowers. They are best known for making honey, but they do much more. As they move from flower to flower, they carry pollen. This helps many plants make fruit and seeds. Without bees, many foods we eat would be much harder to grow. There are thousands of kinds of bees, not just honeybees. Some live in hives, while others nest in soil or wood. Bees face dangers from lost habitats, chemicals, and disease. People can help by planting flowers and using fewer sprays.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nBees are small flying insects that feed on nectar and pollen from flowers. They are best known for making honey, but they do much more. As they move from flower to flower, they carry pollen. This helps many plants make fruit and seeds. Without bees, many foods we eat would be much harder to grow. There are thousands of kinds of bees, not just honeybees. Some live in hives, while others nest in soil or wood. Bees face dangers from lost habitats, chemicals, and disease. People can help by planting flowers and using fewer sprays.\n"
+    },
+    {
+      "case": "short-01",
+      "kind": "short",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 105
+      },
+      "turns": 4,
+      "model_calls": 16,
+      "tokens": 11402,
+      "seconds": 21.829330416,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Bees are small insects that do a big job. They visit flowers to drink sweet nectar and gather pollen. As they move from flower to flower, they carry pollen. This helps many plants make seeds and fruit, a process called pollination. Some foods, like apples, depend heavily on bees; tomatoes can self-pollinate, though bees can still help. Honey bees—including wild colonies—make honey, but many other wild bees do not. Sadly, bees face dangers from habitat loss, some chemicals, and disease. You can help by planting flowers, leaving a small wild corner, and using fewer sprays. Even a window box can give bees a useful meal.",
+      "reply": "Bees are small insects that do a big job. They visit flowers to drink sweet nectar and gather pollen. As they move from flower to flower, they carry pollen with them. This helps plants make seeds and fruit. We call this pollination. Many foods we eat, like apples and tomatoes, need bees to grow. Bees also make honey, though wild bees do not. Sadly, bees face dangers from lost flowers, some chemicals, and disease. You can help bees by planting flowers, leaving a small wild corner, and using fewer sprays in the garden. Even a simple window box can give bees a useful meal.\nAPPROVE\nAPPROVE\nREVISE: The claim that apples and tomatoes “need bees to grow” is overstated—tomatoes can self-pollinate without bees—and “wild bees do not” make honey is inaccurate because wild honey bee colonies do.\nBees are small insects that do a big job. They visit flowers to drink sweet nectar and gather pollen. As they move from flower to flower, they carry pollen. This helps many plants make seeds and fruit, a process called pollination. Some foods, like apples, depend heavily on bees; tomatoes can self-pollinate, though bees can still help. Many bees make honey, including wild honey bee colonies, but not all wild bees do. Sadly, bees face dangers from lost flowers, some chemicals, and disease. You can help by planting flowers, leaving a small wild corner, and using fewer sprays. Even a window box can give bees a useful meal.\nAPPROVE\nREVISE: The claim that “many bees make honey” is overstated—only honey bees and a few related species make honey, while the vast majority of bee species do not. Rephrase it as “honey bees make honey” rather than suggesting many bees do.\nREVISE: Reword the honey sentence for clarity and concision—e.g., “Honey bees make honey, including wild colonies, but many other wild bees do not.” Also consider replacing “lost flowers” with “flower loss” or “habitat loss.”\nBees are small insects that do a big job. They visit flowers to drink sweet nectar and gather pollen. As they move from flower to flower, they carry pollen. This helps many plants make seeds and fruit, a process called pollination. Some foods, like apples, depend heavily on bees; tomatoes can self-pollinate, though bees can still help. Honey bees make honey, including wild colonies, but many other wild bees do not. Sadly, bees face dangers from habitat loss, some chemicals, and disease. You can help by planting flowers, leaving a small wild corner, and using fewer sprays. Even a window box can give bees a useful meal.\nAPPROVE\nREVISE: Rewrite the honey sentence for clarity: “Honey bees—including wild colonies—make honey, but many other wild bees do not.” The rest is concise and appropriately toned.\nAPPROVE\nBees are small insects that do a big job. They visit flowers to drink sweet nectar and gather pollen. As they move from flower to flower, they carry pollen. This helps many plants make seeds and fruit, a process called pollination. Some foods, like apples, depend heavily on bees; tomatoes can self-pollinate, though bees can still help. Honey bees—including wild colonies—make honey, but many other wild bees do not. Sadly, bees face dangers from habitat loss, some chemicals, and disease. You can help by planting flowers, leaving a small wild corner, and using fewer sprays. Even a window box can give bees a useful meal.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 4 turn(s), approved by 3 of 3 critics:\n\nBees are small insects that do a big job. They visit flowers to drink sweet nectar and gather pollen. As they move from flower to flower, they carry pollen. This helps many plants make seeds and fruit, a process called pollination. Some foods, like apples, depend heavily on bees; tomatoes can self-pollinate, though bees can still help. Honey bees—including wild colonies—make honey, but many other wild bees do not. Sadly, bees face dangers from habitat loss, some chemicals, and disease. You can help by planting flowers, leaving a small wild corner, and using fewer sprays. Even a window box can give bees a useful meal.\n"
+    },
+    {
+      "case": "short-02",
+      "kind": "short",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 86
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2764,
+      "seconds": 5.3091110409999995,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Git is a tool that tracks changes to computer files. It helps people work on the same project without losing earlier work. Each time you save a snapshot, Git records what changed and who changed it. If something goes wrong, you can go back to an older version. Several people can work at once, and Git helps combine their edits. It is often used for software code, but it can track any text files. Many teams use Git to keep a clear history and avoid confusion.",
+      "reply": "Git is a tool that tracks changes to computer files. It helps people work on the same project without losing earlier work. Each time you save a snapshot, Git records what changed and who changed it. If something goes wrong, you can go back to an older version. Several people can work at once, and Git helps combine their edits. It is often used for software code, but it can track any text files. Many teams use Git to keep a clear history and avoid confusion.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nGit is a tool that tracks changes to computer files. It helps people work on the same project without losing earlier work. Each time you save a snapshot, Git records what changed and who changed it. If something goes wrong, you can go back to an older version. Several people can work at once, and Git helps combine their edits. It is often used for software code, but it can track any text files. Many teams use Git to keep a clear history and avoid confusion.\n"
+    },
+    {
+      "case": "short-02",
+      "kind": "short",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 102
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2353,
+      "seconds": 5.486776958,
+      "steps": [
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Git is a tool that helps people track changes to files over time. Think of it as a detailed history book for a project. Whenever someone edits code or a document, Git can record what changed, who changed it, and when. This makes it easy to go back to an earlier version if something breaks. Git also lets several people work on the same project without stepping on each other’s toes. Each person can make changes separately, then combine them later. Developers use Git most often for software, but it can track any set of files. It is free and widely used.",
+      "reply": "Git is a tool that helps people track changes to files over time. Think of it as a detailed history book for a project. Whenever someone edits code or a document, Git can record what changed, who changed it, and when. This makes it easy to go back to an earlier version if something breaks. Git also lets several people work on the same project without stepping on each other’s toes. Each person can make changes separately, then combine them later. Developers use Git most often for software, but it can track any set of files. It is free and widely used.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nGit is a tool that helps people track changes to files over time. Think of it as a detailed history book for a project. Whenever someone edits code or a document, Git can record what changed, who changed it, and when. This makes it easy to go back to an earlier version if something breaks. Git also lets several people work on the same project without stepping on each other’s toes. Each person can make changes separately, then combine them later. Developers use Git most often for software, but it can track any set of files. It is free and widely used.\n"
+    },
+    {
+      "case": "short-02",
+      "kind": "short",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 92
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 1789,
+      "seconds": 5.496170292,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Git is a tool that helps people track changes to files over time. Think of it as a detailed save history for a project. When someone edits a document or code, Git records what changed and who changed it. If a mistake happens, they can go back to an earlier version. Git also lets several people work on the same project without overwriting each other's work. It is often called a version control system, which simply means a way to manage different versions of files. Many software teams use Git every day.",
+      "reply": "Git is a tool that helps people track changes to files over time. Think of it as a detailed save history for a project. When someone edits a document or code, Git records what changed and who changed it. If a mistake happens, they can go back to an earlier version. Git also lets several people work on the same project without overwriting each other's work. It is often called a version control system, which simply means a way to manage different versions of files. Many software teams use Git every day.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nGit is a tool that helps people track changes to files over time. Think of it as a detailed save history for a project. When someone edits a document or code, Git records what changed and who changed it. If a mistake happens, they can go back to an earlier version. Git also lets several people work on the same project without overwriting each other's work. It is often called a version control system, which simply means a way to manage different versions of files. Many software teams use Git every day.\n"
+    },
+    {
+      "case": "uk-02",
+      "kind": "uk",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 93
+      },
+      "turns": 2,
+      "model_calls": 8,
+      "tokens": 7933,
+      "seconds": 23.087527458,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "agent:critic_clarity",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Вітрова електростанція перетворює рух повітря на електрику. Коли вітер дме, він штовхає лопаті вітряка, і вони обертаються. Лопаті з'єднані з валом, який крутить генератор. Генератор — це машина, що виробляє електричний струм. У багатьох великих установках між валом і генератором є редуктор: він прискорює обертання, щоб генератор працював ефективніше. Потім трансформатор підвищує напругу струму, щоб передавати його на великі відстані. Електрика йде в мережу, до будинків і підприємств. Сучасні вітряки майже автоматичні: комп'ютер повертає їх до вітру й зупиняє в сильний шторм. Вітер безкоштовний, але його сила мінлива, тому потрібні інші джерела енергії.",
+      "reply": "Вітрова електростанція перетворює рух повітря на електрику. Коли вітер дме, він штовхає лопаті вітряка, і вони обертаються. Лопаті з'єднані з валом, який крутить генератор. Генератор — це машина, що виробляє електричний струм. У великих установках між валом і генератором є редуктор: він прискорює обертання, щоб генератор працював ефективніше. Потім трансформатор підвищує напругу струму, щоб передавати його на великі відстані. Електрика йде в мережу, до будинків і підприємств. Сучасні вітряки майже автоматичні: комп'ютер повертає їх до вітру й зупиняє в сильний шторм. Вітер безкоштовний, але його сила мінлива, тому потрібні інші джерела енергії.\nAPPROVE\nREVISE: The claim that large wind installations have a gearbox between the shaft and generator is overgeneralized—many large turbines are direct-drive and have no gearbox. Reword it as “many large turbines use a gearbox…” rather than stating it universally.\nAPPROVE\nВітрова електростанція перетворює рух повітря на електрику. Коли вітер дме, він штовхає лопаті вітряка, і вони обертаються. Лопаті з'єднані з валом, який крутить генератор. Генератор — це машина, що виробляє електричний струм. У багатьох великих установках між валом і генератором є редуктор: він прискорює обертання, щоб генератор працював ефективніше. Потім трансформатор підвищує напругу струму, щоб передавати його на великі відстані. Електрика йде в мережу, до будинків і підприємств. Сучасні вітряки майже автоматичні: комп'ютер повертає їх до вітру й зупиняє в сильний шторм. Вітер безкоштовний, але його сила мінлива, тому потрібні інші джерела енергії.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 2 turn(s), approved by 3 of 3 critics:\n\nВітрова електростанція перетворює рух повітря на електрику. Коли вітер дме, він штовхає лопаті вітряка, і вони обертаються. Лопаті з'єднані з валом, який крутить генератор. Генератор — це машина, що виробляє електричний струм. У багатьох великих установках між валом і генератором є редуктор: він прискорює обертання, щоб генератор працював ефективніше. Потім трансформатор підвищує напругу струму, щоб передавати його на великі відстані. Електрика йде в мережу, до будинків і підприємств. Сучасні вітряки майже автоматичні: комп'ютер повертає їх до вітру й зупиняє в сильний шторм. Вітер безкоштовний, але його сила мінлива, тому потрібні інші джерела енергії.\n"
+    },
+    {
+      "case": "uk-02",
+      "kind": "uk",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 100
+      },
+      "turns": 2,
+      "model_calls": 8,
+      "tokens": 8690,
+      "seconds": 18.273667542,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Вітрова електростанція перетворює рух повітря на електрику. Коли вітер дме, він штовхає лопаті вітрової турбіни. Лопаті обертають повільний вал у гондолі — корпусі на вершині башти. Цей вал часто проходить через редуктор — механізм, який прискорює обертання, — і крутить генератор. Генератор розташований у гондолі й виробляє електричний струм із руху. Далі струм іде по кабелях до трансформатора. Трансформатор змінює напругу, щоб електроенергію було зручно передавати на великі відстані. Потім струм потрапляє в електромережу й доходить до домівок. Якщо вітру немає, станція не виробляє електрику. Тому вітрові станції часто будують у вітряних місцях, а їхню роботу доповнюють інші джерела енергії.",
+      "reply": "Вітрова електростанція перетворює рух повітря на електрику. Коли вітер дме, він штовхає лопаті вітряка. Лопаті обертають вал, який проходить усередині башти. Цей вал крутить генератор — машину, що робить електричний струм із руху. Далі струм іде по кабелях до трансформатора. Трансформатор змінює напругу, щоб електрику було зручно передавати на великі відстані. Потім струм потрапляє в електромережу й доходить до домівок. Якщо вітру немає, станція не виробляє електрику. Тому вітрові станції часто будують у вітряних місцях, а їхню роботу доповнюють інші джерела енергії.\nAPPROVE\nREVISE: Твердження, що вал проходить усередині башти, неточне — у сучасних вітрових турбінах лопаті обертають низькошвидкісний вал у гондолі на вершині башти, а генератор також розташований у гондолі (часто через редуктор).\nREVISE: Замініть розмовне «робить електричний струм» на «виробляє електричний струм» і уточніть «лопаті вітряка» як «лопаті вітрової турбіни». Також краще написати «щоб електроенергію було зручно передавати», уникаючи повтору «електрику».\nВітрова електростанція перетворює рух повітря на електрику. Коли вітер дме, він штовхає лопаті вітрової турбіни. Лопаті обертають повільний вал у гондолі — корпусі на вершині башти. Цей вал часто проходить через редуктор — механізм, який прискорює обертання, — і крутить генератор. Генератор розташований у гондолі й виробляє електричний струм із руху. Далі струм іде по кабелях до трансформатора. Трансформатор змінює напругу, щоб електроенергію було зручно передавати на великі відстані. Потім струм потрапляє в електромережу й доходить до домівок. Якщо вітру немає, станція не виробляє електрику. Тому вітрові станції часто будують у вітряних місцях, а їхню роботу доповнюють інші джерела енергії.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 2 turn(s), approved by 3 of 3 critics:\n\nВітрова електростанція перетворює рух повітря на електрику. Коли вітер дме, він штовхає лопаті вітрової турбіни. Лопаті обертають повільний вал у гондолі — корпусі на вершині башти. Цей вал часто проходить через редуктор — механізм, який прискорює обертання, — і крутить генератор. Генератор розташований у гондолі й виробляє електричний струм із руху. Далі струм іде по кабелях до трансформатора. Трансформатор змінює напругу, щоб електроенергію було зручно передавати на великі відстані. Потім струм потрапляє в електромережу й доходить до домівок. Якщо вітру немає, станція не виробляє електрику. Тому вітрові станції часто будують у вітряних місцях, а їхню роботу доповнюють інші джерела енергії.\n"
+    },
+    {
+      "case": "uk-02",
+      "kind": "uk",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 95
+      },
+      "turns": 2,
+      "model_calls": 8,
+      "tokens": 10881,
+      "seconds": 21.080071541,
+      "steps": [
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "agent:critic_style",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Вітроелектростанція перетворює рух повітря на електрику. Коли вітер дме, він тисне на лопаті вітряка і змушує їх обертатися. Лопаті з'єднані з валом, який крутить генератор. Генератор — це машина, що виробляє електричний струм. У багатьох великих вітряках є редуктор. Він узгоджує швидкість обертання і обертальну силу з генератором, але додає трохи втрат. Деякі великі вітряки працюють без редуктора. Вироблений струм проходить через трансформатор, який підвищує напругу, щоб електрику було легше передавати на відстань. Потім струм іде в електромережу. Вітроелектростанція зазвичай має багато вітряків. Вони працюють разом і дають більше енергії. Потужність залежить від швидкості вітру.",
+      "reply": "Вітрова електростанція перетворює рух повітря на електрику. Коли вітер дме, він тисне на лопаті вітряка і змушує їх обертатися. Лопаті з'єднані з валом, який крутить генератор. Генератор — це машина, що виробляє електричний струм. У великих вітряках є редуктор: він прискорює обертання, щоб генератор працював ефективніше. Отриманий струм проходить через трансформатор, який підвищує напругу, щоб електрику було легше передавати на відстань. Потім струм іде в електромережу. Вітроелектростанція зазвичай має багато вітряків. Вони працюють разом і дають більше енергії. Сила виробництва залежить від швидкості вітру.\nAPPROVE\nREVISE: The claim that large wind turbines have a gearbox is overgeneralized, since direct-drive turbines do not. Also, saying the gearbox makes the generator “work more efficiently” is imprecise—it mainly matches rotational speed/torque to the generator, while adding some losses.\nREVISE: Replace the awkward phrase «сила виробництва» with «обсяг виробництва» or «потужність», and use one term consistently for the plant («вітроелектростанція» vs «вітрова електростанція»). Also consider «вироблений струм» instead of «отриманий струм» for clearer wording.\nВітроелектростанція перетворює рух повітря на електрику. Коли вітер дме, він тисне на лопаті вітряка і змушує їх обертатися. Лопаті з'єднані з валом, який крутить генератор. Генератор — це машина, що виробляє електричний струм. У багатьох великих вітряках є редуктор. Він узгоджує швидкість обертання і обертальну силу з генератором, але додає трохи втрат. Деякі великі вітряки працюють без редуктора. Вироблений струм проходить через трансформатор, який підвищує напругу, щоб електрику було легше передавати на відстань. Потім струм іде в електромережу. Вітроелектростанція зазвичай має багато вітряків. Вони працюють разом і дають більше енергії. Потужність залежить від швидкості вітру.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 2 turn(s), approved by 3 of 3 critics:\n\nВітроелектростанція перетворює рух повітря на електрику. Коли вітер дме, він тисне на лопаті вітряка і змушує їх обертатися. Лопаті з'єднані з валом, який крутить генератор. Генератор — це машина, що виробляє електричний струм. У багатьох великих вітряках є редуктор. Він узгоджує швидкість обертання і обертальну силу з генератором, але додає трохи втрат. Деякі великі вітряки працюють без редуктора. Вироблений струм проходить через трансформатор, який підвищує напругу, щоб електрику було легше передавати на відстань. Потім струм іде в електромережу. Вітроелектростанція зазвичай має багато вітряків. Вони працюють разом і дають більше енергії. Потужність залежить від швидкості вітру.\n"
+    }
+  ]
+}

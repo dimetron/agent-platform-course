@@ -110,6 +110,13 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
 .slide.caveat { box-shadow: inset 0 3px 0 var(--warn); }
 
 /* Diagram slide: a full-bleed animated sketch diagram (see design-system/README.md#diagrams) */
+/* A terminal recording of a demo or lab (VHS GIF; skill course-demo-recording). The image keeps its own
+   shape and fills the room between the heading and the caption. */
+.slide.recording { padding: 26px 44px 40px; }
+.slide.recording h2 { font-size: 26px; margin-bottom: 14px; }
+.slide.recording img { display: block; width: 100%; height: 556px; object-fit: contain; object-position: left top; border: 1px solid var(--line-2); border-radius: 12px; background: var(--card); }
+.slide.recording .caption { margin-top: 6px; }
+.slide.recording footer { display: none; }
 .slide.diagram { padding: 0; }
 .slide.diagram iframe { position: absolute; inset: 0; width: 1280px; height: 720px; border: 0; background: var(--page); }
 .slide.diagram .replay { position: absolute; right: 18px; top: 14px; font-family: var(--mono); font-size: 12px; color: var(--fg-3); }

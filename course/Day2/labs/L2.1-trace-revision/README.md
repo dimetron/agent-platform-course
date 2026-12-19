@@ -4,6 +4,8 @@
 > Ukrainian: [README.uk.md](README.uk.md). Index: [../README.md](../README.md).
 > The folder keeps its old name because the scripts of this lab live here.
 
+**Recording:** [recording.gif](recording.gif) of this lab's run on 2026-12-13, made with [VHS](https://github.com/charmbracelet/vhs) from [recording.tape](recording.tape). To record again: `vhs recording.tape` in this folder.
+
 ## Goal
 
 Follow one kagent `Agent` through the same Substrate objects the Platform runs: Agent → `harnessRef` → WorkerPool → SandboxConfig → revision → golden snapshot. A kagent Session runs as one Actor.

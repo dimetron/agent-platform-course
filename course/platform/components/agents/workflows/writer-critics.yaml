@@ -1,6 +1,8 @@
 # Source: github.com/dimetron/kagent (a fork of github.com/kagent-dev/kagent),
 #         branch feat/adk-declarative-workflows, commit 5e0ffea3, file go/adk/examples/workflow/writer-critics/agent-system.yaml
-# License: Apache-2.0. Copied unchanged except for this header; see ../NOTICE and ../CHANGES.md.
+# License: Apache-2.0. Copied from that file; the Writer's instruction was changed by the course's eval loop of
+# 2026-12-19, one accepted round at a time: course/harness/workflow-agent/evals/RESULTS.md. The unchanged copy is
+# course/harness/workflow-agent/examples/writer-critics.yaml.
 # Writer and three critics in a bounded revision loop.
 #
 #   START -> write -+-> critic_clarity -+
@@ -125,6 +127,9 @@ agents:
     instruction: |
       You are the Writer. When given a topic, write one paragraph of 60 to 120
       words about it: a single paragraph, no headings, no bullets.
+      Make only claims that are widely accepted, and do not overstate them:
+      write "many", "often" or "usually" where a claim is not true of every
+      case, and leave out a detail you are not sure of.
       When given a DRAFT and CRITIC FEEDBACK, rewrite the draft so that it
       addresses every point of feedback.
       Reply with only the paragraph.

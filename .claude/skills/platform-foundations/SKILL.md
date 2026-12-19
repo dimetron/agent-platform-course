@@ -51,6 +51,8 @@ Day-to-day commands are tasks in `course/platform/Taskfile.yml`: `task up`, `sta
 11. **cert-manager has no issuer and no certificate of ours.** Do not write a lab as if TLS for the UIs exists; the entry point is plain http on localhost.
 12. **metrics-server comes from another repository at a tag.** A kagent pin move changes that manifest too; read it before the move.
 
+**The node's `proxy_arp` setting** is written by `bootstrap.sh` to `/etc/sysctl.d/90-kind-platform-proxy-arp.conf` in the node and applied from that file (`sysctl -p`); bootstrap stops if the effective value is then not 1 (the check and the file name are from a learner's pull request, 2026-12-14; a cluster made on 2026-12-13 has `99-platform.conf` with the same line, which does no harm). The file is there because the value was back at 0 after every restart of the node or of Docker (with the file it was 1 after a restart). A cluster made before that date has no file: run `task up` once, or the install test's `1-proxy-arp` fails after the next restart.
+
 ## Known failures
 
 - **`bootstrap.sh` stops at "tool not found":** `task tools`, then lab L1.0 (`course/Day1/PREREQUISITES.md`).
@@ -75,3 +77,10 @@ kubectl $C -n argocd get configmap argocd-cm -o jsonpath='{.data.resource\.custo
 ```
 
 Render the whole app-of-apps without a cluster: `helm template platform course/platform/apps -f course/platform/platform-lock.json --set repoURL=http://example/platform.git | grep -c '^kind: Application'`. The end-to-end check is `task test` (existing cluster) or `task test-fresh` (new cluster, deleted at the end); only a dated record in `research/dry-runs/` makes a change `TESTED` (`course-lab-testing`).
+
+## Checking the pins against upstream (2026-12-14)
+
+`task check-versions` (the Go command `course/platform/tools/versionctl`, with tests) prints, for every component in `platform-lock.json`, the pinned version, the newest one and the newest patch of the pinned minor; `task check-versions -- --behind` prints only what has something newer. It asks the tag list of an OCI registry (charts and images, with an anonymous pull token), the index of a Helm repository, or the releases of a GitHub repository (`GITHUB_TOKEN`, when set, goes to api.github.com only). It **changes nothing**: a pin moves with a dated proposal and Dmytro's approval. What it cannot compare: an image pinned by digest only. What it does not know: where a project moved its charts (Istio 1.31 and later are not in the OCI registry the lock named before), whether a newer version is compatible, and pre-releases, which it ignores. A new entry kind in the lock file needs a line in `rows()` of `main.go`.
+
+The Go tools `realmctl`, `meshctl` and `versionctl` are in `course/platform/tools` (moved 2026-12-14); `tools/README.md` lists them with their tasks.
+

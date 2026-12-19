@@ -2,6 +2,10 @@
 
 > Переклад з `README.md` (джерело: англійська). Працює на Platform з Day 1; нічого не встановлює.
 
+**Що запускали 2026-12-13** (кластер, встановлений з нуля): образ зібрано з цього `Dockerfile` і завантажено у вузол kind (`kind load docker-image`, без push і без digest: `build-push.sh` не запускали); `k8s/00-secrets.sh`; Deployment і Service; `k8s/20-remotemcpserver.yaml` повідомив "Discovered 3 MCP tools"; Agent `tools-demo` з `k8s/30-agent.yaml` став Ready і відповів 5 на «додай 2 і 3» через `get-sum`. Не запускали: `test.sh` у кластері, push до registry.
+
+**Запис:** [recording.gif](recording.gif) (сервер, його реєстрація і один хід Agent), зроблений [VHS](https://github.com/charmbracelet/vhs) з [recording.tape](recording.tape) 2026-12-13, на кластері, встановленому з нуля. Щоб записати знову: `vhs recording.tape` у цій теці.
+
 ## Мета
 Точка розширення 1 з 3: `RemoteMCPServer` (інструменти). Збудувати Streamable HTTP MCP-сервер на Go, випустити образ **за digest**, зареєструвати з `headersFrom`, щоб платформа підставляла `Authorization` (агент його не бачить), і показати агенту лише два з трьох інструментів. Час: 60 хв.
 

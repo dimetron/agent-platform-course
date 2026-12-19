@@ -1,13 +1,18 @@
-# L3.5 (Kubernetes variant). In Kubernetes mode A2A is selected on the SERVICE: appProtocol agentgateway.dev/a2a
-# (agentgateway v1.8.1 controller/pkg/agentgateway/translator/testdata/backends/a2a.yaml, observed).
-# We do not edit the kagent controller Service. Instead, an AgentgatewayBackend of type `a2a` (host + port, observed in
-# agentgateway_backend_types.go) points at it, and an HTTPRoute exposes /agents/ through the Gateway.
-# jwtAuthentication audience for tokens issued by realm `course` (L3.3, client course-cli maps aud kagent-ui).
+# L3.5 on the Platform: the A2A endpoints of kagent (/agents/<namespace>/<agent>) behind the Platform's gateway,
+# with a Keycloak JWT checked at the gateway. kagent v1.0.1 / agentgateway v1.8.1 / Keycloak 26.8.2.
+#
+# As in L3.3, three things follow from how the Platform is built:
+#   - Everything is in agentgateway-system: the listener "mcp" of agentgateway-proxy only takes routes
+#     from its own namespace. The backend names the kagent controller's Service in the namespace kagent.
+#   - The route is /agents/ on that listener (port 8080).
+#   - The issuer is the public one (http://keycloak.localhost:8080/realms/platform); the keys are fetched
+#     from Keycloak's Service. No "audiences": the realm has no audience mapper yet.
+# A caller needs a virtual key of the gateway (header x-api-key) and a Keycloak token (Authorization: Bearer).
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayBackend
 metadata:
   name: kagent-a2a
-  namespace: kagent
+  namespace: agentgateway-system
 spec:
   a2a:
     host: kagent-controller.kagent.svc.cluster.local
@@ -17,13 +22,13 @@ apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
   name: kagent-agents
-  namespace: kagent
+  namespace: agentgateway-system
 spec:
   parentRefs:
     - group: gateway.networking.k8s.io
       kind: Gateway
       name: agentgateway-proxy
-      namespace: agentgateway-system
+      sectionName: mcp
   rules:
     - matches:
         - path: {type: PathPrefix, value: /agents/}
@@ -36,7 +41,7 @@ apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayPolicy
 metadata:
   name: kagent-agents-client-auth
-  namespace: kagent
+  namespace: agentgateway-system
 spec:
   targetRefs:
     - group: gateway.networking.k8s.io
@@ -46,9 +51,7 @@ spec:
     jwtAuthentication:
       mode: Strict
       providers:
-        - issuer: http://keycloak.keycloak.svc.cluster.local:8080/realms/course
-          audiences: [kagent-ui]
+        - issuer: http://keycloak.localhost:8080/realms/platform
           jwks:
             remote:
-              backendRef: {group: "", kind: Service, name: keycloak, namespace: keycloak, port: 8080}
-              jwksPath: realms/course/protocol/openid-connect/certs
+              url: http://keycloak-service.keycloak.svc:8080/realms/platform/protocol/openid-connect/certs

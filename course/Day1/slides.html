@@ -107,13 +107,25 @@ featureGates: ClusterTrustBundle, ClusterTrustBundleProjection,
 
 <section class="slide lab">
 <h2>Demo 1: read the sync</h2><ul><li>Open the ArgoCD UI: the root app and its Applications</li><li>Follow the waves in order: pools before Substrate, databases before kagent</li><li>Every Application ends <span class="ok">Synced · Healthy</span></li></ul><pre><code>kubectl get ns kagent ate-system
-kubectl get harnesses,modelconfigs -n kagent</code></pre><p><strong>Timebox:</strong> 5 min · <strong>Fallback:</strong> screenshot of a finished sync</p>
+kubectl get harnesses,modelconfigs -n kagent</code></pre><p><strong>Timebox:</strong> 5 min · <strong>Fallback:</strong> the recording on the next slide</p>
 <aside class="notes">Демо 1: читаємо sync в ArgoCD UI замість «що створив інсталятор». Потім ті самі дві команди kubectl показують namespace і об’єкти kagent.</aside>
+</section>
+<section class="slide recording">
+<h2>Demo 1 · recorded: every Application Synced and Healthy</h2>
+<img src="demos/D1-read-the-sync/recording.gif" data-recording="demos/D1-read-the-sync/recording.gif" alt="A terminal recording: the list of ArgoCD Applications of the Platform, each Synced and Healthy, then the namespaces kagent and ate-system and the Harnesses and ModelConfigs in kagent.">
+<p class="caption">Recorded on the Platform · <code>demos/D1-read-the-sync</code> · press R to replay</p>
+<aside class="notes">Запис зроблено VHS 2026-12-13; на слайді він починається з першого кадру, клавіша R запускає його знову. Це запасний варіант демо: живий запуск — за бажанням. Що видно: task status — перелік Applications зі станами Synced і Healthy; далі namespace kagent та ate-system і об’єкти Harness та ModelConfig. У класі те саме показуємо в UI ArgoCD; запис показує ті самі факти з термінала.</aside>
 </section>
 
 <section class="slide">
 <h2>Demo 2: the UI shows what the Platform repo created</h2><div class="cols-3"><div class="card step"><h3>Agents</h3><p>Ready means golden snapshot exists</p></div><div class="card step"><h3>Models</h3><p><code>default-model-config</code>: gpt-5-mini via <code>responses</code></p></div><div class="card step"><h3>Sessions</h3><p>One conversation, one pinned revision</p></div></div><p class="caption">kagent dashboard</p>
 <aside class="notes">Огляд UI: Agents, Models, Sessions. Зверніть увагу: chart default — gpt-4.1-mini, а kagent install ставить gpt-5-mini з apiFormat responses.</aside>
+</section>
+<section class="slide recording">
+<h2>Demo 2 · recorded: Agents, templates and models</h2>
+<img src="demos/D2-what-the-repo-created/recording.gif" data-recording="demos/D2-what-the-repo-created/recording.gif" alt="A terminal recording: the Agents of the Platform with their Ready state, the AgentTemplates, and the ModelConfigs in the namespace kagent.">
+<p class="caption">Recorded on the Platform · <code>demos/D2-what-the-repo-created</code> · press R to replay</p>
+<aside class="notes">Запис зроблено VHS 2026-12-13; на слайді він починається з першого кадру, клавіша R запускає його знову. Це запасний варіант демо: живий запуск — за бажанням. Що видно: task agents — Agents Platform зі станом Ready; task templates — AgentTemplates; kubectl get modelconfigs. У класі те саме показуємо в UI kagent; запис показує ті самі об’єкти з термінала.</aside>
 </section>
 
 <section class="slide">
@@ -174,8 +186,14 @@ spec:
 
 <section class="slide lab">
 <h2>Demo 3: chat with the hello Agent, then find its trace in Langfuse</h2><pre><code>kubectl apply -f hello.yaml
-./chat.sh   # session create + agent invoke --stream</code></pre><div class="caption">expected: Ready, two-sentence answer, gateway log line</div><p><strong>Timebox:</strong> 10 min · <strong>Fallback:</strong> use <code>default-model-config</code> (direct to OpenAI)</p>
+./chat.sh   # session create + agent invoke --stream</code></pre><div class="caption">expected: Ready, two-sentence answer, gateway log line</div><p><strong>Timebox:</strong> 10 min · <strong>Fallback:</strong> the recording on the next slide, or use <code>default-model-config</code> (direct to OpenAI)</p>
 <aside class="notes">Демо 2. Застосувати маніфест, чекати Ready, чат через CLI. Fallback: переключити на default-model-config і пояснити, що втрачаємо — контроль ключів.</aside>
+</section>
+<section class="slide recording">
+<h2>Demo 3 · recorded: the hello Agent answers two turns</h2>
+<img src="labs/L1.4-hello-agent/recording.gif" data-recording="labs/L1.4-hello-agent/recording.gif" alt="A terminal recording: the Agent hello is applied and becomes Ready, then chat.sh creates a Session and the Agent answers two turns.">
+<p class="caption">Recorded on the Platform · <code>labs/L1.4-hello-agent</code> · press R to replay</p>
+<aside class="notes">Запис зроблено VHS 2026-12-13; на слайді він починається з першого кадру, клавіша R запускає його знову. Це запасний варіант демо: живий запуск — за бажанням. Що видно: kubectl apply -f hello.yaml, Agent у стані Ready (очікування на golden snapshot у записі приховано — насправді хвилина-дві), ./chat.sh: SESSION_ID і дві відповіді агента. Пошук trace у сховищі trace — у браузері, його в записі немає.</aside>
 </section>
 
 <section class="slide divider">
@@ -211,8 +229,14 @@ kagent-default  WORKER_STATE_ACTIVE  0/1000</code></pre><p><strong>Read:</strong
 
 <section class="slide lab">
 <h2>Demo 4: ask again after the Suspend</h2><pre><code>kagent agent invoke --session $SID \
-  --task "What word did I ask you to remember?" --stream</code></pre><div class="caption">expected: "pelican", first token slower</div><p><strong>Timebox:</strong> 8 min · <strong>Fallback:</strong> a forgotten word is a finding about persistence, not a failed demo</p>
+  --task "What word did I ask you to remember?" --stream</code></pre><div class="caption">expected: "pelican", first token slower</div><p><strong>Timebox:</strong> 8 min · <strong>Fallback:</strong> the recording on the next slide; a forgotten word is a finding about persistence, not a failed demo</p>
 <aside class="notes">Демо 3: після ходу «remember pelican» зачекати хвилину і спитати знову.</aside>
+</section>
+<section class="slide recording">
+<h2>Demo 4 · recorded: suspended, then the word comes back</h2>
+<img src="labs/L1.5-suspend-resume/recording.gif" data-recording="labs/L1.5-suspend-resume/recording.gif" alt="A terminal recording: a turn asks the Agent to remember a word, the Actor of the Session is shown as suspended, a second turn asks for the word and the Agent answers pelican.">
+<p class="caption">Recorded on the Platform · <code>labs/L1.5-suspend-resume</code> · press R to replay</p>
+<aside class="notes">Запис зроблено VHS 2026-12-13; на слайді він починається з першого кадру, клавіша R запускає його знову. Це запасний варіант демо: живий запуск — за бажанням. Що видно: нова Session, хід «запам’ятай слово pelican», kubectl ate get actors — Actor цієї Session у стані SUSPENDED без worker; другий хід — агент називає слово; знову стан Actor.</aside>
 </section>
 
 <section class="slide">

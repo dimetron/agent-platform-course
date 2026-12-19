@@ -1,0 +1,129 @@
+{{- if .Values.istio.enabled }}
+# The Istio Add-on, optional: Istio in ambient mode. Wave 0 the CRDs (base) -> wave 1 the control plane
+# (istiod) and the node agent that redirects pod traffic (istio-cni) -> wave 2 ztunnel, the per-node proxy
+# that speaks mutual TLS for the pods in the mesh. No ingress gateway and no waypoint proxy: the Platform's
+# gateways stay agentgateway. Which namespaces join the mesh: istio.ambientNamespaces (the label is put on
+# them by the namespaces Application, wave0-foundations.yaml).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+{{ include "platform.meta" (dict "name" "istio-base" "wave" 0) }}
+spec:
+  project: default
+  destination: { server: https://kubernetes.default.svc, namespace: istio-system }
+  source:
+    {{- include "platform.chart" .Values.charts.istioBase | nindent 4 }}
+    helm:
+      releaseName: istio-base
+  {{- include "platform.istioSync" . | nindent 2 }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+{{ include "platform.meta" (dict "name" "istiod" "wave" 1) }}
+spec:
+  project: default
+  destination: { server: https://kubernetes.default.svc, namespace: istio-system }
+  source:
+    {{- include "platform.chart" .Values.charts.istiod | nindent 4 }}
+    helm:
+      releaseName: istiod
+      valuesObject:
+        profile: ambient
+        # One replica and small requests: this is one node. The chart's defaults (autoscaling, 2 Gi) are
+        # for a production cluster.
+        autoscaleEnabled: false
+        resources:
+          requests: { cpu: 100m, memory: 256Mi }
+  {{- include "platform.istioSync" . | nindent 2 }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+{{ include "platform.meta" (dict "name" "istio-cni" "wave" 1) }}
+spec:
+  project: default
+  destination: { server: https://kubernetes.default.svc, namespace: istio-system }
+  source:
+    {{- include "platform.chart" .Values.charts.istioCni | nindent 4 }}
+    helm:
+      releaseName: istio-cni
+      valuesObject:
+        profile: ambient
+  {{- include "platform.istioSync" . | nindent 2 }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+{{ include "platform.meta" (dict "name" "ztunnel" "wave" 2) }}
+spec:
+  project: default
+  destination: { server: https://kubernetes.default.svc, namespace: istio-system }
+  source:
+    {{- include "platform.chart" .Values.charts.ztunnel | nindent 4 }}
+    helm:
+      releaseName: ztunnel
+      valuesObject:
+        resources:
+          requests: { cpu: 50m, memory: 128Mi }
+  {{- include "platform.istioSync" . | nindent 2 }}
+---
+# What belongs to the mesh beside the Istio charts (components/istio): one waypoint proxy per namespace of
+# istio.waypointNamespaces and, with Kiali, a small Prometheus that keeps the mesh metrics in the pod.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+{{ include "platform.meta" (dict "name" "istio-mesh" "wave" 3) }}
+spec:
+  project: default
+  destination: { server: https://kubernetes.default.svc, namespace: istio-system }
+  source:
+    {{- include "platform.path" (dict "root" . "path" "components/istio") | nindent 4 }}
+    helm:
+      valuesObject:
+        prometheusImage: {{ .Values.images.prometheus }}
+        toolsImage: {{ .Values.images.tools }}
+        prometheus:
+          enabled: {{ .Values.istio.kiali.enabled }}
+        waypointNamespaces: {{ toJson .Values.istio.waypointNamespaces }}
+  {{- include "platform.sync" (dict "prune" true) | nindent 2 }}
+{{- if .Values.istio.kiali.enabled }}
+---
+# Kiali, the console of the mesh, at http://kiali.localhost:<port> (the route is in components/ingress).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+{{ include "platform.meta" (dict "name" "kiali" "wave" 4) }}
+spec:
+  project: default
+  destination: { server: https://kubernetes.default.svc, namespace: istio-system }
+  source:
+    {{- include "platform.chart" .Values.charts.kiali | nindent 4 }}
+    helm:
+      releaseName: kiali
+      valuesObject:
+        # No sign-in, like Phoenix: the listener is on 127.0.0.1 only (kind/kind-config.yaml). Because
+        # anyone who reaches the page is let in, Kiali is read-only: it shows the mesh and changes nothing.
+        auth:
+          strategy: anonymous
+        deployment:
+          view_only_mode: true
+          ingress:
+            enabled: false
+          resources:
+            requests: { cpu: 10m, memory: 64Mi }
+        server:
+          web_root: /
+          # Kiali's own metrics are of no use here and were two thirds of what the small Prometheus held.
+          observability:
+            metrics:
+              enabled: false
+        kiali_feature_flags:
+          ui_defaults:
+            # The Prometheus scrapes every 15 s: a faster refresh shows nothing new.
+            refresh_interval: 15s
+            namespaces: {{ toJson .Values.istio.ambientNamespaces }}
+        external_services:
+          prometheus:
+            url: http://prometheus.istio-system.svc:9090
+          grafana:
+            enabled: false
+          tracing:
+            enabled: false
+  {{- include "platform.sync" (dict "prune" true) | nindent 2 }}
+{{- end }}
+{{- end }}

@@ -6,6 +6,8 @@
 
 **Передумови.** L4.5; Langfuse за адресою `http://langfuse.localhost:8080` (project `platform`); model gateway (agentgateway `v1.8.1`, Service `agentgateway-proxy`); Go 1.26 або новіший; `kubectl` з контекстом `kind-platform`. Eval gate (блок 2) не збудований.
 
+**Запис:** [recording.gif](recording.gif) запуску цієї лаби 2026-12-13, зроблений [VHS](https://github.com/charmbracelet/vhs) з [recording.tape](recording.tape). Щоб записати знову: `vhs recording.tape` у цій теці.
+
 ## Що таке ця програма
 
 Програма на Go, лише стандартна бібліотека (`go.mod` без залежностей), близько 1100 рядків з тестами.

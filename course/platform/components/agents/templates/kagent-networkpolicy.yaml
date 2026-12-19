@@ -1,0 +1,45 @@
+{{- if .Values.kagentNetworkPolicy.enabled }}
+# Who may open a connection to the kagent UI and controller. The kagent chart installs no NetworkPolicy,
+# and the controller trusts the identity headers it is given, so only the Platform's own parts may reach it.
+# kind's kindnet enforces NetworkPolicy on the Platform's node image.
+#   - the UI: only from oauth2-proxy (the sign-in in front of it)
+#   - the controller: from the namespace kagent (UI, workers, tools), from the gateway (agentgateway-system)
+#     and from Substrate (ate-system). Any other namespace is refused.
+# Port 15008 is there for the Istio Add-on: in the mesh, a call arrives on that port.
+# kubectl port-forward (the kagent CLI, task chat) still works: it comes from the node.
+# If you expose the controller to your tailnet (components/tailscale/values.yaml), add the namespace
+# "tailscale" to the second policy. Ran as lab objects on 2026-12-13 and 2026-12-14 (lab L3.3), then moved here.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: kagent-ui-only-from-oauth2-proxy
+  namespace: kagent
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/name: kagent, app.kubernetes.io/component: ui}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: oauth2-proxy}
+      ports:
+        - {port: 8080}
+        - {port: 15008}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: kagent-controller-from-platform-only
+  namespace: kagent
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/name: kagent, app.kubernetes.io/component: controller}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {}
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: agentgateway-system}
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: ate-system}
+{{- end }}

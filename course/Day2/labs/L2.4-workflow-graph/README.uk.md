@@ -7,6 +7,8 @@
 
 > **Preview.** Прийнята в межах фіксованого Дня 2, але позначена як preview: API ADK workflow, правила валідатора і локальний дизайн `adk.declarative/v0.2` ще можуть змінитись. Авторська лаба курсу, незалежна від Platform (без інсталяції, без кластера).
 
+**Запис:** [recording.gif](recording.gif) запуску цієї лаби 2026-12-13, зроблений [VHS](https://github.com/charmbracelet/vhs) з [recording.tape](recording.tape). Щоб записати знову: `vhs recording.tape` у цій теці.
+
 ## Goal
 
 Побудувати й запустити малий граф workflow на ADK Go з: routing (`StringRoute`), parallel fan-out і join та кроком human-in-the-loop. Потім зламати граф чотирма способами й прочитати, що каже валідатор.

@@ -16,11 +16,25 @@ model:
 # Set by the app-of-apps from apps/values.yaml (model.extra): more providers beside the default one.
 # Each entry: { name, type, host, pathPrefix, model, secretName }.
 extraProviders: []
+# Set by the app-of-apps from apps/values.yaml (model.prices): prices for models the gateway's built-in
+# catalog does not list (templates/ui.yaml). { <gateway provider name>: { <model>: { input, output, cacheRead } } }
+modelPrices: {}
+# Set by the app-of-apps: true when the Istio Add-on is on and this namespace is in the ambient mesh.
+# The NetworkPolicy of the gateway then also lets port 15008 in (templates/ui.yaml).
+ambient: false
+# The same for the namespace kagent: the NetworkPolicy of workflow-validator then lets 15008 in (templates/mcp.yaml).
+ambientKagent: false
 # What a ModelConfig or a RemoteMCPServer tells kagent to call.
 gatewayUrl: http://agentgateway-proxy.agentgateway-system.svc.cluster.local
 # The listener for MCP servers. Its own port: see templates/gateway.yaml.
 mcp:
   port: 8080
+# The request log behind the UI pages /ui/llm/logs and /ui/llm/analytics (templates/ui.yaml).
+# llm: full stores the prompt and the answer of every call; metadata stores status, model, tokens and time only.
+# secretName: the Secret CloudNativePG writes for the Cluster agentgateway-pg (key uri).
+requestLog:
+  llm: full
+  secretName: agentgateway-pg-app
 # Virtual keys (templates/virtual-keys.yaml). Both Secrets are made by the sso-secrets Job.
 virtualKeys:
   secretName: virtual-keys                    # agentgateway-system: what the Gateway accepts
@@ -59,3 +73,8 @@ claude:
 collector:
   service: otel-opentelemetry-collector
   namespace: observability
+
+# A2A clients through the gateway (templates/a2a.yaml): the route /agents/ on the listener "mcp", with a
+# Keycloak token checked at the gateway. Since 2026-12-14.
+a2a:
+  enabled: true

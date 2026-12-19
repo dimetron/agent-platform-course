@@ -25,6 +25,16 @@ model:
   # "<provider>/<model>") and its own ModelConfig <provider>-model-config. "name" overrides that provider's default model
   # (LLM_MODEL_<PROVIDER>). Example: extra: { gemini: { enabled: true, name: "" } }
   extra: {}
+  # Prices for models that agentgateway's built-in price catalog does not list. Without a price the
+  # gateway still counts the tokens of a call but records no cost (the Logs and Analytics pages of its UI).
+  # The first key is the gateway's own provider name, as its request log shows it: "openai" for every
+  # provider of type openai (also Ollama Cloud and OpenRouter), "anthropic", "gcp.gemini". The second is the
+  # model name exactly as the client sends it. Rates are US dollars per 1M tokens, written as strings.
+  # Ollama Cloud bills by subscription, not by token: the entry below is the list price of the same
+  # model at another host, so the cost you see is an estimate.
+  prices:
+    openai:
+      "deepseek-v4.1-flash:cloud": { input: "0.3", output: "1.2", cacheRead: "0.006" }
 # The Tailscale Add-on (optional, off by default): reach the Platform from your other devices over your own
 # tailnet. bootstrap.sh turns it on when it finds TS_OAUTH_CLIENT_ID and TS_OAUTH_CLIENT_SECRET (see .env.example)
 # and writes them to the Secret tailscale/operator-oauth; they are never in Git.
@@ -42,6 +52,46 @@ tailscale:
   # The browser UIs are not listed: their sign-in is bound to http://<name>.localhost:8080.
   expose:
     - { name: kagent, namespace: kagent, service: kagent-controller, port: 8083 }
+# The Istio Add-on (optional, off by default): Istio in ambient mode, which encrypts and authenticates the
+# traffic between pods (mutual TLS) without a sidecar and without a change to any workload. bootstrap.sh
+# turns it on with ISTIO=true (shell or .env). It installs istiod, the istio-cni node agent and ztunnel in
+# istio-system; there is no Istio ingress gateway (the Platform's gateways stay agentgateway).
+# Only the namespaces listed here join the mesh. Two pods talk mutual TLS when both are in the mesh; a pod
+# outside the mesh still reaches a pod inside it in plain text (PeerAuthentication is left at PERMISSIVE).
+# kagent is in the list: its controller, UI, tools and the Substrate workers kept working in the mesh
+# (2026-12-13: chat turns, traces and sign-in passed). Not in the list on purpose: ate-system (Substrate
+# has its own pod certificates and NetworkPolicies; not tried). So the call from an Actor through
+# Substrate's egress gateway to agentgateway is not mutual TLS by this Add-on.
+# A NetworkPolicy on a pod in the mesh must let port 15008 in: the Platform's own policies get that rule
+# for the namespaces of this list. Removing a namespace from the list takes its pods out of the mesh.
+istio:
+  enabled: false
+  ambientNamespaces: [agentgateway-system, keycloak, observability, kagent]
+  # A waypoint proxy for each namespace of this list (it must also be in ambientNamespaces). ztunnel only
+  # sees TCP; a waypoint reads HTTP: with it Kiali shows request rates, response codes and latencies for
+  # the Services of that namespace, and an HTTP AuthorizationPolicy becomes possible. One small Envoy pod
+  # per namespace (about 35 Mi). Empty list: no waypoint, and Kiali shows bytes per second only.
+  # Never agentgateway-system: a waypoint there takes the port grpc-xds-agw of the gateway controller for
+  # plain gRPC, while the gateways speak TLS on it. They then cannot reconnect to the controller after its
+  # next restart and keep serving their last configuration (observed 2026-12-13). The gateways there are
+  # HTTP proxies themselves, and they report their own traffic to the gateway's request log.
+  waypointNamespaces: [keycloak, observability]
+  # Kiali, the console of the mesh, at http://kiali.localhost:<port>: which workloads are in the mesh, who
+  # talks to whom, and whether a connection is mutual TLS. It comes with the Add-on, together with a small
+  # Prometheus in istio-system that only keeps the mesh metrics for a few hours. No sign-in and read-only.
+  kiali:
+    enabled: true
+# HTTPS on the browser entry point (optional, off by default). With it the Gateway platform-ingress gets a
+# second listener on this port that serves the same routes over TLS; cert-manager makes a CA for this
+# Platform (the Secret agentgateway-system/platform-ca) and a certificate with every route's host name,
+# and renews it. bootstrap.sh turns it on with INGRESS_TLS=true (shell or .env).
+# kind maps no host port to it: use kubectl port-forward (see the README). The sign-in of the UIs stays
+# bound to http://<name>.localhost:8080 (the redirect URLs in the Keycloak realm), so over HTTPS a UI
+# sends the browser back to the http address to sign in. The listener is for clients with a token and
+# for showing where TLS ends.
+ingressTls:
+  enabled: false
+  port: 8443
 # The trace store: one, chosen by name. bootstrap.sh sets it from OBSERVABILITY_PROVIDER (shell or .env);
 # without it the provider is phoenix. The OTel Collector sends every trace to it.
 #   phoenix:  Arize Phoenix, a UI for LLM traces at http://phoenix.localhost:<port>. One pod, SQLite on a
@@ -95,6 +145,7 @@ agents:
   phoenixLlmProvider:
     enabled: true
 # Extra Harnesses (optional, off by default). The image and version are harnesses.piGo in platform-lock.json.
+# The pin is v0.4.8 since 2026-12-15 (amd64 image fixed), not run on a cluster yet.
 # pi-go v0.4.6 answered chat turns on kagent v1.0.1 on 2026-12-11 (existing cluster, default model through
 # agentgateway). The kagent MCP tools were not used by the model in that run, so it stays optional.
 harnesses:
@@ -118,4 +169,3 @@ harnesses:
 # bootstrap.sh sets it from WORKERS (shell or .env); without it there is one worker.
 workerPool:
   replicas: 1
-# The pin is v0.4.8 since 2026-12-15 (amd64 image fixed), not run on a cluster yet.

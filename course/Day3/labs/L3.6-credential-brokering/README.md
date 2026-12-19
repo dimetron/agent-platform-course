@@ -1,8 +1,38 @@
 # L3.6 — Credential brokering at the egress gateway: Secret, then Actor JWT, then 401 → 201 → 403
 
-The step results come from the book's own recorded run on its own cluster. Ukrainian: [README.uk.md](README.uk.md). Pins: ADR-0008 (kagent `v1.0.1`, fork `v1.0.1`, agentgateway `v1.8.1`).
+**New 2026-11-27, updated 2026-12-13.** The six steps ran on the Platform on 2026-12-13 with kagent's own `EgressPolicy` (the first section below). The **course adapter that runs the book's own scripts against the Platform's Substrate is not built**, and nothing of the book-based sections further down was run on the Platform. The step results come from the book's own recorded run on its own cluster. Ukrainian: [README.uk.md](README.uk.md). Pins: ADR-0008 (kagent `v1.0.1`, fork `v1.0.1`, agentgateway `v1.8.1`).
 
 Sits next to [L3.3](../L3.3-keycloak-authz/README.md) on purpose: L3.3 is **human** identity (a Keycloak JWT, validated by the course's agentgateway); L3.6 is **workload** identity (the Actor JWT, minted by Substrate and injected at the egress gateway). Time: about 45 min `inferred`.
+
+## On the Platform, with kagent's own objects (ran 2026-12-13)
+
+**Recording:** [recording.gif](recording.gif), made with [VHS](https://github.com/charmbracelet/vhs) from [recording.tape](recording.tape). To record again: `vhs recording.tape` in this folder.
+
+The book's scripts still need an adapter that is not built. But kagent `v1.0.1` has the same mechanism in its own `EgressPolicy`: `destinations[].authentication` with `secretKeyRef` or `actorJwt`. With the files in [`platform/`](platform/) the six steps run on the Platform as it is.
+
+Prerequisites: the image of L3.2 where the cluster can pull it; then
+```bash
+kubectl create namespace l36
+TOKEN=$(openssl rand -hex 16)
+kubectl -n l36    create secret generic svc-token         --from-literal=MCP_AUTH_TOKEN="$TOKEN"
+kubectl -n kagent create secret generic l36-publish-token --from-literal=token="$TOKEN"; unset TOKEN
+kubectl apply -f platform/00-services.yaml -f platform/10-workbench.yaml     # put your image name in 00-services.yaml first
+kubectl -n kagent wait --for=condition=Ready sandboxtemplate/l36-workbench --timeout=300s
+K=../../../platform/bootstrap/kagent-cli.sh
+ID=$($K sandbox create l36-workbench --request-id l36-$(date +%s) --name l36 | awk 'NR==2{print $1}')
+call() { $K sandbox exec $ID -- python -c "$(cat platform/call.py)" $1 2>&1 | grep -v ^Process; }
+```
+
+| Step | Do | Seen |
+|---|---|---|
+| 1 | `call echo` (the policy does not name that host yet) | `no answer: … Name or service not known`: nothing leaves the sandbox |
+| 2 | `call publish` (the policy names the host only) | `publish: HTTP 401 unauthorized`: the service got the word `placeholder` |
+| 3 | `kubectl apply -f platform/20-policy-secret.yaml`, wait 10 s, `call publish` | `publish: HTTP 200`, in the same running sandbox |
+| 4 | `kubectl apply -f platform/40-policy-missing-secret.yaml`, `call publish` | the template reports `EgressPoliciesApplied=False`, `InvalidEgressPolicy: … secrets "no-such-secret" not found`, and the host no longer resolves |
+| 5 | `kubectl apply -f platform/30-policy-actor-jwt.yaml`, wait 10 s, `call echo` | `echo saw a JWT: {"iss": "https://idp.ate-system.svc", "sub": "actor/kagent/session-<id>", "aud": ["l36-echo"]} lifetime 600 s` |
+| 6 | `$K sandbox suspend $ID`, `$K sandbox resume $ID`, `call publish` | `publish: HTTP 200` again |
+
+What differs from the book's run: the Secret is in the policy's own namespace (no grant across namespaces, so no `403` of step 4 as the book has it); the service answers `200`, not `201`; the Actor here is a standalone sandbox, not an agent. The limits in "Limits you must teach" below were not re-checked on the Platform.
 
 ## Lab ID
 `L3.6` is the next free ID in the Day 3 scheme; no folder is renumbered. L3.4 keeps the `EgressPolicy`/`SandboxTemplate` basics and the ADR-0013 rules. The OpenBao variant is bonus material, proposed as `L3.7`, and lives at the end of this README until someone builds it.

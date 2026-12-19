@@ -2,6 +2,25 @@
 realm: platform
 # The image of the realm-settings Job (curl and jq). Set by the app-of-apps from platform-lock.json.
 toolsImage: ""
+# The image of the realm-config Job (keycloak-config-cli). Set by the app-of-apps from platform-lock.json.
+configCliImage: ""
+# Realm roles and users that follow Git (ADR-0004). KeycloakRealmImport creates the realm once and never
+# updates it; after every sync of this Application the Job keycloak-realm-config (keycloak-config-cli)
+# makes the realm match this list: a role or a user added here is created, a user's "roles" are set to
+# exactly what is written, a role removed here is deleted from the realm. A user removed here stays in
+# the realm. Nothing else in the realm is touched: the user "learner", the group and the clients come
+# from the realm import. Change the list, push, and ArgoCD applies it; a token issued before the change
+# keeps its old roles until it expires.
+# Every user of this list signs in with one generated password, the key REALM_USERS_PASSWORD of the
+# Secret keycloak/platform-realm-secrets (task password-users). It is never in Git.
+# The two roles are what Day 3 uses for per-tool authorization at the gateway.
+realmConfig:
+  roles:
+    - { name: mcp-user, description: "May call the read-only MCP tools" }
+    - { name: mcp-admin, description: "May call every MCP tool" }
+  users:
+    - { username: alice, firstName: Alice, lastName: Admin, roles: [mcp-user, mcp-admin] }
+    - { username: bob, firstName: Bob, lastName: User, roles: [mcp-user] }
 # The realm-settings Job adds the client "langfuse" to a realm that lacks it. The app-of-apps switches
 # this on when Langfuse is the trace store.
 langfuseClient:

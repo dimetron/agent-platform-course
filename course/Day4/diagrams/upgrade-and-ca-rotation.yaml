@@ -39,7 +39,7 @@ pills:
 notes:
   - {text: "✓ Synced · Healthy", x: 1185, y: 404, anchor: middle, role: success, size: 20, at: 7.8}
   - {text: "✓ rotated before expiry, not after", x: 1185, y: 570, anchor: middle, role: success, size: 20, at: 11.8}
-  - {text: "TARGET DESIGN", x: 110, y: 562, anchor: start, role: amber, size: 20, at: 2.0}
+  - {text: "CA rotation: a plan to rehearse", x: 110, y: 562, anchor: start, role: amber, size: 20, at: 2.0}
 columns:
   - x: 110
     y: 660

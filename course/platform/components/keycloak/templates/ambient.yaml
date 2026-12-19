@@ -1,0 +1,23 @@
+# For the Istio Add-on (ambient mode); present on every Platform, with or without the Add-on.
+# The Keycloak Operator makes the NetworkPolicy keycloak-network-policy for its pods (8080, 9000 and the
+# cluster ports), and the Keycloak CR has no field to add a port to it. A caller in the mesh arrives on
+# port 15008 (HBONE, mutual TLS), which that policy drops: without the rule below every sign-in through
+# platform-ingress timed out (observed 2026-12-13). NetworkPolicies add up, so this one only opens 15008
+# next to what the operator allows. Without the mesh nothing listens on 15008 and the rule opens nothing.
+# It is not tied to the Add-on's switch on purpose: this Application never prunes (its realm objects must
+# not be deleted by a sync), so a policy that came and went with the switch stayed behind when the Add-on
+# was turned off, left the Application OutOfSync and held up the root Application (observed the same day).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: keycloak-ambient
+  namespace: keycloak
+spec:
+  podSelector:
+    matchLabels:
+      app: keycloak
+      app.kubernetes.io/instance: keycloak
+  policyTypes: [Ingress]
+  ingress:
+    - ports:
+        - { protocol: TCP, port: 15008 }

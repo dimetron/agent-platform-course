@@ -1,17 +1,25 @@
-# L3.3 (Kubernetes variant, primary): the same governance as CRDs. Needs Gateway `agentgateway-proxy` (L3.1 k8s/00-gateway.yaml)
-# and Keycloak from ../keycloak. Shapes read in agentgateway v1.8.1:
-#   AgentgatewayBackend.spec.mcp.targets[].static{host,port,protocol}          (agentgateway_backend_types.go)
-#   AgentgatewayPolicy.spec.traffic.jwtAuthentication{mode,providers[]}        (agentgateway_policy_types.go)
-#   AgentgatewayPolicy.spec.backend.mcp.authorization.policy.matchExpressions   (controller/pkg/agentgateway/plugins/testdata/backendpolicy/mcp-authz-route.yaml)
-#   AgentgatewayPolicy.spec.backend.auth.secretRef                              (BackendSimple.Auth)
-#   attach, use jwks.remote.url or jwks.inline instead); the exact CEL on a list claim; denied-call response shape.
-# Not used here: jwtAuthentication.mcp (provider Keycloak, resourceMetadata) is for OAuth-discovering MCP clients such as
-#   MCP Inspector; agents present a ready token and do not need it. Add it later for interactive clients.
+# L3.3 part 1 on the Platform: the Go MCP server of L3.2 behind the Platform's gateway, a Keycloak JWT checked at
+# the gateway, and one rule per tool. kagent v1.0.1 / agentgateway v1.8.1 / Keycloak 26.8.2.
+# section 7), with the server in a throwaway namespace; here it is in kagent, where L3.2 puts it.
+#
+# Three things differ from the draft of 2026-11-15, each because of how the Platform is built:
+#   - Everything is in agentgateway-system: the listener "mcp" of agentgateway-proxy only takes routes
+#     from its own namespace.
+#   - The route is /mcp/course-tools on that listener (port 8080), beside the Platform's own MCP servers.
+#   - The issuer is the public one (http://keycloak.localhost:8080/realms/platform); the keys are fetched
+#     from Keycloak's Service, because *.localhost in a pod points at the pod itself.
+# No "audiences": the realm has no audience mapper yet, so the gateway checks issuer, signature and expiry.
+#
+# Before applying: the token the gateway sends to the server, as the full header value.
+#   kubectl -n agentgateway-system create secret generic course-tools-backend-auth \
+#     --from-literal=Authorization="$(kubectl -n kagent get secret course-tools-auth -o jsonpath='{.data.Authorization}' | base64 -d)"
+# A caller needs two things: a virtual key of the gateway (header x-api-key; every route of
+# agentgateway-proxy asks for one) and a Keycloak token (Authorization: Bearer). See test.sh.
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayBackend
 metadata:
-  name: course-tools
-  namespace: kagent
+  name: mcp-course-tools
+  namespace: agentgateway-system
 spec:
   mcp:
     targets:
@@ -19,61 +27,56 @@ spec:
         static:
           host: course-tools-mcp.kagent.svc.cluster.local
           port: 8080
+          path: /mcp
           protocol: StreamableHTTP
+          policies:
+            auth:
+              secretRef:
+                name: course-tools-backend-auth
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  name: course-tools-mcp
-  namespace: kagent
+  name: mcp-course-tools
+  namespace: agentgateway-system
 spec:
   parentRefs:
     - group: gateway.networking.k8s.io
       kind: Gateway
       name: agentgateway-proxy
-      namespace: agentgateway-system
+      sectionName: mcp
   rules:
     - matches:
-        - path: {type: PathPrefix, value: /mcp}
+        - path: {type: PathPrefix, value: /mcp/course-tools}
       backendRefs:
         - group: agentgateway.dev
           kind: AgentgatewayBackend
-          name: course-tools
+          name: mcp-course-tools
 ---
-# Server token the gateway sends to the Go MCP server: Secret key `Authorization` (raw token; see L3.2 00-secrets.sh,
-# create a second Secret from the same value: kubectl -n kagent create secret generic course-tools-backend-auth --from-literal=Authorization="$TOKEN").
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayPolicy
 metadata:
   name: course-tools-authn-authz
-  namespace: kagent
+  namespace: agentgateway-system
 spec:
   targetRefs:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
-      name: course-tools-mcp
+      name: mcp-course-tools
   traffic:
     jwtAuthentication:
       mode: Strict
       providers:
-        - issuer: http://keycloak.keycloak.svc.cluster.local:8080/realms/course
-          audiences: [mcp-gateway]
+        - issuer: http://keycloak.localhost:8080/realms/platform
           jwks:
             remote:
-              backendRef:
-                group: ""
-                kind: Service
-                name: keycloak
-                namespace: keycloak
-                port: 8080
-              jwksPath: realms/course/protocol/openid-connect/certs
+              url: http://keycloak-service.keycloak.svc:8080/realms/platform/protocol/openid-connect/certs
   backend:
-    auth:
-      secretRef:
-        name: course-tools-backend-auth
     mcp:
       authorization:
         policy:
+          # Any true rule allows the tool. A tool with no true rule is left out of tools/list, and a
+          # call to it is answered with the JSON-RPC error -32602 "unknown resource" (HTTP 400).
           matchExpressions:
             - 'mcp.tool.name == "echo"'
             - 'mcp.tool.name == "get-sum" && jwt.realm_access.roles.exists(r, r == "mcp-user")'

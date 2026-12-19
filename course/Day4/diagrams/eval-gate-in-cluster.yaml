@@ -16,7 +16,7 @@ nodes:
   - {id: ae, label: "agentevals", small: ["golden eval set"], x: 850, y: 300, w: 190, h: 96, role: success, tint: 0.1, at: 1.8}
   - {id: agw, icon: gateway, label: "agentgateway", size: 18, x: 1100, y: 300, w: 200, h: 96, role: ingress, tint: 0.1, at: 2.1}
   - {id: model, label: "model", small: ["LLM judge"], x: 1370, y: 300, w: 120, h: 96, role: egress, at: 5.4}
-  - {id: lf, icon: trace, label: "Langfuse", size: 22, small: ["scores"], x: 850, y: 462, w: 190, h: 96, role: success, tint: 0.1, at: 6.4}
+  - {id: lf, icon: trace, label: "trace store", size: 22, small: ["scores"], x: 850, y: 462, w: 190, h: 96, role: success, tint: 0.1, at: 6.4}
   - {id: sched, label: "ScheduledRun", small: ["nightly · UTC cron"], x: 590, y: 462, w: 190, h: 96, role: product, tint: 0.1, at: 8.4}
   - {id: hosted, label: "GitHub-hosted runner", x: 110, y: 504, w: 300, h: 76, style: dashed, role: danger, size: 24, at: 10.4}
 edges:
@@ -36,7 +36,7 @@ pills:
   - {text: "nightly", edge: night, role: product, at: 8.7, dur: 0.6, rest: hide}
 notes:
   - {text: "✓ pass · ✗ fail blocks the PR", x: 110, y: 430, anchor: start, role: success, at: 8.0, size: 19}
-  - {text: "target design", x: 1490, y: 606, anchor: end, role: amber, size: 17, at: 2.0}
+  - {text: "planned · not in the Platform yet", x: 1490, y: 606, anchor: end, role: amber, size: 17, at: 2.0}
 columns:
   - x: 110
     y: 640
@@ -47,7 +47,7 @@ columns:
     steps:
       - {text: "runner pod runs agentevals inside the cluster", at: 4.2}
       - {text: "the judge calls the model through agentgateway", at: 5.8}
-      - {text: "scores reach Langfuse; the exit code gates", at: 7.6}
+      - {text: "scores reach the trace store; the exit code gates", at: 7.6}
   - x: 860
     y: 640
     w: 640

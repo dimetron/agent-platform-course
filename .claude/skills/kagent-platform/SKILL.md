@@ -109,6 +109,8 @@ Off by default; `bootstrap.sh` turns it on when it finds `GITHUB_TOKEN` and writ
 
 History: on 2026-12-11, before the move, the direct design (token in `kagent`, EgressPolicy with `authentication`) was `observed` once: 49 tools, the Agent `claude` called `get_me`. An Agent on the pi-go Harness (`v0.4.6`) did not see MCP tools.
 
+**Sandbox guest image** (since 2026-12-13). The kagent Application sets `config.sandboxes.guestImage` to `images.sandboxGuest` of the lock file (kagent's own `sandbox-guest` image at the pinned version, by digest). The chart leaves it empty, and then every `SandboxTemplate` stays not Ready with "sandbox workload and guest images must be pinned by sha256 digest" (with the image set the template was Ready in about a minute and a sandbox ran). Move it together with the kagent pin.
+
 ## Known failures
 
 - **Agent Ready, every turn fails with 401 or 403:** the gateway has no key (`llm-secret` missing or empty), or the key is for another provider than `model.provider`. Run `bootstrap.sh` again with the key; do not edit the ModelConfig.

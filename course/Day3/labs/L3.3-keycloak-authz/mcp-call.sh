@@ -10,5 +10,6 @@ CODE=$(curl -sS -o /dev/null -D "$HDRS" -w '%{http_code}' -X POST "$URL" "${H[@]
 if [[ "$CODE" != "200" ]]; then echo "initialize -> HTTP $CODE"; exit 1; fi
 SID=$(grep -i '^mcp-session-id:' "$HDRS" | awk '{print $2}' | tr -d '\r' || true)
 [[ -n "$SID" ]] && H+=(-H "Mcp-Session-Id: $SID")
+
 curl -sS -o /dev/null -X POST "$URL" "${H[@]}" -d '{"jsonrpc":"2.0","method":"notifications/initialized"}' || true
 curl -sS -w '\nHTTP %{http_code}\n' -X POST "$URL" "${H[@]}" -d "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"$METHOD\",\"params\":$PARAMS}"

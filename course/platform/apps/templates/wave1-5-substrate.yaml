@@ -43,6 +43,7 @@ spec:
         toolsImage: {{ .Values.images.tools }}
         postgresImage: {{ .Values.images.postgres }}
         langfuse: {{ eq .Values.observability.provider "langfuse" }}
+        ambientNamespaces: {{ if .Values.istio.enabled }}{{ toJson .Values.istio.ambientNamespaces }}{{ else }}[]{{ end }}
   # prune stays off: a pruned Cluster takes its data with it.
   {{- include "platform.sync" (dict "prune" false) | nindent 2 }}
 ---

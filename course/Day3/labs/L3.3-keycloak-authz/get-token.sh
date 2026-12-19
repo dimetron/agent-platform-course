@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# Print an access token. Usage: ./get-token.sh alice|bob|agent-svc     (needs the Keycloak port-forward on localhost:8080)
-# alice and bob use the LAB-ONLY password grant of client course-cli; agent-svc uses client_credentials.
+# Print an access token of a user of the Platform's realm. Usage: ./get-token.sh alice|bob
+# The users come from Git (course/platform/components/keycloak/values.yaml, realmConfig); they share one
+# generated password, which this script reads from the cluster and never prints. Ran 2026-12-13.
+#   CLUSTER=demo ./get-token.sh bob        another cluster name (default: platform)
 set -euo pipefail
-KC="${KC:-http://localhost:8080}"
-sec() { kubectl -n keycloak get secret keycloak-lab -o "jsonpath={.data.$1}" | base64 -d; }
-U="${1:?alice|bob|agent-svc}"
-T="$KC/realms/course/protocol/openid-connect/token"
-case "$U" in
-  alice|bob) curl -sS "$T" -d grant_type=password -d client_id=course-cli -d username="$U" --data-urlencode password="$(sec "$U-password")" | jq -r .access_token ;;
-  agent-svc) curl -sS "$T" -d grant_type=client_credentials -d client_id=agent-svc --data-urlencode client_secret="$(sec agent-svc-secret)" | jq -r .access_token ;;
-  *) echo "unknown user $U" >&2; exit 2 ;;
-esac
+CLUSTER="${CLUSTER:-platform}"; CTX="kind-$CLUSTER"
+KC="${KC:-http://keycloak.localhost:8080}"
+U="${1:?alice|bob}"
+pw="$(kubectl --context "$CTX" -n keycloak get secret platform-realm-secrets -o jsonpath='{.data.REALM_USERS_PASSWORD}' | base64 -d)"
+tok="$(curl -sS --max-time 10 -d grant_type=password -d client_id=platform-cli -d "username=$U" --data-urlencode "password=$pw" \
+  "$KC/realms/platform/protocol/openid-connect/token" | jq -r '.access_token // empty')"
+[[ -n "$tok" ]] || { echo "no token for $U (is the user in realmConfig, and did the Application keycloak sync?)" >&2; exit 1; }
+printf '%s\n' "$tok"

@@ -160,6 +160,16 @@
     });
   }
   // back === true: we arrived with ←, so show the slide with every step revealed.
+  // Recordings: <section class="slide recording"><img data-recording="labs/x/recording.gif">.
+  // A GIF plays from the moment its src is set, so the src is set when the slide opens (and again on R):
+  // the recording then starts at its first frame, not wherever the browser has got to.
+  function playRecording(s) {
+    s.querySelectorAll("img[data-recording]").forEach((img) => {
+      img.removeAttribute("src");
+      img.src = img.dataset.recording + "?" + Date.now();
+    });
+  }
+
   function show(i, back) {
     const prev = current;
     current = Math.max(0, Math.min(slides.length - 1, i));
@@ -167,6 +177,7 @@
     setSteps(slides[current], back || built ? stepsOf(slides[current]).length : 0);
     if (prev !== current) tell(slides[prev], "stop");
     tell(slides[current], back || built ? "end" : "play");
+    playRecording(slides[current]);
     const notes = slides[current].querySelector("aside.notes");
     panel.innerHTML = notes ? notes.innerHTML : "<em>No notes for this slide.</em>";
     bar.style.width = `${((current + 1) / slides.length) * 100}%`;
@@ -195,7 +206,7 @@
       case "Home": show(0); break;
       case "End": show(slides.length - 1, true); break;
       case "n": case "N": panel.classList.toggle("open"); break;
-      case "r": case "R": tell(slides[current], "play"); break;
+      case "r": case "R": tell(slides[current], "play"); playRecording(slides[current]); break;
       case "f": case "F":
         if (document.fullscreenElement) document.exitFullscreen();
         else document.documentElement.requestFullscreen().catch(() => {});

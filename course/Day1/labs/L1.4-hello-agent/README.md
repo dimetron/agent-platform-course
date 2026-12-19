@@ -2,6 +2,8 @@
 
 Ukrainian: [README.uk.md](README.uk.md). Needs: [L1.1](../L1.1-kind-cluster/README.md).
 
+**Recording:** [recording.gif](recording.gif) of this lab's run on 2026-12-13, made with [VHS](https://github.com/charmbracelet/vhs) from [recording.tape](recording.tape). To record again: `vhs recording.tape` in this folder.
+
 ## Goal
 
 Create an `Agent` that runs as a Substrate Actor in a gVisor sandbox, chat with it, and find the conversation as a trace in Langfuse.

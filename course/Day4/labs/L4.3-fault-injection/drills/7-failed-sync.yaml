@@ -1,0 +1,13 @@
+# Drill 7: an ArgoCD Application that asks for a Git revision that does not exist. It deploys nothing.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata: { name: zz-drill-sync, namespace: argocd }
+spec:
+  project: default
+  destination: { server: https://kubernetes.default.svc, namespace: default }
+  source:
+    repoURL: https://github.com/kagent-dev/kagent.git
+    targetRevision: v0.0.0-no-such-tag
+    path: contrib/addons
+    directory: { include: no-such-file.yaml }
+  syncPolicy: { automated: {} }

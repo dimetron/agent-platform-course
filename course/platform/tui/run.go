@@ -22,7 +22,7 @@ type doneMsg struct{ err error }
 
 var stepLine = regexp.MustCompile(`^==> ([1-4])/4 (.*)$`)
 
-// parseStep reports the step number and title of a bootstrap.sh step line ("==> 2/4 ArgoCD v3.6.4").
+// parseStep reports the step number and title of a bootstrap.sh step line ("==> 2/4 ArgoCD v3.6.7").
 func parseStep(line string) (int, string, bool) {
 	m := stepLine.FindStringSubmatch(line)
 	if m == nil {
@@ -36,7 +36,7 @@ func parseStep(line string) (int, string, bool) {
 // environment.
 type choices struct {
 	cluster, provider, keyVar, key, model, workers string
-	piGo                                           bool
+	piGo, istio, ingressTLS                        bool
 	extras                                         []extraChoice
 }
 
@@ -71,6 +71,8 @@ func childEnv(base []string, c choices, envFile string) []string {
 	set("LLM_EXTRA_PROVIDERS", strings.Join(names, ","))
 	set("WORKERS", c.workers)
 	set("HARNESS_PI_GO", strconv.FormatBool(c.piGo))
+	set("ISTIO", strconv.FormatBool(c.istio))
+	set("INGRESS_TLS", strconv.FormatBool(c.ingressTLS))
 	return env
 }
 

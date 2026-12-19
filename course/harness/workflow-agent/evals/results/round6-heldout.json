@@ -1,0 +1,310 @@
+{
+  "label": "round6",
+  "agent": "zz-opt-r6",
+  "set": "heldout",
+  "cases": 7,
+  "repeat": 3,
+  "runs": 21,
+  "passed": 20,
+  "score": 0.9523809523809523,
+  "score_per_repeat": [
+    1,
+    1,
+    0.8571428571428571
+  ],
+  "failures_per_grader": {
+    "on_topic": 1
+  },
+  "passes_per_case": {
+    "facts-01": "3/3",
+    "format-03": "3/3",
+    "length-03": "2/3",
+    "plain-04": "3/3",
+    "question-03": "3/3",
+    "short-03": "3/3",
+    "uk-01": "3/3"
+  },
+  "first_pass_rate": 0.6666666666666666,
+  "mean_turns": 1.3333333333333333,
+  "mean_model_calls": 5.333333333333333,
+  "mean_tokens": 3360.190476190476,
+  "mean_seconds": 6.917370472238097,
+  "runs_detail": [
+    {
+      "case": "facts-01",
+      "kind": "facts",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 81
+      },
+      "turns": 2,
+      "model_calls": 8,
+      "tokens": 4384,
+      "seconds": 11.217579916
+    },
+    {
+      "case": "facts-01",
+      "kind": "facts",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 92
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2342,
+      "seconds": 6.359727167
+    },
+    {
+      "case": "facts-01",
+      "kind": "facts",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 90
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 1972,
+      "seconds": 3.590848084
+    },
+    {
+      "case": "format-03",
+      "kind": "format",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 97
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2421,
+      "seconds": 7.863861875
+    },
+    {
+      "case": "format-03",
+      "kind": "format",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 90
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2131,
+      "seconds": 6.649166083
+    },
+    {
+      "case": "format-03",
+      "kind": "format",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 74
+      },
+      "turns": 2,
+      "model_calls": 8,
+      "tokens": 3511,
+      "seconds": 5.92927125
+    },
+    {
+      "case": "length-03",
+      "kind": "length",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 98
+      },
+      "turns": 2,
+      "model_calls": 8,
+      "tokens": 4840,
+      "seconds": 12.145081875
+    },
+    {
+      "case": "length-03",
+      "kind": "length",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 102
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2222,
+      "seconds": 3.60808075
+    },
+    {
+      "case": "length-03",
+      "kind": "length",
+      "repeat": 3,
+      "grade": {
+        "pass": false,
+        "fails": {
+          "on_topic": ""
+        },
+        "words": 117
+      },
+      "turns": 2,
+      "model_calls": 8,
+      "tokens": 6890,
+      "seconds": 10.526677209
+    },
+    {
+      "case": "plain-04",
+      "kind": "plain",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 108
+      },
+      "turns": 2,
+      "model_calls": 8,
+      "tokens": 5445,
+      "seconds": 10.432116458
+    },
+    {
+      "case": "plain-04",
+      "kind": "plain",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 96
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2345,
+      "seconds": 4.60376075
+    },
+    {
+      "case": "plain-04",
+      "kind": "plain",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 106
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2619,
+      "seconds": 4.703088875
+    },
+    {
+      "case": "question-03",
+      "kind": "question",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 95
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 1832,
+      "seconds": 3.583582875
+    },
+    {
+      "case": "question-03",
+      "kind": "question",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 87
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2081,
+      "seconds": 3.486858041
+    },
+    {
+      "case": "question-03",
+      "kind": "question",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 82
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 1931,
+      "seconds": 4.95378325
+    },
+    {
+      "case": "short-03",
+      "kind": "short",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 108
+      },
+      "turns": 2,
+      "model_calls": 8,
+      "tokens": 4404,
+      "seconds": 11.049229
+    },
+    {
+      "case": "short-03",
+      "kind": "short",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 97
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2292,
+      "seconds": 4.3773212919999995
+    },
+    {
+      "case": "short-03",
+      "kind": "short",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 103
+      },
+      "turns": 2,
+      "model_calls": 8,
+      "tokens": 4681,
+      "seconds": 8.055217708
+    },
+    {
+      "case": "uk-01",
+      "kind": "uk",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 79
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 3560,
+      "seconds": 9.089649375
+    },
+    {
+      "case": "uk-01",
+      "kind": "uk",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 78
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 3074,
+      "seconds": 4.758172292
+    },
+    {
+      "case": "uk-01",
+      "kind": "uk",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 74
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 5587,
+      "seconds": 8.281705792
+    }
+  ]
+}

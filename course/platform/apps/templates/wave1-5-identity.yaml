@@ -1,5 +1,6 @@
 # Identity (ADR-0004): wave 1 the secrets nobody keeps in Git -> wave 2 the database (in the postgres
-# Application) -> wave 5 Keycloak and the realm "platform".
+# Application) -> wave 5 Keycloak and the realm "platform", then its roles and users from Git
+# (keycloak-config-cli, components/keycloak/values.yaml: realmConfig).
 # Keycloak needs only waves 1 and 2, and takes the longest to start of everything here (about 45 s,
 # measured 2026-12-12). It is in wave 5, beside the Substrate control plane, so that the Substrate chain
 # (waves 3 to 5) does not wait for it. What needs Keycloak comes after: kagent's and agentgateway's
@@ -30,6 +31,7 @@ spec:
       valuesObject:
         realm: {{ .Values.access.realm }}
         toolsImage: {{ .Values.images.tools }}
+        configCliImage: {{ .Values.images.keycloakConfigCli }}
         langfuseClient:
           enabled: {{ eq .Values.observability.provider "langfuse" }}
   {{- include "platform.sync" (dict "prune" false) | nindent 2 }}

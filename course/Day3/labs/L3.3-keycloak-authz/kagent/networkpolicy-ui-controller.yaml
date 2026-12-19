@@ -1,6 +1,12 @@
-# L3.3 part 2: the chart installs NO NetworkPolicy, and `trusted-proxy` trusts unverified JWT claims
-# (oidc-proxy-authentication.md, "Trust boundary"). Restrict who may reach the UI and the controller.
-# Pod labels below are ASSUMPTIONS: check `kubectl -n kagent get pods --show-labels` and adapt.
+# L3.3 part 3, the trust boundary: the kagent chart installs no NetworkPolicy, and the Platform has none for the
+# kagent UI or controller. These two limit who may open a connection to them. kagent v1.0.1; labels are the
+# ones the Platform's pods carry (kubectl -n kagent get pods --show-labels).
+# kind's kindnet enforces NetworkPolicy on the Platform's node image.
+#   - the UI: only from oauth2-proxy
+#   - the controller: from the namespace kagent (UI, workers, tools), from the gateway (agentgateway-system)
+#     and from Substrate (ate-system). Any other namespace is refused.
+# Port 15008 is there for the Istio Add-on: in the mesh, a call arrives on that port.
+# kubectl port-forward still works: it comes from the node, which a NetworkPolicy does not filter here.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -8,24 +14,29 @@ metadata:
   namespace: kagent
 spec:
   podSelector:
-    matchLabels: {app.kubernetes.io/name: kagent-ui}            # assumption
+    matchLabels: {app.kubernetes.io/name: kagent, app.kubernetes.io/component: ui}
   policyTypes: [Ingress]
   ingress:
     - from:
         - podSelector:
-            matchLabels: {app.kubernetes.io/name: oauth2-proxy}   # assumption
+            matchLabels: {app.kubernetes.io/name: oauth2-proxy}
+      ports:
+        - {port: 8080}
+        - {port: 15008}
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: controller-only-from-ui
+  name: controller-from-platform-only
   namespace: kagent
 spec:
   podSelector:
-    matchLabels: {app.kubernetes.io/name: kagent-controller}    # assumption
+    matchLabels: {app.kubernetes.io/name: kagent, app.kubernetes.io/component: controller}
   policyTypes: [Ingress]
   ingress:
     - from:
-        - podSelector:
-            matchLabels: {app.kubernetes.io/name: kagent-ui}
-        # Substrate / atelet / runtimes also call the controller: add their selectors before applying this in a real cluster.
+        - podSelector: {}
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: agentgateway-system}
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: ate-system}

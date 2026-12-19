@@ -45,6 +45,12 @@ Every Application has one skill that says how the component is installed here, h
 | `harnesses` | 7 | `kagent-platform` |
 | `tailscale-operator` | 1 | `tailscale-addon` |
 | `tailscale` | 8 | `tailscale-addon` |
+| `istio-base` | 0 | `istio-addon` |
+| `istiod` | 1 | `istio-addon` |
+| `istio-cni` | 1 | `istio-addon` |
+| `ztunnel` | 2 | `istio-addon` |
+| `istio-mesh` | 3 | `istio-addon` |
+| `kiali` | 4 | `istio-addon` |
 <!-- coverage:end -->
 
 `tailscale-operator` and `tailscale` are optional: they exist only when `tailscale.enabled` is true. `harnesses` is optional too (`harnesses.piGo.enabled` or `harnesses.claude.enabled`). The trace store is chosen by `observability.provider`: `phoenix` (the default) gives the Application `phoenix`, `tempo` gives `tempo`, and `langfuse` gives `clickhouse-operator` and `langfuse` (and the Cluster `langfuse-pg` in `postgres`, the bucket objects in `observability`). Exactly one set exists. The coverage script renders with the options on and once per provider.

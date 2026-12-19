@@ -36,12 +36,12 @@ binds:
                               eviction:
                                 duration: 60s
                                 consecutiveFailures: 3
-                                restoreHealth: 100
+                                restoreHealth: 1.0   # a fraction, 0.0 to 1.0, in this file form (the CRD of part C takes 100)
                     - providers:
                         - name: anthropic-fallback
                           provider:
                             anthropic:
-                              model: REPLACE_WITH_ANTHROPIC_MODEL_ID
+                              model: claude-haiku-5-5
                           policies:
                             backendAuth:
                               key: $ANTHROPIC_API_KEY

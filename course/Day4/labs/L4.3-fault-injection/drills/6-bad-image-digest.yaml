@@ -1,0 +1,23 @@
+# Drill 6: a Harness whose image digest does not exist, and an Agent on it. Nothing of the Platform is changed.
+apiVersion: api.kagent.dev/v1alpha3
+kind: Harness
+metadata: { name: zz-drill-digest, namespace: kagent }
+spec:
+  byo: {}
+  substrate:
+    snapshotPolicy: { location: "s3://ate-snapshots/zz-drill-digest/" }
+    workerPoolRef: { name: kagent-default }
+  workload:
+    command: [/workflow-agent]
+    image: ghcr.io/dimetron/agent-platform-course/workflow-agent@sha256:0000000000000000000000000000000000000000000000000000000000000000
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata: { name: zz-drill-digest, namespace: kagent }
+spec:
+  harnessRef: { name: zz-drill-digest }
+  template:
+    inline:
+      description: Drill 6, delete me
+      modelConfig: { name: default-model-config }
+      systemPrompt: Answer briefly.

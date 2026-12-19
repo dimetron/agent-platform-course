@@ -2,6 +2,12 @@
 
 > Переклад з `README.md` (джерело: англійська). Працює на Platform з Day 1; нічого не встановлює.
 
+**Що запускали 2026-12-13** (кластер, встановлений з нуля): два curl-виклики з `curl-a2a.sh`, надіслані прямо до контролера kagent (`kubectl -n kagent port-forward svc/kagent-controller 8083`, `GW=http://localhost:8083`), а не через agentgateway: у Platform немає маршруту A2A на gateway. Agent Card за `/agents/kagent/tools-demo/.well-known/agent-card.json` називає інтерфейси JSON-RPC і gRPC; `SendMessage` з тілом цієї лаби повернув task, чиї artifacts містять виклик `get-sum` і `{"sum":5}`. Контролер працює в режимі `insecure`, тож токен не був потрібен і не перевірявся. Не запускали: Go-клієнт, будь-що через gateway, `401` без токена.
+
+**Через gateway, пізніше 2026-12-13** (наявний кластер): `kubectl apply -f gateway/a2a-route.k8s.yaml` (переписано під Platform: об'єкти в `agentgateway-system`, маршрут `/agents/` на listener `mcp`, issuer JWT — realm `platform`). Далі, з `kubectl -n agentgateway-system port-forward svc/agentgateway-proxy 18091:8080`, `GW=http://127.0.0.1:18091`, `VKEY` — virtual key gateway, `TOKEN` — токен Keycloak користувача `bob` (`../L3.3-keycloak-authz/get-token.sh bob`): без ключа відповідь `401`; з ключем без токена — `401 authentication failed`; з обома — Agent Card з адресою gateway в URL інтерфейсів, а `SendMessage` повертає завершений task. Запис лаби показує саме цей шлях. Go-клієнт теж запускали через gateway (2026-12-14), з `A2A_VKEY`: завершений task; з `A2A_STREAM=1` — вісім подій (`Task`, оновлення статусу, чотири оновлення артефактів, `Task`); з неправильним токеном — `401 Unauthorized`. Не запускали: перевірку audience токена. Контролер за маршрутом і далі в режимі `insecure`: токен перевіряє gateway, контролер його не використовує.
+
+**Запис:** [recording.gif](recording.gif) (маршрут застосовано, далі `curl-a2a.sh` через gateway від імені `bob`), зроблений [VHS](https://github.com/charmbracelet/vhs) з [recording.tape](recording.tape) 2026-12-14, на наявній Platform. Щоб записати знову: `vhs recording.tape` у цій теці.
+
 ## Мета
 Клієнти (веб-UI, CLI, мобільний застосунок) звертаються до агентів через A2A і gateway з **власним** токеном. Вони не використовують облікові дані control plane і не мають доступу до Actor чи порту агента. Час: 45 хв.
 

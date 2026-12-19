@@ -30,6 +30,12 @@ spec:
         config:
           server:
             grpcReflection: true
+          # The guest image of standalone sandboxes (SandboxTemplate, the kagent CLI's "sandbox" commands,
+          # the sandbox tools of kagent's MCP endpoint). The chart leaves it empty, and then no
+          # SandboxTemplate can be prepared: "sandbox workload and guest images must be pinned by sha256
+          # digest" (observed 2026-12-13, lab L3.4). It is kagent's own image at the pinned version.
+          sandboxes:
+            guestImage: {{ .Values.images.sandboxGuest }}
           # Traces from the controller and from every agent runtime go to the Platform's OTel Collector.
           # Prompt and response text is captured on spans (ADR-0011): the data is the learner's own and stays
           # on localhost. For daily use with sensitive data set captureContent to false.
@@ -133,6 +139,9 @@ spec:
           {{- toYaml $llm | nindent 10 }}
           apiFormat: {{ .Values.model.apiFormat }}
         extraProviders: {{ if $extras }}{{ toYaml $extras | nindent 10 }}{{ else }}[]{{ end }}
+        ambient: {{ and .Values.istio.enabled (has "agentgateway-system" .Values.istio.ambientNamespaces) }}
+        ambientKagent: {{ and .Values.istio.enabled (has "kagent" .Values.istio.ambientNamespaces) }}
+        modelPrices: {{ if .Values.model.prices }}{{ toYaml .Values.model.prices | nindent 10 }}{{ else }}{}{{ end }}
         claude:
           enabled: {{ .Values.harnesses.claude.enabled }}
           secretName: {{ .Values.harnesses.claude.secretName }}
@@ -168,6 +177,10 @@ spec:
         langfuse: {{ eq .Values.observability.provider "langfuse" }}
         phoenix: {{ eq .Values.observability.provider "phoenix" }}
         tempo: {{ eq .Values.observability.provider "tempo" }}
+        kiali: {{ and .Values.istio.enabled .Values.istio.kiali.enabled }}
+        tls:
+          enabled: {{ .Values.ingressTls.enabled }}
+          port: {{ .Values.ingressTls.port }}
   {{- include "platform.sync" (dict "prune" true) | nindent 2 }}
 {{- if or .Values.harnesses.piGo.enabled .Values.harnesses.claude.enabled }}
 ---

@@ -49,7 +49,8 @@ for _ in $(seq 1 60); do
 done
 [[ -n "$port" ]] || { record FAIL 0-controller "no port-forward to kagent-controller in $CTX: $(tail -n1 "$WORK/port-forward.log")"; exit 1; }
 url="http://127.0.0.1:$port"
-kagent() { "$KAGENT_CLI" --api-url "$url" --gateway-url "$url" -n "$NS" --timeout "${TURN_TIMEOUT_S}s" "$@"; }
+# "command": without it the function calls itself when KAGENT_CLI is the bare name "kagent" (the default).
+kagent() { command "$KAGENT_CLI" --api-url "$url" --gateway-url "$url" -n "$NS" --timeout "${TURN_TIMEOUT_S}s" "$@"; }
 
 # expectation NAME HARNESS: sets PROMPT, EXPECT (an extended regex the reply must match, case-insensitive) and WHAT.
 expectation() {

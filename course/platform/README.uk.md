@@ -22,7 +22,7 @@ English: [README.md](README.md). Рішення: ADR-0002, ADR-0003, ADR-0004, A
 
 Перед ArgoCD `bootstrap.sh` встановлює в кластері **Gitea** і надсилає туди цю робочу теку. ArgoCD читає Platform repo звідти, якщо ви не задали `PLATFORM_REPO_URL`.
 
-**Ще немає в цьому репозиторії**: agentevals, self-hosted CI runner, keycloak-config-cli і digests образів у lock-файлі (він фіксує лише версії та digests чартів). S3 store — це RustFS із чарту `substrate`; Langfuse зберігає там свої blobs (bucket `langfuse`). Dev container для Codespace лежить у корені репозиторію для студентів (`.devcontainer/`).
+**Ще немає в цьому репозиторії**: agentevals, self-hosted CI runner і digests образів у lock-файлі (він фіксує лише версії та digests чартів). S3 store — це RustFS із чарту `substrate`; Langfuse зберігає там свої blobs (bucket `langfuse`). Dev container для Codespace лежить у корені репозиторію для студентів (`.devcontainer/`).
 
 ## Вхід: `http://<name>.localhost:8080`
 
@@ -36,7 +36,7 @@ kind відображає порт `8080` вашої машини на Gateway `
 | `http://phoenix.localhost:8080` | Phoenix: traces кожного виклику моделі та tool (типове сховище traces) | немає |
 | `http://langfuse.localhost:8080` | Langfuse, лише з `OBSERVABILITY_PROVIDER=langfuse` | кнопка **Keycloak** на сторінці входу (Langfuse сам звертається до Keycloak); email `learner@platform.localhost` із тим самим паролем теж працює |
 | `http://tempo.localhost:8080/api/search` | API запитів Tempo, лише з `OBSERVABILITY_PROVIDER=tempo` (без UI) | немає |
-| `http://keycloak.localhost:8080` | Keycloak | адмін-консоль використовує Secret `keycloak/keycloak-initial-admin` |
+| `http://keycloak.localhost:8080` | Keycloak | адмін-консоль використовує Secret `keycloak/keycloak-initial-admin` (показати: `task password-keycloak`; усі логіни: `task passwords`) |
 | `http://gitea.localhost:8080` | Gitea, Platform repo | користувач `platform`, Secret `gitea/gitea-admin`; не на SSO |
 
 Один користувач для чотирьох входів через SSO: `learner`. Пароль створюється в кластері:
@@ -64,6 +64,7 @@ kubectl --context kind-platform get secret platform-realm-secrets -n keycloak -o
 - Потрібні Go (він уже є серед вимог) і термінал. Перший запуск завантажує модулі та компілює програму.
 - Він читає ті самі змінні, що й `bootstrap.sh`: спершу ваш shell, потім `.env` або `ENV_FILE`. Він показує, чи знайдено ключ, але ніколи не показує його значення.
 - Власної логіки встановлення він не має. У скрипті, pipe або CI й далі використовуйте `bootstrap.sh`; у ньому нічого не змінилося.
+- У блоці «Optional components» форма має три перемикачі: pi-go Harness, Istio Add-on і HTTPS listener (пробіл вмикає або вимикає).
 - Tailscale Add-on і Claude Harness у формі немає: вони вмикаються, коли знайдено їхні ключі, як і з `bootstrap.sh`.
 
 ## Необов'язково: Tailscale Add-on
@@ -89,6 +90,82 @@ Platform доступна лише на localhost. Tailscale Add-on дає Servi
 - **UI для браузера не відкриті.** Їхній вхід прив'язаний до `http://<name>.localhost:8080`, тому вони лишаються на вашому комп'ютері.
 
 Щоб вимкнути Add-on, приберіть обидві змінні й запустіть `task up` ще раз; потім видаліть пристрої в адмін-консолі Tailscale.
+
+## Ролі та користувачі realm із Git
+
+([запис]).
+
+`KeycloakRealmImport` створює realm `platform` один раз і ніколи його не оновлює. Те, що має й далі йти за Git, — це список у `components/keycloak/values.yaml`:
+
+```yaml
+realmConfig:
+  roles:
+    - { name: mcp-user, description: "May call the read-only MCP tools" }
+    - { name: mcp-admin, description: "May call every MCP tool" }
+  users:
+    - { username: alice, firstName: Alice, lastName: Admin, roles: [mcp-user, mcp-admin] }
+    - { username: bob, firstName: Bob, lastName: User, roles: [mcp-user] }
+```
+
+Після кожного sync Application `keycloak` Job `keycloak-realm-config` (keycloak-config-cli) приводить realm у відповідність до списку. Змініть його, виконайте `task push`, і приблизно за 20 секунд новий токен несе нову роль. `task password-users` друкує один згенерований пароль цих користувачів; у Git його немає. Day 3 (лабораторна L3.3) використовує ці ролі для авторизації per-tool.
+
+Той самий список можна змінювати малою командою на Go, `realmctl` (`course/platform/tools/realmctl`), через `task users`. Вона редагує лише `realmConfig` у цьому файлі; Keycloak змінюється, коли файл потрапляє в Platform repo і ArgoCD виконує sync.
+
+```bash
+task users -- list                         # що каже Git
+task users -- grant bob mcp-admin          # відредагувати файл
+task users -- status                       # Git поруч із Keycloak: bob — DIFFERENT, доки зміну не застосовано
+task users -- apply                        # push у Gitea кластера, чекати на Job, показати статус
+task users -- add carol --roles mcp-user   # також: revoke, remove, role add, role remove
+```
+
+`remove` каже те, чого Job не робить: користувач лишається в Keycloak, і `status` тоді показує його як "STILL IN KEYCLOAK". Із власним Git remote робіть commit і push замість `apply`.
+
+Що йде за Git, а що ні (усе побачено в прогоні):
+
+- Роль або користувач, доданий до списку, створюється. `roles` користувача встановлюються точно за списком.
+- Роль, прибрана зі списку, видаляється. **Користувач, прибраний зі списку, лишається в Keycloak і далі може увійти.**
+- Зміна, зроблена руками в Keycloak, лишається до наступного sync `keycloak`; ArgoCD її не помічає.
+- Токен, виданий до зміни, несе старі ролі, доки не спливе (5 хвилин).
+- Клієнти, група `platform-admins` і користувач `learner` походять з імпорту realm, їх не чіпають.
+
+## Необов'язково: HTTPS на вході для браузера
+
+([запис]). З нуля і з браузера не запускали.
+
+`INGRESS_TLS=true` у `.env` (або в shell), потім `task up`. Gateway `platform-ingress` отримує другий listener на порту 8443, який віддає ті самі маршрути через TLS. cert-manager створює CA цієї Platform і сертифікат з іменем хоста кожного маршруту та поновлює його.
+
+```bash
+kubectl port-forward -n agentgateway-system svc/platform-ingress-nodeport 8443:8443 &
+kubectl get secret platform-ca -n agentgateway-system -o jsonpath='{.data.ca\.crt}' | base64 -d > platform-ca.crt
+curl --cacert platform-ca.crt https://keycloak.localhost:8443/realms/platform/.well-known/openid-configuration
+```
+
+- На 8443 не відображено порт хоста, тому потрібен port-forward.
+- Вхід у UI лишається прив'язаним до `http://<name>.localhost:8080`. Listener потрібен клієнтам із токеном і щоб побачити, де закінчується TLS.
+- Агентові не можна сказати довіряти цьому CA: `RemoteMCPServer.tls` і `ModelConfig.tls` мають лише `disableVerify`.
+
+## Необов'язково: Istio Add-on (ambient mesh, з Kiali)
+
+([запис]). Один раз запускали і з нуля (install test PASS 83; з mesh Keycloak стартує на кілька хвилин довше). Він необов’язковий і вимкнений за замовчуванням. Жоден день від нього не залежить.
+
+`ISTIO=true` у `.env` (або в shell), потім `task up`; або рядок «Istio Add-on» в інсталяторі TUI. Він встановлює Istio `1.32.1` в ambient mode: `istiod`, node agent `istio-cni` і `ztunnel`, який несе трафік pod-ів у mesh через mutual TLS. Sidecar не додається, жоден pod не перезапускається. Разом близько 330 Mi.
+
+| Налаштування (`istio` в `apps/values.yaml`) | За замовчуванням | Що робить |
+|---|---|---|
+| `ambientNamespaces` | `agentgateway-system`, `keycloak`, `observability`, `kagent` | namespace, чиї pod-и входять у mesh |
+| `waypointNamespaces` | `keycloak`, `observability` | по одному waypoint proxy: він читає HTTP, тож Kiali показує там запити, коди відповідей і затримку; деінде Kiali показує байти за секунду |
+| `kiali.enabled` | `true` | Kiali на `http://kiali.localhost:8080` (без входу, лише читання) з малим Prometheus, що тримає метрики mesh 6 годин |
+
+Що треба знати:
+
+- **Два pod-и в mesh говорять через mutual TLS; pod поза mesh і далі заходить відкритим текстом.** Політика лишається `PERMISSIVE`. Щоб побачити, як було: `kubectl -n istio-system logs ds/ztunnel` називає обидві ідентичності (`src.identity`, `dst.identity`) і порт 15008 для з'єднання в mesh.
+- **NetworkPolicy на pod-і в mesh має впускати TCP 15008.** Власні політики Platform отримують це правило. Без нього виклик зависає на 10 секунд (побачено з політикою, яку створює Keycloak Operator).
+- **Ніколи не ставте waypoint у `agentgateway-system`.** Тоді gateway не можуть знову під'єднатися до свого контролера і далі працюють з останньою конфігурацією (побачено в прогоні).
+- **Після перезапуску машини або Docker зачекайте близько семи хвилин.** Pod-и, що стартують раніше за node agent Istio, опиняються поза mesh, тоді як mesh і далі шле трафік до них на порт 15008; контролер kagent тоді не може дістати свою базу. Pod `mesh-repair` (частина Add-on) знаходить такі pod-и й перезапускає їх; у прогоні Platform була здорова через 6,5 хвилини після перезапуску вузла, без жодної команди руками. `task mesh` показує, які pod-и ztunnel справді обслуговує; `task mesh-repair` робить ремонт один раз руками.
+- **Вимкнення:** приберіть `ISTIO` (або зніміть позначку в TUI) і виконайте `task up`. Mesh зник приблизно за хвилину; CRD Istio лишаються. Перша Session після ввімкнення чи вимкнення Add-on у прогоні один раз не створилась; наступна спрацювала.
+- **`ate-system` не в mesh.** Substrate має власні pod-сертифікати й NetworkPolicy. Тому виклик від Actor через egress gateway Substrate до agentgateway цей Add-on не переводить на mutual TLS.
+- Istio `1.32` називає підтримуваними Kubernetes 1.33–1.37; вузол Platform — `v1.37.0`. Charts беруться з Helm-репозиторію Istio `https://blob.istio.io/istio-release/charts` (в OCI-реєстрі Istio немає chart, новішого за `1.30`).
 
 ## Необов'язково: більше workers
 

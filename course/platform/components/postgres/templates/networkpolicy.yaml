@@ -18,6 +18,10 @@ spec:
         - podSelector: {}
       ports:
         - { protocol: TCP, port: 5432 }
+        {{- if has $db.namespace $.Values.ambientNamespaces }}
+        # The Istio Add-on (ambient): a client in the mesh arrives on 15008 (HBONE), not on 5432.
+        - { protocol: TCP, port: 15008 }
+        {{- end }}
     - from:
         - namespaceSelector:
             matchLabels:
