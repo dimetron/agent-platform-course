@@ -135,6 +135,7 @@ To switch a deck on:
 - **Layer stack:** give each `.layer` its Layer class (`l-observe`, `l-govern`, `l-run`, `l-state`, `l-foundation`); the slab takes that Layer's colour.
 - **Diagrams:** link the built page with `?depth` (`diagrams/x.html?depth`). The page then draws on the indigo surface from `diagram-theme.json` → `depth`. The spec and the build do not change; lint runs on the default look.
 - **Review:** `slides.html?built#N` opens slide N finished (all steps shown, diagrams on their last frame). `course/design-system/review-shots.sh DayN` shoots every slide that way and tiles them into contact sheets under `$TMPDIR/deck-review/DayN/`; read every sheet after a deck change.
+- **Phones and tablets:** on a touch device (or with `?lite` in the address) `deck.js` sets `body.lite`: only the open slide's diagram page is loaded, and `depth.css` leaves out the grid floor and the glass blur. Mobile Safari ends a page that asks for too much memory. A new heavy effect needs a `body.lite` rule that turns it off.
 - **Type and room:** the theme sets a larger scale (body 24px, h2 40px, cards with 27px headings and more padding) so a speaker-led slide fills the stage. If a slide overflows, split it; do not shrink the type.
 - **Navigation hint:** a small pill in the top edge that fades out when the pointer rests.
 - **Off automatically** for print and `prefers-reduced-motion` (no tilt, no blur, no entrance).

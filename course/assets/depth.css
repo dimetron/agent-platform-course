@@ -391,3 +391,14 @@ body.js-motion .depth .slide.active .tag { animation: tag-glow 3.4s ease-in-out 
 }
 /* A recording slide gives its room to the terminal: a smaller heading. */
 .depth .slide.recording h2 { font-size: 28px; }
+
+/* 13. Memory. The floor is a plane of 5376 by 3200 px with a 3D transform and a mask: a large layer for each
+       slide that has one. A slide that is not open gets none. On a phone or tablet (body.lite, set by deck.js)
+       the open slide gets none either, the glass is not blurred and nothing keeps its own layer: mobile Safari
+       ends a page that asks for more memory than it allows. The horizon line and the gradients stay. */
+.depth .slide:not(.active)::after { content: none; }
+body.lite .depth .slide::after { content: none; animation: none !important; }
+body.lite .depth .card, body.lite .depth .slide pre, body.lite .depth .flow .box, body.lite .depth .slide table,
+body.lite .depth .slide.diagram iframe, body.lite:has(.deck.depth) #help { -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.lite .depth .card { will-change: auto; transform-style: flat; }
+body.lite.js-motion .depth .step { filter: none; }
