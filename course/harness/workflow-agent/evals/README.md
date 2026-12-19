@@ -8,7 +8,7 @@ A small Go program (standard library only) that evaluates a declarative workflow
 |---|---|
 | `cases.jsonl` | the eval set: 20 cases, each an input and what a correct answer must have |
 | `grade.go` | the deterministic graders and the split into tuning and held-out cases |
-| `main.go` | `apply` (a throwaway Agent from a document), `run`, `regrade`, `delete` |
+| `main.go` | `apply` (a throwaway Agent from a document), `run`, `regrade`, `show` (one line for each stored evaluation), `delete` |
 | `results/` | every evaluation of the run, as JSON |
 | `RESULTS.md` | the rules written before the climb, each round and its decision, the result, what it does not show |
 
