@@ -1,0 +1,305 @@
+{
+  "label": "round8",
+  "agent": "zz-opt-r8",
+  "set": "heldout",
+  "cases": 7,
+  "repeat": 3,
+  "runs": 21,
+  "passed": 21,
+  "score": 1,
+  "score_per_repeat": [
+    1,
+    1,
+    1
+  ],
+  "failures_per_grader": {},
+  "passes_per_case": {
+    "facts-01": "3/3",
+    "format-03": "3/3",
+    "length-03": "3/3",
+    "plain-04": "3/3",
+    "question-03": "3/3",
+    "short-03": "3/3",
+    "uk-01": "3/3"
+  },
+  "first_pass_rate": 0.9047619047619048,
+  "mean_turns": 1.1904761904761905,
+  "mean_model_calls": 4.761904761904762,
+  "mean_tokens": 3351.2380952380954,
+  "mean_seconds": 6.896099343285714,
+  "runs_detail": [
+    {
+      "case": "facts-01",
+      "kind": "facts",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 93
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2674,
+      "seconds": 7.401576792
+    },
+    {
+      "case": "facts-01",
+      "kind": "facts",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 89
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 1976,
+      "seconds": 4.291755542
+    },
+    {
+      "case": "facts-01",
+      "kind": "facts",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 82
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 1699,
+      "seconds": 5.196292875
+    },
+    {
+      "case": "format-03",
+      "kind": "format",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 101
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2412,
+      "seconds": 10.43074675
+    },
+    {
+      "case": "format-03",
+      "kind": "format",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 79
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 1968,
+      "seconds": 4.025931083
+    },
+    {
+      "case": "format-03",
+      "kind": "format",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 92
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2270,
+      "seconds": 6.220466208
+    },
+    {
+      "case": "length-03",
+      "kind": "length",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 93
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 3053,
+      "seconds": 10.081632583
+    },
+    {
+      "case": "length-03",
+      "kind": "length",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 81
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2192,
+      "seconds": 4.561452708
+    },
+    {
+      "case": "length-03",
+      "kind": "length",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 101
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2641,
+      "seconds": 6.600457458
+    },
+    {
+      "case": "plain-04",
+      "kind": "plain",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 96
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2064,
+      "seconds": 6.142848417
+    },
+    {
+      "case": "plain-04",
+      "kind": "plain",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 84
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 1868,
+      "seconds": 3.916228209
+    },
+    {
+      "case": "plain-04",
+      "kind": "plain",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 78
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2299,
+      "seconds": 4.343720084
+    },
+    {
+      "case": "question-03",
+      "kind": "question",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 94
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 1471,
+      "seconds": 2.82297975
+    },
+    {
+      "case": "question-03",
+      "kind": "question",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 90
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2350,
+      "seconds": 5.954016208
+    },
+    {
+      "case": "question-03",
+      "kind": "question",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 75
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 1828,
+      "seconds": 4.07177075
+    },
+    {
+      "case": "short-03",
+      "kind": "short",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 101
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2741,
+      "seconds": 4.624212084
+    },
+    {
+      "case": "short-03",
+      "kind": "short",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 94
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2222,
+      "seconds": 4.320970625
+    },
+    {
+      "case": "short-03",
+      "kind": "short",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 92
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2056,
+      "seconds": 4.264899208
+    },
+    {
+      "case": "uk-01",
+      "kind": "uk",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 88
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2912,
+      "seconds": 6.384599917
+    },
+    {
+      "case": "uk-01",
+      "kind": "uk",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 89
+      },
+      "turns": 2,
+      "model_calls": 8,
+      "tokens": 9480,
+      "seconds": 14.857769375
+    },
+    {
+      "case": "uk-01",
+      "kind": "uk",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 95
+      },
+      "turns": 4,
+      "model_calls": 16,
+      "tokens": 18200,
+      "seconds": 24.303759583
+    }
+  ]
+}

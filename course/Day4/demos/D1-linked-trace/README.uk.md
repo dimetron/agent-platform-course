@@ -4,7 +4,7 @@
 
 Запускали 2026-12-14 на Platform з типовим сховищем trace — Phoenix.
 
-**Запис:** [recording.gif](recording.gif), зроблений [VHS](https://github.com/charmbracelet/vhs) з [recording.tape](recording.tape). Щоб записати знову: `vhs recording.tape` у цій теці.
+**Запис:** [recording.gif](recording.gif), зроблений [VHS](https://github.com/charmbracelet/vhs) з [recording.tape](recording.tape). Щоб записати знову: `vhs recording.tape` у цій теці. Записано заново 2026-12-19 на тому самому кластері після оновлення версій (kagent `1.0.2`, Phoenix `23.1.0`); команди й вивід ті самі.
 
 На занятті це демо — браузер: один хід, далі trace в UI сховища. Запис показує те саме з термінала:
 

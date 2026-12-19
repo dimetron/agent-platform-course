@@ -89,7 +89,7 @@ Working directory: `cd course/Day2/labs/L2.5-pi-go-byo`. About 20 minutes; the f
 
 ## What was run
 
-Run on 2026-12-11, the steps as written.
+Run on 2026-12-11 ([record]), the steps as written.
 
 | Step | Result |
 |---|---|

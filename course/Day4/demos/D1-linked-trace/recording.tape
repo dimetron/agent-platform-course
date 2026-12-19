@@ -1,6 +1,6 @@
 # Recording of Day 4 demo 1 (find one linked trace) with VHS (https://github.com/charmbracelet/vhs): vhs recording.tape
 # Run it from this folder against a running Platform whose trace store is Phoenix (the default);
-# CLUSTER names the kind cluster (default: platform). It prints no secret. Recorded 2026-12-14 on an existing Platform.
+# CLUSTER names the kind cluster (default: platform). It prints no secret. Recorded 2026-12-19 on an existing Platform (kagent 1.0.2, Phoenix 23.1.0).
 Output recording.gif
 Require kubectl
 Set Shell "bash"

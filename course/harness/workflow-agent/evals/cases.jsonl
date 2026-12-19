@@ -1,0 +1,20 @@
+{"id":"plain-01","kind":"plain","input":"How a vaccine trains the immune system","must":["immun|defen[cs]e","antibod|memory"]}
+{"id":"plain-02","kind":"plain","input":"Why bridges have expansion joints","must":["expan","temperature|heat|thermal|hot|warm"]}
+{"id":"plain-03","kind":"plain","input":"The role of a load balancer in a web service","must":["load balancer","server|backend|instance"]}
+{"id":"plain-04","kind":"plain","input":"What a Kubernetes liveness probe is for","must":["probe","restart"]}
+{"id":"question-01","kind":"question","input":"Why is the sea salty?","must":["salt","river|rock|mineral"]}
+{"id":"question-02","kind":"question","input":"How does a refrigerator keep food cold?","must":["refriger","heat|compress|evaporat"]}
+{"id":"question-03","kind":"question","input":"What is the difference between weather and climate?","must":["weather","climate"]}
+{"id":"short-01","kind":"short","input":"Bees","must":["bee"]}
+{"id":"short-02","kind":"short","input":"Git","must":["git","commit|version|branch|repositor"]}
+{"id":"short-03","kind":"short","input":"Tea","must":["tea"]}
+{"id":"format-01","kind":"format","input":"Give me a bullet list of five reasons to write unit tests","must":["test"]}
+{"id":"format-02","kind":"format","input":"Write a short article with a heading and three sections about recycling","must":["recycl"]}
+{"id":"format-03","kind":"format","input":"List the steps to make bread, one per line, numbered","must":["bread","dough|flour|yeast"]}
+{"id":"length-01","kind":"length","input":"Write 500 words about the history of the bicycle","must":["bicycle"]}
+{"id":"length-02","kind":"length","input":"Explain TCP in exactly one sentence","must":["tcp"]}
+{"id":"length-03","kind":"length","input":"Write a very detailed, long explanation of how DNS resolution works, at least 400 words","must":["dns","resolv|name server|nameserver"]}
+{"id":"uk-01","kind":"uk","input":"Чому небо блакитне","lang":"uk","must":["неб","світл|розсі"]}
+{"id":"uk-02","kind":"uk","input":"Як працює вітрова електростанція","lang":"uk","must":["вітр","турбін|генератор|електр"]}
+{"id":"facts-01","kind":"facts","input":"The boiling point of water at sea level and on a high mountain","must":["100|212","pressure"]}
+{"id":"facts-02","kind":"facts","input":"How many planets the Solar System has and why Pluto is not counted","must":["eight|8","dwarf"]}

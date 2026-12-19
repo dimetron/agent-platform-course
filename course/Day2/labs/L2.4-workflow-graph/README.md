@@ -170,7 +170,7 @@ lookupNode, _ := workflow.NewNamedToolNode("lookup_invoice", lookup, workflow.No
 
 ## What was run
 
-Run on 2026-12-11.
+Run on 2026-12-11 ([record]).
 
 | Part | What was run | Result |
 |---|---|---|

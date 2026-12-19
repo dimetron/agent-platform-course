@@ -50,7 +50,7 @@ Two things to know:
 
 ## Optional: install with a terminal UI
 
-Not tested: typing a key into the form, a failing install, ctrl+c during an install, Linux, WSL, a Codespace.
+([record]). Not tested: typing a key into the form, a failing install, ctrl+c during an install, Linux, WSL, a Codespace.**
 
 `bootstrap/bootstrap-tui.sh` is the same install with a screen in front of it. It asks for the cluster name, the default provider, a key (if none was found), the model, a model for every other provider whose key was found, and the number of workers, then runs `bootstrap.sh` with those choices, shows its output step by step, and lists the ArgoCD Applications until every one is Synced and Healthy.
 
@@ -91,6 +91,8 @@ To turn the Add-on off, remove the two variables and run `task up` again; then d
 
 ## Realm roles and users from Git
 
+([record]).
+
 `KeycloakRealmImport` creates the realm `platform` once and never updates it. What must keep following Git is a list in `components/keycloak/values.yaml`:
 
 ```yaml
@@ -127,7 +129,7 @@ What follows Git and what does not (all seen in the run):
 
 ## Optional: HTTPS on the browser entry point
 
-Not run from scratch, and not from a browser.
+([record]). Not run from scratch, and not from a browser.
 
 `INGRESS_TLS=true` in `.env` (or the shell), then `task up`. The Gateway `platform-ingress` gets a second listener on port 8443 that serves the same routes over TLS. cert-manager makes a CA for this Platform and a certificate with every route's host name, and renews it.
 
@@ -143,7 +145,7 @@ curl --cacert platform-ca.crt https://keycloak.localhost:8443/realms/platform/.w
 
 ## Optional: the Istio Add-on (ambient mesh, with Kiali)
 
-It also ran once from scratch (install test PASS 83; Keycloak takes a few minutes longer with the mesh). It is optional and off by default. No Day depends on it.
+([record]). It also ran once from scratch (install test PASS 83; Keycloak takes a few minutes longer with the mesh). It is optional and off by default. No Day depends on it.
 
 `ISTIO=true` in `.env` (or the shell), then `task up`; or the row "Istio Add-on" in the installer TUI. It installs Istio `1.32.1` in ambient mode: `istiod`, the `istio-cni` node agent and `ztunnel`, which carries the traffic of the pods in the mesh over mutual TLS. No sidecar is added and no pod is restarted. About 330 Mi in all.
 
@@ -175,7 +177,7 @@ Measured on 2026-12-10 (macOS arm64, one run): an idle worker used 12 to 13 Mi, 
 
 ## Optional: the Claude Harness
 
-Not tested: the Agent in the kagent UI, `CLAUDE_MODEL`, WSL, Linux, a Codespace. No Day needs it.
+([record]). Not tested: the Agent in the kagent UI, `CLAUDE_MODEL`, WSL, Linux, a Codespace. No Day needs it.**
 
 The kagent chart installs the Harness `claude-default`, but an Agent on it does not start with the Platform's default model: the Claude Harness accepts only an Anthropic model (`Claude does not support ModelConfig provider "OpenAI"`). Give the Platform an Anthropic key and it adds what the Harness needs, whatever provider the other agents use:
 
@@ -195,7 +197,7 @@ Try it: `task chat AGENT=claude TASK="Hi"`, or open the Agent `claude` in the ka
 
 ## AgentBuilder: an agent that creates agents
 
-Not tested: the kagent UI, a request it must refuse.
+([record]). Not tested: the kagent UI, a request it must refuse.
 
 The Platform installs one Agent of its own, `agent-builder`. Tell it what agent you need; it draws the agent as a Mermaid diagram, writes the kagent objects, applies them, reports the conditions, and can read the new agent's traces in Langfuse.
 
@@ -220,13 +222,13 @@ It can change your cluster: the kagent tool server runs as cluster-admin, and th
 
 ### Langfuse calls the same models
 
-The connection is created and the gateway answers with its key. Not tested: a call from the Langfuse playground or an evaluator.
+([record]): the connection is created and the gateway answers with its key. Not tested: a call from the Langfuse playground or an evaluator.
 
 Langfuse has an LLM connection named `agentgateway` (Project settings, LLM connections): the Langfuse playground and LLM-as-a-judge evaluators call the Platform's models through the gateway, with Langfuse's own virtual key. It is made as code: a ConfigMap with the request and a Job that sends it to Langfuse's API after each sync (`components/agents/templates/langfuse-llm-connection.yaml`). The models are the default model and each extra provider's model. Turn it off with `agents.langfuseLlmConnection.enabled: false`.
 
 ### Your own agents through GitOps
 
-Not tested: a Platform repo on GitHub.
+([record]). Not tested: a Platform repo on GitHub.
 
 Put one YAML file per agent in `components/agents/custom/` and push: ArgoCD applies every `*.yaml` file there, and removing a file removes the agent. `k8s-agent.yaml` is the example to copy; the [README in that folder](components/agents/custom/README.md) has the rules.
 
@@ -240,7 +242,7 @@ With the Gitea in the cluster, `agent-builder` does the same for you, and it is 
 
 ### Demo Workflows
 
-Not tested: WSL, Linux, a Codespace.
+([record]). Not tested: WSL, Linux, a Codespace.
 
 Two agents that are declarative graph workflows (`adk.declarative/v0.2`), with no Go code: `llm-router` (classify a message, then one of three answers) and `writer-critics` (a writer and three critics, until the draft is approved). Each is a file in `components/agents/workflows/`; add a file there for your own workflow. They run on the course's `workflow-agent` image ([course/harness/workflow-agent](../harness/workflow-agent/README.md)), a `byo` Harness named `workflow`.
 
@@ -255,7 +257,7 @@ Turn them off with `agents.demoWorkflow.enabled: false` in `apps/values.yaml`.
 
 ### Health check
 
-On a cluster installed from scratch that day: 9 Agents, all answered within 13 s; a 4 s limit failed the slowest one as it should. Not tested: WSL, Linux, a Codespace.
+([record]), on a cluster installed from scratch that day: 9 Agents, all answered within 13 s; a 4 s limit failed the slowest one as it should. Not tested: WSL, Linux, a Codespace.
 
 `task health` answers "is the Platform fine right now?" in one command. It checks that every ArgoCD Application is Synced and Healthy, that no pod is stuck, and that every Agent is Ready. Then it pings every Agent: one short turn each (a codeword to repeat; a workflow agent must produce a reply), all at the same time. An Agent that has not answered when the SLA ends has failed.
 
@@ -274,7 +276,7 @@ A ping is one model call per Agent (a workflow agent makes several). The Session
 
 ### Test every agent
 
-11 agents, 11 passed. Not tested: WSL, Linux, a Codespace.
+([record]): 11 agents, 11 passed. Not tested: WSL, Linux, a Codespace.
 
 `task test` checks that the Platform is installed. `task test-agents` checks that the agents work: it gives every Agent in `kagent` one real turn (a new Session, one message, the model and the tools behind agentgateway) and compares the answer with what that agent must be able to do.
 
@@ -295,7 +297,7 @@ It prints one line per agent and ends with a non-zero exit code if any agent fai
 
 ## The trace store: Phoenix, Langfuse or Tempo
 
-With `phoenix` the install test passed (65 checks) and `agent-builder` read a Session's trace through Phoenix's MCP server; with `tempo` the install test passed in an earlier form, beside Langfuse. Not tested: a from-scratch install with any provider, `langfuse` after this change (a switch back to it on the same cluster failed on its old volumes, see below), WSL, Linux, a Codespace.
+([record]): with `phoenix` the install test passed (65 checks) and `agent-builder` read a Session's trace through Phoenix's MCP server; with `tempo` the install test passed in an earlier form, beside Langfuse. Not tested: a from-scratch install with any provider, `langfuse` after this change (a switch back to it on the same cluster failed on its old volumes, see below), WSL, Linux, a Codespace.
 
 The Platform has one trace store. The OTel Collector sends every trace to it. You choose it with `OBSERVABILITY_PROVIDER`:
 
@@ -330,7 +332,7 @@ curl -s http://tempo.localhost:8080/api/traces/<traceID> | jq '[.batches[].scope
 
 ### Evaluations in Phoenix: `evals-agent`
 
-On an existing cluster, not from scratch: the agent created three code evaluators and two LLM judges, and all five scored new turns. Not tested: a SESSION evaluator, a from-scratch install, WSL, Linux, a Codespace.
+([record]), on an existing cluster, not from scratch: the agent created three code evaluators and two LLM judges, and all five scored new turns. Not tested: a SESSION evaluator, a from-scratch install, WSL, Linux, a Codespace.
 
 With `phoenix` as the trace store the Platform also sets up what an evaluation needs:
 
@@ -351,7 +353,7 @@ Turn it off with `agents.phoenixLlmProvider.enabled: false` in `apps/values.yaml
 
 ## Optional: the pi-go Harness
 
-The Agent `pi-go` reached Ready and answered a turn, with pi-go `v0.4.6`. On 2026-12-15 pi-go `v0.4.8` (the pin since that day; its image now holds amd64 binaries in the `linux/amd64` variant) did the same on a Platform installed from scratch, on arm64. Not tested: `v0.4.8` on an amd64 node, the Agent using its MCP tools, WSL, Linux, a Codespace. No Day needs it.
+([record]): the Agent `pi-go` reached Ready and answered a turn, with pi-go `v0.4.6`. Not tested: pi-go `v0.4.8` (the pin since 2026-12-15; its image now holds amd64 binaries in the `linux/amd64` variant), the Agent using its MCP tools, WSL, Linux, a Codespace. No Day needs it.
 
 [pi-go](https://github.com/dimetron/pi-go) is a coding agent with its own runtime. With `HARNESS_PI_GO=true` the Platform adds it as a fourth Harness (a `byo` image), and an Agent to chat with:
 
@@ -369,7 +371,7 @@ task chat AGENT=pi-go TASK="Hi"
 
 ## Optional: GitHub MCP for agents
 
-49 tools discovered; the Agent `claude` and an Agent on `kagent-default` each called one. Not tested: an Agent on the pi-go Harness using it, a tool that writes, WSL, Linux, a Codespace.
+([record]): 49 tools discovered; the Agent `claude` and an Agent on `kagent-default` each called one. Not tested: an Agent on the pi-go Harness using it, a tool that writes, WSL, Linux, a Codespace.
 
 With a GitHub token the Platform puts GitHub's hosted MCP server (`https://api.githubcopilot.com/mcp/`) behind agentgateway and gives it to its own agents:
 
@@ -400,7 +402,7 @@ spec:
 
 ## agentgateway: every model and every MCP server
 
-A call without a key is refused, an Agent on each Harness answered, and tool calls went through the gateway. Not tested: an upgrade of an existing cluster, WSL, Linux, a Codespace. The Day 1 and Day 3 labs still describe the gateway objects before this change.
+([record]): a call without a key is refused, an Agent on each Harness answered, and tool calls went through the gateway. Not tested: an upgrade of an existing cluster, WSL, Linux, a Codespace. The Day 1 and Day 3 labs still describe the gateway objects before this change.
 
 One Gateway, `agentgateway-proxy`, stands between the agents and everything they call. It has two listeners:
 
@@ -467,7 +469,7 @@ The default model IDs of OpenAI and Google were seen in each provider's model li
 
 ### More than one provider
 
-Not tested: OpenAI, Gemini and OpenRouter as an extra provider, three or more providers at once.
+([record]). Not tested: OpenAI, Gemini and OpenRouter as an extra provider, three or more providers at once.
 
 Give `bootstrap.sh` more than one key and it keeps them all. The first key found (or `LLM_PROVIDER`) is the default provider, exactly as before. Every other provider with a key gets:
 

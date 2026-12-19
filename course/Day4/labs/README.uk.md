@@ -1,10 +1,14 @@
 # Лаби Дня 4 — спостережуваність, evals, експлуатація, capstone
 
-> Переклад з [README.md](README.md) (джерело — англійська). Pins: kagent `v1.0.1`, форк Substrate `v1.0.0`, agentgateway `v1.8.1`, kind `v0.33.0` з вузлом `v1.37.0`; кожен інший компонент — версія з lock-файлу вашого Platform repo. Жодна лаба не має записаного запуску.
+> Переклад з [README.md](README.md) (джерело — англійська). Pins: kagent `v1.0.1`, форк Substrate `v1.0.1`, agentgateway `v1.8.1`, kind `v0.33.0` з вузлом `v1.37.0`; кожен інший компонент — версія з lock-файлу вашого Platform repo. Жодна лаба не має записаного запуску.
 
 **День 4 нічого не встановлює.** Langfuse, agentevals і один спільний OTel Collector працюють з Дня 1, встановлені ArgoCD з вашого Platform repo. Ці лаби читають їх, налаштовують через pull request, ставлять на них gate і експлуатують.
 
 `platform.sh`, `versions.env`, template-репозиторій, checker-скрипти і CI runner **ще не існують**. Файли в теках лаб від 2026-11-15 (`01-prereqs.sh`, `03-install-langfuse.sh`, `04-install-collector.sh`, `02-secrets.sh`, кроки `kagent install`, `04-uninstall.sh`) писали під старий задум «встановити на Дні 4». Вони **застарілі: не запускайте їх**. Вони лишаються в теці як довідка про те, що має виражати Platform repo, доки лаби не перепишуть (відкритий пункт у `SLIDE-TODO-2026-11-27.md`).
+
+## Оновлення 2026-12-18 — сховище trace тепер Phoenix; L4.1 переписано під нього
+
+Типове сховище trace у Platform — Phoenix (`http://phoenix.localhost:8080`, проєкт `kagent`) із сімома оцінювачами; `langfuse` і `tempo` — інші варіанти `OBSERVABILITY_PROVIDER`. L4.1 переписано під Phoenix; вона починається з того, як Phoenix встановлено і як це перевірити. L4.2–L4.4 і завдання capstone кажуть «ваше сховище trace»; **кроки про CI runner у кластері — це план**, а описи нижче на цій сторінці писали до зміни: де вони кажуть Langfuse, читайте «ваше сховище trace». Дві теки демо працюють на Platform як є: [demos/D1-linked-trace](../demos/D1-linked-trace/README.uk.md) (один хід і spans його trace — найкоротший шлях через L4.1) і [demos/D2-phoenix-evaluators](../demos/D2-phoenix-evaluators/README.uk.md) (оцінки, які Phoenix ставить на один хід). Домашнє завдання 4 — це L4.3: два drills зі збоями і таблиця runbook у `homework/hw4/`. У L4.3 є вісім drills, сім із файлом у `L4.3-fault-injection/drills/`, усі запускались 2026-12-18; найпростіший — Agent, який називає ModelConfig, якого немає (`kubectl describe agent` тоді показує `ResolvedRefs=False` з іменем відсутнього об'єкта). [demos/D6-ask-what-is-broken](../demos/D6-ask-what-is-broken/README.uk.md) ставить те саме питання агентові. Заняття триває 150 хвилин, а не 180: план — у [Lecture.uk.md](../Lecture.uk.md), «Оновлення 2026-12-18».
 
 ## Оновлення 2026-12-07 — дві нові лаби, два демо стають записами
 

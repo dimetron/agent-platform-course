@@ -1,0 +1,25 @@
+# Drill 5: an Agent on the Harness workflow whose document has an edge to a node that does not exist.
+# The status does not name the cause: read the log of a worker pod.
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata: { name: zz-drill-document, namespace: kagent }
+spec:
+  harnessRef: { name: workflow }
+  template:
+    inline:
+      description: Drill 5, delete me
+      modelConfig: { name: default-model-config }
+      systemPrompt: |
+        apiVersion: adk.declarative/v0.2
+        kind: AgentSystem
+        agents:
+          - name: drill
+            agent_class: Workflow
+            description: A graph with an edge to a node that does not exist
+            nodes:
+              - id: answer
+                type: llm
+                model: reviewer
+                instruction: Answer in one sentence.
+            edges:
+              - { from: START, to: nowhere }

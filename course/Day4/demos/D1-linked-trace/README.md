@@ -2,7 +2,7 @@
 
 Ran 2026-12-14 on the Platform with its default trace store, Phoenix. Ukrainian: [README.uk.md](README.uk.md).
 
-**Recording:** [recording.gif](recording.gif), made with [VHS](https://github.com/charmbracelet/vhs) from [recording.tape](recording.tape). To record again: `vhs recording.tape` in this folder.
+**Recording:** [recording.gif](recording.gif), made with [VHS](https://github.com/charmbracelet/vhs) from [recording.tape](recording.tape). To record again: `vhs recording.tape` in this folder. Recorded again on 2026-12-19 on the same cluster after its version bumps (kagent `1.0.2`, Phoenix `23.1.0`); the commands and the output are the same.
 
 In class this demo is a browser: one turn, then the trace in the trace store's UI. The recording shows the same from the terminal:
 

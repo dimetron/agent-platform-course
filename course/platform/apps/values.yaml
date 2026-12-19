@@ -145,7 +145,7 @@ agents:
   phoenixLlmProvider:
     enabled: true
 # Extra Harnesses (optional, off by default). The image and version are harnesses.piGo in platform-lock.json.
-# The pin is v0.4.8 since 2026-12-15 (amd64 image fixed); it answered a turn that day on arm64, from scratch.
+# The pin is v0.4.8 since 2026-12-15 (amd64 image fixed), not run on a cluster yet.
 # pi-go v0.4.6 answered chat turns on kagent v1.0.1 on 2026-12-11 (existing cluster, default model through
 # agentgateway). The kagent MCP tools were not used by the model in that run, so it stays optional.
 harnesses:

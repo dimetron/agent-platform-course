@@ -62,7 +62,7 @@ What differs from the release manifest: the snapshot location is `s3://ate-snaps
 
 **Model.** kagent `v1.0.1` gives a `byo` runtime no ModelConfig, and pi-go then falls back to an Ollama on `localhost`. So the Harness names the Platform's model route itself: `PI_MODEL=openai/<the default provider's model>` (set by the app-of-apps from `model.name` or the provider's default) and `PI_BASE_URL=http://agentgateway-proxy.agentgateway-system.svc.cluster.local/v1`. `harnesses.piGo.model` (`PI_GO_MODEL` in `bootstrap.sh`) replaces the model name for every Agent on the Harness; the default provider must serve it. There is no per-Agent model on a `byo` Harness: the Agent has no `env`. No key: the gateway holds it. `modelConfig` on the AgentTemplate does not choose pi-go's model. An Agent must list `pi-go-model-egress`, or the actor cannot resolve the gateway.
 
-**Pin since 2026-12-15: `v0.4.8`.** `observed` that day on a Platform installed from scratch, arm64: the Agent `pi-go` Ready, one turn answered; not run on an amd64 node. Up to `v0.4.7` the `linux/amd64` variant of the image held arm64 binaries, so the Harness could not start on an amd64 node such as a Codespace; in the `v0.4.8` image they are x86-64. The runs below are on `v0.4.6`.
+**Pin since 2026-12-15: `v0.4.8`** (not run on a cluster). Up to `v0.4.7` the `linux/amd64` variant of the image held arm64 binaries, so the Harness could not start on an amd64 node such as a Codespace; in the `v0.4.8` image they are x86-64. The runs below are on `v0.4.6`.
 
 `observed` on kagent `v1.0.1` with pi-go `v0.4.6` (existing cluster, default provider Ollama Cloud, `gpt-oss:120b`):
 

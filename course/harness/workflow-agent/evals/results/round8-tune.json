@@ -1,0 +1,1052 @@
+{
+  "label": "round8",
+  "agent": "zz-opt-r8",
+  "set": "tune",
+  "cases": 13,
+  "repeat": 3,
+  "runs": 39,
+  "passed": 39,
+  "score": 1,
+  "score_per_repeat": [
+    1,
+    1,
+    1
+  ],
+  "failures_per_grader": {},
+  "passes_per_case": {
+    "facts-02": "3/3",
+    "format-01": "3/3",
+    "format-02": "3/3",
+    "length-01": "3/3",
+    "length-02": "3/3",
+    "plain-01": "3/3",
+    "plain-02": "3/3",
+    "plain-03": "3/3",
+    "question-01": "3/3",
+    "question-02": "3/3",
+    "short-01": "3/3",
+    "short-02": "3/3",
+    "uk-02": "3/3"
+  },
+  "first_pass_rate": 0.717948717948718,
+  "mean_turns": 1.3333333333333333,
+  "mean_model_calls": 5.333333333333333,
+  "mean_tokens": 3680.641025641026,
+  "mean_seconds": 9.619967599384614,
+  "runs_detail": [
+    {
+      "case": "facts-02",
+      "kind": "facts",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 98
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 1995,
+      "seconds": 13.317042875,
+      "steps": [
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "The Solar System has eight planets: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune. Pluto is usually not counted because in 2006 the International Astronomical Union defined a planet as a body that orbits the Sun, is roughly round under its own gravity, and has cleared its orbital neighborhood—meaning it is gravitationally dominant in its orbit. Pluto orbits among many similar icy objects in the Kuiper Belt and has not cleared that neighborhood, so it is generally classified as a dwarf planet. Many astronomers accept this definition, though some continue to debate how planets should be defined.",
+      "reply": "The Solar System has eight planets: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune. Pluto is usually not counted because in 2006 the International Astronomical Union defined a planet as a body that orbits the Sun, is roughly round under its own gravity, and has cleared its orbital neighborhood—meaning it is gravitationally dominant in its orbit. Pluto orbits among many similar icy objects in the Kuiper Belt and has not cleared that neighborhood, so it is generally classified as a dwarf planet. Many astronomers accept this definition, though some continue to debate how planets should be defined.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nThe Solar System has eight planets: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune. Pluto is usually not counted because in 2006 the International Astronomical Union defined a planet as a body that orbits the Sun, is roughly round under its own gravity, and has cleared its orbital neighborhood—meaning it is gravitationally dominant in its orbit. Pluto orbits among many similar icy objects in the Kuiper Belt and has not cleared that neighborhood, so it is generally classified as a dwarf planet. Many astronomers accept this definition, though some continue to debate how planets should be defined.\n"
+    },
+    {
+      "case": "facts-02",
+      "kind": "facts",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 85
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2461,
+      "seconds": 5.543895833,
+      "steps": [
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "The Solar System has eight planets. Pluto is not counted because the International Astronomical Union’s definition of a planet requires a body to orbit the Sun, be massive enough for gravity to make it nearly round, and “clear its orbital neighborhood”—meaning it dominates its orbital region. Pluto shares its region with many other objects in the Kuiper Belt, so it does not meet that third condition. It was therefore reclassified as a dwarf planet, a smaller round body that has not cleared its orbital neighborhood.",
+      "reply": "The Solar System has eight planets. Pluto is not counted because the International Astronomical Union’s definition of a planet requires a body to orbit the Sun, be massive enough for gravity to make it nearly round, and “clear its orbital neighborhood”—meaning it dominates its orbital region. Pluto shares its region with many other objects in the Kuiper Belt, so it does not meet that third condition. It was therefore reclassified as a dwarf planet, a smaller round body that has not cleared its orbital neighborhood.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nThe Solar System has eight planets. Pluto is not counted because the International Astronomical Union’s definition of a planet requires a body to orbit the Sun, be massive enough for gravity to make it nearly round, and “clear its orbital neighborhood”—meaning it dominates its orbital region. Pluto shares its region with many other objects in the Kuiper Belt, so it does not meet that third condition. It was therefore reclassified as a dwarf planet, a smaller round body that has not cleared its orbital neighborhood.\n"
+    },
+    {
+      "case": "facts-02",
+      "kind": "facts",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 113
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 3900,
+      "seconds": 9.097135250000001,
+      "steps": [
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "The Solar System has eight planets: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune. Pluto is not counted because in 2006 the International Astronomical Union defined a planet as a body that orbits the Sun, is massive enough for its gravity to make it nearly round, and has cleared the neighborhood around its orbit—meaning it is gravitationally dominant in its zone. Pluto meets the first two conditions but shares its orbital region with many other icy objects, so it is classified as a dwarf planet, a round body orbiting the Sun that is not a planet. Many astronomers therefore treat Pluto as an important Solar System member but not as a planet.",
+      "reply": "The Solar System has eight planets: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune. Pluto is not counted because in 2006 the International Astronomical Union defined a planet as a body that orbits the Sun, is massive enough for its gravity to make it nearly round, and has cleared the neighborhood around its orbit—meaning it is gravitationally dominant in its zone. Pluto meets the first two conditions but shares its orbital region with many other icy objects, so it is classified as a dwarf planet, a round body orbiting the Sun that is not a planet. Many astronomers therefore treat Pluto as an important Solar System member but not as a planet.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nThe Solar System has eight planets: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune. Pluto is not counted because in 2006 the International Astronomical Union defined a planet as a body that orbits the Sun, is massive enough for its gravity to make it nearly round, and has cleared the neighborhood around its orbit—meaning it is gravitationally dominant in its zone. Pluto meets the first two conditions but shares its orbital region with many other icy objects, so it is classified as a dwarf planet, a round body orbiting the Sun that is not a planet. Many astronomers therefore treat Pluto as an important Solar System member but not as a planet.\n"
+    },
+    {
+      "case": "format-01",
+      "kind": "format",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 88
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 1891,
+      "seconds": 5.4182685,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Writing unit tests—small automated checks of individual pieces of code—can help in several widely recognized ways. They often catch regressions early, when a change breaks existing behavior. They give developers fast feedback and can make refactoring safer by documenting expected behavior. They frequently encourage clearer, more modular design because code must be testable. They can serve as executable documentation for how functions are meant to work. And they usually reduce debugging time by narrowing where a problem lies. These benefits are common but not guaranteed in every project.",
+      "reply": "Writing unit tests—small automated checks of individual pieces of code—can help in several widely recognized ways. They often catch regressions early, when a change breaks existing behavior. They give developers fast feedback and can make refactoring safer by documenting expected behavior. They frequently encourage clearer, more modular design because code must be testable. They can serve as executable documentation for how functions are meant to work. And they usually reduce debugging time by narrowing where a problem lies. These benefits are common but not guaranteed in every project.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nWriting unit tests—small automated checks of individual pieces of code—can help in several widely recognized ways. They often catch regressions early, when a change breaks existing behavior. They give developers fast feedback and can make refactoring safer by documenting expected behavior. They frequently encourage clearer, more modular design because code must be testable. They can serve as executable documentation for how functions are meant to work. And they usually reduce debugging time by narrowing where a problem lies. These benefits are common but not guaranteed in every project.\n"
+    },
+    {
+      "case": "format-01",
+      "kind": "format",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 94
+      },
+      "turns": 2,
+      "model_calls": 8,
+      "tokens": 5845,
+      "seconds": 17.706076958,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Unit tests are automated checks that exercise small, isolated pieces of code. Developers often value them for five common reasons: they can catch regressions, meaning breakages in behavior that previously worked; they document expected behavior in executable form; they can make restructuring code safer by giving fast feedback; they often encourage clearer, more modular design; and they can help localize defects, usually making debugging faster. These benefits are not guaranteed in every codebase, and poorly maintained tests can add cost, but many teams find unit tests a useful part of a balanced testing strategy.",
+      "reply": "Unit tests are automated checks that exercise small, isolated pieces of code. Writers often value them for five common reasons: they can catch regressions, meaning breakages in behavior that previously worked; they document expected behavior in executable form; they can make restructuring code safer by giving fast feedback; they often encourage clearer, more modular design; and they can help localize defects, making debugging usually faster. These benefits are not guaranteed in every codebase, and poorly maintained tests can add cost, but many teams find unit tests a useful part of a balanced testing strategy.\nREVISE: Change “making debugging usually faster” to “usually making debugging faster” for more natural word order; consider “Developers” instead of “Writers” for precision.\nAPPROVE\nAPPROVE\nUnit tests are automated checks that exercise small, isolated pieces of code. Developers often value them for five common reasons: they can catch regressions, meaning breakages in behavior that previously worked; they document expected behavior in executable form; they can make restructuring code safer by giving fast feedback; they often encourage clearer, more modular design; and they can help localize defects, usually making debugging faster. These benefits are not guaranteed in every codebase, and poorly maintained tests can add cost, but many teams find unit tests a useful part of a balanced testing strategy.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 2 turn(s), approved by 3 of 3 critics:\n\nUnit tests are automated checks that exercise small, isolated pieces of code. Developers often value them for five common reasons: they can catch regressions, meaning breakages in behavior that previously worked; they document expected behavior in executable form; they can make restructuring code safer by giving fast feedback; they often encourage clearer, more modular design; and they can help localize defects, usually making debugging faster. These benefits are not guaranteed in every codebase, and poorly maintained tests can add cost, but many teams find unit tests a useful part of a balanced testing strategy.\n"
+    },
+    {
+      "case": "format-01",
+      "kind": "format",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 80
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2658,
+      "seconds": 8.299446209,
+      "steps": [
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Unit tests—small automated checks of individual parts of code—are useful for several widely accepted reasons. They often catch bugs early, when fixes are cheaper. They document expected behavior in executable form. They give developers confidence to refactor existing code without breaking it. They can encourage clearer, more modular design because code must be testable. And they usually provide fast feedback that helps prevent regressions, where previously fixed problems return. These five practical benefits explain why unit testing is commonly recommended.",
+      "reply": "Unit tests—small automated checks of individual parts of code—are useful for several widely accepted reasons. They often catch bugs early, when fixes are cheaper. They document expected behavior in executable form. They give developers confidence to refactor existing code without breaking it. They can encourage clearer, more modular design because code must be testable. And they usually provide fast feedback that helps prevent regressions, where previously fixed problems return. These five practical benefits explain why unit testing is commonly recommended.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nUnit tests—small automated checks of individual parts of code—are useful for several widely accepted reasons. They often catch bugs early, when fixes are cheaper. They document expected behavior in executable form. They give developers confidence to refactor existing code without breaking it. They can encourage clearer, more modular design because code must be testable. And they usually provide fast feedback that helps prevent regressions, where previously fixed problems return. These five practical benefits explain why unit testing is commonly recommended.\n"
+    },
+    {
+      "case": "format-02",
+      "kind": "format",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 100
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2388,
+      "seconds": 10.814996709,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Recycling is the process of collecting used materials and processing them into new products. Many communities provide curbside collection for paper, glass, metal, and some plastics, while other programs focus on specific items. Recycling can often save energy and reduce the amount of waste sent to landfills, though its benefits depend on local systems and market demand. It usually works best when people rinse containers, follow local sorting rules, and buy products made from recycled materials. Recycling is not a complete solution to waste, but it is a widely used practice that many households and businesses include in their routines.",
+      "reply": "Recycling is the process of collecting used materials and processing them into new products. Many communities provide curbside collection for paper, glass, metal, and some plastics, while other programs focus on specific items. Recycling can often save energy and reduce the amount of waste sent to landfills, though its benefits depend on local systems and market demand. It usually works best when people rinse containers, follow local sorting rules, and buy products made from recycled materials. Recycling is not a complete solution to waste, but it is a widely used practice that many households and businesses include in their routines.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nRecycling is the process of collecting used materials and processing them into new products. Many communities provide curbside collection for paper, glass, metal, and some plastics, while other programs focus on specific items. Recycling can often save energy and reduce the amount of waste sent to landfills, though its benefits depend on local systems and market demand. It usually works best when people rinse containers, follow local sorting rules, and buy products made from recycled materials. Recycling is not a complete solution to waste, but it is a widely used practice that many households and businesses include in their routines.\n"
+    },
+    {
+      "case": "format-02",
+      "kind": "format",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 97
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 4408,
+      "seconds": 13.180463292,
+      "steps": [
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Recycling means collecting used materials and processing them into new products. Many communities offer curbside collection or drop-off centers, and common recyclables often include paper, cardboard, glass, metal cans, and some plastics. Recycling can reduce waste sent to landfills and sometimes conserve resources and energy, though results vary by material and local program. Contamination—materials that do not belong in a recycling stream—can lower quality and raise costs, so people should follow local guidelines, rinse containers when appropriate, and keep plastic bags out of bins. Recycling is useful, but reducing and reusing items often prevent waste more directly.",
+      "reply": "Recycling means collecting used materials and processing them into new products. Many communities offer curbside collection or drop-off centers, and common recyclables often include paper, cardboard, glass, metal cans, and some plastics. Recycling can reduce waste sent to landfills and sometimes conserve resources and energy, though results vary by material and local program. Contamination—materials that do not belong in a recycling stream—can lower quality and raise costs, so people should follow local guidelines, rinse containers when appropriate, and keep plastic bags out of bins. Recycling is useful, but reducing and reusing items often prevent waste more directly.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nRecycling means collecting used materials and processing them into new products. Many communities offer curbside collection or drop-off centers, and common recyclables often include paper, cardboard, glass, metal cans, and some plastics. Recycling can reduce waste sent to landfills and sometimes conserve resources and energy, though results vary by material and local program. Contamination—materials that do not belong in a recycling stream—can lower quality and raise costs, so people should follow local guidelines, rinse containers when appropriate, and keep plastic bags out of bins. Recycling is useful, but reducing and reusing items often prevent waste more directly.\n"
+    },
+    {
+      "case": "format-02",
+      "kind": "format",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 97
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2255,
+      "seconds": 7.350974291,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Recycling collects used materials and processes them into new products. Many communities offer curbside pickup, often asking households to separate paper, glass, metal, and plastic or to use single-stream recycling—collecting recyclables in one bin for later sorting. Sorting matters because mixed or contaminated materials can reduce quality. Recycling usually saves some energy and raw materials compared with making goods from new materials, but the benefits vary by material and local program. Reducing waste and reusing items often come before recycling, since they can prevent materials from needing processing at all. Clear local guidelines help people recycle correctly.",
+      "reply": "Recycling collects used materials and processes them into new products. Many communities offer curbside pickup, often asking households to separate paper, glass, metal, and plastic or to use single-stream recycling—collecting recyclables in one bin for later sorting. Sorting matters because mixed or contaminated materials can reduce quality. Recycling usually saves some energy and raw materials compared with making goods from new materials, but the benefits vary by material and local program. Reducing waste and reusing items often come before recycling, since they can prevent materials from needing processing at all. Clear local guidelines help people recycle correctly.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nRecycling collects used materials and processes them into new products. Many communities offer curbside pickup, often asking households to separate paper, glass, metal, and plastic or to use single-stream recycling—collecting recyclables in one bin for later sorting. Sorting matters because mixed or contaminated materials can reduce quality. Recycling usually saves some energy and raw materials compared with making goods from new materials, but the benefits vary by material and local program. Reducing waste and reusing items often come before recycling, since they can prevent materials from needing processing at all. Clear local guidelines help people recycle correctly.\n"
+    },
+    {
+      "case": "length-01",
+      "kind": "length",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 118
+      },
+      "turns": 2,
+      "model_calls": 8,
+      "tokens": 6870,
+      "seconds": 18.171642459,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "The history of the bicycle usually begins in the early 19th century, when inventors built two-wheeled machines moved by pushing the feet against the ground; one early example is often called a velocipede, a term derived from Latin for “swift foot” and broadly referring to human-powered vehicles rather than specifically two-wheeled ones. Later designs added pedals, including the high-wheel bicycle with a large front wheel. In the late 19th century, the so-called safety bicycle used two similar-sized wheels and a chain drive, a system that transfers power from pedals to the rear wheel. Pneumatic tires, or air-filled tires, and better brakes made riding more comfortable and practical. Bicycles became a popular form of transport before automobiles became common.",
+      "reply": "The history of the bicycle usually begins in the early 19th century, when inventors built two-wheeled machines moved by pushing the feet against the ground; one early example is often called a velocipede, meaning a two-wheeled vehicle. Later designs added pedals, including the high-wheel bicycle with a large front wheel. In the late 19th century, the so-called safety bicycle used two similar-sized wheels and a chain drive, a system that transfers power from pedals to the rear wheel. Pneumatic tires and better brakes made riding more comfortable and practical. Bicycles became a popular form of transport before automobiles became common.\nREVISE: Explain “pneumatic tires” as air-filled tires, since the term is technical and otherwise unexplained. The rest of the paragraph is clearly organized and easy to follow.\nAPPROVE\nREVISE: The claim that “velocipede” means “a two-wheeled vehicle” is inaccurate; it derives from Latin for “swift foot” and broadly refers to human-powered vehicles, not specifically two-wheeled ones.\nThe history of the bicycle usually begins in the early 19th century, when inventors built two-wheeled machines moved by pushing the feet against the ground; one early example is often called a velocipede, a term derived from Latin for “swift foot” and broadly referring to human-powered vehicles rather than specifically two-wheeled ones. Later designs added pedals, including the high-wheel bicycle with a large front wheel. In the late 19th century, the so-called safety bicycle used two similar-sized wheels and a chain drive, a system that transfers power from pedals to the rear wheel. Pneumatic tires, or air-filled tires, and better brakes made riding more comfortable and practical. Bicycles became a popular form of transport before automobiles became common.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 2 turn(s), approved by 3 of 3 critics:\n\nThe history of the bicycle usually begins in the early 19th century, when inventors built two-wheeled machines moved by pushing the feet against the ground; one early example is often called a velocipede, a term derived from Latin for “swift foot” and broadly referring to human-powered vehicles rather than specifically two-wheeled ones. Later designs added pedals, including the high-wheel bicycle with a large front wheel. In the late 19th century, the so-called safety bicycle used two similar-sized wheels and a chain drive, a system that transfers power from pedals to the rear wheel. Pneumatic tires, or air-filled tires, and better brakes made riding more comfortable and practical. Bicycles became a popular form of transport before automobiles became common.\n"
+    },
+    {
+      "case": "length-01",
+      "kind": "length",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 102
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2790,
+      "seconds": 5.235876584,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "The bicycle’s history usually begins in the early 1800s with a two-wheeled machine moved by pushing the feet against the ground. Later nineteenth-century designs added pedals, and the high-wheeled bicycle became familiar, though it was often difficult to ride. In the 1880s the “safety bicycle” with two similar-sized wheels, a chain drive, and a low frame became widely influential. John Boyd Dunlop’s pneumatic tire—a tire filled with air—improved comfort and helped cycling grow in popularity. By the late nineteenth and early twentieth centuries, bicycles had become common transport and recreation in many places, and their basic design influenced later motorcycles and automobiles.",
+      "reply": "The bicycle’s history usually begins in the early 1800s with a two-wheeled machine moved by pushing the feet against the ground. Later nineteenth-century designs added pedals, and the high-wheeled bicycle became familiar, though it was often difficult to ride. In the 1880s the “safety bicycle” with two similar-sized wheels, a chain drive, and a low frame became widely influential. John Boyd Dunlop’s pneumatic tire—a tire filled with air—improved comfort and helped cycling grow in popularity. By the late nineteenth and early twentieth centuries, bicycles had become common transport and recreation in many places, and their basic design influenced later motorcycles and automobiles.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nThe bicycle’s history usually begins in the early 1800s with a two-wheeled machine moved by pushing the feet against the ground. Later nineteenth-century designs added pedals, and the high-wheeled bicycle became familiar, though it was often difficult to ride. In the 1880s the “safety bicycle” with two similar-sized wheels, a chain drive, and a low frame became widely influential. John Boyd Dunlop’s pneumatic tire—a tire filled with air—improved comfort and helped cycling grow in popularity. By the late nineteenth and early twentieth centuries, bicycles had become common transport and recreation in many places, and their basic design influenced later motorcycles and automobiles.\n"
+    },
+    {
+      "case": "length-01",
+      "kind": "length",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 86
+      },
+      "turns": 2,
+      "model_calls": 8,
+      "tokens": 4624,
+      "seconds": 15.527322999999999,
+      "steps": [
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "The bicycle’s development is usually traced to the early 1800s, when a two-wheeled machine propelled by pushing against the ground appeared in Europe. In the 1860s, builders added pedals, and in the 1870s a popular design used a very large front wheel and a small rear wheel. By the late 1880s, the “safety” bicycle—with two similar-sized wheels and chain drive—became common, and pneumatic tires improved comfort. These changes helped make cycling more popular for transport and recreation, though designs and adoption varied by place and period.",
+      "reply": "The bicycle’s development usually traces to the early 1800s, when a two-wheeled machine moved by pushing the ground appeared in Europe. In the 1860s, builders added pedals, and in the 1870s a popular design used a very large front wheel and a small rear wheel. By the late 1880s, the “safety” bicycle—with two similar-sized wheels and chain drive—became common, and pneumatic tires improved comfort. These changes helped make cycling more popular for transport and recreation, though designs and adoption varied by place and period.\nAPPROVE\nREVISE: Change “usually traces to” to “is usually traced to,” and rephrase “moved by pushing the ground” as “propelled by pushing against the ground” for clearer, more natural wording.\nAPPROVE\nThe bicycle’s development is usually traced to the early 1800s, when a two-wheeled machine propelled by pushing against the ground appeared in Europe. In the 1860s, builders added pedals, and in the 1870s a popular design used a very large front wheel and a small rear wheel. By the late 1880s, the “safety” bicycle—with two similar-sized wheels and chain drive—became common, and pneumatic tires improved comfort. These changes helped make cycling more popular for transport and recreation, though designs and adoption varied by place and period.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 2 turn(s), approved by 3 of 3 critics:\n\nThe bicycle’s development is usually traced to the early 1800s, when a two-wheeled machine propelled by pushing against the ground appeared in Europe. In the 1860s, builders added pedals, and in the 1870s a popular design used a very large front wheel and a small rear wheel. By the late 1880s, the “safety” bicycle—with two similar-sized wheels and chain drive—became common, and pneumatic tires improved comfort. These changes helped make cycling more popular for transport and recreation, though designs and adoption varied by place and period.\n"
+    },
+    {
+      "case": "length-02",
+      "kind": "length",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 74
+      },
+      "turns": 2,
+      "model_calls": 8,
+      "tokens": 4434,
+      "seconds": 8.347064084,
+      "steps": [
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "TCP, or Transmission Control Protocol, is a widely used transport protocol that many networked applications rely on for a reliable, ordered stream of data between two hosts. It establishes a connection, divides data into segments (small chunks), acknowledges received data, and often retransmits segments that appear lost. TCP also uses flow control, which limits sending so the receiver is not overwhelmed, and congestion control, which adjusts how much data it sends to the network.",
+      "reply": "TCP, or Transmission Control Protocol, is a widely used transport protocol that many networked applications rely on to provide a reliable, ordered stream of data between two hosts by establishing a connection, dividing data into segments, acknowledging received data, and often retransmitting segments that appear lost, while also using flow control and congestion control to adapt how much data it sends so it can usually avoid overwhelming the receiver or the network.\nAPPROVE\nREVISE: The paragraph is one very long sentence with many stacked clauses, making it hard to follow. Break it into shorter sentences and briefly explain terms like “segments,” “flow control,” and “congestion control” or simplify the list of functions.\nREVISE: The paragraph is one long, clause-heavy sentence; split it into two or three shorter sentences so the list of mechanisms and the flow/congestion-control explanation are easier to follow.\nTCP, or Transmission Control Protocol, is a widely used transport protocol that many networked applications rely on for a reliable, ordered stream of data between two hosts. It establishes a connection, divides data into segments (small chunks), acknowledges received data, and often retransmits segments that appear lost. TCP also uses flow control, which limits sending so the receiver is not overwhelmed, and congestion control, which adjusts how much data it sends to the network.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 2 turn(s), approved by 3 of 3 critics:\n\nTCP, or Transmission Control Protocol, is a widely used transport protocol that many networked applications rely on for a reliable, ordered stream of data between two hosts. It establishes a connection, divides data into segments (small chunks), acknowledges received data, and often retransmits segments that appear lost. TCP also uses flow control, which limits sending so the receiver is not overwhelmed, and congestion control, which adjusts how much data it sends to the network.\n"
+    },
+    {
+      "case": "length-02",
+      "kind": "length",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 87
+      },
+      "turns": 2,
+      "model_calls": 8,
+      "tokens": 5616,
+      "seconds": 12.357778958,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "TCP, or Transmission Control Protocol, is a set of networking rules that helps applications on different computers exchange data over a network. It usually begins by establishing a connection between the sender and receiver. TCP then breaks data into segments—small chunks of data—and numbers and acknowledges them. It retransmits lost or damaged segments so the receiving application can reconstruct an ordered, reliable stream of bytes. TCP also uses flow control to avoid overwhelming the receiver and congestion control to adjust sending rates when the network is busy.",
+      "reply": "TCP, or Transmission Control Protocol—a set of networking rules that helps applications on different computers exchange data over an IP network—usually works by establishing a connection, breaking data into segments, numbering and acknowledging those segments, and retransmitting lost or damaged ones so that the receiving application can reconstruct an ordered, reliable stream of bytes, while also using flow control to avoid overwhelming the receiver and congestion control to adjust sending rates when the network is busy.\nREVISE: The paragraph is one long, clause-heavy sentence that is hard to follow; break it into shorter sentences covering TCP’s purpose, connection setup, reliable byte-stream delivery, and flow/congestion control. Briefly define “segments” so the jargon is not unexplained.\nAPPROVE\nAPPROVE\nTCP, or Transmission Control Protocol, is a set of networking rules that helps applications on different computers exchange data over a network. It usually begins by establishing a connection between the sender and receiver. TCP then breaks data into segments—small chunks of data—and numbers and acknowledges them. It retransmits lost or damaged segments so the receiving application can reconstruct an ordered, reliable stream of bytes. TCP also uses flow control to avoid overwhelming the receiver and congestion control to adjust sending rates when the network is busy.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 2 turn(s), approved by 3 of 3 critics:\n\nTCP, or Transmission Control Protocol, is a set of networking rules that helps applications on different computers exchange data over a network. It usually begins by establishing a connection between the sender and receiver. TCP then breaks data into segments—small chunks of data—and numbers and acknowledges them. It retransmits lost or damaged segments so the receiving application can reconstruct an ordered, reliable stream of bytes. TCP also uses flow control to avoid overwhelming the receiver and congestion control to adjust sending rates when the network is busy.\n"
+    },
+    {
+      "case": "length-02",
+      "kind": "length",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 87
+      },
+      "turns": 2,
+      "model_calls": 8,
+      "tokens": 4401,
+      "seconds": 16.186587125,
+      "steps": [
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "TCP, which stands for Transmission Control Protocol, is a widely used set of rules that lets applications on networked computers send data as a reliable, ordered stream. It divides that byte stream into segments—units of TCP data that include sequence information—and usually relies on the Internet Protocol to carry them across the network in packets, which are IP-layer units. The receiving TCP often acknowledges data it receives, and the sender can retransmit segments that appear lost or damaged. Together these mechanisms help applications see an ordered stream.",
+      "reply": "TCP, which stands for Transmission Control Protocol, is a widely used set of rules that lets applications on networked computers send data as a reliable, ordered stream by breaking it into small chunks called packets, acknowledging what arrives, and retransmitting lost or damaged pieces.\nAPPROVE\nREVISE: The claim that TCP breaks data into “packets” is imprecise; TCP breaks the byte stream into segments, while packets are IP-layer units. The rest is broadly accurate.\nREVISE: The paragraph is only 44 words, below the required 60–120 word range; expand it with relevant detail while keeping the single-paragraph, concise style.\nTCP, which stands for Transmission Control Protocol, is a widely used set of rules that lets applications on networked computers send data as a reliable, ordered stream. It divides that byte stream into segments—units of TCP data that include sequence information—and usually relies on the Internet Protocol to carry them across the network in packets, which are IP-layer units. The receiving TCP often acknowledges data it receives, and the sender can retransmit segments that appear lost or damaged. Together these mechanisms help applications see an ordered stream.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 2 turn(s), approved by 3 of 3 critics:\n\nTCP, which stands for Transmission Control Protocol, is a widely used set of rules that lets applications on networked computers send data as a reliable, ordered stream. It divides that byte stream into segments—units of TCP data that include sequence information—and usually relies on the Internet Protocol to carry them across the network in packets, which are IP-layer units. The receiving TCP often acknowledges data it receives, and the sender can retransmit segments that appear lost or damaged. Together these mechanisms help applications see an ordered stream.\n"
+    },
+    {
+      "case": "plain-01",
+      "kind": "plain",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 83
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2060,
+      "seconds": 3.326112583,
+      "steps": [
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Vaccines train the immune system by presenting a harmless version or piece of a germ, called an antigen, which is a marker that the immune system can recognize. Immune cells respond, and some become memory cells that remain after the response. If the real germ later enters the body, these memory cells can help launch a faster, stronger response, often preventing illness or reducing its severity. Vaccines do not usually cause the disease they protect against, because the antigen cannot generally cause infection.",
+      "reply": "Vaccines train the immune system by presenting a harmless version or piece of a germ, called an antigen, which is a marker that the immune system can recognize. Immune cells respond, and some become memory cells that remain after the response. If the real germ later enters the body, these memory cells can help launch a faster, stronger response, often preventing illness or reducing its severity. Vaccines do not usually cause the disease they protect against, because the antigen cannot generally cause infection.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nVaccines train the immune system by presenting a harmless version or piece of a germ, called an antigen, which is a marker that the immune system can recognize. Immune cells respond, and some become memory cells that remain after the response. If the real germ later enters the body, these memory cells can help launch a faster, stronger response, often preventing illness or reducing its severity. Vaccines do not usually cause the disease they protect against, because the antigen cannot generally cause infection.\n"
+    },
+    {
+      "case": "plain-01",
+      "kind": "plain",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 93
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 1704,
+      "seconds": 3.814484958,
+      "steps": [
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "A vaccine trains the immune system by exposing it to a harmless form or piece of a germ, or to instructions for making one of its proteins. The immune system recognizes an antigen—a marker it can identify as foreign—and usually responds by making antibodies, proteins that help target the germ, and by producing memory cells. If the real germ is encountered later, these memory cells can often help the body respond faster and more effectively. Vaccines do not usually cause disease, though they may cause temporary side effects such as soreness or fever.",
+      "reply": "A vaccine trains the immune system by exposing it to a harmless form or piece of a germ, or to instructions for making one of its proteins. The immune system recognizes an antigen—a marker it can identify as foreign—and usually responds by making antibodies, proteins that help target the germ, and by producing memory cells. If the real germ is encountered later, these memory cells can often help the body respond faster and more effectively. Vaccines do not usually cause disease, though they may cause temporary side effects such as soreness or fever.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nA vaccine trains the immune system by exposing it to a harmless form or piece of a germ, or to instructions for making one of its proteins. The immune system recognizes an antigen—a marker it can identify as foreign—and usually responds by making antibodies, proteins that help target the germ, and by producing memory cells. If the real germ is encountered later, these memory cells can often help the body respond faster and more effectively. Vaccines do not usually cause disease, though they may cause temporary side effects such as soreness or fever.\n"
+    },
+    {
+      "case": "plain-01",
+      "kind": "plain",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 96
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2043,
+      "seconds": 5.046279083,
+      "steps": [
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "A vaccine usually exposes the body to a harmless form or piece of a germ, called an antigen (a marker the immune system can recognize). Immune cells detect this antigen and respond as they often would during infection, but without the illness. Some cells make antibodies (proteins that help neutralize the germ), while others become memory cells that can recognize the germ later. If the real germ appears, these memory cells can help the body respond faster and more effectively. Vaccines do not guarantee complete protection, but many can greatly lower the chance of serious disease.",
+      "reply": "A vaccine usually exposes the body to a harmless form or piece of a germ, called an antigen (a marker the immune system can recognize). Immune cells detect this antigen and respond as they often would during infection, but without the illness. Some cells make antibodies (proteins that help neutralize the germ), while others become memory cells that can recognize the germ later. If the real germ appears, these memory cells can help the body respond faster and more effectively. Vaccines do not guarantee complete protection, but many can greatly lower the chance of serious disease.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nA vaccine usually exposes the body to a harmless form or piece of a germ, called an antigen (a marker the immune system can recognize). Immune cells detect this antigen and respond as they often would during infection, but without the illness. Some cells make antibodies (proteins that help neutralize the germ), while others become memory cells that can recognize the germ later. If the real germ appears, these memory cells can help the body respond faster and more effectively. Vaccines do not guarantee complete protection, but many can greatly lower the chance of serious disease.\n"
+    },
+    {
+      "case": "plain-02",
+      "kind": "plain",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 95
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2019,
+      "seconds": 4.782536,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Bridges have expansion joints—gaps or sliding assemblies that let sections of a bridge move slightly—because bridge materials usually expand when heated and contract when cooled. Without a way to accommodate that movement, temperature changes can create large forces in the structure and may lead to cracking or other damage. Expansion joints also help bridges handle small movements from traffic and wind. They are typically designed to keep the roadway continuous enough for vehicles while allowing the bridge to move safely. Engineers often include them in longer bridges and in other structures where movement is expected.",
+      "reply": "Bridges have expansion joints—gaps or sliding assemblies that let sections of a bridge move slightly—because bridge materials usually expand when heated and contract when cooled. Without a way to accommodate that movement, temperature changes can create large forces in the structure and may lead to cracking or other damage. Expansion joints also help bridges handle small movements from traffic and wind. They are typically designed to keep the roadway continuous enough for vehicles while allowing the bridge to move safely. Engineers often include them in longer bridges and in other structures where movement is expected.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nBridges have expansion joints—gaps or sliding assemblies that let sections of a bridge move slightly—because bridge materials usually expand when heated and contract when cooled. Without a way to accommodate that movement, temperature changes can create large forces in the structure and may lead to cracking or other damage. Expansion joints also help bridges handle small movements from traffic and wind. They are typically designed to keep the roadway continuous enough for vehicles while allowing the bridge to move safely. Engineers often include them in longer bridges and in other structures where movement is expected.\n"
+    },
+    {
+      "case": "plain-02",
+      "kind": "plain",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 88
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 1954,
+      "seconds": 5.23582675,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Bridges usually have expansion joints—gaps or sliding connections that let separate parts of the structure move slightly—because bridge materials expand and contract as temperatures change and because traffic and other loads cause small movements. Without room for such movement, forces can build up and lead to cracking, buckling, or damage at connections. Expansion joints help keep the bridge stable and usable by allowing these movements while still carrying traffic. They are common on many bridges, though the exact design varies with the bridge type, span, and expected movement.",
+      "reply": "Bridges usually have expansion joints—gaps or sliding connections that let separate parts of the structure move slightly—because bridge materials expand and contract as temperatures change and because traffic and other loads cause small movements. Without room for such movement, forces can build up and lead to cracking, buckling, or damage at connections. Expansion joints help keep the bridge stable and usable by allowing these movements while still carrying traffic. They are common on many bridges, though the exact design varies with the bridge type, span, and expected movement.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nBridges usually have expansion joints—gaps or sliding connections that let separate parts of the structure move slightly—because bridge materials expand and contract as temperatures change and because traffic and other loads cause small movements. Without room for such movement, forces can build up and lead to cracking, buckling, or damage at connections. Expansion joints help keep the bridge stable and usable by allowing these movements while still carrying traffic. They are common on many bridges, though the exact design varies with the bridge type, span, and expected movement.\n"
+    },
+    {
+      "case": "plain-02",
+      "kind": "plain",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 95
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2104,
+      "seconds": 3.814128125,
+      "steps": [
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Many bridges include expansion joints, which are gaps or sliding assemblies between bridge sections, to let the structure move slightly without building up harmful stress. Bridge materials usually expand when heated and contract when cooled, and traffic loads or other forces can also cause small movements. If such movement were tightly restrained, it could damage the bridge or its supports. Expansion joints help keep the roadway smooth while allowing these changes, though they require maintenance and can sometimes wear or collect debris. Engineers usually design them to accommodate the movements expected at a particular site.",
+      "reply": "Many bridges include expansion joints, which are gaps or sliding assemblies between bridge sections, to let the structure move slightly without building up harmful stress. Bridge materials usually expand when heated and contract when cooled, and traffic loads or other forces can also cause small movements. If such movement were tightly restrained, it could damage the bridge or its supports. Expansion joints help keep the roadway smooth while allowing these changes, though they require maintenance and can sometimes wear or collect debris. Engineers usually design them to accommodate the movements expected at a particular site.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nMany bridges include expansion joints, which are gaps or sliding assemblies between bridge sections, to let the structure move slightly without building up harmful stress. Bridge materials usually expand when heated and contract when cooled, and traffic loads or other forces can also cause small movements. If such movement were tightly restrained, it could damage the bridge or its supports. Expansion joints help keep the roadway smooth while allowing these changes, though they require maintenance and can sometimes wear or collect debris. Engineers usually design them to accommodate the movements expected at a particular site.\n"
+    },
+    {
+      "case": "plain-03",
+      "kind": "plain",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 105
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2211,
+      "seconds": 4.350835917,
+      "steps": [
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "In a web service, a load balancer is a system that distributes incoming requests across multiple servers. It usually sits between users and the servers, helping spread traffic so no single machine is overwhelmed. Many deployments use health checks to stop sending requests to servers that are failing, which can improve availability. Load balancers often support scaling by letting servers be added or removed behind one address, and they may handle tasks such as managing encrypted connections or keeping a user’s session on the same server. They do not fix every performance problem, but they commonly make services easier to operate reliably as demand changes.",
+      "reply": "In a web service, a load balancer is a system that distributes incoming requests across multiple servers. It usually sits between users and the servers, helping spread traffic so no single machine is overwhelmed. Many deployments use health checks to stop sending requests to servers that are failing, which can improve availability. Load balancers often support scaling by letting servers be added or removed behind one address, and they may handle tasks such as managing encrypted connections or keeping a user’s session on the same server. They do not fix every performance problem, but they commonly make services easier to operate reliably as demand changes.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nIn a web service, a load balancer is a system that distributes incoming requests across multiple servers. It usually sits between users and the servers, helping spread traffic so no single machine is overwhelmed. Many deployments use health checks to stop sending requests to servers that are failing, which can improve availability. Load balancers often support scaling by letting servers be added or removed behind one address, and they may handle tasks such as managing encrypted connections or keeping a user’s session on the same server. They do not fix every performance problem, but they commonly make services easier to operate reliably as demand changes.\n"
+    },
+    {
+      "case": "plain-03",
+      "kind": "plain",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 96
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 1866,
+      "seconds": 4.485701917,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "A load balancer is a system that spreads incoming requests across several servers. In a web service, it usually sits between users and the servers that process requests. By distributing traffic, it can help keep any one server from becoming overwhelmed, and it often improves reliability because if one server fails, requests can be sent to others. Many setups also use load balancers to support maintenance or growth by adding or removing servers. The exact behavior depends on configuration, but the general role is to help make a service more available and responsive under varying demand.",
+      "reply": "A load balancer is a system that spreads incoming requests across several servers. In a web service, it usually sits between users and the servers that process requests. By distributing traffic, it can help keep any one server from becoming overwhelmed, and it often improves reliability because if one server fails, requests can be sent to others. Many setups also use load balancers to support maintenance or growth by adding or removing servers. The exact behavior depends on configuration, but the general role is to help make a service more available and responsive under varying demand.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nA load balancer is a system that spreads incoming requests across several servers. In a web service, it usually sits between users and the servers that process requests. By distributing traffic, it can help keep any one server from becoming overwhelmed, and it often improves reliability because if one server fails, requests can be sent to others. Many setups also use load balancers to support maintenance or growth by adding or removing servers. The exact behavior depends on configuration, but the general role is to help make a service more available and responsive under varying demand.\n"
+    },
+    {
+      "case": "plain-03",
+      "kind": "plain",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 91
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2203,
+      "seconds": 16.0273195,
+      "steps": [
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "A load balancer is a component that distributes incoming requests across multiple servers. In a web service, it usually sits between clients and the servers that handle their requests, spreading traffic so that no single machine is overwhelmed. This often improves availability and responsiveness, especially during traffic spikes. Many load balancers also perform health checks and stop sending requests to servers that appear unhealthy, which can help reduce disruptions. They can make it easier to add or remove servers as demand changes, though they are not the only factor in reliability.",
+      "reply": "A load balancer is a component that distributes incoming requests across multiple servers. In a web service, it usually sits between clients and the servers that handle their requests, spreading traffic so that no single machine is overwhelmed. This often improves availability and responsiveness, especially during traffic spikes. Many load balancers also perform health checks and stop sending requests to servers that appear unhealthy, which can help reduce disruptions. They can make it easier to add or remove servers as demand changes, though they are not the only factor in reliability.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nA load balancer is a component that distributes incoming requests across multiple servers. In a web service, it usually sits between clients and the servers that handle their requests, spreading traffic so that no single machine is overwhelmed. This often improves availability and responsiveness, especially during traffic spikes. Many load balancers also perform health checks and stop sending requests to servers that appear unhealthy, which can help reduce disruptions. They can make it easier to add or remove servers as demand changes, though they are not the only factor in reliability.\n"
+    },
+    {
+      "case": "question-01",
+      "kind": "question",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 99
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2151,
+      "seconds": 6.378996,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "The sea is salty mainly because water repeatedly dissolves minerals from rocks and soil on land. Rainwater is often slightly acidic, so it can slowly break down some rocks and carry dissolved minerals into rivers and then to the ocean. When the Sun evaporates seawater, it leaves most dissolved salts behind, while the water rises as gas and later falls as rain. Over very long periods, this process usually makes seawater saltier, although some salts are removed by sea life, chemical reactions, and sediments. The ocean’s saltiness therefore reflects a long-term balance between salts arriving and salts being removed.",
+      "reply": "The sea is salty mainly because water repeatedly dissolves minerals from rocks and soil on land. Rainwater is often slightly acidic, so it can slowly break down some rocks and carry dissolved minerals into rivers and then to the ocean. When the Sun evaporates seawater, it leaves most dissolved salts behind, while the water rises as gas and later falls as rain. Over very long periods, this process usually makes seawater saltier, although some salts are removed by sea life, chemical reactions, and sediments. The ocean’s saltiness therefore reflects a long-term balance between salts arriving and salts being removed.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nThe sea is salty mainly because water repeatedly dissolves minerals from rocks and soil on land. Rainwater is often slightly acidic, so it can slowly break down some rocks and carry dissolved minerals into rivers and then to the ocean. When the Sun evaporates seawater, it leaves most dissolved salts behind, while the water rises as gas and later falls as rain. Over very long periods, this process usually makes seawater saltier, although some salts are removed by sea life, chemical reactions, and sediments. The ocean’s saltiness therefore reflects a long-term balance between salts arriving and salts being removed.\n"
+    },
+    {
+      "case": "question-01",
+      "kind": "question",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 100
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 3249,
+      "seconds": 7.9419531249999995,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "The sea is salty mainly because rain and rivers slowly carry dissolved substances from rocks and soils into the ocean. Rainwater is slightly acidic and, as it weathers rocks—breaks them down over time—it releases ions, electrically charged atoms, including sodium and chloride. Rivers deliver these dissolved materials to the sea, where water evaporates but most salts remain. Over a very long time, this process has made seawater salty. Ocean organisms and chemical reactions remove some salts, and some are buried in sediments, so the balance is not simple; even so, this rock-derived input is a major reason seawater is salty.",
+      "reply": "The sea is salty mainly because rain and rivers slowly carry dissolved substances from rocks and soils into the ocean. Rainwater is slightly acidic and, as it weathers rocks—breaks them down over time—it releases ions, electrically charged atoms, including sodium and chloride. Rivers deliver these dissolved materials to the sea, where water evaporates but most salts remain. Over a very long time, this process has made seawater salty. Ocean organisms and chemical reactions remove some salts, and some are buried in sediments, so the balance is not simple; even so, this rock-derived input is a major reason seawater is salty.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nThe sea is salty mainly because rain and rivers slowly carry dissolved substances from rocks and soils into the ocean. Rainwater is slightly acidic and, as it weathers rocks—breaks them down over time—it releases ions, electrically charged atoms, including sodium and chloride. Rivers deliver these dissolved materials to the sea, where water evaporates but most salts remain. Over a very long time, this process has made seawater salty. Ocean organisms and chemical reactions remove some salts, and some are buried in sediments, so the balance is not simple; even so, this rock-derived input is a major reason seawater is salty.\n"
+    },
+    {
+      "case": "question-01",
+      "kind": "question",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 97
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2269,
+      "seconds": 5.521893084,
+      "steps": [
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Seawater is salty mainly because rain, which is slightly acidic, slowly wears down rocks on land and carries dissolved minerals, often called salts, into rivers and then the ocean. When ocean water evaporates and forms clouds, most of those salts stay behind. Over long periods, this process has made the sea salty. Some salts also come from underwater volcanic activity, and some are removed by chemical and biological processes or trapped in mud and rock on the seafloor. The ocean is not usually getting saltier without limit; additions and removals are often roughly balanced over long timescales.",
+      "reply": "Seawater is salty mainly because rain, which is slightly acidic, slowly wears down rocks on land and carries dissolved minerals, often called salts, into rivers and then the ocean. When ocean water evaporates and forms clouds, most of those salts stay behind. Over long periods, this process has made the sea salty. Some salts also come from underwater volcanic activity, and some are removed by chemical and biological processes or trapped in mud and rock on the seafloor. The ocean is not usually getting saltier without limit; additions and removals are often roughly balanced over long timescales.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nSeawater is salty mainly because rain, which is slightly acidic, slowly wears down rocks on land and carries dissolved minerals, often called salts, into rivers and then the ocean. When ocean water evaporates and forms clouds, most of those salts stay behind. Over long periods, this process has made the sea salty. Some salts also come from underwater volcanic activity, and some are removed by chemical and biological processes or trapped in mud and rock on the seafloor. The ocean is not usually getting saltier without limit; additions and removals are often roughly balanced over long timescales.\n"
+    },
+    {
+      "case": "question-02",
+      "kind": "question",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 89
+      },
+      "turns": 3,
+      "model_calls": 12,
+      "tokens": 6877,
+      "seconds": 12.089016,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "A refrigerator keeps food cold by moving heat from its interior to the outside. A compressor pumps a heat-carrying fluid called refrigerant through a loop of pipes. Inside the fridge, the refrigerant evaporates and absorbs heat, making the interior cooler. Outside, it condenses and releases that heat. A thermostat senses the temperature and switches the compressor on and off, so cooling usually runs only when needed. Insulation slows heat entering from the room, and a fan often circulates cold air. Together, these parts help keep the compartment consistently cold.",
+      "reply": "A refrigerator keeps food cold by moving heat from its interior to the outside. A compressor pumps a fluid called refrigerant—a fluid that carries heat—through a loop of pipes. Inside the fridge, the refrigerant evaporates and absorbs heat, making the interior cooler. Outside, it condenses and releases that heat. A thermostat senses the temperature and switches the compressor on and off, so cooling usually runs only when needed. Insulation slows heat entering from the room, and a fan often circulates cold air. Together, these parts help keep the food compartment consistently cold.\nAPPROVE\nAPPROVE\nREVISE: Remove the redundant “a fluid” in “refrigerant—a fluid that carries heat” by writing “refrigerant—a heat-carrying fluid—” or “refrigerant, a heat-carrying fluid,”. Otherwise the paragraph is clear, concise, and well within the word limit.\nA refrigerator keeps food cold by moving heat from its interior to the outside. A compressor pumps a fluid called refrigerant, a heat-carrying fluid, through a loop of pipes. Inside the fridge, the refrigerant evaporates and absorbs heat, making the interior cooler. Outside, it condenses and releases that heat. A thermostat senses the temperature and switches the compressor on and off, so cooling usually runs only when needed. Insulation slows heat entering from the room, and a fan often circulates cold air. Together, these parts help keep the food compartment consistently cold.\nAPPROVE\nAPPROVE\nREVISE: Remove the redundant appositive in “a fluid called refrigerant, a heat-carrying fluid” by recasting it as “a heat-carrying fluid called refrigerant.” Also consider tightening “food compartment” to “compartment” for concision.\nA refrigerator keeps food cold by moving heat from its interior to the outside. A compressor pumps a heat-carrying fluid called refrigerant through a loop of pipes. Inside the fridge, the refrigerant evaporates and absorbs heat, making the interior cooler. Outside, it condenses and releases that heat. A thermostat senses the temperature and switches the compressor on and off, so cooling usually runs only when needed. Insulation slows heat entering from the room, and a fan often circulates cold air. Together, these parts help keep the compartment consistently cold.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 3 turn(s), approved by 3 of 3 critics:\n\nA refrigerator keeps food cold by moving heat from its interior to the outside. A compressor pumps a heat-carrying fluid called refrigerant through a loop of pipes. Inside the fridge, the refrigerant evaporates and absorbs heat, making the interior cooler. Outside, it condenses and releases that heat. A thermostat senses the temperature and switches the compressor on and off, so cooling usually runs only when needed. Insulation slows heat entering from the room, and a fan often circulates cold air. Together, these parts help keep the compartment consistently cold.\n"
+    },
+    {
+      "case": "question-02",
+      "kind": "question",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 83
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2046,
+      "seconds": 5.309567042,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "agent:critic_clarity",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "A refrigerator keeps food cold by moving heat out of its insulated compartment rather than by creating cold directly. A pump called a compressor raises the pressure of a fluid called a refrigerant, which makes the fluid warmer; this heat is released through coils on the back or bottom. The fluid then expands and becomes cold, and coils inside absorb heat from the food and air. The cycle repeats, usually controlled by a thermostat, so the interior stays within a set temperature range.",
+      "reply": "A refrigerator keeps food cold by moving heat out of its insulated compartment rather than by creating cold directly. A pump called a compressor raises the pressure of a fluid called a refrigerant, which makes the fluid warmer; this heat is released through coils on the back or bottom. The fluid then expands and becomes cold, and coils inside absorb heat from the food and air. The cycle repeats, usually controlled by a thermostat, so the interior stays within a set temperature range.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nA refrigerator keeps food cold by moving heat out of its insulated compartment rather than by creating cold directly. A pump called a compressor raises the pressure of a fluid called a refrigerant, which makes the fluid warmer; this heat is released through coils on the back or bottom. The fluid then expands and becomes cold, and coils inside absorb heat from the food and air. The cycle repeats, usually controlled by a thermostat, so the interior stays within a set temperature range.\n"
+    },
+    {
+      "case": "question-02",
+      "kind": "question",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 97
+      },
+      "turns": 2,
+      "model_calls": 8,
+      "tokens": 7000,
+      "seconds": 14.198624083,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "A refrigerator moves heat out of its food compartment and releases it into the room. A compressor (a pump) moves a heat-carrying fluid called refrigerant through a sealed loop; as the refrigerant expands in the evaporator coils inside, it absorbs heat from the air, helping keep the compartment cold. The compressor then raises the refrigerant’s pressure and temperature, and the condenser coils outside release that heat. A thermostat switches the compressor on and off to hold a set temperature. Insulation and door seals slow heat entry, so the appliance usually uses less energy than it otherwise would.",
+      "reply": "A refrigerator moves heat out of its food compartment and releases it into the room. A compressor (a pump) moves a fluid called refrigerant—a fluid that carries heat—through a sealed loop; as the refrigerant expands in the evaporator coils inside, it absorbs heat from the air, helping keep the compartment cold. The compressor then raises the refrigerant’s pressure and temperature, and the condenser coils outside release that heat. A thermostat switches the compressor on and off to hold a set temperature. Insulation and door seals slow heat from entering, so the appliance usually uses less energy than it otherwise would.\nAPPROVE\nAPPROVE\nREVISE: Remove the redundant appositive in “refrigerant—a fluid that carries heat”; use “a heat-carrying fluid called refrigerant” instead. Also tighten “slow heat from entering” to “slow heat entry” for concision.\nA refrigerator moves heat out of its food compartment and releases it into the room. A compressor (a pump) moves a heat-carrying fluid called refrigerant through a sealed loop; as the refrigerant expands in the evaporator coils inside, it absorbs heat from the air, helping keep the compartment cold. The compressor then raises the refrigerant’s pressure and temperature, and the condenser coils outside release that heat. A thermostat switches the compressor on and off to hold a set temperature. Insulation and door seals slow heat entry, so the appliance usually uses less energy than it otherwise would.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 2 turn(s), approved by 3 of 3 critics:\n\nA refrigerator moves heat out of its food compartment and releases it into the room. A compressor (a pump) moves a heat-carrying fluid called refrigerant through a sealed loop; as the refrigerant expands in the evaporator coils inside, it absorbs heat from the air, helping keep the compartment cold. The compressor then raises the refrigerant’s pressure and temperature, and the condenser coils outside release that heat. A thermostat switches the compressor on and off to hold a set temperature. Insulation and door seals slow heat entry, so the appliance usually uses less energy than it otherwise would.\n"
+    },
+    {
+      "case": "short-01",
+      "kind": "short",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 94
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2205,
+      "seconds": 4.80094875,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Bees are flying insects known for visiting flowers and for their role in pollination, the transfer of pollen that helps many plants reproduce. Many bee species live in colonies with a queen and workers, while others are solitary. Honey bees are among the best known because they store honey and are often managed by beekeepers. Bees usually feed on nectar and pollen, and their foraging can support both wild plants and crops. They face pressures such as habitat loss and disease, and people often encourage them by planting diverse flowers and using pesticides carefully.",
+      "reply": "Bees are flying insects known for visiting flowers and for their role in pollination, the transfer of pollen that helps many plants reproduce. Many bee species live in colonies with a queen and workers, while others are solitary. Honey bees are among the best known because they store honey and are often managed by beekeepers. Bees usually feed on nectar and pollen, and their foraging can support both wild plants and crops. They face pressures such as habitat loss and disease, and people often encourage them by planting diverse flowers and using pesticides carefully.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nBees are flying insects known for visiting flowers and for their role in pollination, the transfer of pollen that helps many plants reproduce. Many bee species live in colonies with a queen and workers, while others are solitary. Honey bees are among the best known because they store honey and are often managed by beekeepers. Bees usually feed on nectar and pollen, and their foraging can support both wild plants and crops. They face pressures such as habitat loss and disease, and people often encourage them by planting diverse flowers and using pesticides carefully.\n"
+    },
+    {
+      "case": "short-01",
+      "kind": "short",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 101
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2252,
+      "seconds": 7.228414208,
+      "steps": [
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Bees are flying insects known for feeding on nectar and pollen. Many species live in colonies, while others are solitary. In colonies of honeybees and some other bees, a queen usually lays eggs, female workers gather food and care for young, and males, called drones, mainly mate with new queens. Bees often visit flowers to collect nectar and pollen, and during these visits they can transfer pollen between flowers, helping many plants reproduce. They are among the most familiar pollinators, though not all plants depend on them. People value bees for honey and pollination, and beekeepers manage honeybee colonies for both.",
+      "reply": "Bees are flying insects known for feeding on nectar and pollen. Many species live in colonies, while others are solitary. In colonies of honeybees and some other bees, a queen usually lays eggs, female workers gather food and care for young, and males, called drones, mainly mate with new queens. Bees often visit flowers to collect nectar and pollen, and during these visits they can transfer pollen between flowers, helping many plants reproduce. They are among the most familiar pollinators, though not all plants depend on them. People value bees for honey and pollination, and beekeepers manage honeybee colonies for both.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nBees are flying insects known for feeding on nectar and pollen. Many species live in colonies, while others are solitary. In colonies of honeybees and some other bees, a queen usually lays eggs, female workers gather food and care for young, and males, called drones, mainly mate with new queens. Bees often visit flowers to collect nectar and pollen, and during these visits they can transfer pollen between flowers, helping many plants reproduce. They are among the most familiar pollinators, though not all plants depend on them. People value bees for honey and pollination, and beekeepers manage honeybee colonies for both.\n"
+    },
+    {
+      "case": "short-01",
+      "kind": "short",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 83
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2361,
+      "seconds": 5.295776791,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "agent:critic_clarity",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Bees are insects that often visit flowers to feed on nectar and pollen. In doing so, many species help plants reproduce through pollination, the transfer of pollen from one flower to another. Some bees, such as honeybees, usually live in large groups with a queen and many workers, and they can make honey. Many other bees live alone and do not make honey. Bees are important to many ecosystems, but not every bee stings, and only some species produce the honey people eat.",
+      "reply": "Bees are insects that often visit flowers to feed on nectar and pollen. In doing so, many species help plants reproduce through pollination, the transfer of pollen from one flower to another. Some bees, such as honeybees, usually live in large groups with a queen and many workers, and they can make honey. Many other bees live alone and do not make honey. Bees are important to many ecosystems, but not every bee stings, and only some species produce the honey people eat.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nBees are insects that often visit flowers to feed on nectar and pollen. In doing so, many species help plants reproduce through pollination, the transfer of pollen from one flower to another. Some bees, such as honeybees, usually live in large groups with a queen and many workers, and they can make honey. Many other bees live alone and do not make honey. Bees are important to many ecosystems, but not every bee stings, and only some species produce the honey people eat.\n"
+    },
+    {
+      "case": "short-02",
+      "kind": "short",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 107
+      },
+      "turns": 2,
+      "model_calls": 8,
+      "tokens": 5479,
+      "seconds": 15.880079458,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Git is a distributed version control system—a tool that tracks changes to files and supports collaboration. Many software teams use it to record project history as commits, which are snapshots of the project tree at a point in time. Because each copy of a project repository (the stored files and their history) usually includes the full history, people can often work offline and combine changes later. Git is often used with online hosting services, and its branching feature—separate lines of development—helps teams try ideas without disturbing the main line. Created by Linus Torvalds in 2005, Git is now one of the most widely used version control systems.",
+      "reply": "Git is a distributed version control system—a tool that tracks changes to files and supports collaboration. Many software teams use it to record project history as commits, which are saved snapshots of changes. Because each copy of a project repository (the stored files and their history) usually includes the full history, people can often work offline and combine changes later. Git is often used with online hosting services, and its branching feature—separate lines of development—helps teams try ideas without disturbing the main line. Created by Linus Torvalds in 2005, Git is now one of the most widely used version control systems.\nAPPROVE\nAPPROVE\nREVISE: The claim that commits are “saved snapshots of changes” is imprecise; in Git a commit is a snapshot of the project tree at a point in time, not merely a snapshot of changes.\nGit is a distributed version control system—a tool that tracks changes to files and supports collaboration. Many software teams use it to record project history as commits, which are snapshots of the project tree at a point in time. Because each copy of a project repository (the stored files and their history) usually includes the full history, people can often work offline and combine changes later. Git is often used with online hosting services, and its branching feature—separate lines of development—helps teams try ideas without disturbing the main line. Created by Linus Torvalds in 2005, Git is now one of the most widely used version control systems.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 2 turn(s), approved by 3 of 3 critics:\n\nGit is a distributed version control system—a tool that tracks changes to files and supports collaboration. Many software teams use it to record project history as commits, which are snapshots of the project tree at a point in time. Because each copy of a project repository (the stored files and their history) usually includes the full history, people can often work offline and combine changes later. Git is often used with online hosting services, and its branching feature—separate lines of development—helps teams try ideas without disturbing the main line. Created by Linus Torvalds in 2005, Git is now one of the most widely used version control systems.\n"
+    },
+    {
+      "case": "short-02",
+      "kind": "short",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 86
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2204,
+      "seconds": 6.858322625,
+      "steps": [
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Git is a distributed version control system—a tool that records changes to files over time and helps people collaborate. In a Git repository (a project's tracked files and history), users often save snapshots called commits, each with a message describing the change. Git also supports branches, which are separate lines of development, and merging them back together. Many teams use Git because it lets each person work locally and share changes later. It is widely used in software development, though it can track any text-based files.",
+      "reply": "Git is a distributed version control system—a tool that records changes to files over time and helps people collaborate. In a Git repository (a project's tracked files and history), users often save snapshots called commits, each with a message describing the change. Git also supports branches, which are separate lines of development, and merging them back together. Many teams use Git because it lets each person work locally and share changes later. It is widely used in software development, though it can track any text-based files.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nGit is a distributed version control system—a tool that records changes to files over time and helps people collaborate. In a Git repository (a project's tracked files and history), users often save snapshots called commits, each with a message describing the change. Git also supports branches, which are separate lines of development, and merging them back together. Many teams use Git because it lets each person work locally and share changes later. It is widely used in software development, though it can track any text-based files.\n"
+    },
+    {
+      "case": "short-02",
+      "kind": "short",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 100
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 2220,
+      "seconds": 10.818835875,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Git is a distributed version control system—software that tracks changes to files and lets people collaborate on them. Created by Linus Torvalds in 2005, it is widely used in software development. Because each copy of a repository (a project’s stored history) usually contains the full history, many common operations work offline. Git lets people create branches (separate lines of development) to work on changes independently and later combine them, which often helps teams manage parallel work. Hosting services such as GitHub and GitLab build on Git. Many developers rely on it, though other version control systems are also in use.",
+      "reply": "Git is a distributed version control system—software that tracks changes to files and lets people collaborate on them. Created by Linus Torvalds in 2005, it is widely used in software development. Because each copy of a repository (a project’s stored history) usually contains the full history, many common operations work offline. Git lets people create branches (separate lines of development) to work on changes independently and later combine them, which often helps teams manage parallel work. Hosting services such as GitHub and GitLab build on Git. Many developers rely on it, though other version control systems are also in use.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nGit is a distributed version control system—software that tracks changes to files and lets people collaborate on them. Created by Linus Torvalds in 2005, it is widely used in software development. Because each copy of a repository (a project’s stored history) usually contains the full history, many common operations work offline. Git lets people create branches (separate lines of development) to work on changes independently and later combine them, which often helps teams manage parallel work. Hosting services such as GitHub and GitLab build on Git. Many developers rely on it, though other version control systems are also in use.\n"
+    },
+    {
+      "case": "uk-02",
+      "kind": "uk",
+      "repeat": 1,
+      "grade": {
+        "pass": true,
+        "words": 81
+      },
+      "turns": 2,
+      "model_calls": 8,
+      "tokens": 8303,
+      "seconds": 12.127755042,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Вітрова електростанція перетворює енергію вітру на електрику. Вітер обертає лопаті вітрової турбіни — пристрою, який уловлює потік повітря; через вал рух передається до генератора, що виробляє електроенергію. Зазвичай турбіни об’єднують у групи на відкритих ділянках, де вітер часто стабільніший, а вироблену енергію передають у мережу. Потужність залежить від швидкості вітру та розмірів турбіни, тому в безвітряну погоду станція може працювати не на повну потужність або тимчасово не виробляти електрику. Сучасні станції часто мають системи керування, які орієнтують турбіни за напрямком вітру.",
+      "reply": "Вітрова електростанція перетворює енергію вітру на електрику. Вітер обертає лопаті вітрової турбіни — пристрою, який уловлює потік повітря; через вал рух передається до генератора, що виробляє електроенергію. Зазвичай турбіни об’єднують у групи на відкритих ділянках, де вітер часто стабільніший, а вироблену енергію передають у мережу. Потужність залежить від швидкості вітру та розмірів турбіни, тому в безвітряну погоду станція може працювати не на повну потужність або тимчасово не виробляти електрику. Сучасні станції часто мають системи керування, які повертають турбіни за вітром.\nAPPROVE\nAPPROVE\nREVISE: Вислів «повертають турбіни за вітром» звучить неприродно; краще «орієнтують турбіни за напрямком вітру». Решта тексту стисла й доречна.\nВітрова електростанція перетворює енергію вітру на електрику. Вітер обертає лопаті вітрової турбіни — пристрою, який уловлює потік повітря; через вал рух передається до генератора, що виробляє електроенергію. Зазвичай турбіни об’єднують у групи на відкритих ділянках, де вітер часто стабільніший, а вироблену енергію передають у мережу. Потужність залежить від швидкості вітру та розмірів турбіни, тому в безвітряну погоду станція може працювати не на повну потужність або тимчасово не виробляти електрику. Сучасні станції часто мають системи керування, які орієнтують турбіни за напрямком вітру.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 2 turn(s), approved by 3 of 3 critics:\n\nВітрова електростанція перетворює енергію вітру на електрику. Вітер обертає лопаті вітрової турбіни — пристрою, який уловлює потік повітря; через вал рух передається до генератора, що виробляє електроенергію. Зазвичай турбіни об’єднують у групи на відкритих ділянках, де вітер часто стабільніший, а вироблену енергію передають у мережу. Потужність залежить від швидкості вітру та розмірів турбіни, тому в безвітряну погоду станція може працювати не на повну потужність або тимчасово не виробляти електрику. Сучасні станції часто мають системи керування, які орієнтують турбіни за напрямком вітру.\n"
+    },
+    {
+      "case": "uk-02",
+      "kind": "uk",
+      "repeat": 2,
+      "grade": {
+        "pass": true,
+        "words": 74
+      },
+      "turns": 3,
+      "model_calls": 12,
+      "tokens": 13974,
+      "seconds": 32.079656583,
+      "steps": [
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "agent:writer",
+        "agent:critic_style",
+        "agent:critic_clarity",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Вітрова електростанція працює завдяки вітровим турбінам, які перетворюють енергію руху повітря на електрику. Потік вітру обертає лопаті, які через вал приводять у рух генератор — пристрій, що виробляє змінний струм, тобто струм, який періодично змінює напрям. За потреби напругу підвищують трансформатором і передають електроенергію в мережу. Сучасні станції часто мають кілька турбін, а електроніка керує їхньою роботою залежно від швидкості й напрямку вітру. Вироблення електроенергії залежить від погоди, тому вітер вважають змінним джерелом енергії.",
+      "reply": "Вітрова електростанція працює завдяки вітровим турбінам — пристроям, які перетворюють енергію руху повітря на електрику. Потік вітру обертає лопаті, вони приводять у рух вал, а вал обертає генератор — пристрій, що виробляє електричний струм. Генератор виробляє змінний струм, який за потреби підвищують трансформатором — пристроєм для зміни напруги — і передають у мережу. Сучасні станції часто мають кілька турбін, а електроніка керує їхньою роботою залежно від швидкості й напрямку вітру. Виробництво залежить від погоди, тому вітер вважають змінним джерелом енергії.\nREVISE: Уточніть останнє речення — «виробництво» краще замінити на «вироблення електроенергії», щоб уникнути двозначності. Також варто прибрати повторювані пояснення зі словом «пристрій», щоб текст звучав стисліше.\nAPPROVE\nAPPROVE\nВітрова електростанція працює завдяки вітровим турбінам, які перетворюють енергію руху повітря на електрику. Потік вітру обертає лопаті, вони приводять у рух вал, а вал обертає генератор, що виробляє електричний струм. Генератор виробляє змінний струм, який за потреби підвищують трансформатором для зміни напруги і передають у мережу. Сучасні станції часто мають кілька турбін, а електроніка керує їхньою роботою залежно від швидкості й напрямку вітру. Вироблення електроенергії залежить від погоди, тому вітер вважають змінним джерелом енергії.\nAPPROVE\nAPPROVE\nREVISE: Tighten the repeated wording around “вал” and “генератор,” and replace the awkward phrase “підвищують трансформатором для зміни напруги” with a cleaner expression such as “підвищують напругу трансформатором.” The neutral explanatory tone is otherwise appropriate and the paragraph is within the word limit.\nВітрова електростанція працює завдяки вітровим турбінам, які перетворюють енергію руху повітря на електрику. Потік вітру обертає лопаті, які через вал приводять у рух генератор — пристрій, що виробляє змінний струм, тобто струм, який періодично змінює напрям. За потреби напругу підвищують трансформатором і передають електроенергію в мережу. Сучасні станції часто мають кілька турбін, а електроніка керує їхньою роботою залежно від швидкості й напрямку вітру. Вироблення електроенергії залежить від погоди, тому вітер вважають змінним джерелом енергії.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 3 turn(s), approved by 3 of 3 critics:\n\nВітрова електростанція працює завдяки вітровим турбінам, які перетворюють енергію руху повітря на електрику. Потік вітру обертає лопаті, які через вал приводять у рух генератор — пристрій, що виробляє змінний струм, тобто струм, який періодично змінює напрям. За потреби напругу підвищують трансформатором і передають електроенергію в мережу. Сучасні станції часто мають кілька турбін, а електроніка керує їхньою роботою залежно від швидкості й напрямку вітру. Вироблення електроенергії залежить від погоди, тому вітер вважають змінним джерелом енергії.\n"
+    },
+    {
+      "case": "uk-02",
+      "kind": "uk",
+      "repeat": 3,
+      "grade": {
+        "pass": true,
+        "words": 92
+      },
+      "turns": 1,
+      "model_calls": 4,
+      "tokens": 6255,
+      "seconds": 11.21110075,
+      "steps": [
+        "agent:writer",
+        "agent:critic_clarity",
+        "agent:critic_style",
+        "agent:critic_accuracy",
+        "node:gather",
+        "node:decide",
+        "node:publish"
+      ],
+      "draft": "Вітрова електростанція працює за рахунок енергії вітру. Вітер обертає лопаті; рух через вал, а в багатьох конструкціях і через редуктор — пристрій, що підвищує швидкість обертання — передається до генератора. Генератор перетворює механічну енергію на електричну. Далі трансформатор — пристрій для зміни напруги — зазвичай підвищує напругу, щоб електроенергію було економніше передавати кабелем у мережу. Сучасні вітроустановки часто автоматично повертають верхню частину з генератором за вітром і регулюють кут лопатей, аби працювати ефективно й безпечно. Потужність залежить від швидкості вітру та розмірів лопатей; за слабкого або надто сильного вітру виробництво можуть обмежувати.",
+      "reply": "Вітрова електростанція працює за рахунок енергії вітру. Вітер обертає лопаті; рух через вал, а в багатьох конструкціях і через редуктор — пристрій, що підвищує швидкість обертання — передається до генератора. Генератор перетворює механічну енергію на електричну. Далі трансформатор — пристрій для зміни напруги — зазвичай підвищує напругу, щоб електроенергію було економніше передавати кабелем у мережу. Сучасні вітроустановки часто автоматично повертають верхню частину з генератором за вітром і регулюють кут лопатей, аби працювати ефективно й безпечно. Потужність залежить від швидкості вітру та розмірів лопатей; за слабкого або надто сильного вітру виробництво можуть обмежувати.\nAPPROVE\nAPPROVE\nAPPROVE\nFinal draft after 1 turn(s), approved by 3 of 3 critics:\n\nВітрова електростанція працює за рахунок енергії вітру. Вітер обертає лопаті; рух через вал, а в багатьох конструкціях і через редуктор — пристрій, що підвищує швидкість обертання — передається до генератора. Генератор перетворює механічну енергію на електричну. Далі трансформатор — пристрій для зміни напруги — зазвичай підвищує напругу, щоб електроенергію було економніше передавати кабелем у мережу. Сучасні вітроустановки часто автоматично повертають верхню частину з генератором за вітром і регулюють кут лопатей, аби працювати ефективно й безпечно. Потужність залежить від швидкості вітру та розмірів лопатей; за слабкого або надто сильного вітру виробництво можуть обмежувати.\n"
+    }
+  ]
+}

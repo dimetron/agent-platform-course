@@ -1,4 +1,7 @@
-# Day 4 · opening — zoom into Layer "5 · observe" of the Day 1 map: every Layer emits spans, one shared collector, two readers.
+# Day 4 · opening — zoom into Layer "5 · observe" of the Day 1 map: every Layer emits spans, one shared collector, one trace store.
+# Revised 2026-12-18 to the Platform as installed: the trace store is Phoenix by default (langfuse and tempo are the other choices),
+# and Phoenix runs evaluators on new spans. One trace from the agent to the provider: demo D1, recorded 2026-12-14.
+# kagent v1.0.1 / fork v1.0.1 / agentgateway v1.8.1 (ADR-0008).
 # Sources (decisions and files read, not a run):
 #  course/Day1/diagrams/platform-layers.yaml — Layer names, order and colours (observe = success, govern = ingress, run = product)
 #  docs/adr/0011 (one shared OTel Collector; agentevals in the Platform), 0006 (self-hosted Langfuse receives all traces),
@@ -9,7 +12,7 @@
 # Left off on purpose: the "MCP call" box stands for the execute_tool span; the runtime emits it (Lecture section 1 mermaid has no MCP exporter).
 # Compass (course-slide-diagrams): north is outside, each band south is more internal; flow runs west to east; observe is the plane on the east side.
 title: {text: "Every Layer emits spans to one shared collector.", highlight: ["one", "shared", "collector."], at: 0, size: 40}
-punchline: {text: "One chat, four emitters, one collector, two readers.", underline: "one collector, two readers.", at: 12.6, size: 36}
+punchline: {text: "One chat, four emitters, one collector, one trace store.", underline: "one collector, one trace store.", at: 12.6, size: 36}
 hold: 3
 zones:
   - {label: "4 · govern · Day 3", x: 110, y: 140, w: 920, h: 150, role: ingress, at: 0.9, alpha: 0.07, size: 16}
@@ -24,15 +27,15 @@ nodes:
   - {id: mcp, icon: mcp, label: "MCP call", x: 840, y: 366, w: 170, h: 64, role: product, size: 24, at: 2.0}
   # 5 · observe: the plane on the east side
   - {id: otel, label: "OTel Collector", small: ["one, shared"], x: 1080, y: 190, w: 200, h: 240, role: success, size: 23, icon: none, at: 2.5}
-  - {id: lf, label: "Langfuse", small: ["self-hosted"], x: 1320, y: 190, w: 150, h: 64, role: success, size: 23, icon: none, at: 2.8}
-  - {id: evals, label: "agentevals", small: ["same spans"], x: 1320, y: 366, w: 150, h: 64, role: success, size: 22, at: 2.9}
+  - {id: lf, label: "Phoenix", small: ["trace store"], x: 1320, y: 190, w: 150, h: 64, role: success, size: 23, icon: none, at: 2.8}
+  - {id: evals, label: "evaluators", small: ["score spans"], x: 1320, y: 366, w: 150, h: 64, role: success, size: 22, at: 2.9}
 edges:
   - {id: s-agw, from: agw, to: otel, role: success, label: "OTLP gRPC", labelSize: 16, labelDy: -12, at: 3.6, dur: 0.6}
   - {id: s-mcp, from: mcp, to: otel, role: success, at: 4.4, dur: 0.4}
   - {id: s-actor, from: actor, to: otel, fromSide: b, toSide: b, toOffset: -36, via: [[665, 492], [1144, 492]], role: success, at: 5.1, dur: 0.6}
   - {id: s-kagent, from: kagent, to: otel, fromSide: b, toSide: b, toOffset: 36, via: [[395, 516], [1216, 516]], role: success, at: 5.8, dur: 0.6}
   - {id: o-lf, from: otel, to: lf, role: success, at: 6.6, dur: 0.4}
-  - {id: o-ev, from: otel, to: evals, role: success, at: 7.2, dur: 0.4}
+  - {id: o-ev, from: lf, to: evals, fromSide: b, toSide: t, role: success, at: 7.2, dur: 0.4}
   - {id: c-a2a, from: agw, to: kagent, fromSide: b, toSide: t, role: ingress, at: 8.6, dur: 0.5}
   - {id: c-run, from: kagent, to: actor, role: product, at: 9.4, dur: 0.5}
   - {id: c-mcp, from: actor, to: mcp, role: product, at: 10.2, dur: 0.5}
@@ -45,8 +48,8 @@ pills:
   - {text: "dispatch", edge: c-run, role: product, at: 9.5, dur: 0.5, rest: hide}
   - {text: "MCP", edge: c-mcp, role: product, at: 10.3, dur: 0.5, rest: hide}
 notes:
-  - {text: "OTLP HTTP · Basic", x: 1395, y: 290, anchor: middle, role: success, at: 6.9, size: 16}
-  - {text: "check: does one trace_id link every hop?", x: 860, y: 700, anchor: start, role: amber, at: 11.2, size: 17}
+  - {text: "OTLP HTTP", x: 1300, y: 176, anchor: middle, role: success, at: 6.9, size: 16}
+  - {text: "demo 1: one trace, from the agent to the provider", x: 860, y: 700, anchor: start, role: success, at: 11.2, size: 17}
 columns:
   - x: 110
     y: 590
@@ -56,7 +59,7 @@ columns:
     at: 3.4
     steps:
       - {text: "every Layer exports its own spans", at: 6.0}
-      - {text: "one shared collector, two readers", at: 7.6}
+      - {text: "one shared collector, one trace store", at: 7.6}
   - x: 860
     y: 590
     w: 640

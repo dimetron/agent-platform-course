@@ -34,7 +34,7 @@ pills:
   - {text: "result", edge: e5, role: ingress, at: 7.5, dur: 0.6, rest: hide}
   - {text: "chat", edge: e6, role: ingress, at: 8.5, dur: 0.5, rest: hide}
 notes:
-  - {text: "target design", x: 110, y: 600, anchor: start, role: amber, size: 17, at: 2.0}
+  - {text: "your design, to build", x: 110, y: 600, anchor: start, role: amber, size: 17, at: 2.0}
 columns:
   - x: 110
     y: 640

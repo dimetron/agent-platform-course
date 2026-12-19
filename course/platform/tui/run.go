@@ -22,7 +22,7 @@ type doneMsg struct{ err error }
 
 var stepLine = regexp.MustCompile(`^==> ([1-4])/4 (.*)$`)
 
-// parseStep reports the step number and title of a bootstrap.sh step line ("==> 2/4 ArgoCD v3.6.4").
+// parseStep reports the step number and title of a bootstrap.sh step line ("==> 2/4 ArgoCD v3.6.7").
 func parseStep(line string) (int, string, bool) {
 	m := stepLine.FindStringSubmatch(line)
 	if m == nil {

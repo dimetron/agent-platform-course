@@ -1,60 +1,84 @@
-# L4.1 — Read the running collector and Langfuse, one linked trace
+# L4.1 — Read the running collector and the trace store, one linked trace
 
-> Українською: [README.uk.md](README.uk.md). Nothing here was run. Time: about 1.5 h.
+> Українською: [README.uk.md](README.uk.md). Steps 1 and 3 to 7 ran on the Platform (Local deploy, macOS arm64, an existing cluster, not from scratch) on 2026-12-14 and 2026-12-18, as demos [D1](../../demos/D1-linked-trace/README.md) and [D2](../../demos/D2-phoenix-evaluators/README.md). Step 8 (capture off through Git) was not run. Nothing here ran with `langfuse` or `tempo`. Time: about 1 h.
 
-**Goal.** Nothing is installed. The self-hosted Langfuse and the one shared OTel Collector have run since Day 1. Find one trace in your Langfuse that has spans from more than one service, name the hop that did not link, check whether token usage is reported, and switch message content capture off and on.
+**Goal.** Nothing is installed today. One OTel Collector and one trace store have run since Day 1. Find one trace that has spans from the agent and from the gateway, read the token usage and the cost on it, read the scores Phoenix wrote on it, and know where message content capture is switched.
 
-> **Superseded files.** `01-prereqs.sh`, `02-secrets.sh`, `03-install-langfuse.sh` and `04-install-collector.sh` install Langfuse and a collector by hand. On the Platform that is wrong: ArgoCD owns both. Do not run them. `kagent-telemetry-values.yaml`, `collector-langfuse-overlay.yaml`, `agentgateway-tracing.config.yaml` and `collector-content-on.yaml` are **reference** for what your Platform repo should contain; compare, do not apply. `verify.sh` is read-only and may help.
+> **Old files in this folder.** `01-prereqs.sh`, `02-secrets.sh`, `03-install-langfuse.sh`, `04-install-collector.sh` and `verify.sh` were written for an install by hand, with Langfuse. Do not run them: ArgoCD owns the trace store and the collector. The YAML files beside them are older reference; the real configuration is in the Platform's files named in step 2.
 
 ## What is already running
 
 ```
-client / Client app ─A2A/HTTP─▶ agentgateway ─▶ kagent controller ─▶ agent runtime (Actor) ─MCP─▶ tool
-        └──────────────── OTLP ────────────────┴──────────────────────────┘
+Client app / chat ─▶ agentgateway ─▶ kagent controller ─▶ agent runtime (Actor) ─MCP─▶ tool
+        └──────────────── OTLP ───────────┴────────────────────────┘
                                   ▼
-                   one shared OTel Collector (filters TaskStore spans)
-                       ├── OTLP/HTTP + Basic auth ─▶ Langfuse (self-hosted)
-                       └── ─────────────────────────▶ agentevals
+            one shared OTel Collector (drops TaskStore spans, names the project)
+                                  ▼
+            the trace store: Phoenix (default) · Langfuse · Tempo
+                                  ▼
+            with Phoenix: seven evaluators write a score on new spans
 ```
 
-Find them in ArgoCD.
+The trace store is chosen once, at install, with `OBSERVABILITY_PROVIDER` (`phoenix` when it is not set). This lab is written for `phoenix`. With `langfuse` the same spans are in Langfuse's Tracing page, and steps 7 and the scripts of the demo folders do not apply.
+
+## How Phoenix got there
+
+You did not install it by hand. `task up` rendered the ArgoCD Applications, and three of them make the observe Layer:
+
+| Application | Wave | What it brings |
+|---|---|---|
+| `phoenix` | 2 | the Phoenix chart: one pod, SQLite on a 5 Gi volume, no sign-in |
+| `otel-collector` | 7 | one collector Deployment; its exporter follows the provider |
+| `agents` | 8 | two Jobs after every sync: `phoenix-llm-provider` (Phoenix's model provider `agentgateway`) and `phoenix-evaluators` (the seven evaluators) |
+
+The route `http://phoenix.localhost:8080` comes from the Application `ingress`, and the tool server `phoenix` for agents from `agentgateway-routes`.
 
 ## Prerequisites
 
-- The Platform synced and healthy in ArgoCD; an agent with an MCP tool (Day 3), or accept a shorter trace.
-- Your Langfuse reachable on localhost by port-forward or Codespaces port forwarding. Login is the Platform's, not Langfuse Cloud.
+- The Platform healthy: `task health` in `course/platform`.
+- A browser on `http://phoenix.localhost:8080`.
 
 ## Steps
 
-1. **See what ArgoCD runs.** In the ArgoCD UI or `argocd app list`, find the Applications for Langfuse, the collector, agentevals and kagent. Write down the namespaces.
-2. **Read the wiring in Git.** In your Platform repo find the kagent telemetry values (`config.telemetry`, `config.runtimeDefaults.telemetry`), the collector config (two exporters, TaskStore filter), and the gateway tracing config. Compare with the reference files here.
-3. **Make one trace.** `kagent agent invoke` for an agent that calls a tool, or a request through the gateway. Wait about 10 s. If the agent has no trace, check `desiredRevision == latestSuccessfulRevision` first.
-4. **Read it in Langfuse.** Open Tracing and search `gen_ai.conversation.id`. Expect `invoke_agent <name>`, `chat <model>`, `execute_tool <tool>` and `kagent.runtime`.
-5. **Name the unlinked hop.** Does the gateway span share the `trace_id`? Does the MCP hop? Write down which one does not. This is a finding, not a bug in your lab.
-6. **Check token usage.** Open a `chat` observation. Langfuse v4.77 and later does not infer usage, so look for usage reported by the harness or gateway. Missing usage and cost is a finding; the fix is reported at the source, not in Langfuse.
-7. **Message content capture.** It is on by default in Learner environments: see prompts and responses on the spans. Find the documented off setting in the Platform repo, change it **by pull request**, let ArgoCD sync, wait for the agent revisions, make a trace and confirm content is gone. Decide which setting you keep. Turn it off whenever you use sensitive data.
-8. **Optional.** Run `./verify.sh` for a read-only check of each hop, after reading it.
+1. **See what ArgoCD runs.**
+   ```bash
+   kubectl -n argocd get applications phoenix otel-collector agents
+   kubectl -n observability get pods,pvc,jobs
+   ```
+   Expected: three Applications `Synced` and `Healthy`; one `phoenix` pod, one collector pod, the volume `phoenix-data-pvc`, and the Jobs `phoenix-llm-provider` and `phoenix-evaluators` `Complete`.
+2. **Read the wiring in Git.** Three places in `course/platform`:
+   - kagent: `apps/templates/wave6-kagent-gateway.yaml`, the keys `config.telemetry` and `config.runtimeDefaults.telemetry`;
+   - the gateway: `components/agentgateway/templates/tracing.yaml`, one `AgentgatewayPolicy` with `frontend.tracing`;
+   - the collector: `apps/templates/wave1-7-observability.yaml`, the processors and the exporter `otlphttp/phoenix`.
+3. **Make one trace.** From `course/platform`:
+   ```bash
+   SID=$(task -s session-new AGENT=k8s-agent); echo $SID
+   task -s chat SESSION=$SID TASK="What is 17 plus 25?"
+   ```
+4. **Read it in Phoenix.** Project `kagent`, tab **Sessions**, the newest one. Or from the terminal: `../Day4/demos/D1-linked-trace/trace.sh $SID`. Expected spans: `invoke_agent k8s_agent`, `generate_content <model>`, `POST /v1/chat/completions` and the call to the provider.
+5. **Check the link.** The gateway's `POST /v1/chat/completions` is in the same trace as `invoke_agent`. If your agent runs on the Harness `claude` or `pi-go`, expect only the gateway span: those Harnesses send no spans of their own.
+6. **Token usage and cost.** Open `generate_content`: `gen_ai.usage.input_tokens` and `gen_ai.usage.output_tokens`. Open the gateway span: the same counts, and `agw.ai.usage.cost.total`. Write down the cost of your one turn.
+7. **Scores.** Open the answer span, tab **Annotations**. Expected: `answer_substance` and `session_turn_integrity` from code. The two LLM judges score one answer in ten, so they may be missing. From the terminal: `../Day4/demos/D2-phoenix-evaluators/scores.sh $SID`.
+8. **Message content capture.** It is on: the prompt and the reply are on the spans. The switch is `captureContent` in `apps/templates/wave6-kagent-gateway.yaml`; the gateway adds the prompt and the completion to its own span in `tracing.yaml`. To turn it off, change both, `task push`, wait for the sync, start a new Session and look again. Turn it off whenever you use sensitive data: Phoenix has no sign-in here.
 
 ## Checkpoint
 
-One trace in your Langfuse with spans from at least two services, the unlinked hop named, a usage yes/no, and a capture on/off before and after.
+One trace in your trace store with spans from the agent and from the gateway; the token counts and the cost of the turn; at least two scores on the answer; and where capture is switched.
 
 ## Failure signals
 
 | Symptom | Likely cause | Check |
 |---|---|---|
-| Nothing in Langfuse | telemetry values not applied or revision not rebuilt | ArgoCD sync; `desiredRevision` vs `latestSuccessfulRevision` |
-| Nothing from the gateway | gateway tracing missing, sampling off | gateway config, `randomSampling` |
-| Collector shows spans, Langfuse empty | wrong auth, or gRPC toward Langfuse | `otlphttp/langfuse` exporter errors |
-| Data arrives minutes late | missing `x-langfuse-ingestion-version: 4` | collector headers |
-| Duplicate model spans or doubled tokens | de-duplication processors removed | processors list |
-| Gateway and agent are two traces | `traceparent` not propagated | finding |
-| Cost is zero, usage missing | Langfuse no longer infers usage | harness or gateway reporting |
+| No trace at all | the collector cannot reach the store, or the Session is old | `kubectl -n observability logs deploy/otel-opentelemetry-collector`; start a new Session |
+| Traces in the project `default` | the collector's `resource/phoenix-project` processor is missing | the collector's pipeline in step 2 |
+| Only gateway spans | the agent runs on `claude` or `pi-go` | the Agent's Harness |
+| No scores | the Job `phoenix-evaluators` failed, or sampling skipped this answer | `kubectl -n observability logs job/phoenix-evaluators`; `evaluators.sh` in the D2 folder |
+| A judge's score never arrives | the judge's model call failed at the gateway | the gateway's request log, virtual key `phoenix` |
 
 ## Cleanup
 
-Revert the capture setting through Git if you changed it for the lab. Do not uninstall anything: the Platform keeps running.
+Delete the Session: `task session-delete SESSION=$SID`. If you changed capture, put it back through Git. Do not uninstall anything.
 
 ## Sources
 
-ADR-0001, 0002, 0006, 0011, 0016. kagent `v1.0.1` `docs/architecture/telemetry.md`. agentgateway `v1.7.0` `schema/config.md`. Revised 2026-11-27, Europe/Prague. <!-- pin:evidence -->
+The Platform's files named in step 2. kagent `v1.0.1` `docs/architecture/telemetry.md`. Phoenix `23.0.0` REST API (`/v1/sessions`, `/v1/projects/<name>/spans`, `/v1/projects/<name>/span_annotations`). Revised 2026-12-18, Europe/Prague. <!-- pin:evidence -->

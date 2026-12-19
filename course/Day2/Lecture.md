@@ -481,7 +481,7 @@ Rules of the road: model calls go through agentgateway (the agent holds no key; 
 
 **Session store, as read in source.** The compiler sets `session_db_url` to `sqlite+aiosqlite:////data/sessions.db` for `byo` Harnesses too (the `byo` compiler calls the same `Build`, `go/core/internal/translator/byo/compiler.go:36`). The lab's `main.go` opens it with `session.NewService` (`go/adk/pkg/session/local.go:71`). The store survived a suspend, and the ADK executor and kagent's TaskStore agreed (L2.3 on 2026-12-11). The lab's `main.go` also does not call kagent's `telemetry.Init` (section 5.6), so ADK spans are created and dropped.
 
-pi-go (L2.5) is the same contract with a loop somebody else wrote. On v1.0.1 it reached Ready and answered once it was given the task store address, the model route (`PI_MODEL`, `PI_BASE_URL`) and an EgressPolicy for the gateway and the controller (the pin is `v0.4.8` since 2026-12-15, which answered a turn that day on arm64). Whether a `byo` runtime receives the MCP tools of its template was not tested.
+pi-go (L2.5) is the same contract with a loop somebody else wrote. On v1.0.1 it reached Ready and answered once it was given the task store address, the model route (`PI_MODEL`, `PI_BASE_URL`) and an EgressPolicy for the gateway and the controller (the pin is `v0.4.8` since 2026-12-15, not run). Whether a `byo` runtime receives the MCP tools of its template was not tested.
 
 ## 8. ADK Go workflows (proposed module M-W) (25 min)
 

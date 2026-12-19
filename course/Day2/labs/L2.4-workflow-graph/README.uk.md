@@ -171,7 +171,7 @@ lookupNode, _ := workflow.NewNamedToolNode("lookup_invoice", lookup, workflow.No
 
 ## What was run
 
-Запущено 2026-12-11.
+Запущено 2026-12-11 ([запис]).
 
 | Part | What was run | Result |
 |---|---|---|

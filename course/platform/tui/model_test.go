@@ -142,7 +142,7 @@ func TestChildEnv(t *testing.T) {
 }
 
 func TestParseStep(t *testing.T) {
-	if n, txt, ok := parseStep("==> 2/4 ArgoCD v3.6.4"); !ok || n != 2 || txt != "ArgoCD v3.6.4" {
+	if n, txt, ok := parseStep("==> 2/4 ArgoCD v3.6.7"); !ok || n != 2 || txt != "ArgoCD v3.6.7" {
 		t.Errorf("got %d %q %v", n, txt, ok)
 	}
 	if _, _, ok := parseStep("==>     no PLATFORM_REPO_URL: Gitea"); ok {

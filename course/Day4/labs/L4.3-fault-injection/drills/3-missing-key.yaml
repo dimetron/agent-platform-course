@@ -1,0 +1,23 @@
+# Drill 3: a ModelConfig whose key Secret does not exist, and an Agent that uses it.
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata: { name: zz-drill-nokey, namespace: kagent }
+spec:
+  provider: OpenAI
+  model: deepseek-v4.1-flash:cloud
+  apiKeySecret: zz-drill-no-such-secret
+  apiKeySecretKey: OPENAI_API_KEY
+  openAI:
+    apiFormat: chatCompletions
+    baseUrl: http://agentgateway-proxy.agentgateway-system.svc.cluster.local/v1
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata: { name: zz-drill-nokey, namespace: kagent }
+spec:
+  harnessRef: { name: kagent-default }
+  template:
+    inline:
+      description: Drill 3, delete me
+      modelConfig: { name: zz-drill-nokey }
+      systemPrompt: Answer briefly.

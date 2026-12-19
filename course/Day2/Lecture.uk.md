@@ -483,7 +483,7 @@ BeforeToolCallbacks: []llmagent.BeforeToolCallback{
 
 **Session store, як прочитано в коді.** Компілятор задає `session_db_url` як `sqlite+aiosqlite:////data/sessions.db` і для Harness `byo` (компілятор `byo` викликає той самий `Build`, `go/core/internal/translator/byo/compiler.go:36`). `main.go` лаби відкриває його через `session.NewService` (`go/adk/pkg/session/local.go:71`). Store пережив suspend, а ADK executor і TaskStore kagent узгодились (L2.3, 2026-12-11). `main.go` лаби також не викликає `telemetry.Init` kagent (розділ 5.6), тож spans ADK створюються й губляться.
 
-pi-go (L2.5) — той самий контракт із циклом, який написав хтось інший. На v1.0.1 він став Ready і відповідав, щойно отримав адресу task store, маршрут до моделі (`PI_MODEL`, `PI_BASE_URL`) і EgressPolicy для gateway та controller (pin з 2026-12-15 — `v0.4.8`, того дня він відповів на хід на arm64). Чи отримує `byo` runtime MCP tools свого template, не перевіряли.
+pi-go (L2.5) — той самий контракт із циклом, який написав хтось інший. На v1.0.1 він став Ready і відповідав, щойно отримав адресу task store, маршрут до моделі (`PI_MODEL`, `PI_BASE_URL`) і EgressPolicy для gateway та controller (pin з 2026-12-15 — `v0.4.8`, не запускали). Чи отримує `byo` runtime MCP tools свого template, не перевіряли.
 
 ## 8. ADK Go workflows (proposed module M-W) (25 хв)
 
