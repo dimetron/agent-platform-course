@@ -795,7 +795,9 @@ go run ./cmd/workflow-agent validate examples/anti/converging_routes.yaml</code>
   }
 
   // Language
-  const otherLang = () => { location.href = "lecture-ua.html" + location.hash; };
+  // The other language is its own page; open it at the card that is active here.
+  const otherLang = () => { location.href = "lecture-ua.html" + (active ? "#" + active.id : ""); };
+  document.getElementById("lang").onclick = (e) => { e.preventDefault(); otherLang(); };
 
   // Timer: wall clock vs the plan of the active card (plan starts 11:00).
   const go = document.getElementById("go");
@@ -831,6 +833,9 @@ go run ./cmd/workflow-agent validate examples/anti/converging_routes.yaml</code>
 
   const h = /^#s(\d+)$/.exec(location.hash);
   activate(cards[h ? h[1] - 1 : 0], !!h);
+  // Arriving from the other language: stay on the card named in the address while the page scrolls to it.
+  const from = /^#s\d+$/.test(location.hash) && document.getElementById(location.hash.slice(1));
+  if (from) { stepping = true; activate(from, true); setTimeout(() => (stepping = false), 600); }
 })();
 </script>
 </body>
