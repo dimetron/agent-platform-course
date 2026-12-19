@@ -1,7 +1,7 @@
 # Publishes the course slides as a small website (GitHub Pages): an index page and the four decks.
 #   https://dimetron.github.io/agent-platform-course/
 # The site holds only what the decks need: .github/pages/index.html, course/assets and, for each Day,
-# slides.html with its diagrams. The labs and the Platform stay in the repository.
+# slides.html with its diagrams and the recordings its slides show. The labs and the Platform stay in the repository.
 name: pages
 
 on:
@@ -10,6 +10,7 @@ on:
     paths:
       - course/Day*/slides.html
       - course/Day*/diagrams/**
+      - course/Day*/**/recording.gif
       - course/assets/**
       - .github/pages/**
       - .github/workflows/pages.yml
@@ -46,6 +47,12 @@ jobs:
             mkdir -p "_site/$day"
             cp "$day/slides.html" "_site/$day/"
             [ -d "$day/diagrams" ] && cp -R "$day/diagrams" "_site/$day/diagrams"
+            # The recordings a deck shows (demos/<name>/recording.gif, labs/<name>/recording.gif); each must exist.
+            for rec in $(grep -o 'data-recording="[^"]*"' "$day/slides.html" | sed 's/data-recording="//;s/"//' | sort -u); do
+              [ -f "$day/$rec" ] || { echo "$day/slides.html shows $rec, which is not in the repository" >&2; exit 1; }
+              mkdir -p "_site/$day/$(dirname "$rec")"
+              cp "$day/$rec" "_site/$day/$rec"
+            done
           done
           # Every link of the index page must exist in the site.
           for href in $(grep -o 'href="course/[^"]*"' _site/index.html | sed 's/href="//;s/"//'); do

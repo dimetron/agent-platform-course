@@ -2,7 +2,7 @@
 
 Learner materials for the FWDays Academy crash course **«AI-агенти на ADK 2.x у Kubernetes»** (10–19 December 2026). Mentor: Dmytro Rashko.
 
-Pins: kagent `v1.0.1`, fork `kagent-dev/substrate v1.0.1`, agentgateway `v1.8.1`, kind `v0.33.0` with node `v1.37.0`, ADK Go `v2.9.1` with Go `1.27.5`. Every version is in [`course/platform/platform-lock.json`](course/platform/platform-lock.json).
+Pins: kagent `v1.0.2`, fork `kagent-dev/substrate v1.0.1`, agentgateway `v1.8.1`, kind `v0.33.0` with node `v1.37.0`, ADK Go `v2.9.1` with Go `1.27.5`. Every version is in [`course/platform/platform-lock.json`](course/platform/platform-lock.json).
 
 ## Start here
 
@@ -10,6 +10,7 @@ Pins: kagent `v1.0.1`, fork `kagent-dev/substrate v1.0.1`, agentgateway `v1.8.1`
 2. Check them: `course/Day1/labs/L1.0-tools/check-tools.sh` (or `task tools`)
 3. The Platform you install on Day 1: [`course/platform/`](course/platform/README.md)
 4. The four Days: [`course/README.md`](course/README.md) · [українською](course/README.uk.md)
+5. The slides in a browser, with the recorded demos: <https://dimetron.github.io/agent-platform-course/>
 
 ## Task: short names for the commands
 
@@ -63,7 +64,7 @@ These materials are a copy of the `course/` folder of the mentor's working repos
 
 Навчальні матеріали Crash Course **«AI-агенти на ADK 2.x у Kubernetes»** від FWDays Academy (10–19 грудня 2026). Ментор: Дмитро Рашко.
 
-Pins: kagent `v1.0.1`, fork `kagent-dev/substrate v1.0.1`, agentgateway `v1.8.1`, kind `v0.33.0` з вузлом `v1.37.0`, ADK Go `v2.9.1` з Go `1.27.5`. Усі версії — у [`course/platform/platform-lock.json`](course/platform/platform-lock.json).
+Pins: kagent `v1.0.2`, fork `kagent-dev/substrate v1.0.1`, agentgateway `v1.8.1`, kind `v0.33.0` з вузлом `v1.37.0`, ADK Go `v2.9.1` з Go `1.27.5`. Усі версії — у [`course/platform/platform-lock.json`](course/platform/platform-lock.json).
 
 ## З чого почати
 
@@ -71,6 +72,7 @@ Pins: kagent `v1.0.1`, fork `kagent-dev/substrate v1.0.1`, agentgateway `v1.8.1`
 2. Перевірте їх: `course/Day1/labs/L1.0-tools/check-tools.sh` (або `task tools`)
 3. Platform, яку ви встановлюєте в День 1: [`course/platform/`](course/platform/README.uk.md)
 4. Чотири дні: [`course/README.uk.md`](course/README.uk.md)
+5. Слайди в браузері, із записаними демо: <https://dimetron.github.io/agent-platform-course/>
 
 ## Task: короткі назви команд
 
