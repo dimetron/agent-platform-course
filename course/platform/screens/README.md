@@ -52,6 +52,12 @@ What the Platform looks like once it is installed: the UIs behind `http://<name>
 
 ![Phoenix: the evaluators](phoenix.png)
 
+## ArgoCD: the Applications
+
+`http://argocd.localhost:8080/applications`. Every component of the Platform is one ArgoCD Application: where it comes from (a chart at its pinned version, or a folder of the Platform repo), its health and whether it matches Git.
+
+![ArgoCD: the Applications](argocd.png)
+
 ## Gitea: the Platform repo
 
 `http://gitea.localhost:8080/platform/platform`. The Git repository inside the cluster that ArgoCD installs the Platform from. `task push` puts your working tree here.
@@ -63,6 +69,12 @@ What the Platform looks like once it is installed: the UIs behind `http://<name>
 `http://kiali.localhost:8080`. The traffic graph of the namespace `kagent`. Only with the optional Istio Add-on (`ISTIO=true`).
 
 ![Kiali: the mesh (Istio Add-on)](istio-kiali.png)
+
+## pi-bot: a chat with an Agent
+
+pi-bot is a Client app on the desktop: it talks to the Platform from outside the cluster and is not part of it. Here the Agent `agent-builder` reports a workflow Agent it made: the file it saved in the Platform repo, the flow as a diagram, the Agent's conditions and a test turn. On the right, the Agent's Harness, model, tools and the chat's sandbox.
+
+![pi-bot: a chat with an Agent](pi-bot.png)
 
 ## k9s: the pods
 

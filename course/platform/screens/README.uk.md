@@ -52,6 +52,12 @@
 
 ![Phoenix: оцінювачі](phoenix.png)
 
+## ArgoCD: Applications
+
+`http://argocd.localhost:8080/applications`. Кожен компонент Platform — це один ArgoCD Application: звідки він береться (chart у закріпленій версії або тека Platform repo), його стан health і чи збігається він із Git.
+
+![ArgoCD: Applications](argocd.png)
+
 ## Gitea: Platform repo
 
 `http://gitea.localhost:8080/platform/platform`. Git-репозиторій у кластері, з якого ArgoCD встановлює Platform. `task push` кладе сюди ваше робоче дерево.
@@ -63,6 +69,12 @@
 `http://kiali.localhost:8080`. Граф трафіку namespace `kagent`. Лише з необов’язковим Istio Add-on (`ISTIO=true`).
 
 ![Kiali: mesh (Istio Add-on)](istio-kiali.png)
+
+## pi-bot: чат з Agent
+
+pi-bot — це Client app на десктопі: він звертається до Platform ззовні кластера і не є її частиною. Тут Agent `agent-builder` звітує про створений ним workflow Agent: файл, який він зберіг у Platform repo, flow у вигляді діаграми, conditions цього Agent і тестовий turn. Праворуч — Harness, модель, tools цього Agent і sandbox чату.
+
+![pi-bot: чат з Agent](pi-bot.png)
 
 ## k9s: pods
 
