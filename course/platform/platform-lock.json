@@ -55,7 +55,7 @@
     "keycloakConfigCli": "quay.io/adorsys/keycloak-config-cli:6.6.0-26.8.1",
     "giteaMcp": "ghcr.io/dimetron/agent-platform-course/gitea-mcp@sha256:cd1df8fe571fd853afae84018370d22caa6c956749117b4a5dd0a809ea6df51f",
     "argocdMcp": "ghcr.io/dimetron/agent-platform-course/argocd-mcp@sha256:0215a5b8fd3377a7a0bd70c80c94d5ca7964c2147ebebe187dc6fab2042cdeae",
-    "agentMemory": "ghcr.io/dimetron/kbnook:0.0.3@sha256:d8812818e51a18f5054cf5dfb835918b880c1eb96f119fb35bd8562a3f5ce311"
+    "agentMemory": "ghcr.io/dimetron/kbnook:0.0.4@sha256:1d6648f6b4ba54595837bc54e1c649e42871f5d3498f50cb78d633161fea499c"
   },
   "harnesses": {
     "workflowAgent": {

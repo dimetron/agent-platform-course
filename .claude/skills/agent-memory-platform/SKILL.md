@@ -33,7 +33,7 @@ Status: `observed` on 2026-12-20 on an existing cluster (macOS arm64, Istio Add-
 4. **`note_delete` is a tool like the others.** Give an Agent only the tools it needs; leave `note_delete` and `notebook_create` out unless the Agent's job needs them.
 5. **Deleting the bucket deletes the memory.** The bucket is not an ArgoCD resource (the Job makes it), so no prune removes it; a new cluster starts empty. RustFS's own volume goes with the cluster.
 6. **The namespace is outside the Istio mesh** (the Add-on's list `ambientNamespaces` does not name it). The gateway, in the mesh, reached it and the NetworkPolicy matched.
-7. **The image tag has no `v`:** `ghcr.io/dimetron/kbnook:0.0.3`, while the Git tag is `v0.0.3`. A new version is a pin change: lock file, proposal, Dmytro's yes.
+7. **The image tag has no `v`:** `ghcr.io/dimetron/kbnook:0.0.4`, while the Git tag is `v0.0.4`. A new version is a pin change: lock file, proposal, Dmytro's yes.
 
 ## Giving an Agent a memory
 
