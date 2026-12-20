@@ -331,6 +331,7 @@ When every Application is Synced and Healthy, open (user "learner", the same log
   http://argocd.localhost:$port         ArgoCD        "Log in via Keycloak"
   http://kagent.localhost:$port         kagent UI
   http://agentgateway.localhost:$port   agentgateway UI
+  http://kagent-api.localhost:$port     kagent API, no login (kagent --api-url http://kagent-api.localhost:$port)
   http://keycloak.localhost:$port       Keycloak      (admin console: Secret keycloak/keycloak-initial-admin)
 The learner's password:
   $learner_cmd

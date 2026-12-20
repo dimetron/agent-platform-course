@@ -20,7 +20,7 @@ Clients (web UI, CLI, mobile app) reach agents over A2A through the gateway, car
 1. Expose the route: Kubernetes `kubectl apply -f gateway/a2a-route.k8s.yaml`, or standalone `gateway/a2a-route.standalone.yaml` with `kubectl -n kagent port-forward svc/kagent-controller 8083:8083` (service name assumed).
 2. `export TOKEN=$(../L3.3-keycloak-authz/get-token.sh alice)`; `GW=http://localhost:3001 AGENT=kagent/tools-demo ./curl-a2a.sh` (adapt `GW` to your port-forward). Expect: a card JSON; a Task with `state` and the answer; `401` without a token.
 3. Go client: `cd client && A2A_URL=$GW/agents/kagent/tools-demo A2A_TOKEN=$TOKEN go run .` — prints `task=... state=...` and the text. Same message with `A2A_CONTEXT_ID=<contextId>` continues the Session.
-4. Negative tests: a token for another audience; an expired token; a direct request to `:8083` from outside — each must fail or be impossible.
+4. Negative tests: a token for another audience; an expired token; a direct request to `:8083` from outside — each must fail or be impossible. One exception on purpose: the Platform's route `http://kagent-api.localhost:8080` goes straight to `:8083` without a key or token, for the kagent CLI on your own machine. It is bound to `127.0.0.1`, so it reaches no further than a port-forward; a production Platform would not have it.
 
 ## Client apps (mention only)
 Each Client app (pi-bot, kagent-mobile) gets its **own** public PKCE client (no secret) in the same Keycloak realm as the kagent UI: the same login, but each app holds its own token and can be revoked on its own. This lab uses `alice`'s token from L3.3 instead; the per-app clients are created by the realm configuration in Git (see L3.3), not here. `documented`; not run.

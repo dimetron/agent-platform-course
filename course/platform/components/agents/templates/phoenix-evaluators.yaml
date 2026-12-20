@@ -16,6 +16,10 @@
 #   - an evaluator that is not attached to the project is attached; one that is attached keeps what you
 #     set in Phoenix (enabled or not, the sampling rate) and gets its filter and mapping from Git.
 # It deletes nothing, and it does not touch evaluators that are not in the list.
+#
+# A rubric (phoenixEvaluators.rubrics) is an expectation in one plain sentence. All rubrics share one judge,
+# the evaluator "rubric": each is a project evaluator of its own on it, and its sentence is a literal of the
+# mapping. The label carries the rubric's name. Git owns the sentence and the filter of a rubric in the list.
 # The list, the code and the script are in the ConfigMap, so a change to any of them is a change ArgoCD
 # sees. Rendered only with observability.provider phoenix.
 apiVersion: v1
@@ -24,7 +28,7 @@ metadata:
   name: phoenix-evaluators
   namespace: observability
 data:
-  evaluators.json: {{ dict "project" .Values.traces.project "sandbox" .Values.phoenixEvaluators.sandbox "provider" .Values.phoenixLlmProvider.name "model" (.Values.phoenixLlmProvider.models | first | default "") "evaluators" .Values.phoenixEvaluators.evaluators | toJson | quote }}
+  evaluators.json: {{ dict "project" .Values.traces.project "sandbox" .Values.phoenixEvaluators.sandbox "provider" .Values.phoenixLlmProvider.name "model" (.Values.phoenixLlmProvider.models | first | default "") "evaluators" .Values.phoenixEvaluators.evaluators "rubrics" (.Values.phoenixEvaluators.rubrics | default list) "answerFilter" .Values.phoenixEvaluators.answerFilter | toJson | quote }}
   {{- range .Values.phoenixEvaluators.evaluators }}
   {{- $files := list "py" }}
   {{- if eq (.type | default "code") "llm" }}{{ $files = list "system.md" "user.md" }}{{ end }}
@@ -88,6 +92,27 @@ data:
     # What makes two prompt versions the same for this Job: the model, the provider and the messages.
     same='{model_name, custom_provider_id, messages: [.template.messages[] | {role, content: (.content | if type == "array" then map(.text // "") | join("") else . end)}]}'
 
+    # attach ENTRY EVALUATOR-ID MAPPING: the project evaluator named like the entry, on that evaluator.
+    # Made when missing. One that exists gets its filter and its mapping from Git (for a rubric the
+    # mapping holds the sentence); whether it is enabled, and its sampling rate, stay as set in Phoenix.
+    attach() {
+      name="$(printf '%s' "$1" | jq -r .name)"
+      attached="$(jq -c --arg n "$name" '[.data[] | select(.name == $n)][0] // empty' /tmp/attached)"
+      if [ -z "$attached" ]; then
+        printf '%s' "$1" | jq -c --arg id "$2" --argjson m "$3" '{name, evaluator_id: $id, evaluation_target: .target,
+          sampling_rate: (.sampling // 1), filter_condition: .filter} + (if $m then {input_mapping: $m} else {} end)' > /tmp/body
+        call POST "/v1/projects/$project/evaluators" /tmp/body >/dev/null
+        echo "evaluator $name: attached to $project ($(printf '%s' "$1" | jq -r .target))"
+      elif printf '%s' "$attached" | jq -e --argjson e "$1" --argjson m "$3" \
+          '.filter_condition == $e.filter and (.input_mapping // null) == $m' >/dev/null; then
+        echo "evaluator $name: attached to $project already"
+      else
+        printf '%s' "$1" | jq -c --argjson m "$3" '{filter_condition: .filter, input_mapping: $m}' > /tmp/body
+        call PATCH "/v1/project_evaluators/$(printf '%s' "$attached" | jq -r .id)" /tmp/body >/dev/null
+        echo "evaluator $name: filter and mapping on $project set from Git"
+      fi
+    }
+
     jq -c '.evaluators[]' "$cfg/evaluators.json" | while read -r e; do
       name="$(printf '%s' "$e" | jq -r .name)"
       kind="$(printf '%s' "$e" | jq -r '.type // "code"')"
@@ -140,23 +165,24 @@ data:
         call POST "/v1/evaluators/$id/versions" /tmp/body >/dev/null
         echo "evaluator $name: new version from Git"
       fi
+      # An entry with "attach: false" is only a definition: the rubrics below attach it, once for each.
+      if [ "$(printf '%s' "$e" | jq -r 'if .attach == false then "no" else "yes" end')" = no ]; then continue; fi
       # Where the evaluator's inputs come from in the span: "mapping" of the entry, else Phoenix's default.
-      mapping="$(printf '%s' "$e" | jq -c 'if .mapping then {literal_mapping: {}, path_mapping: .mapping} else null end')"
-      attached="$(jq -c --arg n "$name" '[.data[] | select(.name == $n)][0] // empty' /tmp/attached)"
-      if [ -z "$attached" ]; then
-        printf '%s' "$e" | jq -c --arg id "$id" --argjson m "$mapping" '{name, evaluator_id: $id, evaluation_target: .target,
-          sampling_rate: (.sampling // 1), filter_condition: .filter} + (if $m then {input_mapping: $m} else {} end)' > /tmp/body
-        call POST "/v1/projects/$project/evaluators" /tmp/body >/dev/null
-        echo "evaluator $name: attached to $project ($(printf '%s' "$e" | jq -r .target))"
-      elif printf '%s' "$attached" | jq -e --argjson e "$e" --argjson m "$mapping" \
-          '.filter_condition == $e.filter and (.input_mapping // null) == $m' >/dev/null; then
-        echo "evaluator $name: attached to $project already"
-      else
-        # The filter and the mapping are Git's. Whether it is enabled, and its sampling rate, are yours.
-        printf '%s' "$e" | jq -c --argjson m "$mapping" '{filter_condition: .filter, input_mapping: $m}' > /tmp/body
-        call PATCH "/v1/project_evaluators/$(printf '%s' "$attached" | jq -r .id)" /tmp/body >/dev/null
-        echo "evaluator $name: filter and mapping on $project set from Git"
-      fi
+      attach "$e" "$id" "$(printf '%s' "$e" | jq -c 'if .mapping then {literal_mapping: {}, path_mapping: .mapping} else null end')"
+    done
+
+    # The rubrics: each is one sentence, attached as its own project evaluator on the judge "rubric" (or
+    # the one its "judge" names). The sentence reaches the judge's prompt as the variable "rubric", a
+    # literal of the mapping, so a rubric needs no prompt, no evaluator and no model call to exist.
+    jq -c --arg f "$(jq -r .answerFilter "$cfg/evaluators.json")" '.rubrics[] | {name, target: "SPAN", judge: (.judge // "rubric"),
+        sampling: (.sampling // 1), filter: (.filter // $f), rubric}' "$cfg/evaluators.json" | while read -r r; do
+      judge="$(printf '%s' "$r" | jq -r .judge)"
+      id="$(call GET "/v1/evaluators?name=$judge" | jq -r '.data[0].id // empty')"
+      [ -n "$id" ] || { echo "rubric $(printf '%s' "$r" | jq -r .name): Phoenix has no evaluator named $judge" >&2; exit 1; }
+      attach "$r" "$id" "$(printf '%s' "$r" | jq -c '{literal_mapping: {rubric}, path_mapping: {
+        system: "metadata.attributes.gen_ai.system_instructions",
+        input: "metadata.attributes.gen_ai.input.messages",
+        output: "metadata.attributes.gen_ai.output.messages"}}')"
     done
 ---
 apiVersion: batch/v1

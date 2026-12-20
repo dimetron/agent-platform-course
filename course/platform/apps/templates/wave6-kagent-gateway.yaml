@@ -122,6 +122,22 @@ spec:
       releaseName: agentgateway
   {{- include "platform.sync" (dict "prune" true) | nindent 2 }}
 ---
+# Agent memory: kbnook, an MCP server with notebooks of markdown notes for agents. Wave 6: it needs the
+# S3 store of wave 5 (RustFS, in the substrate Application), and agentgateway-routes (wave 7) points at it.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+{{ include "platform.meta" (dict "name" "agent-memory" "wave" 6) }}
+spec:
+  project: default
+  destination: { server: https://kubernetes.default.svc, namespace: agent-memory }
+  source:
+    {{- include "platform.path" (dict "root" . "path" "components/agent-memory") | nindent 4 }}
+    helm:
+      valuesObject:
+        image: {{ .Values.images.agentMemory }}
+        toolsImage: {{ .Values.images.tools }}
+  {{- include "platform.sync" (dict "prune" true) | nindent 2 }}
+---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 {{ include "platform.meta" (dict "name" "agentgateway-routes" "wave" 7) }}

@@ -17,15 +17,19 @@ Status: `observed` on 2026-12-13 on an existing cluster (macOS arm64), not from 
 | The Job that installs them | `components/agents/templates/phoenix-evaluators.yaml` (ConfigMap and PostSync Job `phoenix-evaluators` in `observability`) |
 | The text of a model call on the gateway's span | `components/agentgateway/templates/tracing.yaml` (`gen_ai.input.messages`, `gen_ai.output.messages`) |
 | The agent that works on evaluations | `components/agents/templates/evals-agent.yaml` |
+| A rubric: an expectation in one sentence, no prompt file | `phoenixEvaluators.rubrics` in `components/agents/values.yaml`; the shared judge is `rubric` (`rubric.system.md`, `rubric.user.md`, `attach: false`). Writing and testing one: `phoenix-rubric-evaluators` |
 | The check | `5c-phoenix-evaluators` in `course/Day1/labs/e2e/test-day1-install.sh` |
 | A test set with known labels for the judges | `scripts/judge-test-set.py` in this skill |
 
-The defaults: `answer_substance`, `session_turn_integrity`, `tool_call_failed`, `model_call_outcome` (code); `answers_question`, `follows_instructions`, `harness_answers_question` (judges).
+The defaults: `answer_substance`, `session_turn_integrity`, `tool_call_failed`, `model_call_outcome` (code); `answers_question`, `follows_instructions`, `harness_answers_question` (judges). Since 2026-12-20 also the judge `rubric`, which is not attached by itself, and one rubric on it, `k8s_diagnosis_evidence`. The same day, for agent memory: the code evaluators `memory_tool_outcome` and `memory_note_hygiene` and the rubric `memory_recall_grounded` (`agent-memory-platform`).
+
+**kagent `1.1.0` changed the tool span.** The result of a tool call is `gen_ai.tool.call.result` (a nested object on kagent's ADK Harness, a JSON string on the Claude Harness), the arguments `gen_ai.tool.call.arguments`, and `gcp.vertex.agent.tool_response` is gone. A failed call on the ADK Harness has no result at all: the span has status `ERROR`, the attribute `error.type`, and the text in its status message. `tool_call_failed` read only the old attribute and called every call `false` after the upgrade; it reads all three now.
 
 ## What the Job does, and what it leaves alone
 
 - Creates an evaluator, its judge prompt and its attachment to the project when they are missing.
 - Writes a new code version or prompt version when Git differs, and sets the filter and the mapping of an attached evaluator from Git. **Git wins for these.**
+- Attaches each rubric of `phoenixEvaluators.rubrics` to the judge it names (default `rubric`) and sets its sentence and filter from Git.
 - Never changes `enabled` or the sampling rate of an attached evaluator, deletes nothing, and ignores evaluators that are not in the list. **Phoenix wins for these.**
 
 So: change code, prompts, filters and mappings in Git and run `task push`; switch an evaluator off or change its rate in Phoenix. An evaluator removed from the list stays in Phoenix until someone deletes it there.

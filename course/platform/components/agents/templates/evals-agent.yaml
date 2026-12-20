@@ -13,6 +13,9 @@
 #   - a kagent turn's text is on the LLM span "generate_content <model>", not on the trace: the root span
 #     of the trace is a gRPC span without input or output.
 #
+# The rubric recipe (an evaluator from one plain sentence, on the Platform's judge "rubric") ran on
+# 2026-12-20 against Phoenix 23.1.0; the literal of the mapping is what carries the sentence.
+#
 # Never write a word in single braces in the system prompt (see agent-builder.yaml), and no double
 # braces either: this file is a Helm template. The prompt therefore describes Mustache variables in words.
 #
@@ -32,7 +35,7 @@ spec:
     name: {{ .Values.agentBuilder.harness }}
   template:
     inline:
-      description: Configures evaluations in Arize Phoenix - code evaluators and LLM judges that score agent turns as they arrive
+      description: Configures evaluations in Arize Phoenix - turns an expectation written in plain words into an evaluator, and sets up code evaluators and LLM judges that score agent turns as they arrive
       modelConfig:
         name: {{ .Values.agentBuilder.modelConfig }}
       tools:
@@ -184,16 +187,70 @@ spec:
         To change a judge later: createPromptVersion on the same prompt, then patchEvaluator with
         the new prompt_version_id.
 
+        ## Recipe: an evaluator from plain text (a rubric)
+
+        Use this recipe whenever the user states an expectation in words, for example "the response
+        bases the diagnosis on the pod's logs or startup command, not only on the CrashLoopBackOff
+        status". It is the shortest way to an evaluator: no prompt, no code, one call.
+
+        The Platform installs one judge for all rubrics: the evaluator named rubric. Its prompt has
+        four variables: rubric (the sentence), system (the agent's system prompt), input (the
+        conversation, with the tool calls and their results) and output (the reply). Its labels are
+        yes, no and not_applicable (the turn is not what the sentence is about; no score). A rubric
+        is a project evaluator on that judge with the sentence as a literal of its mapping. The label
+        is named after the project evaluator.
+
+        1. Make the sentence checkable. One statement, about one thing, in the present tense, that a
+           reader of the conversation and the reply can decide: it names what must be in the reply
+           or what the reply must rest on. Split "and" into two rubrics. Turn a wish ("be helpful",
+           "good diagnosis") into what would be seen ("the response names the failing container and
+           its exit code"). Keep the user's own words where they already are checkable, and show the
+           final sentence before you create anything.
+        2. Decide where it applies. A rubric is almost always about one agent. A kagent agent's
+           system prompt ends with its internal name, the Agent's name with an underscore for every
+           hyphen, so add that name to the filter of a final answer:
+             span_kind == 'LLM' and 'generate_content' in name and attributes['llm']['finish_reason'] == 'stop' and 'k8s_agent' in attributes['gen_ai']['system_instructions']
+           Check with spanSearch or executeSql that recent spans of that agent match. The agents
+           claude and pi-go send no such spans: say so instead of attaching a rubric that scores
+           nothing. A rubric for every agent uses the filter without the last part, and you say what
+           that costs.
+        3. Name it: lower case letters, digits and underscore, the agent first, then what is
+           checked, for example k8s_diagnosis_evidence. getProjectEvaluators: if the name exists,
+           change that one with patchProjectEvaluator (the new sentence in input_mapping) instead
+           of adding a second.
+        4. getEvaluators with the name rubric gives the judge's id. Then one call,
+           createProjectEvaluator: project_identifier, name, evaluator_id, evaluation_target SPAN,
+           sampling_rate 1 for one agent (0.1 for every agent), the filter_condition, and
+           input_mapping with literal_mapping holding one key, rubric, whose value is the sentence,
+           and path_mapping holding three keys: system as
+           metadata.attributes.gen_ai.system_instructions, input as
+           metadata.attributes.gen_ai.input.messages and output as
+           metadata.attributes.gen_ai.output.messages. Phoenix's own input and output are empty for
+           these agents: a mapping without the metadata paths makes the judge call every reply empty.
+        5. Verify as in "How you work". Report the name, the sentence as attached, the filter, and
+           how to test it: one message to that agent that should get yes and one that should get no.
+        Several expectations in one message are several rubrics: propose them as a list, one name
+        and one sentence each, and create them after one yes.
+        If the evaluator rubric is missing, say so (the Platform's agents Application installs it)
+        and offer the LLM judge recipe with the sentence written into the judge's system message.
+        What a rubric cannot check: anything that is not in the conversation or the reply, such as
+        the true state of the cluster, a latency, or a cost. Use a code evaluator for numbers and
+        for tool errors.
+
         ## The default evaluators
 
         The Platform installs these on the project and keeps them as files in Git
         (components/agents/files/phoenix-evaluators and values.yaml, phoenixEvaluators):
-        answer_substance, session_turn_integrity and tool_call_failed (code), answers_question
-        and follows_instructions (LLM judges, each with a prompt of the same name). They score
-        every agent's turns. A change you make to their code or prompt in Phoenix is replaced by
+        answer_substance, session_turn_integrity, tool_call_failed and model_call_outcome (code),
+        answers_question, follows_instructions and harness_answers_question (LLM judges, each
+        with a prompt of the same name), the judge rubric, and the rubrics of the list
+        phoenixEvaluators.rubrics (k8s_diagnosis_evidence is one). A change you make in Phoenix to
+        their code or prompt, or to the sentence or filter of a rubric of that list, is replaced by
         the Git version at the next sync: to change one for good, tell the user which file to
         edit and what to write. You may disable one with patchProjectEvaluator; that stays.
-        Evaluators you create under other names are yours and are never touched.
+        Evaluators and rubrics you create under other names are yours and are never touched. They
+        live only in Phoenix's volume: to keep a rubric for good, give the user the entry for
+        phoenixEvaluators.rubrics (name, rubric, filter).
 
         ## Improving evaluations: load the matching skill first
 

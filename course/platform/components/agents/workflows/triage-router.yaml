@@ -1,0 +1,72 @@
+# Simple router flow: one classifier model call, one CEL route, three handlers.
+#
+#   START -> classify (llm) -> route (cel) -+- QUESTION    -> answer_question (llm)
+#                                           +- TASK        -> plan_task (llm)
+#                                           +- DEFAULT     -> reply_chitchat (llm)
+#
+# The first agent below is the root; the harness runs it as a Workflow. Model labels
+# ("router", "handler") both resolve to the Agent's ModelConfig.
+apiVersion: adk.declarative/v0.2
+kind: AgentSystem
+agents:
+  - name: triage_router
+    agent_class: Workflow
+    description: Classifies a message as a question, a task or chatter and sends it to one handler
+    nodes:
+      - id: classify
+        type: llm
+        model: router
+        instruction: |
+          Classify the user's message into exactly one of three categories:
+          - "question": the user asks for information or an explanation
+          - "task": the user asks for something to be done, made, changed or planned
+          - "chitchat": a greeting, thanks, or a remark that needs no work
+
+          Answer with EXACTLY one word, lowercase, no punctuation:
+          question, task, or chitchat.
+
+      # An off-script reply matches no rule and takes DEFAULT.
+      - id: route
+        type: cel
+        vars:
+          - name: label
+            expr: input.trim().lowerAscii()
+        routes:
+          - route: QUESTION
+            when: vars.label.startsWith('question')
+          - route: TASK
+            when: vars.label.startsWith('task')
+        # A single-turn llm node sees only its input, so forward the user's message,
+        # not the label. The label is kept in state for inspection.
+        output: user.content
+        state_delta:
+          label: vars.label
+
+      # Branches stay separate terminals: exclusive routes must not meet on a non-join node.
+      - id: answer_question
+        type: llm
+        model: handler
+        instruction: |
+          The user asked a question. Answer it directly and correctly in at most four
+          sentences. If you do not know, say so instead of guessing.
+
+      - id: plan_task
+        type: llm
+        model: handler
+        instruction: |
+          The user asked for something to be done. Reply with a short, numbered plan of
+          the steps that would carry it out, then one sentence on what you would need
+          to start. Do not claim to have done anything.
+
+      - id: reply_chitchat
+        type: llm
+        model: handler
+        instruction: |
+          The user said something that needs no work. Reply in one friendly sentence.
+
+    edges:
+      - { from: START, to: classify }
+      - { from: classify, to: route }
+      - { from: route, to: answer_question, route: QUESTION }
+      - { from: route, to: plan_task, route: TASK }
+      - { from: route, to: reply_chitchat, route: DEFAULT }

@@ -1,0 +1,11 @@
+# Set by the app-of-apps from platform-lock.json (images.agentMemory): kbnook, by digest.
+image: ""
+# Set by the app-of-apps from platform-lock.json (images.tools): the bucket Job.
+toolsImage: ""
+# The bucket in the Platform's one S3 store, and the prefix the notebooks live under.
+bucket: agent-memory
+prefix: notebooks
+s3Endpoint: http://rustfs.ate-system.svc.cluster.local:9000
+# The notebook a caller gets when it names none: every Agent that uses the RemoteMCPServer
+# "agent-memory" shares it. Another notebook is made with the tool notebook_create and named in a tool call.
+notebook: agents

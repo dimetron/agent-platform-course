@@ -126,7 +126,7 @@ done
 
 # ---------------------------------------------------------------- 2. the sync
 step "2 ArgoCD sync (up to ${SYNC_TIMEOUT_S}s)"
-expected_apps="agentgateway agentgateway-crds agentgateway-routes agents cert-manager cnpg-operator gateway-api-crds ingress kagent kagent-crds keycloak keycloak-operator metrics-server namespaces observability otel-collector platform postgres sso-secrets substrate substrate-atelet substrate-bootstrap substrate-crds substrate-podcert trust-bundle-gate"
+expected_apps="agent-memory agentgateway agentgateway-crds agentgateway-routes agents cert-manager cnpg-operator gateway-api-crds ingress kagent kagent-crds keycloak keycloak-operator metrics-server namespaces observability otel-collector platform postgres sso-secrets substrate substrate-atelet substrate-bootstrap substrate-crds substrate-podcert trust-bundle-gate"
 # The trace store (observability.provider of the root Application) decides which Applications exist.
 obs_provider="$(k get application platform -n argocd -o json 2>/dev/null | jq -r '[.spec.source.helm.parameters[]? | select(.name == "observability.provider") | .value][0] // "phoenix"' 2>/dev/null)"
 obs_provider="${obs_provider:-phoenix}"
@@ -233,16 +233,16 @@ else
 fi
 # The controller lists the tools of a RemoteMCPServer some time after its Application is Healthy: on a fast
 # machine the checks below ran before that (GitHub runner, 2026-12-14). Wait for them, up to 5 minutes.
-mcp_wanted="kagent-tools kagent-api-tools $trace_mcp argocd workflow-validator"
+mcp_wanted="kagent-tools kagent-api-tools $trace_mcp argocd workflow-validator agent-memory"
 k get deployment gitea -n gitea >/dev/null 2>&1 && mcp_wanted+=" gitea"
 for _ in $(seq 1 30); do
   mcp_json="$(k get remotemcpserver $mcp_wanted -n kagent -o json 2>/dev/null)" &&
     [[ "$(jq -r '[.items[] | select(([.status.conditions[]? | select(.type == "Accepted" and .status == "True")] | length) == 0)] | length' <<<"$mcp_json" 2>/dev/null)" == 0 ]] && break
   sleep 10
 done
-mcp_bad="$(k get remotemcpserver kagent-tools kagent-api-tools $trace_mcp argocd workflow-validator -n kagent -o json 2>/dev/null | jq -r '[.items[] | select(([.status.conditions[]? | select(.type == "Accepted" and .status == "True")] | length) == 0) | .metadata.name] | join(" ")')"
+mcp_bad="$(k get remotemcpserver kagent-tools kagent-api-tools $trace_mcp argocd workflow-validator agent-memory -n kagent -o json 2>/dev/null | jq -r '[.items[] | select(([.status.conditions[]? | select(.type == "Accepted" and .status == "True")] | length) == 0) | .metadata.name] | join(" ")')"
 mcp_url="$(k get remotemcpserver kagent-tools -n kagent -o jsonpath='{.spec.url}' 2>/dev/null)"
-[[ -z "$mcp_bad" && "$mcp_url" == *agentgateway-proxy* ]] && record PASS 5-mcp-through-gateway "RemoteMCPServers kagent-tools, kagent-api-tools, ${trace_mcp:+$trace_mcp, }argocd and workflow-validator discovered their tools through $mcp_url" ||
+[[ -z "$mcp_bad" && "$mcp_url" == *agentgateway-proxy* ]] && record PASS 5-mcp-through-gateway "RemoteMCPServers kagent-tools, kagent-api-tools, ${trace_mcp:+$trace_mcp, }argocd, workflow-validator and agent-memory discovered their tools through $mcp_url" ||
   record FAIL 5-mcp-through-gateway "not Accepted: ${mcp_bad:-none}; url: ${mcp_url:-absent}"
 
 check 5-agent-builder "Agent agent-builder is Ready (kagent-tools, kagent-api-tools${trace_mcp:+ and $trace_mcp} as tools)" k wait --for=condition=Ready agent/agent-builder -n kagent --timeout="${AGENT_READY_TIMEOUT_S}s"
@@ -296,6 +296,14 @@ code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "http://kagent.loca
 [[ "$code" == 401 || "$code" == 403 || "$code" == 302 ]] && record PASS 5b-kagent-closed "kagent API without a session: HTTP $code" || record FAIL 5b-kagent-closed "kagent API without a session: HTTP $code"
 code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "http://agentgateway.localhost:$PORT/ui/")"
 [[ "$code" == 302 ]] && record PASS 5b-agentgateway-closed "agentgateway UI without a session: HTTP 302 to Keycloak" || record FAIL 5b-agentgateway-closed "agentgateway UI without a session: HTTP $code"
+# The kagent API route is open on purpose (the kagent CLI's --api-url); the controller answers its health path.
+code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "http://kagent-api.localhost:$PORT/health")"
+[[ "$code" == 200 ]] && record PASS 5b-kagent-api "kagent-api.localhost reaches the kagent controller: HTTP 200" || record FAIL 5b-kagent-api "kagent-api.localhost/health: HTTP $code"
+if api_ver="$("$KAGENT_CLI" version --api-url "http://kagent-api.localhost:$PORT" 2>/dev/null | jq -r '.backend_version // empty' 2>/dev/null)" && [[ -n "$api_ver" ]]; then
+  record PASS 5b-kagent-api-cli "kagent CLI through kagent-api.localhost: controller $api_ver"
+else
+  record SKIP 5b-kagent-api-cli "kagent CLI absent or got no backend version through kagent-api.localhost (set KAGENT_CLI)"
+fi
 
 if "$HERE/sso-login.sh" "http://kagent.localhost:$PORT/oauth2/start?rd=%2F" learner "$learner_pw" "$jars/kagent" > "$WORK/sso-kagent.txt" 2>&1 &&
    who="$(curl -fsS --max-time 10 -b "$jars/kagent" "http://kagent.localhost:$PORT/oauth2/userinfo" | jq -er .preferredUsername)" &&
@@ -501,9 +509,10 @@ elif [[ "$obs_provider" == phoenix ]]; then
   projects="$(curl -fsS --max-time 10 "http://phoenix.localhost:$PORT/v1/projects" 2>/dev/null | jq -r '[.data[].name] | join(",")' 2>/dev/null)"
   [[ "$code" == 200 && "$projects" == *default* ]] && record PASS 5c-phoenix-host "Phoenix answers at phoenix.localhost (UI HTTP 200, projects: $projects)" ||
     record FAIL 5c-phoenix-host "UI HTTP $code, projects: ${projects:-none}"
-  # The default evaluators (components/agents, phoenix-evaluators.yaml): each one attached to the traces project.
+  # The default evaluators (components/agents, phoenix-evaluators.yaml): each one attached to the traces project,
+  # the last of them a rubric (one plain sentence on the judge "rubric").
   attached="$(curl -fsS --max-time 10 "http://phoenix.localhost:$PORT/v1/projects/kagent/evaluators?limit=1000" 2>/dev/null | jq -r '[.data[].name] | sort | join(",")' 2>/dev/null)"
-  missing=""; for e in answer_substance session_turn_integrity tool_call_failed model_call_outcome answers_question follows_instructions harness_answers_question; do [[ ",$attached," == *",$e,"* ]] || missing+="$e "; done
+  missing=""; for e in answer_substance session_turn_integrity tool_call_failed model_call_outcome answers_question follows_instructions harness_answers_question k8s_diagnosis_evidence memory_tool_outcome memory_note_hygiene memory_recall_grounded; do [[ ",$attached," == *",$e,"* ]] || missing+="$e "; done
   [[ -z "$missing" ]] && record PASS 5c-phoenix-evaluators "project kagent has the default evaluators ($attached)" ||
     record FAIL 5c-phoenix-evaluators "missing on project kagent: ${missing}(Job phoenix-evaluators in observability; attached: ${attached:-none})"
   code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "http://langfuse.localhost:$PORT/")"

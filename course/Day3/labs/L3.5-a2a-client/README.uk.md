@@ -20,7 +20,7 @@
 1. Маршрут: Kubernetes `kubectl apply -f gateway/a2a-route.k8s.yaml` або standalone `gateway/a2a-route.standalone.yaml` з `kubectl -n kagent port-forward svc/kagent-controller 8083:8083` (назва сервісу припущена).
 2. `export TOKEN=$(../L3.3-keycloak-authz/get-token.sh alice)`; `GW=http://localhost:3001 AGENT=kagent/tools-demo ./curl-a2a.sh`. Очікується: JSON картки; Task зі `state` і відповіддю; `401` без токена.
 3. Go-клієнт: `cd client && A2A_URL=$GW/agents/kagent/tools-demo A2A_TOKEN=$TOKEN go run .` — друкує `task=... state=...` і текст. З `A2A_CONTEXT_ID=<contextId>` продовжує Session.
-4. Негативні тести: токен для іншої audience; прострочений токен; прямий запит на `:8083` ззовні — кожен має впасти або бути неможливим.
+4. Негативні тести: токен для іншої audience; прострочений токен; прямий запит на `:8083` ззовні — кожен має впасти або бути неможливим. Один виняток навмисний: маршрут Platform `http://kagent-api.localhost:8080` веде прямо на `:8083` без ключа й токена, для kagent CLI на вашій машині. Він прив'язаний до `127.0.0.1`, тож досяжний не далі, ніж port-forward; у production Platform його не було б.
 
 ## Client apps (лише згадка)
 Кожен Client app (pi-bot, kagent-mobile) отримує **власний** публічний PKCE-клієнт (без secret) у тому самому realm Keycloak, що й UI kagent: той самий вхід, але кожен застосунок тримає свій токен і його можна відкликати окремо. Ця лаба використовує токен `alice` з L3.3; клієнти застосунків створює конфігурація realm у Git (див. L3.3), не ця лаба. `documented`; не запускалося.

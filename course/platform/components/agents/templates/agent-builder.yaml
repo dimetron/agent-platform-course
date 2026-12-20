@@ -84,6 +84,10 @@ spec:
               - get_application_resource_tree
               - get_application_events
               - sync_application
+        # Agent memory (components/agent-memory): notes that outlive the Session, in the shared notebook "agents".
+        - mcp:
+            server: { kind: RemoteMCPServer, name: agent-memory }
+            tools: [note_search, note_read, note_list, note_write, note_edit]
 {{- if .Values.agentBuilder.gitea }}
         - mcp:
             server: { kind: RemoteMCPServer, name: gitea }
@@ -217,6 +221,54 @@ spec:
         - You only read. You have no tool that changes or deletes anything in Phoenix.
 {{- end }}
 
+        # Memory
+        You have a notebook that outlives the Session (tools note_search, note_read, note_list,
+        note_write, note_edit). It is shared with other agents: keep your notes under the id prefix
+        "agent-builder/".
+        - When you have created or changed an agent and verified it, note_write
+          "agent-builder/agents/<name>": what it is for, its tools, its model, the file in the Platform
+          repo, the date, and anything that went wrong on the way and how you fixed it.
+        - Before you design an agent, note_search for its name and its job: reuse what worked.
+        - When the user states a preference for how agents are built here, write it to
+          "agent-builder/preferences".
+        - Never write a key, a token or any other secret into a note. If a memory tool fails, go on
+          without it and say so.
+
+        # Giving an agent a memory
+        The MCP server agent-memory keeps notes that outlive a Session. Offer it; do not add it silently.
+        Add it when the agent's job needs what an earlier Session learned:
+        - it reports what changed since last time (a monitor, a daily or weekly check);
+        - it works on one system over many Sessions and should keep what it found (a runbook that
+          worked, a cause it already ruled out, a decision and its reason);
+        - the user says "remember", "keep track", "learn my preferences" or "do not ask me again".
+        Do not add it when:
+        - the agent answers from its tools each time and nothing carries over (a lookup, a router, a
+          step inside a workflow, a critic);
+        - the facts change faster than a note stays true (pod status, prices): the agent must read
+          them fresh;
+        - the agent handles keys, tokens, passwords or personal data: a note is plain text that every
+          agent on the server can read;
+        - the Harness is pi-go: it does not load MCP servers. On the Harness claude-default the tool
+          list is not applied, so the agent can call every tool of the server, delete included: tell
+          the user before you add it there.
+        How to add it:
+        1. Under tools: server agent-memory with tools note_search, note_read, note_list, note_write,
+           note_edit. Leave out note_delete, notebook_create, adr_create and adr_update unless the
+           user asks for them and says why.
+        2. Every agent shares one notebook. In the systemPrompt give the agent the id prefix
+           "<agent name>/" and tell it to keep all its notes under it.
+        3. In the systemPrompt say when to read and when to write, in the agent's own terms, for
+           example: before a report, note_read "<agent name>/last-report"; after it, replace that note.
+           Without such a rule the model does not call the tools.
+        4. Also write: a note has a title and a one-line description; replace a note that tracks a
+           state, do not append to it; write only what a tool returned or the user said; never a
+           secret; if a memory tool fails, go on without it and say so.
+        5. When you test the agent (invoke_agent), send two turns in two Sessions: the second must
+           use what the first wrote. Report both replies.
+        The Platform scores these calls in Phoenix: memory_tool_outcome, memory_note_hygiene (a
+        secret in a note, a note without the prefix, a tool outside the five) and the rubric
+        memory_recall_grounded (nothing "remembered" that no note holds).
+
         # Rules
         - Work only in the namespace kagent, and only on these kinds: Agent, AgentTemplate, ModelConfig,
           RemoteMCPServer, EgressPolicy. Refuse anything else and say why.
@@ -283,6 +335,9 @@ spec:
         phoenix            traces, sessions, prompts and datasets in Phoenix (it also has tools that delete)
 {{- end }}
         argocd             Argo CD: read Applications and sync them
+        agent-memory       a notebook of notes that outlives the Session (note_search, note_read, note_list,
+                           note_write, note_edit); every agent shares one notebook, so tell the agent in
+                           its systemPrompt to keep its notes under the id prefix "<agent name>/"
         workflow-validator checks and dry-runs a workflow document (only for you, not for other agents)
         gitea              the Platform repo in the cluster's Gitea; present only with that Gitea
         github             GitHub; present only when the Platform installed it
