@@ -7,8 +7,10 @@
 #     and from Substrate (ate-system). Any other namespace is refused.
 # Port 15008 is there for the Istio Add-on: in the mesh, a call arrives on that port.
 # kubectl port-forward (the kagent CLI, task chat) still works: it comes from the node.
-# If you expose the controller to your tailnet (components/tailscale/values.yaml), add the namespace
-# "tailscale" to the second policy. Ran as lab objects on 2026-12-13 and 2026-12-14 (lab L3.3), then moved here.
+# The route http://kagent-api.localhost:8080 (components/ingress) also reaches the controller: platform-ingress
+# runs in agentgateway-system. It is open on 127.0.0.1 only, like a port-forward.
+# The Tailscale Add-on, when it exposes the controller, brings one more policy that lets its proxy pods in
+# (components/tailscale/templates/networkpolicy.yaml). Ran as lab objects on 2026-12-13 and 2026-12-14 (lab L3.3), then moved here.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:

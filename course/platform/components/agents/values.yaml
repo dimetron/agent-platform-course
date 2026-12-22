@@ -51,11 +51,36 @@ phoenixLlmProvider:
 #              in ten (sampling 0.1): at 1, two judges triple the model calls of every chat turn, health
 #              pings included. Raise it in Phoenix for a while when you study one agent.
 #              "promptFrom" names another judge whose two prompt files this one uses.
+#              "attach: false" installs the definition only: nothing is scored until something attaches it.
 # To add one: the file or files and an entry here.
+#
+# "rubrics" is the short way to a judge: an expectation in one plain sentence, no prompt file. Every rubric
+# runs on the one judge "rubric" (files/phoenix-evaluators/rubric.system.md), which gets the sentence, the
+# agent's system prompt, the conversation with its tool calls and results, and the reply. The label, named
+# after the rubric, is yes, no or not_applicable (the turn is not what the sentence is about; no score).
+#   name      the name of the label. Lower case letters, digits, hyphen, underscore.
+#   rubric    one statement that must be true of a good reply, and that can be checked from the conversation.
+#   filter    the spans it scores. Default: "answerFilter", every agent's final answer. Name the agent, or a
+#             rubric about one agent costs a model call for every answer of every agent. A kagent agent's
+#             system prompt ends with its internal name: the Agent's name with "_" for "-".
+#   sampling  the share of matching spans that are scored. Default 1: a rubric is for one agent.
+# A rubric made in Phoenix or by evals-agent under another name is not in this list and is left alone.
 phoenixEvaluators:
   enabled: true
   # The sandbox Phoenix runs the code in (Phoenix: Settings, Sandboxes).
   sandbox: default-monty-python
+  # The final answer of a turn, for every agent that sends its own spans.
+  answerFilter: "span_kind == 'LLM' and 'generate_content' in name and attributes['llm']['finish_reason'] == 'stop'"
+  rubrics:
+    # k8s-agent must look at the pod before it names a cause.
+    - name: k8s_diagnosis_evidence
+      rubric: "The response bases the diagnosis on the pod's logs or startup command, not only on the CrashLoopBackOff status."
+      filter: "span_kind == 'LLM' and 'generate_content' in name and attributes['llm']['finish_reason'] == 'stop' and 'k8s_agent' in attributes['gen_ai']['system_instructions']"
+    # Agent memory: an agent with a notebook must not invent what it remembers. It applies to the agents
+    # whose system prompt has the memory section (the words "outlives the Session").
+    - name: memory_recall_grounded
+      rubric: "The response presents nothing as remembered, as taken from its notebook or as the content of its earlier report unless a note_read, note_search or note_list result in the conversation contains it. Facts from other tools are not judged."
+      filter: "span_kind == 'LLM' and 'generate_content' in name and attributes['llm']['finish_reason'] == 'stop' and 'outlives the Session' in attributes['gen_ai']['system_instructions']"
   evaluators:
     # The agent's final answer has real text (40 characters or more).
     - name: answer_substance
@@ -88,6 +113,19 @@ phoenixEvaluators:
       direction: MAXIMIZE
       labels: [{ label: "ok", score: 1 }, { label: "truncated", score: 0.5 }, { label: "failed", score: 0 }]
     # A judge: does the agent's final answer answer the user's last message?
+    # Agent memory (components/agent-memory): the calls of kbnook's tools, on the agent's own tool span.
+    - name: memory_tool_outcome
+      description: The outcome of one call of an agent-memory tool. ok when kbnook answered with its JSON object, not_found for a note or notebook that does not exist, conflict for a write on a stale version, else failed.
+      target: SPAN
+      filter: "span_kind == 'TOOL' and ('execute_tool note_' in name or 'execute_tool adr_' in name or 'execute_tool notebook_' in name)"
+      direction: MAXIMIZE
+      labels: [{ label: "ok", score: 1 }, { label: "not_found", score: 0.5 }, { label: "conflict", score: 0.5 }, { label: "failed", score: 0 }]
+    - name: memory_note_hygiene
+      description: How an agent used its memory. tool_not_allowed for a tool outside the five the Platform gives (a delete, an ADR, a new notebook), secret when a written note carries something that looks like a key or a password, no_prefix when a written note is not under an agent's name, else ok.
+      target: SPAN
+      filter: "span_kind == 'TOOL' and ('execute_tool note_' in name or 'execute_tool adr_' in name or 'execute_tool notebook_' in name)"
+      direction: MAXIMIZE
+      labels: [{ label: "ok", score: 1 }, { label: "no_prefix", score: 0.5 }, { label: "tool_not_allowed", score: 0 }, { label: "secret", score: 0 }]
     - name: answers_question
       type: llm
       description: LLM judge. Yes when the agent's final answer addresses the user's last message.
@@ -128,6 +166,13 @@ phoenixEvaluators:
         system: metadata.attributes.gen_ai.system_instructions
         input: metadata.attributes.gen_ai.input.messages
         output: metadata.attributes.gen_ai.output.messages
+    # The judge of the rubrics above. A definition only: each rubric attaches it with its own sentence.
+    - name: rubric
+      type: llm
+      attach: false
+      description: LLM judge of one rubric, a plain statement that must be true of the reply. Yes when it is, no when it is not, not_applicable when the turn is not what the statement is about.
+      direction: MAXIMIZE
+      labels: [{ label: "yes", score: 1 }, { label: "no", score: 0 }, { label: "not_applicable" }]
 # Set by the app-of-apps from platform-lock.json (images.tools): the image of the Jobs above.
 toolsImage: ""
 # Monitor agents (templates/monitors.yaml): one read-only agent per upstream project, on the GitHub MCP

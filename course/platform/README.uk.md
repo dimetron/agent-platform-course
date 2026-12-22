@@ -19,7 +19,7 @@ English: [README.md](README.md). Рішення: ADR-0002, ADR-0003, ADR-0004, A
 | 3 | `trust-bundle-gate` | чекає, доки три trust bundles pod-certificate стануть live |
 | 4 | `substrate-atelet` | агент на вузлі |
 | 5 | `substrate`, `keycloak` | control plane Substrate, його gateways і RustFS (bucket `ate-snapshots`); Keycloak і realm `platform` (користувач `learner`, група `platform-admins`, один client на кожен UI). Keycloak потребує лише waves 1 і 2; він тут, щоб waves Substrate на нього не чекали |
-| 6 | `kagent`, `agentgateway` | kagent із WorkerPool `kagent-default`, трьома типовими Harness і oauth2-proxy перед його UI; контролер gateway |
+| 6 | `kagent`, `agentgateway`, `agent-memory` | kagent із WorkerPool `kagent-default`, трьома типовими Harness і oauth2-proxy перед його UI; контролер gateway; agent memory (kbnook, MCP-сервер із notebooks markdown-нотаток, що лежать у bucket `agent-memory` у RustFS) |
 | 7 | `agentgateway-routes`, `ingress` | Gateway `agentgateway-proxy`, backend `llm` з маршрутом до обраного провайдера моделі та UI agentgateway за oauth2-proxy; Gateway `platform-ingress` з одним маршрутом на кожен UI |
 
 Перед ArgoCD `bootstrap.sh` встановлює в кластері **Gitea** і надсилає туди цю робочу теку. ArgoCD читає Platform repo звідти, якщо ви не задали `PLATFORM_REPO_URL`.
@@ -35,6 +35,7 @@ kind відображає порт `8080` вашої машини на Gateway `
 | `http://argocd.localhost:8080` | ArgoCD | **Log in via Keycloak** (Dex в ArgoCD питає Keycloak); `platform-admins` — адміністратори ArgoCD |
 | `http://kagent.localhost:8080` | UI kagent | Keycloak, через oauth2-proxy |
 | `http://agentgateway.localhost:8080` | адмін-UI agentgateway | Keycloak, через oauth2-proxy |
+| `http://kagent-api.localhost:8080` | API контролера kagent, для kagent CLI: `kagent agent list --api-url http://kagent-api.localhost:8080` (для `kagent agent invoke` додайте `--gateway-url` з тією самою адресою) | немає: досяжний так само, як port-forward до контролера, лише з вашої машини |
 | `http://phoenix.localhost:8080` | Phoenix: traces кожного виклику моделі та tool (типове сховище traces) | немає |
 | `http://langfuse.localhost:8080` | Langfuse, лише з `OBSERVABILITY_PROVIDER=langfuse` | кнопка **Keycloak** на сторінці входу (Langfuse сам звертається до Keycloak); email `learner@platform.localhost` із тим самим паролем теж працює |
 | `http://tempo.localhost:8080/api/search` | API запитів Tempo, лише з `OBSERVABILITY_PROVIDER=tempo` (без UI) | немає |
@@ -54,7 +55,7 @@ kubectl --context kind-platform get secret platform-realm-secrets -n keycloak -o
 
 ## Необов'язково: встановлення з термінальним UI
 
-([запис]). Не перевірено: введення ключа у форму, невдале встановлення, ctrl+c під час встановлення, Linux, WSL, Codespace.**
+Не перевірено: введення ключа у форму, невдале встановлення, ctrl+c під час встановлення, Linux, WSL, Codespace.
 
 `bootstrap/bootstrap-tui.sh` виконує те саме встановлення, але з екраном перед ним. Він питає ім'я кластера, провайдера за замовчуванням, ключ (якщо жодного не знайдено), модель, модель для кожного іншого провайдера зі знайденим ключем і кількість workers, потім запускає `bootstrap.sh` із цим вибором, показує його вивід крок за кроком і перелічує ArgoCD Applications, доки кожен не стане Synced і Healthy.
 
@@ -95,8 +96,6 @@ Platform доступна лише на localhost. Tailscale Add-on дає Servi
 
 ## Ролі та користувачі realm із Git
 
-([запис]).
-
 `KeycloakRealmImport` створює realm `platform` один раз і ніколи його не оновлює. Те, що має й далі йти за Git, — це список у `components/keycloak/values.yaml`:
 
 ```yaml
@@ -133,7 +132,7 @@ task users -- add carol --roles mcp-user   # також: revoke, remove, role ad
 
 ## Необов'язково: HTTPS на вході для браузера
 
-([запис]). З нуля і з браузера не запускали.
+З нуля і з браузера не запускали.
 
 `INGRESS_TLS=true` у `.env` (або в shell), потім `task up`. Gateway `platform-ingress` отримує другий listener на порту 8443, який віддає ті самі маршрути через TLS. cert-manager створює CA цієї Platform і сертифікат з іменем хоста кожного маршруту та поновлює його.
 
@@ -149,7 +148,7 @@ curl --cacert platform-ca.crt https://keycloak.localhost:8443/realms/platform/.w
 
 ## Необов'язково: Istio Add-on (ambient mesh, з Kiali)
 
-([запис]). Один раз запускали і з нуля (install test PASS 83; з mesh Keycloak стартує на кілька хвилин довше). Він необов’язковий і вимкнений за замовчуванням. Жоден день від нього не залежить.
+Один раз запускали і з нуля (install test PASS 83; з mesh Keycloak стартує на кілька хвилин довше). Він необов’язковий і вимкнений за замовчуванням. Жоден день від нього не залежить.
 
 `ISTIO=true` у `.env` (або в shell), потім `task up`; або рядок «Istio Add-on» в інсталяторі TUI. Він встановлює Istio `1.32.1` в ambient mode: `istiod`, node agent `istio-cni` і `ztunnel`, який несе трафік pod-ів у mesh через mutual TLS. Sidecar не додається, жоден pod не перезапускається. Разом близько 330 Mi.
 
@@ -181,7 +180,7 @@ WORKERS=3 task up
 
 ## Необов'язково: Claude Harness
 
-([запис]). Не перевірено: Agent у kagent UI, `CLAUDE_MODEL`, WSL, Linux, Codespace. Жоден Day його не потребує.**
+Не перевірено: Agent у kagent UI, `CLAUDE_MODEL`, WSL, Linux, Codespace. Жоден Day його не потребує.
 
 Chart kagent встановлює Harness `claude-default`, але Agent на ньому не стартує з моделлю Platform за замовчуванням: Claude Harness приймає лише модель Anthropic (`Claude does not support ModelConfig provider "OpenAI"`). Дайте Platform ключ Anthropic, і вона додасть усе, що потрібно цьому Harness, хоч який провайдер використовують інші агенти:
 
@@ -201,7 +200,7 @@ ANTHROPIC_API_KEY=sk-ant-... task up     # або запишіть ключ у .
 
 ## AgentBuilder: агент, що створює агентів
 
-([запис]). Не перевірено: kagent UI, запит, який він має відхилити.
+Не перевірено: kagent UI, запит, який він має відхилити.
 
 Platform встановлює один власний Agent, `agent-builder`. Скажіть йому, який агент вам потрібен; він малює агента як Mermaid-діаграму, пише об'єкти kagent, застосовує їх, повідомляє conditions і може читати traces нового агента в Langfuse.
 
@@ -226,13 +225,13 @@ task chat AGENT=agent-builder TASK="Show me the traces of the kagent Session <id
 
 ### Langfuse викликає ті самі моделі
 
-([запис]): з'єднання створено, і gateway відповідає з його ключем. Не перевірено: виклик із Langfuse playground або evaluator.
+З'єднання створено, і gateway відповідає з його ключем. Не перевірено: виклик із Langfuse playground або evaluator.
 
 У Langfuse є LLM connection з ім'ям `agentgateway` (Project settings, LLM connections): Langfuse playground і LLM-as-a-judge evaluators викликають моделі Platform через gateway, із власним virtual key Langfuse. Воно створюється як код: ConfigMap із запитом і Job, що надсилає його до API Langfuse після кожного sync (`components/agents/templates/langfuse-llm-connection.yaml`). Моделі — модель за замовчуванням і модель кожного додаткового провайдера. Вимкнути: `agents.langfuseLlmConnection.enabled: false`.
 
 ### Власні агенти через GitOps
 
-([запис]). Не перевірено: Platform repo на GitHub.
+Не перевірено: Platform repo на GitHub.
 
 Покладіть один YAML-файл на агента в `components/agents/custom/` і зробіть push: ArgoCD застосовує кожен файл `*.yaml` звідти, а видалення файлу видаляє агента. `k8s-agent.yaml` — приклад для копіювання; правила є в [README цієї теки](components/agents/custom/README.md).
 
@@ -246,7 +245,7 @@ task chat AGENT=my-agent TASK="Hi"
 
 ### Demo Workflows
 
-([запис]). Не перевірено: WSL, Linux, Codespace.
+Не перевірено: WSL, Linux, Codespace.
 
 Два агенти, які є декларативними graph workflows (`adk.declarative/v0.2`), без коду на Go: `llm-router` (класифікує повідомлення, потім одна з трьох відповідей) і `writer-critics` (автор і три критики, доки чернетку не схвалять). Кожен — файл у `components/agents/workflows/`; додайте туди файл для власного workflow. Вони працюють на образі курсу `workflow-agent` ([course/harness/workflow-agent](../harness/workflow-agent/README.uk.md)), `byo` Harness з іменем `workflow`.
 
@@ -261,7 +260,7 @@ task chat AGENT=writer-critics TASK="Write two sentences about why agents need s
 
 ### Перевірка стану
 
-([запис]), на кластері, встановленому того дня з нуля: 9 Agents, усі відповіли за 13 с; обмеження 4 с відхилило найповільнішого, як і має бути. Не перевірено: WSL, Linux, Codespace.
+На кластері, встановленому того дня з нуля: 9 Agents, усі відповіли за 13 с; обмеження 4 с відхилило найповільнішого, як і має бути. Не перевірено: WSL, Linux, Codespace.
 
 `task health` однією командою відповідає на питання «чи з Platform зараз усе гаразд?». Вона перевіряє, що кожен ArgoCD Application має стан Synced і Healthy, що жоден pod не завис і що кожен Agent має стан Ready. Потім надсилає ping кожному Agent: по одному короткому ходу (повторити кодове слово; workflow-агент має дати відповідь), усім одночасно. Agent, який не відповів до кінця SLA, вважається несправним.
 
@@ -280,7 +279,7 @@ task health -- --plain               # звичайні рядки і в тер�
 
 ### Перевірка кожного агента
 
-([запис]): 11 агентів, 11 пройшли. Не перевірено: WSL, Linux, Codespace.
+11 агентів, 11 пройшли. Не перевірено: WSL, Linux, Codespace.
 
 `task test` перевіряє, що Platform встановлено. `task test-agents` перевіряє, що агенти працюють: дає кожному Agent у `kagent` один справжній хід (нова Session, одне повідомлення, модель і tools за agentgateway) і порівнює відповідь із тим, що цей агент має вміти.
 
@@ -301,7 +300,7 @@ task test-agents AGENTS="k8s-agent llm-router"   # лише ці
 
 ## Сховище traces: Phoenix, Langfuse або Tempo
 
-([запис]): з `phoenix` тест встановлення пройшов (65 перевірок), а `agent-builder` прочитав trace Session через MCP-сервер Phoenix; з `tempo` тест встановлення пройшов у попередньому вигляді, поруч із Langfuse. Не перевірено: встановлення з нуля з будь-яким провайдером, `langfuse` після цієї зміни (повернення до нього на тому самому кластері не вдалося через його старі томи, див. нижче), WSL, Linux, Codespace.
+З `phoenix` тест встановлення пройшов (65 перевірок), а `agent-builder` прочитав trace Session через MCP-сервер Phoenix; з `tempo` тест встановлення пройшов у попередньому вигляді, поруч із Langfuse. Не перевірено: встановлення з нуля з будь-яким провайдером, `langfuse` після цієї зміни (повернення до нього на тому самому кластері не вдалося через його старі томи, див. нижче), WSL, Linux, Codespace.
 
 Platform має одне сховище traces. OTel Collector надсилає в нього кожен trace. Ви обираєте його змінною `OBSERVABILITY_PROVIDER`:
 
@@ -336,7 +335,7 @@ curl -s http://tempo.localhost:8080/api/traces/<traceID> | jq '[.batches[].scope
 
 ### Оцінювання у Phoenix: `evals-agent`
 
-([запис]), на наявному кластері, не з нуля: агент створив три code evaluators і два LLM judges, і всі п'ять оцінили нові ходи. Не перевірено: evaluator із target SESSION, встановлення з нуля, WSL, Linux, Codespace.
+На наявному кластері, не з нуля: агент створив три code evaluators і два LLM judges, і всі п'ять оцінили нові ходи. Не перевірено: evaluator із target SESSION, встановлення з нуля, WSL, Linux, Codespace.
 
 Коли сховищем traces є `phoenix`, Platform також готує все потрібне для оцінювання:
 
@@ -344,6 +343,8 @@ curl -s http://tempo.localhost:8080/api/traces/<traceID> | jq '[.batches[].scope
 - **Phoenix може викликати моделі.** Custom provider з назвою `agentgateway` (Phoenix: Settings, AI Providers) спрямовує playground Phoenix і LLM judges через agentgateway, з власним virtual key Phoenix. Його список моделей це типова модель і модель кожного додаткового провайдера. Він створюється як код, так само як підключення Langfuse: ConfigMap із запитом і Job, який надсилає його до API Phoenix після кожного sync (`components/agents/templates/phoenix-llm-provider.yaml`). Phoenix не зберігає жодного ключа провайдера.
 - **`evals-agent` налаштовує оцінювання.** Попросіть його в kagent UI, наприклад: "Add an LLM judge named answers-question: does the reply answer the user's last message, labels yes and no." Він дивиться на справжні spans, пропонує оцінювання, чекає на ваше «так», створює його через tool server Phoenix і повідомляє, що зміг перевірити. Він створює два види: code evaluator (функція Python у sandbox Phoenix) і LLM judge (prompt на моделі провайдера `agentgateway`).
 - **Встановлено сім типових evaluators.** Вони оцінюють відповіді кожного агента з першої ж: чотири code evaluators (`answer_substance`: у фінальній відповіді є справжній текст; `session_turn_integrity`: відповідь належить до Session і має повідомлення користувача; `tool_call_failed`: tool відповів помилкою; `model_call_outcome`: виклик моделі через gateway завершився `ok`, `truncated` або `failed`) і два LLM judges зі своїми prompts (`answers_question`: чи відповідає відповідь на останнє повідомлення користувача; `follows_instructions`: чи лишається відповідь у межах system prompt агента). Це файли в Git (`components/agents/files/phoenix-evaluators/`, перелік у `components/agents/values.yaml`, розділ `phoenixEvaluators`), і Job повертає їх після кожної синхронізації (`components/agents/templates/phoenix-evaluators.yaml`), тож вони переживають новий том Phoenix. Judge коштує один виклик моделі на кожну оцінену відповідь, тому judges оцінюють одну відповідь із десяти; змініть частку або вимкніть judge у Phoenix (Evaluators), і це збережеться. Щоб назавжди змінити prompt judge або код evaluator, відредагуйте файл і виконайте `task push`. Агенти `claude` і `pi-go` працюють на Harnesses, які не надсилають власних spans. Для них gateway записує prompt і відповідь кожного виклику моделі у власний span, і третій judge, `harness_answers_question`, оцінює там їхні фінальні відповіді тим самим prompt, що й `answers_question`; `model_call_outcome` теж їх оцінює. Решта evaluators цих двох агентів не бачать.
+- **Rubric — це evaluator з одного простого речення.**, на наявному кластері; скрипт Job запускали з ноутбука, а `evals-agent` — як тимчасову копію; не через ArgoCD і не з нуля. Ви пишете, що має робити добра відповідь, наприклад: "The response bases the diagnosis on the pod's logs or startup command, not only on the CrashLoopBackOff status." Ще один judge, `rubric`, читає кожне таке речення разом із системним prompt агента, розмовою (з викликами tools та їхніми результатами) і відповіддю та відповідає `yes`, `no` або `not_applicable` (хід не про те, про що речення; без оцінки). Мітка має ім'я rubric. Додати можна двома шляхами: запис у `phoenixEvaluators.rubrics` у `components/agents/values.yaml` (`name`, `rubric`, `filter`) і `task push` — такий rubric переживає новий том Phoenix; або сказати речення й агента агентові `evals-agent` ("Add an evaluator for k8s-agent from this expectation: ..."), і він приєднає його після вашого «так». Platform встановлює один, `k8s_diagnosis_evidence`, для `k8s-agent`. Називайте агента у фільтрі: rubric коштує один виклик моделі на кожну оцінену відповідь. Rubric не може перевірити те, чого немає в розмові чи відповіді (справжній стан кластера, затримку, вартість).
+- **Агенти можуть вести нотатки: agent memory.**, на наявному кластері, застосовано через `kubectl`; не через ArgoCD, не з нуля; два Agents користувалися цим як тимчасові копії (`monitor-kagent`, `claude`). Application `agent-memory` запускає [kbnook](https://github.com/dimetron/kbnook), MCP-сервер, що дає агентам notebooks: markdown-нотатки, які вони пишуть, читають, шукають і пов'язують між собою. Нотатки є об'єктами в bucket `agent-memory` у S3-сховищі Platform (RustFS), тож pod не тримає стану. Agent отримує пам'ять, коли називає RemoteMCPServer `agent-memory` серед своїх tools (`note_search`, `note_read`, `note_write`, `note_edit`, `note_list`); виклик іде через agentgateway, як і кожен інший MCP-виклик. Усі такі Agents ділять notebook `agents`; для власних нотаток Agent створює інший notebook через `notebook_create` і називає його у своїх викликах. Ці tools мають `agent-builder`, monitor-агенти, `claude` і `pi-go`: monitor зберігає свій останній звіт і каже, що змінилося відтоді, `agent-builder` записує агентів, яких створив, а `claude` і `pi-go` запам'ятовують те, про що ви просите. Кожен тримає нотатки під власним іменем як префіксом (`monitor-kagent/last-report`).
 - **`evals-agent` може їх покращувати.** Він читає власні skills Phoenix за потреби (пошук типових збоїв, перевірка judge за вашими мітками, порівняння experiments). Запитайте, наприклад: "Can we trust the judge answers_question? Tell me what you need from me."
 
 Що варто знати:
@@ -357,7 +358,7 @@ curl -s http://tempo.localhost:8080/api/traces/<traceID> | jq '[.batches[].scope
 
 ## Необов'язково: pi-go Harness
 
-([запис]): Agent `pi-go` став Ready і відповів на хід, з pi-go `v0.4.6`. Не перевірено: pi-go `v0.4.8` (pin з 2026-12-15; його image тепер містить amd64 binaries у варіанті `linux/amd64`), використання агентом його MCP tools, WSL, Linux, Codespace. Жоден Day цього не потребує.
+Agent `pi-go` став Ready і відповів на хід, з pi-go `v0.4.6`. 2026-12-15 pi-go `v0.4.8` (pin від того дня; його image тепер містить amd64 binaries у варіанті `linux/amd64`) зробив те саме на Platform, встановленій з нуля, на arm64. Не перевірено: `v0.4.8` на вузлі amd64, використання агентом його MCP tools, WSL, Linux, Codespace. Жоден Day цього не потребує.
 
 [pi-go](https://github.com/dimetron/pi-go) — coding agent із власним runtime. З `HARNESS_PI_GO=true` Platform додає його як четвертий Harness (образ `byo`) і Agent для розмови:
 
@@ -375,7 +376,7 @@ task chat AGENT=pi-go TASK="Hi"
 
 ## Необов'язково: GitHub MCP для агентів
 
-([запис]): знайдено 49 tools; Agent `claude` і Agent на `kagent-default` викликали по одному. Не перевірено: Agent на pi-go Harness із цим tool, tool, що пише, WSL, Linux, Codespace.
+Знайдено 49 tools; Agent `claude` і Agent на `kagent-default` викликали по одному. Не перевірено: Agent на pi-go Harness із цим tool, tool, що пише, WSL, Linux, Codespace.
 
 З токеном GitHub Platform ставить MCP-сервер GitHub (`https://api.githubcopilot.com/mcp/`) за agentgateway і підключає його до власних агентів:
 
@@ -406,7 +407,7 @@ spec:
 
 ## agentgateway: кожна модель і кожен MCP-сервер
 
-([запис]): виклик без ключа відхилено, Agent на кожному Harness відповів, виклики tools ішли через gateway. Не перевірено: оновлення вже встановленого кластера, WSL, Linux, Codespace. Лабораторні Day 1 і Day 3 досі описують об'єкти gateway до цієї зміни.
+Виклик без ключа відхилено, Agent на кожному Harness відповів, виклики tools ішли через gateway. Не перевірено: оновлення вже встановленого кластера, WSL, Linux, Codespace. Лабораторні Day 1 і Day 3 досі описують об'єкти gateway до цієї зміни.
 
 Один Gateway, `agentgateway-proxy`, стоїть між агентами і всім, що вони викликають. У нього два listeners:
 
@@ -473,7 +474,7 @@ ID моделей за замовчуванням для OpenAI і Google бач
 
 ### Більше одного провайдера
 
-([запис]). Не перевірено: OpenAI, Gemini і OpenRouter як додатковий провайдер, три й більше провайдерів одночасно.
+Не перевірено: OpenAI, Gemini і OpenRouter як додатковий провайдер, три й більше провайдерів одночасно.
 
 Дайте `bootstrap.sh` більше одного ключа, і він збереже їх усі. Перший знайдений ключ (або `LLM_PROVIDER`) визначає провайдера за замовчуванням, так само як раніше. Кожен інший провайдер із ключем отримує:
 

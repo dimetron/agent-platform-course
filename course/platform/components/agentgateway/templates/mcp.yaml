@@ -10,6 +10,7 @@
 {{- if .Values.githubMcp.enabled }}
 {{- $servers = append $servers (dict "name" "github" "host" .Values.githubMcp.host "port" 443 "path" .Values.githubMcp.path "secretName" .Values.githubMcp.secretName "tls" true "description" "GitHub MCP server (repositories, issues, pull requests), hosted by GitHub, through agentgateway") }}
 {{- end }}
+{{- $servers = append $servers (dict "name" "agent-memory" "host" "agent-memory.agent-memory.svc.cluster.local" "port" 8080 "path" "/mcp" "description" "Agent memory (kbnook): notebooks of markdown notes that agents write, read, search and link; the notes are in the Platform's S3 store, through agentgateway") }}
 {{- $servers = append $servers (dict "name" "workflow-validator" "host" "workflow-validator.kagent.svc.cluster.local" "port" 8080 "path" "/mcp" "description" "Workflow validator: checks an adk.declarative/v0.2 AgentSystem document with the workflow harness's own engine and runs one offline turn, through agentgateway") }}
 # The workflow validator: the workflow-agent image started as "workflow-agent mcp" (course/harness/
 # workflow-agent, validator.go). The same image runs the Demo Workflows, so what passes here is what the

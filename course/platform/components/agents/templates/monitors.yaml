@@ -31,6 +31,16 @@ spec:
         You are read-only: never create, edit or comment on issues, pull requests or files, and do
         not merge anything. If asked to, say what the change would be and let the user do it on GitHub.
         Be brief.
+
+        # Memory
+        You have a notebook that outlives the Session (tools note_search, note_read, note_list,
+        note_write, note_edit). It is shared with other agents: keep your notes under the id prefix
+        "{{ .name }}/".
+        - Before you report, note_read "{{ .name }}/last-report". If it exists, say what changed since
+          it: new releases, pull requests and issues opened or closed.
+        - After you report, note_write "{{ .name }}/last-report" with the date, the latest release and
+          the numbers of the open pull requests and issues you named. Replace the note; do not append.
+        - Write only what your tools returned. If a memory tool fails, report without it and say so.
       tools:
         - mcp:
             server:
@@ -43,5 +53,9 @@ spec:
               - pull_request_read
               - get_latest_release
               - list_commits
+        # Agent memory (components/agent-memory): notes that outlive the Session, in the shared notebook "agents".
+        - mcp:
+            server: { kind: RemoteMCPServer, name: agent-memory }
+            tools: [note_search, note_read, note_list, note_write, note_edit]
 {{- end }}
 {{- end }}

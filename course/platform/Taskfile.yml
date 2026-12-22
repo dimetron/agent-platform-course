@@ -180,7 +180,7 @@ tasks:
     cmds: ['CLUSTER={{.CLUSTER}} {{.KAGENT_SH}} {{.CLI_ARGS}}']
 
   kagent-version:
-    desc: Print the kagent CLI and server versions (both must be 1.0.2)
+    desc: Print the kagent CLI and server versions (both must be 1.1.0)
     cmds: ['CLUSTER={{.CLUSTER}} {{.KAGENT_SH}} version']
 
   agents:

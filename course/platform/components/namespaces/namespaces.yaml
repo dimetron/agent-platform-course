@@ -54,6 +54,12 @@ kind: Namespace
 metadata:
   name: observability
 ---
+# Agent memory: kbnook, the MCP server with the agents' notebooks (components/agent-memory).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: agent-memory
+---
 # The Tailscale Add-on (ADR-0003). Empty unless the Add-on is on.
 apiVersion: v1
 kind: Namespace

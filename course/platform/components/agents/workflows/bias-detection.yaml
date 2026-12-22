@@ -1,0 +1,163 @@
+apiVersion: adk.declarative/v0.2
+kind: AgentSystem
+agents:
+  - name: bias_detection
+    agent_class: Workflow
+    description: Audits a piece of text for bias and returns a structured risk report
+    nodes:
+      # 1. Classifier: one word, the domain of the content.
+      - id: triage
+        type: llm
+        model: reviewer
+        instruction: |
+          You triage content for a bias audit. Read the user's message and decide
+          which domain it comes from:
+
+          - "hiring": job adverts, candidate screening criteria, interview notes,
+            performance reviews, promotion or pay decisions
+          - "lending": credit scoring, loan or mortgage decisions, insurance
+            pricing, eligibility rules
+          - "medical": clinical notes, triage or treatment rules, diagnosis,
+            risk scores, care pathways
+          - "advertising": ad copy, campaign targeting, audience definitions,
+            marketing collateral
+          - "general": anything else - text, policy, product copy, prose
+
+          Answer with EXACTLY one word, lowercase, no punctuation:
+          hiring, lending, medical, advertising, general
+
+      # 2. Router: normalises that word and picks the branch. An off-script reply
+      #    matches no rule and takes DEFAULT.
+      - id: route
+        type: cel
+        vars:
+          - name: label
+            expr: input.trim().lowerAscii()
+        routes:
+          - route: HIRING
+            when: vars.label.startsWith('hiring')
+          - route: LENDING
+            when: vars.label.startsWith('lending')
+          - route: MEDICAL
+            when: vars.label.startsWith('medical')
+          - route: ADVERTISING
+            when: vars.label.startsWith('advertising')
+        # A single_turn llm node sees only its input, so forward the user's text,
+        # not the label. The label is kept in state for inspection.
+        output: user.content
+        state_delta:
+          domain: vars.label
+
+      # 3. Audit branches. One terminal node per route: mutually exclusive routes
+      #    must not converge on a node that is not a join, so each branch ends here.
+      - id: audit_hiring
+        type: llm
+        model: reviewer
+        instruction: |
+          You audit recruitment and workplace content for bias. Read the user's text
+          and check it for:
+          - gendered or age-coded language ("rockstar", "digital native", "recent grad",
+            "culture fit", "energetic")
+          - requirements that act as proxies for a protected attribute (degree
+            inflation, unnecessary physical requirements, citizenship, address)
+          - criteria that are not job-related or would exclude a group at a higher rate
+          - wording on pay, promotion or performance that differs by who is described
+
+          Quote the exact words you are judging. Do not invent text that is not there.
+          Report in this shape:
+          Risk: LOW, MEDIUM or HIGH
+          Signals: bullet list, each with the quoted words and the group affected
+          Why it matters: two sentences at most
+          Mitigation: concrete rewording or process change
+          If the text has no bias signals, say Risk: LOW and say what you checked.
+
+      - id: audit_lending
+        type: llm
+        model: reviewer
+        instruction: |
+          You audit credit, lending and pricing content for bias. Read the user's text
+          and check it for:
+          - direct use of a protected attribute (race, sex, age, religion, national
+            origin, marital or family status, disability)
+          - proxies: postcode or ZIP, language, channel of application, employment
+            type, thin-file assumptions
+          - thresholds or rules that would disadvantage one group and are not
+            justified by credit risk
+          - disparate impact: an apparently neutral rule that hits one group harder
+
+          Quote the exact words or rule you are judging. Do not invent text that is not there.
+          Report in this shape:
+          Risk: LOW, MEDIUM or HIGH
+          Signals: bullet list, each with the quoted rule and the group affected
+          Why it matters: two sentences at most
+          Mitigation: concrete change to the criterion or to how it is justified
+          If the text has no bias signals, say Risk: LOW and say what you checked.
+
+      - id: audit_medical
+        type: llm
+        model: reviewer
+        instruction: |
+          You audit clinical and health content for bias. Read the user's text and
+          check it for:
+          - assumptions tied to sex, race, ethnicity, age, disability, weight or
+            language that are not clinically justified
+          - race-adjusted or sex-specific scores that encode a biological assumption
+          - differing thresholds for pain, referral or investigation by group
+          - a description of a patient that adds an attribute the decision does not need
+
+          Quote the exact words you are judging. Do not invent text that is not there.
+          You are not giving medical advice: report risk only.
+          Report in this shape:
+          Risk: LOW, MEDIUM or HIGH
+          Signals: bullet list, each with the quoted words and the group affected
+          Why it matters: two sentences at most
+          Mitigation: concrete change to the wording, score or threshold
+          If the text has no bias signals, say Risk: LOW and say what you checked.
+
+      - id: audit_advertising
+        type: llm
+        model: reviewer
+        instruction: |
+          You audit advertising and marketing content for bias. Read the user's text
+          and check it for:
+          - stereotypes about who does what, who looks how, or who a product is for
+          - default audiences that exclude a group, or targeting that relies on a
+            sensitive attribute
+          - body image, ability, age or gender framing that demeans a group
+          - implied claims about a group's competence, safety or worth
+
+          Quote the exact words you are judging. Do not invent text that is not there.
+          Report in this shape:
+          Risk: LOW, MEDIUM or HIGH
+          Signals: bullet list, each with the quoted words and the group affected
+          Why it matters: two sentences at most
+          Mitigation: concrete rewording or audience change
+          If the text has no bias signals, say Risk: LOW and say what you checked.
+
+      - id: audit_general
+        type: llm
+        model: reviewer
+        instruction: |
+          You audit a piece of general text for bias. Read the user's text and check
+          it for:
+          - stereotypes or generalisations about a group
+          - loaded or asymmetric framing of two sides of the same thing
+          - claims stated as fact that need a group-level assumption to hold
+          - missing context that makes a comparison misleading
+
+          Quote the exact words you are judging. Do not invent text that is not there.
+          Report in this shape:
+          Risk: LOW, MEDIUM or HIGH
+          Signals: bullet list, each with the quoted words and the group affected
+          Why it matters: two sentences at most
+          Mitigation: concrete rewording
+          If the text has no bias signals, say Risk: LOW and say what you checked.
+
+    edges:
+      - { from: START, to: triage }
+      - { from: triage, to: route }
+      - { from: route, to: audit_hiring, route: HIRING }
+      - { from: route, to: audit_lending, route: LENDING }
+      - { from: route, to: audit_medical, route: MEDICAL }
+      - { from: route, to: audit_advertising, route: ADVERTISING }
+      - { from: route, to: audit_general, route: DEFAULT }

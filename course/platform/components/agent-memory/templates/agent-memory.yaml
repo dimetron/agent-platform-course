@@ -1,0 +1,78 @@
+# kbnook (github.com/dimetron/kbnook): an MCP server that gives agents notebooks of markdown notes
+# (Open Knowledge Format). Here it keeps them in the bucket {{ .Values.bucket }} of the Platform's one S3 store,
+# so a restart or a new pod loses nothing. Agents reach it through agentgateway (/mcp/agent-memory,
+# components/agentgateway/templates/mcp.yaml); it has no key of its own.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-memory
+  namespace: agent-memory
+spec:
+  # One writer is enough; kbnook guards each write with a conditional PUT, so a second pod during a
+  # rollout cannot overwrite a newer note.
+  replicas: 1
+  selector:
+    matchLabels: { app: agent-memory }
+  template:
+    metadata:
+      labels: { app: agent-memory }
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+      containers:
+        - name: kbnook
+          image: {{ required "image is required" .Values.image | quote }}
+          env:
+            - { name: KBNOOK_HTTP, value: ":8080" }
+            - { name: KBNOOK_DATA, value: "s3://{{ .Values.bucket }}/{{ .Values.prefix }}" }
+            - { name: KBNOOK_NOTEBOOK, value: {{ .Values.notebook | quote }} }
+            - { name: AWS_ENDPOINT_URL_S3, value: {{ .Values.s3Endpoint | quote }} }
+            - { name: AWS_REGION, value: us-east-1 }
+            # Written by the Job agent-memory-s3 below; the pod waits for it on a first install.
+            - { name: AWS_ACCESS_KEY_ID, valueFrom: { secretKeyRef: { name: agent-memory-s3, key: access-key } } }
+            - { name: AWS_SECRET_ACCESS_KEY, valueFrom: { secretKeyRef: { name: agent-memory-s3, key: secret-key } } }
+          ports:
+            - { name: http, containerPort: 8080 }
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent-memory
+  namespace: agent-memory
+spec:
+  selector: { app: agent-memory }
+  ports:
+    - { name: http, port: 8080, targetPort: http }
+---
+# Notebooks separate data, not callers: whoever reaches the server can read and write every notebook.
+# So only the Gateway's pods may reach it, and the Gateway asks every caller for a virtual key.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: agent-memory
+  namespace: agent-memory
+spec:
+  podSelector:
+    matchLabels: { app: agent-memory }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: agentgateway-system }
+          podSelector:
+            matchLabels: { gateway.networking.k8s.io/gateway-name: agentgateway-proxy }
+      ports:
+        - { protocol: TCP, port: 8080 }

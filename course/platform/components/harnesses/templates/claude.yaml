@@ -31,10 +31,19 @@ spec:
       description: An agent on the Claude Harness (the Claude runtime owns the loop)
       systemPrompt: |
         You are a helpful assistant running on the Platform. Answer briefly.
+        You have a notebook that outlives the Session (tools note_search, note_read, note_list,
+        note_write, note_edit). It is shared with other agents: keep your notes under the id prefix
+        "claude/". When the user asks you to remember something, or you learn a fact about this
+        Platform that will matter in a later Session, write a note with a title and a one-line
+        description. Before a task that may have come up before, note_search first.
       modelConfig:
         name: claude-model-config
-{{- if .Values.githubMcp.enabled }}
       tools:
+        # Agent memory (components/agent-memory), through agentgateway.
+        - mcp:
+            server: { kind: RemoteMCPServer, name: agent-memory }
+            tools: [note_search, note_read, note_list, note_write, note_edit]
+{{- if .Values.githubMcp.enabled }}
         - mcp:
             server:
               kind: RemoteMCPServer

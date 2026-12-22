@@ -30,6 +30,7 @@ Every Application has one skill that says how the component is installed here, h
 | `gateway-api-crds` | 0 | `agentgateway-platform` |
 | `agentgateway-crds` | 0 | `agentgateway-platform` |
 | `agentgateway` | 6 | `agentgateway-platform` |
+| `agent-memory` | 6 | `agent-memory-platform` |
 | `agentgateway-routes` | 7 | `agentgateway-platform` |
 | `agents` | 8 | `kagent-platform` |
 | `ingress` | 7 | `agentgateway-platform` |

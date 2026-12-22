@@ -1,0 +1,26 @@
+{{- range $e := .Values.expose }}
+{{- if and (eq $e.namespace "kagent") (eq $e.service "kagent-controller") }}
+---
+# The kagent controller accepts only the Platform's own parts (components/agents, kagent-networkpolicy.yaml).
+# NetworkPolicies add up, so this one lets the Add-on's proxy pods in as well: without it the tailnet
+# address accepts the connection and never answers (the proxy logs "proxy error: context canceled").
+# Whoever is in your tailnet and allowed by its access policy then reaches the controller's API.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: kagent-controller-from-tailscale
+  namespace: kagent
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/name: kagent, app.kubernetes.io/component: controller}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: tailscale}
+          podSelector:
+            matchLabels: {tailscale.com/managed: "true"}
+      ports:
+        - {port: {{ $e.port }}}
+{{- end }}
+{{- end }}

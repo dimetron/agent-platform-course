@@ -1,0 +1,5 @@
+apiVersion: v2
+name: agent-memory
+description: Notebooks for agents - kbnook, an MCP server that keeps markdown notes in a bucket of the Platform's S3 store (RustFS).
+type: application
+version: 0.1.0

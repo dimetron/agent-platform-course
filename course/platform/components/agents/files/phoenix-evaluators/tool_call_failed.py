@@ -27,9 +27,13 @@ def _attr(attrs, path):
 
 def evaluate(output=None, input=None, metadata=None):
     attrs = (metadata or dict()).get("attributes") or dict()
-    resp = _attr(attrs, ["gcp", "vertex", "agent", "tool_response"])
+    # kagent 1.1 writes gen_ai.tool.call.result; 1.0 wrote gcp.vertex.agent.tool_response.
+    resp = _attr(attrs, ["gen_ai", "tool", "call", "result"])
     if resp is None:
-        return "false"
+        resp = _attr(attrs, ["gcp", "vertex", "agent", "tool_response"])
+    if resp is None:
+        # A failed call on kagent's ADK Harness (1.1) has no result, only error.type.
+        return "true" if _attr(attrs, ["error", "type"]) is not None else "false"
     if isinstance(resp, str):
         raw = resp
     else:

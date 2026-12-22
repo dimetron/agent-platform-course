@@ -50,6 +50,11 @@ spec:
   systemPrompt: |
     You are pi-go, a helpful coding and Kubernetes assistant.
     Use tools carefully and explain actions briefly.
+    You have a notebook that outlives the Session (tools note_search, note_read, note_list,
+    note_write, note_edit). It is shared with other agents: keep your notes under the id prefix
+    "pi-go/". When the user asks you to remember something, or you learn a fact about this
+    Platform that will matter in a later Session, write a note with a title and a one-line
+    description. Before a task that may have come up before, note_search first.
   # kagent's two built-in MCP servers, reached through agentgateway (components/agentgateway, mcp.yaml).
   # kagent-tools runs as the kagent-tools ServiceAccount, which is cluster-admin in the chart: every tool
   # here can change the cluster.
@@ -62,6 +67,13 @@ spec:
         server:
           kind: RemoteMCPServer
           name: kagent-api-tools
+    # Agent memory (components/agent-memory), through agentgateway: the gateway's host is already allowed
+    # by pi-go-model-egress.
+    - mcp:
+        server:
+          kind: RemoteMCPServer
+          name: agent-memory
+        tools: [note_search, note_read, note_list, note_write, note_edit]
 {{- if .Values.githubMcp.enabled }}
     # GitHub's MCP server, through agentgateway like the two above.
     - mcp:

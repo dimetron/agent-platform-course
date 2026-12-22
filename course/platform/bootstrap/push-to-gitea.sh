@@ -16,11 +16,12 @@ pod="$(k get pod -n gitea -l app=gitea --field-selector=status.phase=Running -o 
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 # Agent files committed in Gitea since the last push (by agent-builder, or by you in Gitea's UI) are
 # copied into this working tree first: the push below replaces the repo with the working tree.
-# Only components/agents/custom/ is taken, and only files added or changed after the last snapshot.
+# Only components/agents/custom/ and components/agents/workflows/ are taken (agent-builder writes an Agent
+# to the first and a workflow document to the second), and only files added or changed after the last snapshot.
 k exec -n gitea "$pod" -- env GIT_USER="$user" GIT_PASS="$pass" sh -c '
   rm -rf /tmp/current && git clone -q "http://$GIT_USER:$GIT_PASS@localhost:3000/$GIT_USER/platform.git" /tmp/current 2>/dev/null || exit 0
   cd /tmp/current && root="$(git rev-list --max-parents=0 HEAD | tail -n1)"
-  files="$(git diff --name-only --diff-filter=AM "$root" HEAD -- components/agents/custom/)"
+  files="$(git diff --name-only --diff-filter=AM "$root" HEAD -- components/agents/custom/ components/agents/workflows/)"
   [ -n "$files" ] && tar -cf - $files; cd / && rm -rf /tmp/current' > "$work/kept.tar" 2>/dev/null || true
 if [ -s "$work/kept.tar" ]; then
   tar -C "$ROOT" -xf "$work/kept.tar" && echo "kept from Gitea: $(tar -tf "$work/kept.tar" | tr '\n' ' ')"
