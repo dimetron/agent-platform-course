@@ -1,8 +1,8 @@
 {
-  "lockDate": "2026-12-19",
+  "lockDate": "2026-12-23",
   "kind": { "version": "v0.33.0", "nodeImage": "kindest/node:v1.37.0" },
   "argocd": { "version": "v3.6.7" },
-  "keycloak": { "version": "26.8.3" },
+  "keycloak": { "version": "26.8.4" },
   "kubectlAte": {
     "version": "v1.1.0",
     "sha256": {
@@ -13,30 +13,30 @@
     }
   },
   "kagentCli": {
-    "version": "v1.1.0",
+    "version": "v1.1.1",
     "sha256": {
-      "darwin-amd64": "1dc755eaf99338bb4512708da2da273522b8de653a6573eaeeab0c16c92b52cb",
-      "darwin-arm64": "9339f2aee352d68462b5dd8f249502281e01039ccdddf511472aade802d12314",
-      "linux-amd64": "72f0a3554eab349298ea7214b6910767fcc9f94fcf9450168bd02697cf7ec036",
-      "linux-arm64": "a509191fa43f3ddf7f3174829f4af7be2206685bb1594e20267e3b4f5f5dcec6"
+      "darwin-amd64": "402b5a7d86d4b32f53c889948fa89249dbd24d366430f0d25ea0e2be592cc4be",
+      "darwin-arm64": "0d487a4598e01d04792ad71308fe526d4365eb94ad677679e3df9ead4f50a6a7",
+      "linux-amd64": "62390a7f92d5bcb7ac4f803dfe2fa71753a27879702845c1b37b09757d7e5829",
+      "linux-arm64": "b79e22070963a4d802422e72c3cac191682e389ab446a5582d3906e626cb7415"
     }
   },
   "charts": {
-    "kagentCrds":      { "repo": "ghcr.io/kagent-dev/kagent/helm",    "chart": "kagent-crds",       "version": "1.1.0",  "ociDigest": "sha256:d181713f787ef50a0f76a6edcb0f205c3c6ea50ee7e1ae6162f74bb572f0547a" },
-    "kagent":          { "repo": "ghcr.io/kagent-dev/kagent/helm",    "chart": "kagent",            "version": "1.1.0",  "ociDigest": "sha256:5fb0e75ce673aaf8d03cbe5b2b38e8c3ba13004fd7f9f07e820c649c57faca2e" },
+    "kagentCrds":      { "repo": "ghcr.io/kagent-dev/kagent/helm",    "chart": "kagent-crds",       "version": "1.1.1",  "ociDigest": "sha256:a0d04c8bec25cde5e1105d3cfa9dceedcbf146869a50a15da01761e12362c346" },
+    "kagent":          { "repo": "ghcr.io/kagent-dev/kagent/helm",    "chart": "kagent",            "version": "1.1.1",  "ociDigest": "sha256:0dbdcf96ac630381b8760f1dac8619fa691f574757a5fdbb9fc7d2b295bfe351" },
     "substrateCrds":   { "repo": "ghcr.io/kagent-dev/substrate/helm", "chart": "substrate-crds",    "version": "1.1.0",  "ociDigest": "sha256:317e6661f701848c79490b5854e750c4fab136f7ab8423468eadbf1c301017e0" },
     "substratePodcert":{ "repo": "ghcr.io/kagent-dev/substrate/helm", "chart": "substrate-podcert", "version": "1.1.0",  "ociDigest": "sha256:c4671f657bb1341805358fd9b103f0fd89a5f5c4fef4ce9492f43da1c203a34c" },
     "substrateAtelet": { "repo": "ghcr.io/kagent-dev/substrate/helm", "chart": "substrate-atelet",  "version": "1.1.0",  "ociDigest": "sha256:504dff06a4bda565e5da264618670747bead9ab22dcff70e3efba8113781aafc" },
     "substrate":       { "repo": "ghcr.io/kagent-dev/substrate/helm", "chart": "substrate",         "version": "1.1.0",  "ociDigest": "sha256:a478096128d37e1e8539db75c7c2d9cf0a924d546a45973540b04d11d1308d47" },
     "agentgatewayCrds":{ "repo": "cr.agentgateway.dev/charts",        "chart": "agentgateway-crds", "version": "v1.8.1", "ociDigest": "sha256:52711651d4afe72d690bc2c500094054a0a63f665ccc85b50b76062487d4d408" },
     "agentgateway":    { "repo": "cr.agentgateway.dev/charts",        "chart": "agentgateway",      "version": "v1.8.1", "ociDigest": "sha256:cd6f775d60e421c877823c51b4b07bfedefae35d5c62eee0a40431794ba4f03a" },
-    "cnpg":            { "repo": "https://cloudnative-pg.github.io/charts", "chart": "cloudnative-pg", "version": "0.29.2", "appVersion": "1.30.2" },
-    "certManager":     { "repo": "quay.io/jetstack/charts",           "chart": "cert-manager",      "version": "v1.21.4" },
-    "clickhouseOperator": { "repo": "ghcr.io/clickhouse",             "chart": "clickhouse-operator-helm", "version": "0.0.8" },
-    "langfuse":        { "repo": "https://langfuse.github.io/langfuse-k8s", "chart": "langfuse",    "version": "2.3.2",  "appVersion": "4.88.0" },
-    "otelCollector":   { "repo": "https://open-telemetry.github.io/opentelemetry-helm-charts", "chart": "opentelemetry-collector", "version": "0.184.3", "appVersion": "0.166.0" },
-    "tailscaleOperator": { "repo": "https://pkgs.tailscale.com/helmcharts", "chart": "tailscale-operator", "version": "1.106.4", "appVersion": "v1.106.4" },
-    "phoenix":         { "repo": "registry-1.docker.io/arizephoenix", "chart": "phoenix-helm",      "version": "15.0.1", "appVersion": "23.1.0", "ociDigest": "sha256:69e89cd590abb3b522ef31c939fb26813656cf509495a1db3e49edcefd3df8bd" },
+    "cnpg":            { "repo": "https://cloudnative-pg.github.io/charts", "chart": "cloudnative-pg", "version": "0.30.0", "appVersion": "1.31.0" },
+    "certManager":     { "repo": "quay.io/jetstack/charts",           "chart": "cert-manager",      "version": "v1.22.0" },
+    "clickhouseOperator": { "repo": "ghcr.io/clickhouse",             "chart": "clickhouse-operator-helm", "version": "0.0.9" },
+    "langfuse":        { "repo": "https://langfuse.github.io/langfuse-k8s", "chart": "langfuse",    "version": "2.4.1",  "appVersion": "4.98.0" },
+    "otelCollector":   { "repo": "https://open-telemetry.github.io/opentelemetry-helm-charts", "chart": "opentelemetry-collector", "version": "0.185.0", "appVersion": "0.167.0" },
+    "tailscaleOperator": { "repo": "https://pkgs.tailscale.com/helmcharts", "chart": "tailscale-operator", "version": "1.106.6", "appVersion": "v1.106.6" },
+    "phoenix":         { "repo": "registry-1.docker.io/arizephoenix", "chart": "phoenix-helm",      "version": "15.0.2", "appVersion": "23.2.0", "ociDigest": "sha256:6ade47ad392d9615ec48318bca2b52017653d2c214da940c6024203d38eb4dc5" },
     "istioBase":       { "repo": "https://blob.istio.io/istio-release/charts", "chart": "base", "version": "1.32.2", "sha256": "0f03833c6bc321914a79f65a252f55c73b8e7ed8989d785bed863f9634a14a90" },
     "istiod":          { "repo": "https://blob.istio.io/istio-release/charts", "chart": "istiod", "version": "1.32.2", "sha256": "a9dac4cecc539a40783b896ddca99f91de4293215a18ecab29aa09c64381c3c5" },
     "istioCni":        { "repo": "https://blob.istio.io/istio-release/charts", "chart": "cni", "version": "1.32.2", "sha256": "9cee366a57150eaddd86c48f78382f54ace408aeb6a846bff531de7aaafd2932" },
@@ -46,23 +46,23 @@
   },
   "images": {
     "workerGvisor": "ghcr.io/kagent-dev/substrate/ateworker-gvisor:v1.1.0",
-    "sandboxGuest": "ghcr.io/kagent-dev/kagent/sandbox-guest:1.1.0@sha256:fd736fb766ca9f3cd13084353743fb49050881e464fe3f80aa715fdab6a6a769",
-    "tools": "alpine/k8s:1.37.4",
-    "postgres": "ghcr.io/cloudnative-pg/postgresql:18.1",
-    "gitea": "docker.gitea.com/gitea:28.4.0-rootless",
+    "sandboxGuest": "ghcr.io/kagent-dev/kagent/sandbox-guest:1.1.1@sha256:2d3a220b28ed92e5c8008a83224641e107b1cc47811164addc13dc53d86c02b2",
+    "tools": "alpine/k8s:1.38.0",
+    "postgres": "ghcr.io/cloudnative-pg/postgresql:18.6",
+    "gitea": "docker.gitea.com/gitea:28.5-rootless",
     "oauth2Proxy": "quay.io/oauth2-proxy/oauth2-proxy:v7.15.6",
     "prometheus": "prom/prometheus:v3.17.0",
     "keycloakConfigCli": "quay.io/adorsys/keycloak-config-cli:6.6.0-26.8.1",
     "giteaMcp": "ghcr.io/dimetron/agent-platform-course/gitea-mcp@sha256:cd1df8fe571fd853afae84018370d22caa6c956749117b4a5dd0a809ea6df51f",
     "argocdMcp": "ghcr.io/dimetron/agent-platform-course/argocd-mcp@sha256:0215a5b8fd3377a7a0bd70c80c94d5ca7964c2147ebebe187dc6fab2042cdeae",
-    "agentMemory": "ghcr.io/dimetron/kbnook:0.0.3@sha256:d8812818e51a18f5054cf5dfb835918b880c1eb96f119fb35bd8562a3f5ce311"
+    "agentMemory": "ghcr.io/dimetron/kbnook:0.0.5@sha256:b2d684fad691c04a035b6c2aafd52d4993bfd7e2d8c149ce1b20fd8c3250250b"
   },
   "harnesses": {
     "workflowAgent": {
       "source": "course/harness/workflow-agent (built by the learner repo workflow byo-images)",
       "image": "ghcr.io/dimetron/agent-platform-course/workflow-agent@sha256:4a985bbf3c87af1a7689bd84990ed56a86a8216726ed865906a9526091567dfc"
     },
-    "piGo": { "version": "v0.4.9", "source": "https://github.com/dimetron/pi-go/releases/download/v0.4.9/kagent-manifests.yaml", "sourceSha256": "02d07a72abed36596056a2320aa2c3f2b4b011d468e528ea4be9d3075cb528c0", "image": "ghcr.io/dimetron/pi-go-kagent@sha256:3a7fcf4ceed0a06c228eb74e7a30013e8119c57b5871f6f4ff53d7dcf8f4ea34" }
+    "piGo": { "version": "v0.5.0", "source": "https://github.com/dimetron/pi-go/releases/download/v0.5.0/kagent-manifests.yaml", "sourceSha256": "79fce4e1adf439cc5c7058146b5530e2bd815d22b3a6c26cbe2da63aae4f7c13", "image": "ghcr.io/dimetron/pi-go-kagent@sha256:00e355345b7a108dfd5f73b3173a06f9b6926a8a45e56c1ab5c195a2db1090b4" }
   },
   "gatewayApi": { "version": "v1.7.1" },
   "metricsServer": { "repo": "https://github.com/kagent-dev/kagent.git", "path": "contrib/addons", "file": "metrics-server.yaml", "revision": "v1.0.1", "image": "registry.k8s.io/metrics-server/metrics-server:v0.7.2" },
