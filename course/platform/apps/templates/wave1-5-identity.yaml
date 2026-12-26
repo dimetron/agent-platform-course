@@ -30,6 +30,12 @@ spec:
     helm:
       valuesObject:
         realm: {{ .Values.access.realm }}
+        publicUrl: http://keycloak.localhost:{{ .Values.access.hostPort }}
+        apps:
+          kagent: http://kagent.localhost:{{ .Values.access.hostPort }}
+          argocd: http://argocd.localhost:{{ .Values.access.hostPort }}
+          agentgateway: http://agentgateway.localhost:{{ .Values.access.hostPort }}
+          langfuse: http://langfuse.localhost:{{ .Values.access.hostPort }}
         toolsImage: {{ .Values.images.tools }}
         configCliImage: {{ .Values.images.keycloakConfigCli }}
         langfuseClient:

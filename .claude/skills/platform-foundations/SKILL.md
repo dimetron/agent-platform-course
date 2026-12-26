@@ -20,7 +20,7 @@ Files: `course/platform/bootstrap/` (`bootstrap.sh`, `health.sh`, `argocd/` (the
 | Root Application `platform` | `bootstrap.sh` | source path `apps`, values file `../platform-lock.json`, parameters `repoURL`, `targetRevision`, `localGitea`, `model.provider`, `model.name`; automated sync with prune and self-heal |
 | Application `namespaces`, wave -1 | ArgoCD | every namespace of the Platform, prune off, `Delete=false` |
 | Application `cert-manager`, wave 0 | ArgoCD | chart `charts.certManager`, release `cert-manager`, `crds.enabled: true`, prune off, `Delete=false`. Only the ClickHouse operator's webhook certificate needs it today |
-| Application `metrics-server`, wave 0 | ArgoCD | one file (`metricsServer.file`) from kagent's own repository at the pinned tag (`metricsServer.repo`, `path`, `revision`); nothing is copied into this repo. Namespace `kube-system`, prune on |
+| Application `metrics-server`, wave 0 | ArgoCD | `components/metrics-server`: a kustomization over the release manifest of metrics-server at `metricsServer.version` (the version is also in the URL in `kustomization.yaml`), with the three changes a kind node needs (`--kubelet-insecure-tls`, the kubelet at its internal address and default port, a longer readiness probe). Until 2026-12-26 it was one file from kagent's repository, which still names `v0.7.2`. Namespace `kube-system`, prune on |
 
 Everything after this is a component with its own skill (the table in `argocd-platform`).
 
@@ -46,10 +46,10 @@ Day-to-day commands are tasks in `course/platform/Taskfile.yml`: `task up`, `sta
 6. **Every download has a timeout** (`kubectl apply -f https://...` timed out on TLS twice on 2026-12-04). `curl --connect-timeout 15 --max-time 120`, then `kubectl apply -f <file>`.
 7. **Gitea is a mirror of the working tree, not a history.** `push-to-gitea.sh` force-pushes one new commit and leaves out `.git`, `bin` and `.env`. After any edit under `course/platform`, `task push`, or ArgoCD keeps the old tree.
 8. **ArgoCD reads Gitea without a credential** (a public repo inside the cluster) at `http://gitea.gitea.svc.cluster.local:3000/platform/platform.git`. Gitea is not on SSO and has no Actions runner.
-9. **One Platform cluster per machine.** Host port 8080 is part of every issuer and redirect URL; the install test fails fast when the port is taken.
+9. **The host port is part of every issuer and redirect URL.** It is `access.hostPort` in the lock file (8080) unless `HOST_PORT` is set in the shell or `.env` (since 2026-12-26). `bootstrap.sh` puts it into the kind port mapping, ArgoCD's ConfigMap, Gitea's root URL and the root Application parameter `access.hostPort`, from which the app-of-apps gives it to Keycloak, the gateway, the Agents and the ingress. It is fixed when the cluster is created: `bootstrap.sh` refuses an existing cluster with another port. `task` and the install test read `HOST_PORT` the same way. Two Platform clusters on one machine need two ports.
 10. **kind changes the current kubectl context.** `bootstrap.sh` does not put it back; every command in the skills names `--context kind-platform`.
 11. **cert-manager has no issuer and no certificate of ours.** Do not write a lab as if TLS for the UIs exists; the entry point is plain http on localhost.
-12. **metrics-server comes from another repository at a tag.** A kagent pin move changes that manifest too; read it before the move.
+12. **metrics-server has its version in two places:** `metricsServer` in the lock file and the URL in `components/metrics-server/kustomization.yaml`. Change both together, and read the diff of the release manifest before a move: the kustomization replaces the whole list of arguments.
 
 **The node's `proxy_arp` setting** is written by `bootstrap.sh` to `/etc/sysctl.d/90-kind-platform-proxy-arp.conf` in the node and applied from that file (`sysctl -p`); bootstrap stops if the effective value is then not 1 (the check and the file name are from a learner's pull request, 2026-12-14; a cluster made on 2026-12-13 has `99-platform.conf` with the same line, which does no harm). The file is there because the value was back at 0 after every restart of the node or of Docker (with the file it was 1 after a restart). A cluster made before that date has no file: run `task up` once, or the install test's `1-proxy-arp` fails after the next restart.
 
@@ -57,7 +57,7 @@ Day-to-day commands are tasks in `course/platform/Taskfile.yml`: `task up`, `sta
 
 - **`bootstrap.sh` stops at "tool not found":** `task tools`, then lab L1.0 (`course/Day1/PREREQUISITES.md`).
 - **In a Codespace every pod that is not root fails with `stat <binary>: permission denied`** (ArgoCD in CrashLoopBackOff, no Secret `argocd-redis`, CoreDNS down): Docker's disk has a default ACL without the execute bit, and the node's image layers inherit it. `bootstrap/docker-host-fix.sh` removes it; `bootstrap.sh` runs it before `kind create cluster` and checks the node after (`docker-host-fix.sh verify`). The dev container runs it at create and at every start. By hand: `task docker-host-fix`.
-- **`kind create cluster` fails on the port:** something holds 127.0.0.1:8080, often another Platform cluster. `task down` on the other one.
+- **`kind create cluster` fails on the port:** something holds 127.0.0.1:8080, often another Platform cluster. `task down` on the other one, or install with `HOST_PORT=<another port>`.
 - **The root Application is `Unknown` or "repository not found":** the push to Gitea did not happen or `PLATFORM_REPO_URL` is wrong. `kubectl get application platform -n argocd -o jsonpath='{.status.conditions}'`.
 - **Later waves start while an earlier Application is still working:** the Application health check is missing from `argocd-cm` (the patch was not applied, or was overwritten).
 - **An Application's sync fails with "namespaces ... not found":** the namespace is not in `components/namespaces/namespaces.yaml` (`CreateNamespace=false` everywhere).

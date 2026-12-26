@@ -43,6 +43,7 @@ Service name for clients: `<name>-rw.<namespace>.svc:5432`.
 5. **A default-deny namespace needs a rule per Cluster.** `templates/networkpolicy.yaml` admits pods of the same namespace on 5432 and the namespace `cnpg-system` on 8000 (the instance manager's status port). It is rendered for `databases` only; a `plainDatabases` Cluster in a default-deny namespace would need the same.
 6. **No bundled PostgreSQL anywhere.** Charts are told to use the external database (`clientCertificate(s).enabled: false`, `postgresql.deploy: false`); the install test fails if a pod labelled `app=postgres` exists.
 7. **Prefer the operator's CRs over more shell.** A database, schema or login role can be a CloudNativePG `Database` or `Cluster.spec.managed.roles`; only default privileges and `REVOKE` need SQL (`argocd-platform`, the operator table).
+8. **Since CloudNativePG `1.31.0` a new database does not let every role connect** (`CONNECT` is revoked from `PUBLIC`). A consumer whose users are not the owner needs `GRANT CONNECT`: the setup Job grants it to `<prefix>_owner_user` and `<prefix>_readwrite_user` after the consumer's SQL. Without it the consumer fails with "permission denied for database". A database made by an older operator keeps the old grant.
 
 ## Known failures
 

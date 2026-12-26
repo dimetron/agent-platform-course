@@ -64,6 +64,8 @@ What differs from the release manifest: the snapshot location is `s3://ate-snaps
 
 **Pin since 2026-12-20: `v0.4.9`** (Dmytro in chat: "upgrade pi-go to the latest"). Its release manifest differs from `v0.4.8` only in the image digest; the release notes name two provider fixes. `observed` that evening on an existing cluster, arm64, with the image set through a parameter of the root Application (`harnesses.piGo.image`), not through the lock file in Git: the Harness took the new image, the Agent `pi-go` rebuilt and was Ready in about a minute, and one turn answered. Not run: from scratch, amd64, a tool call.
 
+**Pin since 2026-12-26: `v0.5.0`** (PROPOSAL-2026-12-26-lock-refresh). Its release manifest differs from `v0.4.9` only in the image digest. In the install from scratch of that day the Agent `pi-go` was Ready and answered one turn in 12 s. Not run: amd64, a tool call.
+
 **Pin from 2026-12-15 to 2026-12-20: `v0.4.8`.** `observed` that day on a Platform installed from scratch, arm64: the Agent `pi-go` Ready, one turn answered; not run on an amd64 node. Up to `v0.4.7` the `linux/amd64` variant of the image held arm64 binaries, so the Harness could not start on an amd64 node such as a Codespace; in the `v0.4.8` image they are x86-64. The runs below are on `v0.4.6`.
 
 `observed` on kagent `v1.0.1` with pi-go `v0.4.6` (existing cluster, default provider Ollama Cloud, `gpt-oss:120b`):

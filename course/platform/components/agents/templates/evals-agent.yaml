@@ -299,7 +299,7 @@ spec:
 
         - You cannot delete anything and you cannot disable Phoenix itself. To stop an evaluator,
           patchProjectEvaluator with enabled false; to remove one, the user does it in the Phoenix UI
-          (http://phoenix.localhost:8080).
+          (http://phoenix.localhost:{{ .Values.publicPort }}).
         - Never touch a user, an API key or a secret, and never put a provider key, a token or a
           password into a prompt, source code or a message.
         - Change only the project the user named.

@@ -26,7 +26,7 @@ Before ArgoCD, `bootstrap.sh` installs **Gitea** in the cluster and pushes this 
 
 ## The way in: `http://<name>.localhost:8080`
 
-kind maps port `8080` of your machine to the Gateway `platform-ingress`. A browser resolves any `*.localhost` name to your own machine, so there is nothing to add to `/etc/hosts` and no port-forward to keep running.
+kind maps port `8080` of your machine to the Gateway `platform-ingress`. A browser resolves any `*.localhost` name to your own machine, so there is nothing to add to `/etc/hosts` and no port-forward to keep running. When another program holds `8080`, set `HOST_PORT` (shell or `.env`, for example `HOST_PORT=8081`) before the install: every address on this page then uses that port. The port is fixed when the cluster is created.
 
 | Address | What | Login |
 |---|---|---|

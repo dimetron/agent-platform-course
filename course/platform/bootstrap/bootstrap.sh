@@ -26,6 +26,27 @@ lock() { jq -er "$1" "$LOCK"; }
 k() { kubectl --context "$CTX" "$@"; }
 step() { printf '\n==> %s\n' "$*"; }
 
+# Settings come from your shell, or from an env file (KEY=value lines; default: .env in this folder).
+ENV_FILE="${ENV_FILE:-$ROOT/.env}"
+from_env_file() { # VAR: the last VAR=value line of ENV_FILE, quotes removed
+  [[ -r "$ENV_FILE" ]] || return 0
+  sed -n "s/^[[:space:]]*\(export[[:space:]]\{1,\}\)\{0,1\}$1=//p" "$ENV_FILE" | tail -n1 | sed -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'\$/\1/"
+}
+key_for() { # VAR: the value from the shell, else from ENV_FILE
+  local v="${!1:-}"
+  [[ -n "$v" ]] || v="$(from_env_file "$1")"
+  printf '%s' "$v"
+}
+
+# The port of your machine that leads to the Platform: http://<name>.localhost:<port>. The default is
+# access.hostPort in platform-lock.json (8080); HOST_PORT (shell or .env) names another one when 8080 is
+# taken. It is fixed when the cluster is created: the sign-in of every UI is bound to it.
+DEFAULT_PORT="$(lock .access.hostPort)"
+HOST_PORT="$(key_for HOST_PORT)"; HOST_PORT="${HOST_PORT:-$DEFAULT_PORT}"
+if ! [[ "$HOST_PORT" =~ ^[0-9]+$ ]] || (( HOST_PORT < 1024 || HOST_PORT > 65535 )); then
+  echo "error: HOST_PORT must be a port number from 1024 to 65535, got '$HOST_PORT'" >&2; exit 1
+fi
+
 # ArgoCD and its configuration as one set of manifests (bootstrap/argocd/kustomization.yaml): the
 # upstream manifest, the three ConfigMaps (URL, Dex connector, health checks, plain http, RBAC) and the
 # Dex patch. Applied in one go, the pods start once, already configured; a later run restarts the
@@ -41,6 +62,7 @@ render_argocd() {
   checksum="$(cat "$ROOT"/bootstrap/argocd/argocd-*cm.yaml | cksum | cut -d' ' -f1)"
   sed -i.bak -e "s|ARGOCD_VERSION|$(lock .argocd.version)|" -e "s|CONFIG_CHECKSUM|\"$checksum\"|" \
     "$dir/argocd-dex-server.yaml" "$dir/restart-on-config.yaml"
+  sed -i.bak -e "s|localhost:$DEFAULT_PORT|localhost:$HOST_PORT|g" "$dir/argocd-cm.yaml"
   rm -f "$dir"/*.bak
   kubectl kustomize "$dir"
   rm -rf "$dir"
@@ -54,7 +76,18 @@ step "1/4 kind cluster '$CLUSTER' on $(lock .kind.nodeImage)"
 # on a machine without that ACL this does nothing (bootstrap/docker-host-fix.sh).
 "$ROOT/bootstrap/docker-host-fix.sh" || true
 if ! kind get clusters 2>/dev/null | grep -qx "$CLUSTER"; then
-  kind create cluster --name "$CLUSTER" --image "${KIND_NODE_IMAGE:-$(lock .kind.nodeImage)}" --config "$KIND_CONFIG" --wait 180s
+  kind_config="$(mktemp)"
+  sed "s/hostPort: $DEFAULT_PORT\$/hostPort: $HOST_PORT/" "$KIND_CONFIG" > "$kind_config"
+  kind create cluster --name "$CLUSTER" --image "${KIND_NODE_IMAGE:-$(lock .kind.nodeImage)}" --config "$kind_config" --wait 180s
+  rm -f "$kind_config"
+else
+  # The port of an existing cluster cannot change: kind maps it when the node container is created.
+  mapped="$(docker port "$CLUSTER-control-plane" "$(lock .access.nodePort)/tcp" 2>/dev/null | head -n1 | sed 's/.*://')"
+  if [[ -n "$mapped" && "$mapped" != "$HOST_PORT" ]]; then
+    echo "error: cluster '$CLUSTER' was created with host port $mapped, and HOST_PORT is $HOST_PORT." >&2
+    echo "       Set HOST_PORT=$mapped, or delete the cluster (kind delete cluster --name $CLUSTER) and run again." >&2
+    exit 1
+  fi
 fi
 # gVisor pod-to-pod traffic needs proxy ARP on the node; kind does not set it (book setup-kind.sh:38).
 for node in $(kind get nodes --name "$CLUSTER"); do
@@ -93,7 +126,7 @@ k create namespace argocd --dry-run=client -o yaml | k apply -f - >/dev/null
 render_argocd | k apply -n argocd --server-side --force-conflicts -f - >/dev/null
 # Gitea starts now too, so its image is pulled while ArgoCD comes up (it is set up further down).
 if [[ -z "$PLATFORM_REPO_URL" ]]; then
-  sed "s|GITEA_IMAGE|$(lock .images.gitea)|" "$ROOT/bootstrap/gitea.yaml" | k apply -f - >/dev/null
+  sed -e "s|GITEA_IMAGE|$(lock .images.gitea)|" -e "s|localhost:$DEFAULT_PORT|localhost:$HOST_PORT|g" "$ROOT/bootstrap/gitea.yaml" | k apply -f - >/dev/null
 fi
 # Only the server and Redis are waited for: the next lines log in to make a token. The repo server, the
 # controller and Dex come up on their own; Dex waits for Keycloak, which ArgoCD installs later.
@@ -152,16 +185,6 @@ step "3/4 model provider and key"
 # LLM_PROVIDER picks the provider; without it the first provider whose key is found is used, in this order.
 # LLM_MODEL overrides the provider's default model (apps/values.yaml, model.providers).
 providers="ollama:OLLAMA_API_KEY openai:OPENAI_API_KEY anthropic:ANTHROPIC_API_KEY gemini:GEMINI_API_KEY openrouter:OPENROUTER_API_KEY"
-ENV_FILE="${ENV_FILE:-$ROOT/.env}"
-from_env_file() { # VAR: the last VAR=value line of ENV_FILE, quotes removed
-  [[ -r "$ENV_FILE" ]] || return 0
-  sed -n "s/^[[:space:]]*\(export[[:space:]]\{1,\}\)\{0,1\}$1=//p" "$ENV_FILE" | tail -n1 | sed -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'\$/\1/"
-}
-key_for() { # VAR: the value from the shell, else from ENV_FILE
-  local v="${!1:-}"
-  [[ -n "$v" ]] || v="$(from_env_file "$1")"
-  printf '%s' "$v"
-}
 LLM_MODEL="$(key_for LLM_MODEL)"
 LLM_KEY=""
 for pair in $providers; do
@@ -302,6 +325,7 @@ spec:
         - { name: repoURL, value: "$PLATFORM_REPO_URL" }
         - { name: targetRevision, value: "$PLATFORM_REPO_REVISION" }
         - { name: localGitea, value: "${LOCAL_GITEA:-false}" }
+        - { name: access.hostPort, value: "$HOST_PORT" }
         - { name: model.provider, value: "$LLM_PROVIDER" }
         - { name: model.name, value: "${LLM_MODEL:-}" }
         - { name: tailscale.enabled, value: "$TAILSCALE_ENABLED" }
@@ -320,7 +344,7 @@ $EXTRA_PARAMS
     retry: { limit: 10, backoff: { duration: 10s, factor: 2, maxDuration: 2m } }
 YAML
 
-port="$(lock .access.hostPort)"
+port="$HOST_PORT"
 learner_cmd="kubectl --context $CTX get secret platform-realm-secrets -n keycloak -o jsonpath='{.data.LEARNER_PASSWORD}' | base64 -d"
 cat <<MSG
 
