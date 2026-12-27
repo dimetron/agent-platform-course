@@ -19,8 +19,12 @@ sess_rev() { "$KAGENT" agent session get "$1" -n "$NS" --output-format json | jq
 new_session() { "$KAGENT" agent session create --agent "$1" -n "$NS" --output-format json | jq -r '.session.id'; }
 prompt_with() { printf 'You are a support assistant. Reply in at most two sentences and end every reply with "[%s]".\n' "$1"; }
 set_marker() {
+  # $(...) drops the trailing newline of the prompt. agenttemplate.yaml has it (a YAML "|" block), so without it
+  # the next "kubectl apply" of that file would change the prompt again and make one more revision.
+  # The "x" keeps the newline through $(...); ${p%x} removes it.
+  local p; p="$(prompt_with "$1"; printf x)"; p="${p%x}"
   kubectl patch agenttemplate "$TEMPLATE" -n "$NS" --type merge \
-    -p "$(jq -n --arg p "$(prompt_with "$1")" '{spec:{systemPrompt:$p}}')" >/dev/null
+    -p "$(jq -n --arg p "$p" '{spec:{systemPrompt:$p}}')" >/dev/null
 }
 
 kubectl wait --for=condition=Ready agent/support-a agent/support-b -n "$NS" --timeout=120s >/dev/null

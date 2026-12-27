@@ -27,15 +27,15 @@ curl        ok   curl 8.7.1 ...
 --- needed for the labs ---
 go          ok   go version go1.27.5 darwin/arm64
 kubectl-ate ok   /Users/<you>/.local/bin/kubectl-ate
-kagent      ok   {"build_date":"2026-11-12","git_commit":"558e3d7","kagent_version":"1.0.1"}
+kagent      ok   {"build_date":"2026-12-23","git_commit":"1728858","kagent_version":"1.1.1"}
 --- optional ---
 task        ok   3.55.0
 helm        ok   v4.3.3+gcd79a89
-target: kind v0.33.0 | kubectl v1.37.x | go >= 1.27.5 | kubectl-ate v1.0.1 | kagent v1.0.1 | task v3.54.0
+target (platform-lock.json): kind v0.33.0 | kubectl for node v1.37.0 | go >= 1.27.5 | kubectl-ate v1.1.0 | kagent v1.1.1
 port     8080 on 127.0.0.1 is free
 ```
 
-- `kagent` must print `1.0.1`. An older CLI cannot talk to this Platform; the script then prints `WRONG VERSION` and exits non-zero.
+- `kagent` must print the version the `target` line names (`kagentCli.version` in `platform-lock.json`, `1.1.1` today). Another CLI cannot talk to this Platform; the script then prints `WRONG VERSION` and exits non-zero.
 - `go` must be `1.27.5` or newer: the agents of this course are written in Go with ADK.
 - `task` and `helm` are optional. No lab needs `helm`: ArgoCD renders the charts.
 - Port `8080` must be free before L1.1. After L1.1 the script says the port is in use, and that is correct.

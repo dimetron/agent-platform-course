@@ -45,6 +45,8 @@ So: change code, prompts, filters and mappings in Git and run `task push`; switc
 7. **Never attach a judge to every `POST /v1/chat/completions` span.** The judges' own calls are such spans: the judge would score its own verdicts, each score costing another call.
 8. **A judge costs one model call per span it scores.** The judges on agent spans are at sampling 0.1. Two judges at 1 tripled the model calls of every turn, health pings included.
 9. **A name is lower case letters, digits, hyphen, underscore**, and a judge's tool function, output config, prompt and evaluator all carry that one name. The script builds the tool; a prompt version without it scores nothing.
+11. **The judges' temperature depends on the judge model (since 2026-12-27).** `phoenixEvaluators.judge.temperature` (0) goes into the prompt version of every judge, unless the first model of `phoenixLlmProvider.models` matches one of `judge.noTemperatureModels` (`^gpt-5`, `^o[0-9]`): then the parameter is left out. A model that refuses `temperature` answers HTTP 400 and no score comes, and at sampling 0.1 that looks like normal sampling. The Job prints which case it is in ("judges: temperature 0" or "judges: no temperature is sent to the model ..."), and a change of the temperature makes a new prompt version. The list of models is `inferred` from OpenAI's documentation of its reasoning models, and the 400 was reported from another install; neither was reproduced here. `evals-agent`'s own recipe still says `temperature 0`.
+12. **`answer_substance` is "false" for a turn that is right to answer in a word** (a heartbeat, a routine that reports "nothing to do"). Leave such an agent out with a condition on its system prompt in `filter` (the comment above the entry in `values.yaml` shows one).
 10. **Phoenix's volume is deleted when the trace store changes away from Phoenix.** Evaluators come back through the Job; scores, traces and anything made by hand do not.
 
 ## Improving an evaluator
@@ -73,6 +75,7 @@ Three rounds were run that day. `answers_question`: 71 "no" of 119 labels with P
 - **A judge says "the reply is only a model identifier":** it reads Phoenix's `output`. The mapping is missing (rule 2).
 - **`agents` shows `ComparisonError`, sync status `Unknown`:** `evals-agent` has more than 50 tools on one MCP server; the Agent CRD refuses it and nothing of the Application syncs.
 - **A project evaluator exists and scores nothing:** `getProjects` with `include_project_evaluator_trace_projects` true lists `project-evaluator-<id>` projects; the judge's own spans there carry the prompt it sent and the error.
+- **A judge is attached and no score ever comes, while code evaluators score:** the model may refuse a parameter (rule 11). Look for HTTP 400 in `kubectl -n observability logs deploy/phoenix` and in the `project-evaluator-<id>` project of that judge.
 - **`5c-phoenix-evaluators` fails:** `kubectl -n observability logs job/phoenix-evaluators`. The Job runs only with a sync of `agents`.
 
 ## How to verify

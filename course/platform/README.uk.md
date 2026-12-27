@@ -5,7 +5,7 @@
 Один записаний прогін з нуля встановив усе з таблиці нижче, увів `learner` в ArgoCD, UI kagent і UI agentgateway через Keycloak і довів тестовий Agent до Ready: 44 checkpoints пройдено, жоден не впав, один пропущено. Не перевірено: Codespace, Platform repo на GitHub. Двох компонентів Platform у цьому репозиторії ще немає: agentevals і CI runner.
 English: [README.md](README.md). Рішення: ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0008, ADR-0009.
 
-Як це виглядає після встановлення: [screens/README.uk.md](screens/README.uk.md).
+Як це виглядає після встановлення: [screens/README.uk.md](screens/README.uk.md). Чому встановлення влаштоване саме так (скрипт, кореневий Application, waves, `task`): [WHY.uk.md](WHY.uk.md).
 
 Ця тека — вміст **Platform repo** слухача. ArgoCD встановлює з неї Platform (**Production install**). Вона стане шаблонним репозиторієм курсу, коли в ній будуть усі компоненти Platform; доти вона живе тут.
 
@@ -241,6 +241,8 @@ task push                                                                       
 task chat AGENT=my-agent TASK="Hi"
 ```
 
+Другий шлях дає кожному агенту власний ArgoCD Application: створіть теку `agents/<name>/` з YAML агента і зробіть push. ApplicationSet `learner-agents` створює для неї Application `agent-<name>`, а видалення теки видаляє обидва. Така тека може містити лише власні kinds kagent і ConfigMap. Кроки та порівняння двох шляхів є в [agents/README.uk.md](agents/README.uk.md).
+
 Із Gitea в кластері `agent-builder` робить це за вас, і це єдиний спосіб, яким він створює агента: він закомітить файл у цю теку через Gitea MCP server (`gitea`, за agentgateway, як і решта tool servers), синхронізує Application `agents` через Argo CD MCP server і повідомить, коли агент буде Ready. `push-to-gitea.sh` копіює такі файли у ваше робоче дерево перед push, тож наступний push їх не видалить.
 
 ### Demo Workflows
@@ -444,7 +446,7 @@ curl -s http://127.0.0.1:8081/v1/models -H "Authorization: Bearer $KEY" | jq -r 
 | Ollama Cloud | `ollama` | `OLLAMA_API_KEY` | `gpt-oss:120b` | `ollama.com` |
 | OpenAI | `openai` | `OPENAI_API_KEY` | `gpt-5.4-mini` | власний хост OpenAI |
 | Anthropic | `anthropic` | `ANTHROPIC_API_KEY` | `claude-haiku-5-5` | власний хост Anthropic |
-| Google AI Studio | `gemini` | `GEMINI_API_KEY` | `gemini-2.5-flash` | власний хост Google |
+| Google AI Studio | `gemini` | `GEMINI_API_KEY` | `gemini-3.5-flash-lite` | власний хост Google |
 | OpenRouter | `openrouter` | `OPENROUTER_API_KEY` | `meta/muse-ember-1.1:free` | `openrouter.ai`, префікс шляху `/api/v1` |
 
 Таблиця — це `model.providers` у `apps/values.yaml`. Ollama Cloud не має безкоштовного тарифу (найдешевший план — $20 на місяць); решта чотири беруть плату за використання.

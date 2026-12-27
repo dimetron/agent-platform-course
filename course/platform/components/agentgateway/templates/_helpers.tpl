@@ -10,8 +10,10 @@ provider: Gemini
 {{- fail (printf "provider type %q is not one of openai, anthropic, gemini" .type) }}
 {{- end }}
 {{- with .host }}
-# Ollama Cloud and OpenRouter speak the OpenAI API at their own address.
-baseURL: https://{{ . }}{{ $.pathPrefix | default "/v1" }}
+# Ollama Cloud and OpenRouter speak the OpenAI API at their own address. "scheme" is https unless the
+# entry says otherwise; a host with a port (a model server on your own machine, such as
+# host.docker.internal:11434) gets plain http when the entry names no scheme.
+baseURL: {{ $.scheme | default (ternary "http" "https" (contains ":" .)) }}://{{ . }}{{ $.pathPrefix | default "/v1" }}
 {{- end }}
 {{- end }}
 {{/* parentRefs of an AgentgatewayModel: the listener "llm" of the Gateway. */}}

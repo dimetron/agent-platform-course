@@ -4,6 +4,11 @@
 //
 //	go run . check            the table (task check-versions)
 //	go run . check --behind   only the components that have something newer
+//	go run . verify           every chart with an "ociDigest": is the pinned version still that digest? (task verify-digests)
+//
+// "verify" is the only reader of ociDigest. ArgoCD pulls a chart by its version, not by the digest, so the
+// digest is a record of what was pinned; verify tells you when a registry now serves something else under
+// the same version. It exits 1 when a digest differs.
 //
 // Sources: the tag list of an OCI registry (charts and images), the index of a Helm repository, the
 // releases of a GitHub repository. GITHUB_TOKEN, when set, is sent to api.github.com only (60 requests an
@@ -11,6 +16,7 @@
 package main
 
 import (
+	"crypto/sha256"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -29,6 +35,7 @@ import (
 
 type chartPin struct {
 	Repo, Chart, Version string
+	OciDigest            string `json:"ociDigest"`
 }
 
 type lock struct {
@@ -81,39 +88,58 @@ func splitImage(ref string) (reg, repo, tag string) {
 
 var authRE = regexp.MustCompile(`(\w+)="([^"]*)"`)
 
-// ociTags lists the tags of a repository, asking for an anonymous pull token when the registry wants one.
+// ociScheme is "https://" everywhere but in the tests.
+var ociScheme = "https://"
+
+// ociGet asks an OCI registry for one URL of a repository. When the registry wants a token it asks for an
+// anonymous pull token once, keeps it in hdr and asks again.
+func ociGet(reg, repo, u string, hdr map[string]string) (*http.Response, error) {
+	resp, err := get(u, hdr)
+	if err != nil {
+		return nil, err
+	}
+	if resp.StatusCode != http.StatusUnauthorized || hdr["Authorization"] != "" {
+		return resp, nil
+	}
+	resp.Body.Close()
+	p := map[string]string{}
+	for _, m := range authRE.FindAllStringSubmatch(resp.Header.Get("Www-Authenticate"), -1) {
+		p[m[1]] = m[2]
+	}
+	if p["realm"] == "" {
+		return nil, fmt.Errorf("%s asks for a sign-in", reg)
+	}
+	q := url.Values{"service": {p["service"]}, "scope": {"repository:" + repo + ":pull"}}
+	tr, err := get(p["realm"]+"?"+q.Encode(), nil)
+	if err != nil {
+		return nil, err
+	}
+	var tok struct {
+		Token       string `json:"token"`
+		AccessToken string `json:"access_token"`
+	}
+	err = json.NewDecoder(tr.Body).Decode(&tok)
+	tr.Body.Close()
+	if err != nil || tok.Token+tok.AccessToken == "" {
+		return nil, fmt.Errorf("%s gave no anonymous token (HTTP %d)", reg, tr.StatusCode)
+	}
+	if tok.Token != "" {
+		hdr["Authorization"] = "Bearer " + tok.Token
+	} else {
+		hdr["Authorization"] = "Bearer " + tok.AccessToken
+	}
+	return get(u, hdr)
+}
+
+// ociTags lists the tags of a repository.
 func ociTags(reg, repo string) ([]string, error) {
 	var tags []string
 	hdr := map[string]string{}
-	next := "https://" + reg + "/v2/" + repo + "/tags/list?n=1000"
+	next := ociScheme + reg + "/v2/" + repo + "/tags/list?n=1000"
 	for page := 0; next != "" && page < 30; page++ {
-		resp, err := get(next, hdr)
+		resp, err := ociGet(reg, repo, next, hdr)
 		if err != nil {
 			return nil, err
-		}
-		if resp.StatusCode == http.StatusUnauthorized && hdr["Authorization"] == "" {
-			resp.Body.Close()
-			p := map[string]string{}
-			for _, m := range authRE.FindAllStringSubmatch(resp.Header.Get("Www-Authenticate"), -1) {
-				p[m[1]] = m[2]
-			}
-			if p["realm"] == "" {
-				return nil, fmt.Errorf("%s asks for a sign-in", reg)
-			}
-			q := url.Values{"service": {p["service"]}, "scope": {"repository:" + repo + ":pull"}}
-			tr, err := get(p["realm"]+"?"+q.Encode(), nil)
-			if err != nil {
-				return nil, err
-			}
-			var tok struct{ Token, AccessToken string }
-			err = json.NewDecoder(tr.Body).Decode(&tok)
-			tr.Body.Close()
-			if err != nil || tok.Token+tok.AccessToken == "" {
-				return nil, fmt.Errorf("%s gave no anonymous token (HTTP %d)", reg, tr.StatusCode)
-			}
-			hdr["Authorization"] = "Bearer " + tok.Token + tok.AccessToken
-			page--
-			continue
 		}
 		if resp.StatusCode != http.StatusOK {
 			resp.Body.Close()
@@ -131,12 +157,79 @@ func ociTags(reg, repo string) ([]string, error) {
 			if a, b := strings.Index(l, "<"), strings.Index(l, ">"); a >= 0 && b > a {
 				next = l[a+1 : b]
 				if strings.HasPrefix(next, "/") {
-					next = "https://" + reg + next
+					next = ociScheme + reg + next
 				}
 			}
 		}
 	}
 	return tags, nil
+}
+
+// ociDigest is the digest of the manifest a registry serves for one tag: the digest "helm pull" prints.
+// It is the SHA-256 of the manifest's bytes, so it is computed here and does not depend on a header.
+func ociDigest(reg, repo, tag string) (string, error) {
+	hdr := map[string]string{"Accept": "application/vnd.oci.image.manifest.v1+json, application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.v2+json"}
+	resp, err := ociGet(reg, repo, ociScheme+reg+"/v2/"+repo+"/manifests/"+tag, hdr)
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return "", fmt.Errorf("%s: HTTP %d for %s:%s", reg, resp.StatusCode, repo, tag)
+	}
+	body, err := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
+	if err != nil {
+		return "", err
+	}
+	return fmt.Sprintf("sha256:%x", sha256.Sum256(body)), nil
+}
+
+// verify compares every chart's ociDigest with what its registry serves now. It returns the number of
+// charts that differ or could not be asked.
+func verify(l lock, w io.Writer) int {
+	names := make([]string, 0, len(l.Charts))
+	for n, c := range l.Charts {
+		if c.OciDigest != "" {
+			names = append(names, n)
+		}
+	}
+	sort.Strings(names)
+	type res struct{ got, err string }
+	out := make([]res, len(names))
+	var wg sync.WaitGroup
+	for i, n := range names {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			c := l.Charts[n]
+			reg, path, _ := strings.Cut(c.Repo, "/")
+			d, err := ociDigest(reg, path+"/"+c.Chart, c.Version)
+			if err != nil {
+				out[i].err = err.Error()
+			}
+			out[i].got = d
+		}()
+	}
+	wg.Wait()
+	tw := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
+	fmt.Fprintln(tw, "CHART	VERSION	RESULT	")
+	bad := 0
+	for i, n := range names {
+		c := l.Charts[n]
+		result := "same digest"
+		switch {
+		case out[i].err != "":
+			bad++
+			result = "could not ask: " + out[i].err
+		case out[i].got != c.OciDigest:
+			bad++
+			result = "DIFFERENT: the lock file says " + c.OciDigest + ", the registry serves " + out[i].got
+		}
+		fmt.Fprintf(tw, "%s	%s	%s	\n", n, c.Version, result)
+	}
+	tw.Flush()
+	fmt.Fprintf(w, "\n%d charts with a digest in the lock file, %d differ or could not be asked. Charts from a Helm repository (https) carry no digest and are not checked.\n", len(names), bad)
+	return bad
 }
 
 var (
@@ -286,8 +379,8 @@ func rows(l lock) []*row {
 }
 
 func main() {
-	if len(os.Args) < 2 || os.Args[1] != "check" {
-		fmt.Fprintln(os.Stderr, "usage: versionctl check [--behind] [LOCK_FILE]")
+	if len(os.Args) < 2 || (os.Args[1] != "check" && os.Args[1] != "verify") {
+		fmt.Fprintln(os.Stderr, "usage: versionctl check [--behind] [LOCK_FILE]\n       versionctl verify [LOCK_FILE]")
 		os.Exit(2)
 	}
 	onlyBehind, path := false, "../../platform-lock.json"
@@ -307,6 +400,12 @@ func main() {
 	if err := json.Unmarshal(data, &l); err != nil {
 		fmt.Fprintln(os.Stderr, "error: "+path+":", err)
 		os.Exit(1)
+	}
+	if os.Args[1] == "verify" {
+		if verify(l, os.Stdout) > 0 {
+			os.Exit(1)
+		}
+		return
 	}
 	w := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
 	fmt.Fprintln(w, "COMPONENT\tKIND\tCURRENT\tLATEST\tLATEST PATCH\t")

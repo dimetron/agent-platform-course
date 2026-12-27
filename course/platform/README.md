@@ -3,7 +3,7 @@
 One recorded run from scratch installed everything in the table below, signed the `learner` in to ArgoCD, the kagent UI and the agentgateway UI through Keycloak, and brought a test Agent to Ready: 44 checkpoints passed, none failed, one skipped. Not tested: the Codespace, a GitHub-hosted Platform repo. Two Platform components are not in this repo yet: agentevals and the CI runner.
 Ukrainian: [README.uk.md](README.uk.md). Decisions: ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0008, ADR-0009.
 
-What it looks like once installed: [screens/README.md](screens/README.md).
+What it looks like once installed: [screens/README.md](screens/README.md). Why it is installed this way (the script, the root Application, the waves, `task`): [WHY.md](WHY.md).
 
 This folder is what a learner's **Platform repo** contains. ArgoCD installs the Platform from it (the **Production install**). It becomes the course template repository once every Platform component is in it; until then it lives here.
 
@@ -239,6 +239,8 @@ task push                                                                       
 task chat AGENT=my-agent TASK="Hi"
 ```
 
+A second way gives each agent its own ArgoCD Application: make a folder `agents/<name>/` with the agent's YAML and push. The ApplicationSet `learner-agents` makes the Application `agent-<name>` for it, and removing the folder removes both. Such a folder may hold only kagent's own kinds and ConfigMaps. The steps and the comparison of the two ways are in [agents/README.md](agents/README.md).
+
 With the Gitea in the cluster, `agent-builder` does the same for you, and it is the only way it creates an agent: it commits the file to that folder through the Gitea MCP server (`gitea`, behind agentgateway like the other tool servers), syncs the Application `agents` through the Argo CD MCP server and tells you when the agent is Ready. `push-to-gitea.sh` copies such files into your working tree before it pushes, so your next push does not remove them.
 
 ### Demo Workflows
@@ -442,7 +444,7 @@ The two listeners have different ports on purpose: kagent gives an agent one cre
 | Ollama Cloud | `ollama` | `OLLAMA_API_KEY` | `gpt-oss:120b` | `ollama.com` |
 | OpenAI | `openai` | `OPENAI_API_KEY` | `gpt-5.4-mini` | OpenAI's own |
 | Anthropic | `anthropic` | `ANTHROPIC_API_KEY` | `claude-haiku-5-5` | Anthropic's own |
-| Google AI Studio | `gemini` | `GEMINI_API_KEY` | `gemini-2.5-flash` | Google's own |
+| Google AI Studio | `gemini` | `GEMINI_API_KEY` | `gemini-3.5-flash-lite` | Google's own |
 | OpenRouter | `openrouter` | `OPENROUTER_API_KEY` | `meta/muse-ember-1.1:free` | `openrouter.ai`, path prefix `/api/v1` |
 
 The table is `model.providers` in `apps/values.yaml`. Ollama Cloud has no free tier (the cheapest plan is $20 a month); the other four bill per use.

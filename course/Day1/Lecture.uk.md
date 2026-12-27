@@ -364,11 +364,15 @@ YAML `Agent` покриває типовий випадок. Код потріб
 3. Hello-агент, що відповідає в CLI, і відповідний trace у Langfuse.
 4. Ваша нотатка з трьох рядків за L1.5: що ви побачили після ходу, затримка resume, одна річ, що переживає, і одна, що ні.
 
+Ці checkpoints — для вас і групи перед Днем 2. Це не здача ДЗ 1: вона описана в [HOMEWORK.uk.md](../HOMEWORK.uk.md).
+
 Правила «пропустити вперед» — у [labs/README.uk.md](labs/README.uk.md#якщо-лаба-не-вдається).
 
 ## Homework
 
-Завершіть L1.0–L1.5 (L1.6 необов'язкова). Принесіть: hello `Agent`, що працює на вашій Platform, і вашу відповідь на «що б ви зберігали в DurableDir, а що тримали б у пам'яті?»
+**Домашнє завдання 1** — власна Platform і перший агент: вивід перевірки встановлення без рядків `FAIL`, знімок ArgoCD, де кожен `Application` має `Synced` і `Healthy`, і відповідь hello-агента, у `homework/hw1/` вашого власного репозиторію. Завдання, докази і спосіб здачі — у [HOMEWORK.uk.md](../HOMEWORK.uk.md).
+
+**До Дня 2:** завершіть L1.0–L1.5 (L1.6 необов'язкова). Принесіть: hello `Agent`, що працює на вашій Platform, і вашу відповідь на «що б ви зберігали в DurableDir, а що тримали б у пам'яті?»
 
 ## Застереження і невирішені конфлікти
 
@@ -381,15 +385,6 @@ YAML `Agent` покриває типовий випадок. Код потріб
 - Версія ADK Go: власний код курсу використовує `v2.9.1` (реліз 2026-12-09); kagent v1.0.1 лінкує `v2.6.0`.
 
 ## Джерела
-
-Репозиторій:
-- `docs/adr/0001` – `0018` (ADR перекривають усе інше); `GLOSSARY.md`
-- `research/notes/BOOK-EXAMPLES-DEEP-DIVE-2026-11-27.md`, розділи 4.1–4.4 (порядок встановлення, chart-и, CA pools, `proxy_arp`)
-- `research/notes/LEVAN-HARD-WAY-DEEP-DIVE-2026-11-27.md`, розділи 3.8–3.10 (Kubernetes 1.37, що має відтворити ArgoCD + CNPG); репозиторії Levan без ліцензії: лише цитуємо, ніколи не копіюємо
-- `research/notes/GA-STACK-FACTS-2026-11-15.md`
-- `research/notes/INSTALL-SETUP-kind-2026-10-24.md`, `...-kagent-...`, `...-agentgateway-...`
-- [`course/PLAN.md`](../PLAN.md) (ADR перекривають його там, де вони розходяться), `COURSE_INFO_V2.md`
-- `research/internals-daily/00-COMPONENT-MAP.md`
 
 Upstream (прочитано за тегами, 2026-11-15 і 2026-11-27):
 - [kagent v1.0.1](https://github.com/kagent-dev/kagent/tree/v1.0.1): `docs/architecture/{installation,configuration-and-compilation,runtime-and-lifecycle,a2a-gateway}.md`

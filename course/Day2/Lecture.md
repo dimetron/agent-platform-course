@@ -619,6 +619,8 @@ Learners answer in chat, one line each:
 
 Labs before Day 3: L2.1 (trace an Agent down to its Actor) → L2.2 → L2.3 (published image by digest) → L2.4 (workflows, preview; Part A offline, Part B the LLM node through the gateway) → L2.5 (optional). All five ran on the Platform on 2026-12-11; the refinement loop, the tool node and the MCP toolset are design.
 
+**Homework 2** (optional) is your own agent on ADK Go: your own `main.go`, your own image in a registry, deployed as a `byo` harness by digest. The task and its proofs are in [HOMEWORK.md](../HOMEWORK.md). Lab L2.3 has a step that builds this.
+
 ## Caveats
 
 - **Run state:** the Day 2 labs ran once, on one machine (macOS arm64, kind), on 2026-12-11. Not run: a Codespace, Linux, `amd64`.
@@ -635,14 +637,10 @@ Labs before Day 3: L2.1 (trace an Agent down to its Actor) → L2.2 → L2.3 (pu
 
 ## Sources
 
-- `docs/adr/0001`, `0008` (with amendments), `0010`, `0017`; `GLOSSARY.md` (Substrate section); `research/notes/BOOK-EXAMPLES-DEEP-DIVE-2026-11-27.md`; `research/notes/LEVAN-HARD-WAY-DEEP-DIVE-2026-11-27.md`.
 - `solo-io/substrate-book-src` `e655c83` (Apache-2.0): `README.md`, `scripts/lib.sh`, `tests/verify_chapters.py`, `manifests/*`.
 
-- `research/notes/GA-STACK-FACTS-2026-11-15.md`; kagent `v1.0.1` (`558e3d76`): `docs/architecture/{configuration-and-compilation,runtime-and-lifecycle,persistence-checkpoints-and-forks,human-in-the-loop,a2a-subagents,sandboxes}.md`, `go/api/v1alpha3/*`, `go/go.mod`, `go/core/test/byoa2a/main.go`, `go/adk/cmd/main.go`, `helm/kagent/templates/{harnesses,substrate-workerpool}.yaml`.
 - Fork `kagent-dev/substrate v1.0.0` (`563df06f`): `docs/concepts/architecture.md`, `docs/reference/{sandbox-classes,kubectl-ate,glossary}.md`, `api/ateapi/v1/ateapi.proto`. <!-- pin:evidence -->
 - `google/adk-go` `v2.5.0`: `workflow/validation.go`, `workflow/join_node.go`, `examples/workflow/*`.
 - `google/adk-go` `v2.9.0` (read 2026-12-07, sections 5 and 8): `runner/runner.go`, `runner/run_node.go`, `internal/llminternal/base_flow.go`, `session/{session,service,inmemory}.go`, `session/database/service.go`, `agent/llmagent/llmagent.go`, `agent/common_context.go`, `model/llm.go`, `model/openaimodel/openaimodel.go`, `tool/{tool.go,functiontool/function.go,mcptoolset/set.go,agenttool/agent_tool.go}`, `internal/telemetry/{telemetry,node_tracing}.go`, `telemetry/telemetry.go`, `server/adka2a/v2/metadata.go`, `workflow/{agent_node,tool_node,config}.go`, `agent/workflowagents/loopagent/agent.go`, `examples/workflow/routing/llm/main.go`.
 - kagent `v1.0.1` (read 2026-12-07): `go/adk/cmd/main.go`, `go/adk/pkg/{session/local.go,telemetry/tracing.go,app/app.go,runner/adapter.go}`, `go/core/internal/translator/{adkconfig/builder.go,byo/compiler.go}`.
 - **Provenance, sections 5 and 8:** the explanations of the Runner loop, state and events, the stop conditions and the node families are adapted from the mentor's `prometheus-courses` (private repository, Ukrainian, ADK v2.8.0; reuse requested by the owner 2026-12-07). Rewritten in English and every API name re-checked against `v2.9.0`.
-- `docs/adr/0020-adk-workflows-thread-days-2-to-4.md`; `research/notes/ADK-MATERIALS-REVIEW-2026-12-07.md`.
-- Repo: `research/internals-daily/00-COMPONENT-MAP.md` and `components/FLOW-*` (alpha-era, used for shape only), `research/notes/SUBSTRATE-V1-API-2026-10-26.md`, `demos/day2/`, `demos/harness-adk-go-workflow/DESIGN.md`, `modules/custom-harness-pi-go/`, `research/proposals/PROPOSAL-2026-11-04-workflows-and-extensions.md`, `COURSE_INFO_V2.md`.

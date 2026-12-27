@@ -126,6 +126,11 @@ tasks:
     dir: tools/versionctl
     cmds: ['go run . check {{.CLI_ARGS}}']
 
+  verify-digests:
+    desc: 'Check that every chart with an ociDigest in the lock file is still that digest in its registry (changes nothing; exit 1 when one differs)'
+    dir: tools/versionctl
+    cmds: ['go run . verify']
+
   mesh:
     desc: 'Istio Add-on: list the pods ztunnel really serves; fails when a pod of a mesh namespace is not served'
     dir: tools/meshctl
@@ -149,6 +154,18 @@ tasks:
     dir: tools/realmctl
     env: { CLUSTER: '{{.CLUSTER}}', KEYCLOAK_URL: 'http://keycloak.localhost:{{.PORT}}' }
     cmds: ['go run . {{.CLI_ARGS}}']
+
+  schedule:
+    desc: 'Scheduled runs of an Agent (schedctl): task schedule -- list | create --agent k8s-agent --schedule "0 6 * * 1" --prompt "..." [--name n --tz UTC --paused] | delete <id>. Cron has 5 fields, in UTC unless --tz says otherwise'
+    dir: tools/schedctl
+    cmds:
+      - |
+        # kagent has no CRD and no CLI command for a scheduled run: only gRPC on the controller. The forward lives as long as this command.
+        port=18183
+        kubectl --context {{.CTX}} port-forward -n kagent svc/kagent-controller "$port:8083" >/dev/null 2>&1 & pf=$!
+        trap 'kill $pf 2>/dev/null' EXIT
+        for _ in 1 2 3 4 5 6 7 8 9 10; do (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null && break; sleep 1; done
+        go run . --addr "localhost:$port" {{.CLI_ARGS}}
 
   password-users:
     desc: Print the password of the users that come from Git (alice, bob; components/keycloak/values.yaml)

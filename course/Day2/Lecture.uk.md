@@ -621,6 +621,8 @@ Refinement loop — той, де є ризик вартості. Власний 
 
 Лаби до Дня 3: L2.1 (простежити Agent до його Actor) → L2.2 → L2.3 (опублікований image за digest) → L2.4 (workflows, preview; частина A офлайн, частина B — LLM node через gateway) → L2.5 (за бажанням). Усі п'ять запускали на Platform 2026-12-11; refinement loop, tool node і MCP toolset — дизайн.
 
+**Домашнє завдання 2** (необов'язкове) — власний агент на ADK Go: власний `main.go`, власний образ у registry, розгорнутий як harness `byo` за digest. Завдання і докази — у [HOMEWORK.uk.md](../HOMEWORK.uk.md). У лабі L2.3 є крок, що це будує.
+
 ## Caveats
 
 - **Стан запусків:** лаби Дня 2 запускали один раз, на одній машині (macOS arm64, kind), 2026-12-11. Не запускали: Codespace, Linux, `amd64`.
@@ -637,14 +639,10 @@ Refinement loop — той, де є ризик вартості. Власний 
 
 ## Sources
 
-- `docs/adr/0001`, `0008` (з поправками), `0010`, `0017`; `GLOSSARY.md` (розділ Substrate); `research/notes/BOOK-EXAMPLES-DEEP-DIVE-2026-11-27.md`; `research/notes/LEVAN-HARD-WAY-DEEP-DIVE-2026-11-27.md`.
 - `solo-io/substrate-book-src` `e655c83` (Apache-2.0): `README.md`, `scripts/lib.sh`, `tests/verify_chapters.py`, `manifests/*`.
 
-- `research/notes/GA-STACK-FACTS-2026-11-15.md`; kagent `v1.0.1` (`558e3d76`): `docs/architecture/{configuration-and-compilation,runtime-and-lifecycle,persistence-checkpoints-and-forks,human-in-the-loop,a2a-subagents,sandboxes}.md`, `go/api/v1alpha3/*`, `go/go.mod`, `go/core/test/byoa2a/main.go`, `go/adk/cmd/main.go`, `helm/kagent/templates/{harnesses,substrate-workerpool}.yaml`.
 - Fork `kagent-dev/substrate v1.0.0` (`563df06f`): `docs/concepts/architecture.md`, `docs/reference/{sandbox-classes,kubectl-ate,glossary}.md`, `api/ateapi/v1/ateapi.proto`. <!-- pin:evidence -->
 - `google/adk-go` `v2.5.0`: `workflow/validation.go`, `workflow/join_node.go`, `examples/workflow/*`.
 - `google/adk-go` `v2.9.0` (прочитано 2026-12-07, розділи 5 і 8): `runner/runner.go`, `runner/run_node.go`, `internal/llminternal/base_flow.go`, `session/{session,service,inmemory}.go`, `session/database/service.go`, `agent/llmagent/llmagent.go`, `agent/common_context.go`, `model/llm.go`, `model/openaimodel/openaimodel.go`, `tool/{tool.go,functiontool/function.go,mcptoolset/set.go,agenttool/agent_tool.go}`, `internal/telemetry/{telemetry,node_tracing}.go`, `telemetry/telemetry.go`, `server/adka2a/v2/metadata.go`, `workflow/{agent_node,tool_node,config}.go`, `agent/workflowagents/loopagent/agent.go`, `examples/workflow/routing/llm/main.go`.
 - kagent `v1.0.1` (прочитано 2026-12-07): `go/adk/cmd/main.go`, `go/adk/pkg/{session/local.go,telemetry/tracing.go,app/app.go,runner/adapter.go}`, `go/core/internal/translator/{adkconfig/builder.go,byo/compiler.go}`.
 - **Provenance, розділи 5 і 8:** пояснення циклу Runner, state і events, умов зупинки та родин вузлів адаптовано з `prometheus-courses` ментора (приватний репозиторій, українською, ADK v2.8.0; повторне використання попросив власник 2026-12-07). Переписано англійською, кожне ім'я API перевірено на `v2.9.0`.
-- `docs/adr/0020-adk-workflows-thread-days-2-to-4.md`; `research/notes/ADK-MATERIALS-REVIEW-2026-12-07.md`.
-- Репозиторій: `research/internals-daily/00-COMPONENT-MAP.md` і `components/FLOW-*` (часів alpha, лише для форми), `research/notes/SUBSTRATE-V1-API-2026-10-26.md`, `demos/day2/`, `demos/harness-adk-go-workflow/DESIGN.md`, `modules/custom-harness-pi-go/`, `research/proposals/PROPOSAL-2026-11-04-workflows-and-extensions.md`, `COURSE_INFO_V2.md`.

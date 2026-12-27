@@ -287,6 +287,10 @@ spec:
               - { key: PHOENIX_ADMIN_SECRET, value: "not-a-secret-auth-is-off-1111111111111111" }
               - { key: PHOENIX_POSTGRES_PASSWORD, value: "unused" }
               - { key: PHOENIX_SMTP_PASSWORD, value: "unused" }
+          # The chart gives the pod 30 seconds to start (30 probes, one a second) and then restarts it. With
+          # traces on the volume a start takes longer, and the pod is killed again and again: 180 seconds.
+          healthChecks:
+            startupProbe: { periodSeconds: 2, failureThreshold: 90 }
           # The image runs as a non-root user; fsGroup lets it write to the volume.
           securityContext:
             pod: { enabled: true }

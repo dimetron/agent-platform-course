@@ -12,6 +12,10 @@
 | 3 — Керований трафік, безпека, розширення | [Lecture.uk.md](Day3/Lecture.uk.md) · [EN](Day3/Lecture.md) | [slides.html](Day3/slides.html) | [labs/](Day3/labs/README.uk.md) |
 | 4 — Спостережуваність, evals, експлуатація, capstone | [Lecture.uk.md](Day4/Lecture.uk.md) · [EN](Day4/Lecture.md) | [slides.html](Day4/slides.html) | [labs/](Day4/labs/README.uk.md) |
 
+## Домашні завдання
+
+Чотири домашні завдання, докази для них і спосіб здачі: [HOMEWORK.uk.md](HOMEWORK.uk.md) · [EN](HOMEWORK.md).
+
 ## ADK reference
 
 [adk/](adk/README.uk.md): довідкові сторінки ADK Go у вигляді слайдів курсу (карта SDK, графи workflow, 1.x проти 2.x, 35 архітектур, каталог патернів) і 18 запускних прикладів патернів на Go. Довідка до блоків ADK у Днях 2-4.

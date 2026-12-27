@@ -46,7 +46,7 @@ kubectl --context kind-platform get applications -n argocd -w      # or: task wa
 | 7 | `agentgateway-routes`, `ingress`, `otel-collector` | the Gateway `agentgateway-proxy` with the models, the MCP routes and the virtual keys; the Gateway `platform-ingress` with one route per UI; the OTel Collector |
 | 8 | `agents` | the Platform's own Agent, `agent-builder` |
 
-That is 25 Applications and the root `platform`: 26 lines. `phoenix` is the trace store. With `OBSERVABILITY_PROVIDER=langfuse` its place is taken by `clickhouse-operator` (wave 1) and `langfuse` (wave 7), and `postgres` adds the Cluster `langfuse-pg`: one line more. With `tempo` its place in wave 2 is taken by `tempo`. Options you turned on add more (`harnesses`, `tailscale-operator`, `tailscale`).
+Do not count the lines against a number: the count depends on the trace store, on the Add-ons, on the extra Harnesses and on your own agents (`agent-<name>`). The install test says what it counts: its line `2-sync` names how many Applications it expects, the root `platform` among them, and lists the optional ones it does not assert. `phoenix` is the trace store. With `OBSERVABILITY_PROVIDER=langfuse` its place is taken by `clickhouse-operator` (wave 1) and `langfuse` (wave 7), and `postgres` adds the Cluster `langfuse-pg`: one line more. With `tempo` its place in wave 2 is taken by `tempo`. Options you turned on add more (`harnesses`, `tailscale-operator`, `tailscale`).
 
 A first install downloads several gigabytes. On a fast connection it took four and a half to five and a half minutes from the start of the script until every Application was Healthy (three runs on 2026-12-12, macOS arm64); allow ten. The node then uses about 6 GiB of memory.
 
@@ -86,7 +86,7 @@ kubectl ate get actors -a kagent --context kind-platform   # the Substrate CLI; 
 
 In zsh write `kubectl --context kind-platform` in full, or use `task status`.
 
-All of it at once: `CLUSTER=platform REUSE=1 ../e2e/test-day1-install.sh` (the same as `task test`).
+All of it at once: `CLUSTER=platform REUSE=1 ../e2e/test-day1-install.sh` from this folder, or `task test`. The two are equal: `task test` runs this script with the same settings, and `task` is optional (L1.0). Either output is the proof for [homework 1](../../../HOMEWORK.md).
 
 ## Part E — change Git, watch the sync
 
@@ -127,6 +127,8 @@ kagent-default   1         1          1       gvisor-default   True
 ## Checkpoint
 
 ArgoCD at `http://argocd.localhost:8080`, signed in as `learner`, with every `Application` `Synced` and `Healthy`; or the install test with no `FAIL` line.
+
+For homework 1 you hand in both. If you keep the cluster and check it again with `REUSE=1`, take the ArgoCD screenshot **after** the test run, so the picture and the test output show the same state.
 
 ## Troubleshooting
 

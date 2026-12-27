@@ -360,22 +360,17 @@ An `Agent` YAML covers the common case. Code is for custom tools, workflow graph
 3. The hello agent answering in the CLI and the matching trace in Langfuse.
 4. Your three-line L1.5 note: what you saw after the turn, the resume latency, one thing that survives and one that does not.
 
+These checkpoints are for you and the group before Day 2. They are not the hand-in of homework 1: that is in [HOMEWORK.md](../HOMEWORK.md).
+
 Skip-ahead rules are in [labs/README.md](labs/README.md#if-a-lab-fails).
 
 ## Homework
 
-Finish L1.0 to L1.5 (L1.6 optional). Bring: the hello `Agent` running on your Platform, and your answer to "what would you store in the DurableDir and what would you keep in memory?"
+**Homework 1** is your own Platform and the first agent: the install test with no `FAIL` line, an ArgoCD screenshot with every `Application` `Synced` and `Healthy`, and the answer of the hello agent, in `homework/hw1/` of your own repository. The task, the proofs and how to hand it in are in [HOMEWORK.md](../HOMEWORK.md).
+
+**Before Day 2:** finish L1.0 to L1.5 (L1.6 optional). Bring: the hello `Agent` running on your Platform, and your answer to "what would you store in the DurableDir and what would you keep in memory?"
 
 ## Sources
-
-Repo:
-- `docs/adr/0001` to `0018` (ADRs override everything else); `GLOSSARY.md`
-- `research/notes/BOOK-EXAMPLES-DEEP-DIVE-2026-11-27.md` sections 4.1 to 4.4 (install order, charts, CA pools, `proxy_arp`)
-- `research/notes/LEVAN-HARD-WAY-DEEP-DIVE-2026-11-27.md` sections 3.8 to 3.10 (Kubernetes 1.37, what ArgoCD + CNPG must recreate); Levan's repos have no licence: cited, never copied
-- `research/notes/GA-STACK-FACTS-2026-11-15.md`
-- `research/notes/INSTALL-SETUP-kind-2026-10-24.md`, `...-kagent-...`, `...-agentgateway-...`
-- [`course/PLAN.md`](../PLAN.md) (overridden by the ADRs where they differ), `COURSE_INFO_V2.md`
-- `research/internals-daily/00-COMPONENT-MAP.md`
 
 Upstream (read at tags, 2026-11-15 and 2026-11-27):
 - [kagent v1.0.1](https://github.com/kagent-dev/kagent/tree/v1.0.1): `docs/architecture/{installation,configuration-and-compilation,runtime-and-lifecycle,a2a-gateway}.md`

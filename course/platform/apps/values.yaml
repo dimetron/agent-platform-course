@@ -17,8 +17,12 @@ model:
     ollama:     { type: openai,    host: ollama.com,   model: "gpt-oss:120b" }
     openai:     { type: openai,                        model: gpt-5.4-mini }
     anthropic:  { type: anthropic,                     model: claude-haiku-5-5 }
-    gemini:     { type: gemini,                        model: gemini-2.5-flash }
+    gemini:     { type: gemini,                        model: gemini-3.5-flash-lite }
     openrouter: { type: openai,    host: openrouter.ai, pathPrefix: /api/v1, model: "meta/muse-ember-1.1:free" }
+  # A model server on your own machine (a local Ollama) is an entry with a port, for example
+  #   ollama: { type: openai, host: "host.docker.internal:11434", model: "<a model you pulled>" }
+  # A host with a port is called over plain http; "scheme: https" in the entry changes that. The gateway
+  # still wants the Secret llm-secret: give the bootstrap any non-empty OLLAMA_API_KEY.
   # More providers beside the default one. bootstrap.sh fills this in when it finds more than one key:
   # every other provider with a key (or the ones named in LLM_EXTRA_PROVIDERS) gets its own Secret
   # llm-secret-<provider>, its own models on the gateway (its default model by name, any other as
@@ -144,6 +148,12 @@ agents:
   # Agent evals-agent, which configures evaluations in Phoenix. Only with observability.provider phoenix.
   phoenixLlmProvider:
     enabled: true
+# Your own agents, one folder each (templates/wave7-learner-agents.yaml): every folder agents/<name>/ of this
+# repo becomes the ArgoCD Application agent-<name>. See agents/README.md. The folders are listed again every
+# requeueAfterSeconds; from a push to the new Application took about three minutes in the run of 2026-12-27.
+learnerAgents:
+  enabled: true
+  requeueAfterSeconds: 60
 # Extra Harnesses (optional, off by default). The image and version are harnesses.piGo in platform-lock.json.
 # The pin is v0.4.8 since 2026-12-15 (amd64 image fixed); it answered a turn that day on arm64, from scratch.
 # pi-go v0.4.6 answered chat turns on kagent v1.0.1 on 2026-12-11 (existing cluster, default model through

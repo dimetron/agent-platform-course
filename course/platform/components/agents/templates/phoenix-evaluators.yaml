@@ -22,13 +22,21 @@
 # mapping. The label carries the rubric's name. Git owns the sentence and the filter of a rubric in the list.
 # The list, the code and the script are in the ConfigMap, so a change to any of them is a change ArgoCD
 # sees. Rendered only with observability.provider phoenix.
+{{- /* The judges' temperature: phoenixEvaluators.judge.temperature, left out for a model whose name matches
+       one of judge.noTemperatureModels. Such a model answers HTTP 400 to the parameter, and no score comes. */}}
+{{- $judgeModel := .Values.phoenixLlmProvider.models | first | default "" }}
+{{- $judge := .Values.phoenixEvaluators.judge | default dict }}
+{{- $sendTemperature := hasKey $judge "temperature" }}
+{{- range ($judge.noTemperatureModels | default list) }}{{ if regexMatch . $judgeModel }}{{ $sendTemperature = false }}{{ end }}{{ end }}
+{{- $judgeConfig := dict }}
+{{- if $sendTemperature }}{{ $_ := set $judgeConfig "temperature" $judge.temperature }}{{ end }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
   name: phoenix-evaluators
   namespace: observability
 data:
-  evaluators.json: {{ dict "project" .Values.traces.project "sandbox" .Values.phoenixEvaluators.sandbox "provider" .Values.phoenixLlmProvider.name "model" (.Values.phoenixLlmProvider.models | first | default "") "evaluators" .Values.phoenixEvaluators.evaluators "rubrics" (.Values.phoenixEvaluators.rubrics | default list) "answerFilter" .Values.phoenixEvaluators.answerFilter | toJson | quote }}
+  evaluators.json: {{ merge $judgeConfig (dict "project" .Values.traces.project "sandbox" .Values.phoenixEvaluators.sandbox "provider" .Values.phoenixLlmProvider.name "model" (.Values.phoenixLlmProvider.models | first | default "") "evaluators" .Values.phoenixEvaluators.evaluators "rubrics" (.Values.phoenixEvaluators.rubrics | default list) "answerFilter" .Values.phoenixEvaluators.answerFilter) | toJson | quote }}
   {{- range .Values.phoenixEvaluators.evaluators }}
   {{- $files := list "py" }}
   {{- if eq (.type | default "code") "llm" }}{{ $files = list "system.md" "user.md" }}{{ end }}
@@ -70,18 +78,20 @@ data:
 
     # A judge needs the custom provider's id and a model it serves.
     provider_name="$(jq -r .provider "$cfg/evaluators.json")"; model="$(jq -r .model "$cfg/evaluators.json")"
+    temperature="$(jq -c '.temperature // null' "$cfg/evaluators.json")"   # null: the parameter is not sent
+    [ "$temperature" = null ] && echo "judges: no temperature is sent to the model $model" || echo "judges: temperature $temperature"
     provider="$(call GET /v1/custom_model_providers |
       jq -r --arg n "$provider_name" '[.data[] | select(.name == $n) | .id] | first // empty')"
 
     # judge_version NAME: writes the prompt version a judge needs to /tmp/version. Phoenix scores nothing
     # unless the version carries a tool named like the evaluator's output, with a "label" enum.
     judge_version() {
-      printf '%s' "$e" | jq -c --arg model "$model" --arg provider "$provider" \
+      printf '%s' "$e" | jq -c --arg model "$model" --arg provider "$provider" --argjson temperature "$temperature" \
         --rawfile system "$cfg/$1.system.md" --rawfile user "$cfg/$1.user.md" '{
           description: "Managed by the agents Application of the Platform: a change made here is replaced at the next sync",
           model_provider: "OPENAI", model_name: $model, custom_provider_id: $provider,
           template_type: "CHAT", template_format: "MUSTACHE",
-          invocation_parameters: {type: "openai", openai: {temperature: 0}},
+          invocation_parameters: {type: "openai", openai: (if $temperature == null then {} else {temperature: $temperature} end)},
           template: {type: "chat", messages: [{role: "system", content: $system}, {role: "user", content: $user}]},
           tools: {type: "tools", tool_choice: {type: "specific_function", function_name: .name},
             tools: [{type: "function", function: {name: .name, description: .description,
@@ -89,8 +99,9 @@ data:
                 label: {type: "string", enum: [.labels[].label]},
                 explanation: {type: "string", description: "One sentence: why this label"}}}}}]}}' > /tmp/version
     }
-    # What makes two prompt versions the same for this Job: the model, the provider and the messages.
-    same='{model_name, custom_provider_id, messages: [.template.messages[] | {role, content: (.content | if type == "array" then map(.text // "") | join("") else . end)}]}'
+    # What makes two prompt versions the same for this Job: the model, the provider, the temperature and the messages.
+    # The temperature is compared as a number: Phoenix answers 0.0 where this script sends 0.
+    same='{model_name, custom_provider_id, temperature: (.invocation_parameters.openai.temperature | if . == null then null else (. * 1000 | round) end), messages: [.template.messages[] | {role, content: (.content | if type == "array" then map(.text // "") | join("") else . end)}]}'
 
     # attach ENTRY EVALUATOR-ID MAPPING: the project evaluator named like the entry, on that evaluator.
     # Made when missing. One that exists gets its filter and its mapping from Git (for a rubric the

@@ -10,6 +10,12 @@
 #   CLUSTER=platform REUSE=1 ./test-day1-install.sh   # check a Platform that is already installed
 #   OLLAMA_API_KEY=... KAGENT_CLI=/path/to/kagent ./test-day1-install.sh   # also run the chat checkpoint
 #   ENV_FILE=/path/to/.env KAGENT_CLI=/path/to/kagent ./test-day1-install.sh  # the same, key from an env file
+#   KUBE_CONTEXT=my-cluster ./test-day1-install.sh    # check a Platform on a cluster that kind did not make
+#   KEEP_E2E_AGENT=1 ...                              # leave the test Agent e2e-hello and its Session in place
+#
+# KUBE_CONTEXT names a kubectl context. The cluster is then only checked, never made or deleted, and the
+# checkpoints that ask kind or Docker about a node are SKIPped. The Platform must have been installed there
+# by ArgoCD from course/platform.
 #
 # It needs the host port (8080, platform-lock.json access.hostPort, or HOST_PORT) for http://<name>.localhost:<port>; a second
 # cluster made by bootstrap.sh already holds that port, so stop it first or test it with REUSE=1.
@@ -23,7 +29,10 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PLATFORM="$(cd "$HERE/../../../platform" && pwd)"
 LOCK="$PLATFORM/platform-lock.json"
 CLUSTER="${CLUSTER:-platform-e2e}"
-CTX="kind-$CLUSTER"
+CTX="${KUBE_CONTEXT:-kind-$CLUSTER}"
+if [[ -n "${KUBE_CONTEXT:-}" ]]; then REUSE=1; KEEP_CLUSTER=1; FOREIGN=1; else FOREIGN=""; fi   # a foreign cluster is only looked at
+MIN_DISK_GIB="${MIN_DISK_GIB:-10}"             # WARN below this much free disk for Docker: Day 2 builds images
+MAX_RESTARTS="${MAX_RESTARTS:-5}"              # WARN when a container restarted more often than this
 RUN_ID="day1-install-$(date +%Y%m%d-%H%M%S)"
 WORK="${WORK:-${TMPDIR:-/tmp}/$RUN_ID}"
 SYNC_TIMEOUT_S="${SYNC_TIMEOUT_S:-1500}"       # all Applications Synced and Healthy
@@ -61,7 +70,9 @@ count() { k get "$@" --no-headers 2>/dev/null | wc -l | tr -d ' '; }
 cleanup() {
   [[ -n "${PF_PID:-}" ]] && kill "$PF_PID" 2>/dev/null
   [[ -n "${INGRESS_PF_PID:-}" ]] && kill "$INGRESS_PF_PID" 2>/dev/null
-  if [[ -z "${KEEP_CLUSTER:-}" && -z "${REUSE:-}" ]]; then
+  if [[ -n "$FOREIGN" ]]; then
+    echo; echo "context $CTX: the cluster was only checked"
+  elif [[ -z "${KEEP_CLUSTER:-}" && -z "${REUSE:-}" ]]; then
     step "teardown: kind delete cluster --name $CLUSTER"
     kind delete cluster --name "$CLUSTER" >/dev/null 2>&1
   else
@@ -78,10 +89,22 @@ trap cleanup EXIT
 step "0 preflight"
 PREV_CONTEXT="$(kubectl config current-context 2>/dev/null || true)"
 missing=""
-for tool in docker kind kubectl jq git curl; do command -v "$tool" >/dev/null || missing="$missing $tool"; done
+tools="docker kind kubectl jq git curl"; [[ -n "$FOREIGN" ]] && tools="kubectl jq curl"
+for tool in $tools; do command -v "$tool" >/dev/null || missing="$missing $tool"; done
 if [[ -n "$missing" ]]; then
   record FAIL 0-tools "missing:$missing (pinned versions: platform-lock.json, lab L1.0)"; cat "$LEDGER"; exit 1
 fi
+if [[ -n "$FOREIGN" ]]; then
+  {
+    echo "date: $(date '+%Y-%m-%d %H:%M:%S %Z')"; echo "host: $(uname -srm)"
+    echo "context: $CTX (KUBE_CONTEXT)"; echo "kubectl: $(kubectl version --client 2>/dev/null | head -n1)"
+    echo "kagent CLI: $("$KAGENT_CLI" version --client 2>/dev/null | head -n1 || echo absent)"
+  } > "$WORK/preflight.txt"
+  cat "$WORK/preflight.txt" | sed 's/^/  /'
+  k get nodes >/dev/null 2>&1 || { record FAIL 0-context "kubectl cannot reach the context $CTX"; cat "$LEDGER"; exit 1; }
+  record PASS 0-preflight "tools present; context $CTX answers"
+  record SKIP 0-kind-version "KUBE_CONTEXT: the cluster was not made by this test"
+else
 {
   echo "date: $(date '+%Y-%m-%d %H:%M:%S %Z')"; echo "host: $(uname -srm)"
   echo "docker: $(docker info --format 'server {{.ServerVersion}}, {{.NCPU}} CPUs, {{.MemTotal}} bytes RAM' 2>&1)"
@@ -98,10 +121,11 @@ record PASS 0-preflight "tools present; Docker ${mem_gib} GiB"
 kind_have="$(kind version | awk '{print $2}')"
 [[ "$kind_have" == "$(lock .kind.version)" ]] && record PASS 0-kind-version "$kind_have" ||
   record WARN 0-kind-version "have $kind_have, lock file says $(lock .kind.version)"
+fi
 
 # ---------------------------------------------------------------- 1. bootstrap
 step "1 bootstrap ($PLATFORM/bootstrap/bootstrap.sh)"
-if kind get clusters 2>/dev/null | grep -qx "$CLUSTER" && [[ -z "${REUSE:-}" ]]; then
+if [[ -z "${REUSE:-}" ]] && kind get clusters 2>/dev/null | grep -qx "$CLUSTER"; then
   record FAIL 1-cluster "cluster $CLUSTER already exists; delete it, or set REUSE=1 to test it as it is"; cat "$LEDGER"
   KEEP_CLUSTER=1; exit 1
 fi
@@ -111,7 +135,7 @@ if [[ -z "${REUSE:-}" ]] && (exec 3<>"/dev/tcp/127.0.0.1/$PORT") 2>/dev/null; th
 fi
 start=$SECONDS
 if [[ -n "${REUSE:-}" ]]; then
-  record INFO 1-bootstrap "REUSE=1: bootstrap not run, testing the existing cluster"
+  record INFO 1-bootstrap "${FOREIGN:+KUBE_CONTEXT=$CTX, }REUSE=1: bootstrap not run, testing the existing cluster"
 else
   if CLUSTER="$CLUSTER" "$PLATFORM/bootstrap/bootstrap.sh" > "$WORK/bootstrap.log" 2>&1; then
     record PASS 1-bootstrap "cluster, ArgoCD $(lock .argocd.version) and the root Application in $((SECONDS - start))s"
@@ -124,11 +148,15 @@ record INFO 1-kubernetes "node $node_version"
 check 1-podcert-apis "clustertrustbundles and podcertificaterequests are served" \
   bash -c "kubectl --context $CTX api-resources --api-group=certificates.k8s.io -o name | grep -q clustertrustbundles &&
            kubectl --context $CTX api-resources --api-group=certificates.k8s.io -o name | grep -q podcertificaterequests"
-arp_ok=1
-for node in $(kind get nodes --name "$CLUSTER"); do
-  [[ "$(docker exec "$node" sysctl -n net.ipv4.conf.all.proxy_arp)" == 1 ]] || arp_ok=0
-done
-(( arp_ok )) && record PASS 1-proxy-arp "net.ipv4.conf.all.proxy_arp=1 on every node" || record FAIL 1-proxy-arp "not set on every node"
+if [[ -n "$FOREIGN" ]]; then
+  record SKIP 1-proxy-arp "KUBE_CONTEXT: not a kind node; check net.ipv4.conf.all.proxy_arp=1 on every node yourself"
+else
+  arp_ok=1
+  for node in $(kind get nodes --name "$CLUSTER"); do
+    [[ "$(docker exec "$node" sysctl -n net.ipv4.conf.all.proxy_arp)" == 1 ]] || arp_ok=0
+  done
+  (( arp_ok )) && record PASS 1-proxy-arp "net.ipv4.conf.all.proxy_arp=1 on every node" || record FAIL 1-proxy-arp "not set on every node"
+fi
 
 # ---------------------------------------------------------------- 2. the sync
 step "2 ArgoCD sync (up to ${SYNC_TIMEOUT_S}s)"
@@ -157,11 +185,24 @@ done
 k get applications -n argocd -o wide > "$WORK/applications.txt" 2>&1
 k get applications -n argocd -o yaml > "$WORK/objects/applications.yaml" 2>&1
 if [[ -z "$pending" ]]; then
-  record PASS 2-sync "$(wc -w <<<"$expected_apps" | tr -d " ") Applications Synced and Healthy, $((SECONDS - start))s after the test started"
+  # What is counted: the Applications every install has with this trace store, the root Application
+  # "platform" among them. ArgoCD may list more: harnesses, the Add-ons, learner-agents and your own.
+  n_expected="$(wc -w <<<"$expected_apps" | tr -d " ")"; n_all="$(jq '.items | length' <<<"$apps")"
+  extra="$(jq -r --arg e "$expected_apps" '[.items[].metadata.name | select(. as $n | ($e | split(" ") | index($n)) | not)] | join(", ")' <<<"$apps")"
+  record PASS 2-sync "$n_expected expected Applications (the root Application platform is one of them) Synced and Healthy, $((SECONDS - start))s after the test started; ArgoCD lists $n_all${extra:+, the others are optional and not asserted: $extra}"
 else
   record FAIL 2-sync "not Synced/Healthy after ${SYNC_TIMEOUT_S}s: $pending"
 fi
-waves="$(k get applications -n argocd -o json | jq -r '[.items[] | select(.metadata.name != "platform") |
+# Your own agents: the ApplicationSet that turns every folder agents/<name>/ of the Platform repo into an Application.
+if k get applicationset learner-agents -n argocd >/dev/null 2>&1; then
+  as_err="$(k get applicationset learner-agents -n argocd -o json | jq -r '[.status.conditions[]? | select(.type == "ErrorOccurred" and .status == "True") | .message] | first // empty')"
+  as_apps="$(k get applications -n argocd -l platform/learner-agent=true --no-headers 2>/dev/null | wc -l | tr -d ' ')"
+  [[ -z "$as_err" ]] && record PASS 2-learner-agents "ApplicationSet learner-agents reads the folders agents/<name>/ without an error; it made $as_apps Application(s)" ||
+    record FAIL 2-learner-agents "ApplicationSet learner-agents: ${as_err:0:240}"
+else
+  record SKIP 2-learner-agents "no ApplicationSet learner-agents (learnerAgents.enabled is false, or an older Platform)"
+fi
+waves="$(k get applications -n argocd -o json | jq -r '[.items[] | select(.metadata.name != "platform" and .metadata.annotations["argocd.argoproj.io/sync-wave"] != null) |
   {w: (.metadata.annotations["argocd.argoproj.io/sync-wave"] | tonumber), n: .metadata.name}] | group_by(.w) |
   map("w\(.[0].w): \(map(.n) | join(","))") | join(" | ")')"
 record INFO 2-waves "$waves"
@@ -663,12 +704,41 @@ pods_not_ok() {
     echo "$ns/$pod"
   done
 }
+# The test Agent and its Session are removed, so they do not stand beside the learner's own (KEEP_E2E_AGENT=1 keeps them).
+if [[ -z "${KEEP_E2E_AGENT:-}" ]]; then
+  if [[ -n "${sid:-}" ]] && declare -F kagent_cli >/dev/null; then kagent_cli agent session delete "$sid" > "$WORK/session-delete.txt" 2>&1 || true; fi
+  if k delete -f "$HERE/e2e-agent.yaml" --ignore-not-found --wait=true --timeout=120s > "$WORK/agent-delete.txt" 2>&1; then
+    record PASS 7-cleanup "the test Agent e2e-hello${sid:+ and its Session} removed"
+  else
+    record WARN 7-cleanup "could not remove the test Agent: $(tail -n1 "$WORK/agent-delete.txt" | cut -c1-200)"
+  fi
+else
+  record INFO 7-cleanup "KEEP_E2E_AGENT=1: the test Agent e2e-hello stays"
+fi
 for _ in $(seq 1 18); do bad_pods="$(pods_not_ok | tr '\n' ' ')"; [[ -z "$bad_pods" ]] && break; sleep 10; done
 [[ -z "$bad_pods" ]] && record PASS 7-pods "every pod is Running or Completed (a failed attempt of a Job that succeeded later is not counted)" ||
   record FAIL 7-pods "in another state: ${bad_pods:0:300}"
 k get pods -A -o wide > "$WORK/pods.txt" 2>&1
-node="$(kind get nodes --name "$CLUSTER" | head -n1)"
-record INFO 7-footprint "node memory $(docker stats --no-stream --format '{{.MemUsage}}' "$node" 2>/dev/null); Docker disk used (all containers) $(docker exec "$node" df -h / | awk 'NR==2 {print $3}')"
+# A container that restarts often while everything is Healthy is a sign worth a look (a laptop that slept, too little memory).
+restarts="$(k get pods -A -o json 2>/dev/null | jq -r --argjson max "$MAX_RESTARTS" '[.items[] | . as $p | (.status.containerStatuses // [])[] |
+  select(.restartCount > $max) | "\($p.metadata.namespace)/\($p.metadata.name):\(.name)=\(.restartCount)"] | join(" ")')"
+[[ -z "$restarts" ]] && record PASS 7-restarts "no container restarted more than $MAX_RESTARTS times" ||
+  record WARN 7-restarts "restarted more than $MAX_RESTARTS times: ${restarts:0:300}"
+if [[ -n "$FOREIGN" ]]; then
+  record SKIP 7-footprint "KUBE_CONTEXT: not a kind node"
+else
+  node="$(kind get nodes --name "$CLUSTER" | head -n1)"
+  record INFO 7-footprint "node memory $(docker stats --no-stream --format '{{.MemUsage}}' "$node" 2>/dev/null); Docker disk used (all containers) $(docker exec "$node" df -h / | awk 'NR==2 {print $3}')"
+  # Free disk as the node sees it is the free disk of Docker. The install fits in less than Day 2 needs: it builds images.
+  free_kb="$(docker exec "$node" df -Pk / 2>/dev/null | awk 'NR==2 {print $4}')"
+  if [[ "$free_kb" =~ ^[0-9]+$ ]]; then
+    free_gib=$(( free_kb / 1048576 ))
+    (( free_gib >= MIN_DISK_GIB )) && record PASS 7-disk "Docker has ${free_gib} GiB of disk free" ||
+      record WARN 7-disk "Docker has only ${free_gib} GiB of disk free; image builds (Day 2) need more: free at least ${MIN_DISK_GIB} GiB (docker system prune removes unused images)"
+  else
+    record SKIP 7-disk "could not read the free disk of the node"
+  fi
+fi
 record INFO 7-duration "$((SECONDS - start))s from bootstrap to here"
 
 echo; echo "ledger: $LEDGER"; echo "evidence: $WORK"

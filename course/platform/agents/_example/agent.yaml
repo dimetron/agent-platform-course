@@ -1,0 +1,16 @@
+# An example. This folder starts with "_", so ArgoCD leaves it out.
+# Copy the folder (cp -r agents/_example agents/my-agent), change metadata.name, and push.
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: my-agent
+spec:
+  template:
+    inline:
+      description: My first agent, delivered from Git
+      modelConfig:
+        name: default-model-config
+      systemPrompt: |
+        You are a helpful assistant for a platform engineer. Answer in short, plain sentences.
+  harnessRef:
+    name: kagent-default

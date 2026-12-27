@@ -10,7 +10,7 @@ This capstone is the "bots" explanation: what makes an agent keep working when y
 
 - **Sleep is automatic, wake is external.** A session is snapshotted (`VOLUMES`) at a turn boundary; it wakes on an A2A message, a push or a `ScheduledRun`. In-process memory, sockets and in-harness timers do not survive. Keep state in durable volumes or an external store.
 - **The 7-day idle-session cleanup stays on.** kagent deletes idle Sessions after `idle_ttl` (default 7 days). A bot kept in one long chat Session loses its runtime state after a week of silence. Do not switch it off to hide this; design around it (a fresh Session per routine run, state outside the session).
-- **`ScheduledRun` schedules are in UTC, with the local time in a comment.** Cron is 5 fields; `CRON_TZ` is allowed but we write UTC. Example (a cron string, not a command): `0 2 * * *   # 02:00 UTC = 03:00 Prague in winter, 04:00 in summer`. Each occurrence creates a fresh Session.
+- **`ScheduledRun` schedules are in UTC, with the local time in a comment.** Cron is 5 fields; `CRON_TZ` is allowed but we write UTC. Example (a cron string, not a command): `0 2 * * *   # 02:00 UTC = 03:00 Prague in winter, 04:00 in summer`. On the course Platform a schedule is made with `task schedule -- create --agent <name> --schedule "0 2 * * *" --prompt "..."` (from `course/platform`; `task schedule -- list` shows it): kagent has no CRD and no CLI command for it. Each occurrence creates a fresh Session.
 
 The Kagent Admin Agent (Day 4 demo) is an Add-on you may attach to your team. It earns no rubric points.
 

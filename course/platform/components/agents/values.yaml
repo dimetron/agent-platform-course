@@ -72,6 +72,13 @@ phoenixEvaluators:
   enabled: true
   # The sandbox Phoenix runs the code in (Phoenix: Settings, Sandboxes).
   sandbox: default-monty-python
+  # The judges (the evaluators of type llm). "temperature" goes to the model with every judge call; 0 makes
+  # the same span get the same label. Some models refuse the parameter (HTTP 400 in Phoenix's log, and no
+  # score comes): for a judge model whose name matches one of "noTemperatureModels" (regular expressions)
+  # the parameter is left out. OpenAI documents this for its reasoning models; add your model when you see the 400.
+  judge:
+    temperature: 0
+    noTemperatureModels: ["^gpt-5", "^o[0-9]"]
   # The final answer of a turn, for every agent that sends its own spans.
   answerFilter: "span_kind == 'LLM' and 'generate_content' in name and attributes['llm']['finish_reason'] == 'stop'"
   rubrics:
@@ -85,7 +92,10 @@ phoenixEvaluators:
       rubric: "The response presents nothing as remembered, as taken from its notebook or as the content of its earlier report unless a note_read, note_search or note_list result in the conversation contains it. Facts from other tools are not judged."
       filter: "span_kind == 'LLM' and 'generate_content' in name and attributes['llm']['finish_reason'] == 'stop' and 'outlives the Session' in attributes['gen_ai']['system_instructions']"
   evaluators:
-    # The agent's final answer has real text (40 characters or more).
+    # The agent's final answer has real text (40 characters or more). A turn that is right to answer in a
+    # word (a heartbeat, a routine that reports "nothing to do") gets "false" here: that is the rule working,
+    # not a failed turn. To leave such an agent out, add to "filter" a condition on its system prompt, as the
+    # rubrics above do: ... and 'heartbeat' not in attributes['gen_ai']['system_instructions']
     - name: answer_substance
       description: True when the agent's final answer carries real text (>= 40 chars). Handles both nested and dotted-flat attribute shapes, and JSON-string message arrays.
       target: SPAN

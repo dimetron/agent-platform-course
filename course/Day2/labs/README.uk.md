@@ -76,7 +76,7 @@ Skip-ahead install у Дні 2 немає. Якщо checkpoint Дня 1 не п�
 ```bash
 kubectl delete -n kagent agent adk-go-byo support-a support-b day2-pi-go assistant --ignore-not-found
 kubectl delete -n kagent harness adk-go-byo day2-kagent day2-pi-go --ignore-not-found
-kubectl delete -n kagent egresspolicy day2-pi-go-egress --ignore-not-found   # never the Platform's own pi-go objects: ArgoCD owns them
+kubectl delete -n kagent egresspolicy adk-go-byo-gateway day2-pi-go-egress --ignore-not-found   # adk-go-byo-gateway is made by L2.3 (apply.sh); never the Platform's own pi-go objects: ArgoCD owns them
 kubectl delete -n kagent agenttemplate support-persona --ignore-not-found
 kubectl delete -n kagent workerpools.ate.dev day2-pool --ignore-not-found
 rm -f course/Day2/labs/_kagent        # only if build-push.sh created the symlink
