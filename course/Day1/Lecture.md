@@ -331,7 +331,7 @@ Each kagent Session runs as one **Actor** in the `kagent` atespace. Actors, work
 | | |
 |---|---|
 | Command | `kagent agent invoke --session $SID --task "What word did I ask you to remember?" --stream` (after the earlier turn "remember pelican"); the `kagent` CLI is only a client here, it does not install anything |
-| Expected (inferred) | the agent answers "pelican"; first token slower than the previous turn |
+| Expected | the agent answers "pelican". Do not expect to see the resume by hand: four turns in one Session took 1.2 to 2.1 s each, with or without a 45 s pause before the turn. The Actor suspends after every turn, so every turn includes a resume; watch the Actor states instead (lab L1.5) |
 | Timebox | 8 min |
 | Fallback | if the agent forgot, say so: it is a finding about persistence; show `kagent agent session get $SID --output-format json` |
 

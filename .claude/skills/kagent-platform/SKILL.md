@@ -122,6 +122,8 @@ kagent `v1.1.1` has a `ScheduledRunService` (gRPC, `proto/kagent/api/v1/schedule
 
 ## Known failures
 
+- **A pod of `kagent` cannot reach `169.254.169.254`:** intended. The NetworkPolicy `no-cloud-metadata` (`metadataNetworkPolicy.enabled`, `components/agents/templates/kagent-networkpolicy.yaml`) allows every egress but that address; `observed` 2026-12-27: a plain pod reached a stand-in server there before the policy and timed out after it, the controller and the internet stayed reachable, 14 Agents answered. A sandbox on Substrate has no route to that address with or without the policy.
+
 - **Agent Ready, every turn fails with 401 or 403:** the gateway has no key (`llm-secret` missing or empty), or the key is for another provider than `model.provider`. Run `bootstrap.sh` again with the key; do not edit the ModelConfig.
 - **`kagent-controller` does not start:** check, in order, `kagent-pg` is "Cluster in healthy state", the two connection Secrets exist, and Substrate's `ate-api-server` is available. A default-deny NetworkPolicy in the database's namespace hangs a client without a log line (`cnpg-postgres`).
 - **`kagent.localhost` returns a login loop or 500:** the Secret `kagent-oauth2-proxy` is missing (`sso-secrets` Job) or the realm is not imported yet (`keycloak-sso`).

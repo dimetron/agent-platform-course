@@ -335,7 +335,7 @@ stateDiagram-v2
 | | |
 |---|---|
 | Команда | `kagent agent invoke --session $SID --task "What word did I ask you to remember?" --stream` (після попереднього ходу «remember pelican»); CLI `kagent` тут лише клієнт, він нічого не встановлює |
-| Очікується (inferred) | агент відповідає «pelican»; перший токен повільніший, ніж у попередньому ході |
+| Очікується | агент відповідає «pelican». Не чекайте, що resume буде видно на око: чотири ходи в одній Session тривали по 1,2-2,1 с кожен, з паузою 45 с перед ходом чи без неї. Actor призупиняється після кожного ходу, тож кожен хід містить resume; дивіться на стани Actor (лаба L1.5) |
 | Time box | 8 хв |
 | Fallback | якщо агент забув — скажіть це: це знахідка про persistence; покажіть `kagent agent session get $SID --output-format json` |
 

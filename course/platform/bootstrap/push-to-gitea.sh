@@ -29,7 +29,9 @@ fi
 mkdir "$work/src" && tar -C "$ROOT" --exclude .git --exclude bin --exclude .env -cf - . | tar -C "$work/src" -xf -
 git -C "$work/src" init -q -b main
 git -C "$work/src" add -A
-git -C "$work/src" -c user.name=platform -c user.email=platform@localhost commit -q -m "platform snapshot"
+# No signature: this commit is a throwaway copy for the Gitea in the cluster. With commit.gpgsign on in your
+# own git config, the commit failed whenever the signing agent was locked (seen 2026-12-27).
+git -C "$work/src" -c user.name=platform -c user.email=platform@localhost -c commit.gpgsign=false commit -q -m "platform snapshot"
 git clone -q --bare "$work/src" "$work/snapshot.git"
 
 k exec -n gitea "$pod" -- rm -rf /tmp/snapshot.git

@@ -57,8 +57,9 @@ The Agent answers in the terminal, and Langfuse shows the trace of that Session 
 | Symptom | Fix |
 |---|---|
 | The Agent never becomes `Ready` | `kubectl --context kind-platform describe agent hello -n kagent` and read the conditions `Accepted`, `ResolvedRefs`, `Compatible`, `Ready`. Do the Harness `kagent-default` and `default-model-config` exist? |
-| `error: no kagent CLI` or a version error | [L1.0](../L1.0-tools/README.md): the CLI must be `1.0.1` |
+| `error: no kagent CLI` or a version error | [L1.0](../L1.0-tools/README.md): the CLI must be the version of `kagentCli` in `course/platform/platform-lock.json` |
 | The turn fails with an error from the provider | The provider key or the model is wrong: run `../L1.3-agentgateway/test.sh` and read its troubleshooting |
+| The Session belongs to `admin@kagent.dev`, not to the user you signed in with | Expected, and not a broken sign-in. The CLI sends that name unless you give `--user-id`, and the controller does not check a token yet: it trusts the name it is given. Day 3 shows what closes this |
 | A second chat waits | The WorkerPool has one worker, and one worker runs one Actor at a time. `WORKERS=3 task up` adds workers |
 | No trace in Langfuse | Traces arrive in batches; wait ten seconds and reload |
 

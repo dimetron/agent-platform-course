@@ -437,6 +437,13 @@ if k get networkpolicy kagent-controller-from-platform-only -n kagent >/dev/null
     record PASS 5b-kagent-netpol "a pod in the namespace default cannot connect to the kagent controller or UI" ||
     record FAIL 5b-kagent-netpol "from the namespace default: HTTP codes '${np_out:-no output}' for the controller and the UI (want 000 000)"
 fi
+# No pod of the namespace kagent may reach the cloud metadata address (ADR-0013). Only the object is checked:
+# a kind node has no metadata server to call.
+if [[ "$(k get networkpolicy no-cloud-metadata -n kagent -o jsonpath='{.spec.egress[0].to[0].ipBlock.except[0]}' 2>/dev/null)" == 169.254.169.254/32 ]]; then
+  record PASS 5b-metadata-netpol "NetworkPolicy no-cloud-metadata keeps the pods of kagent away from 169.254.169.254"
+else
+  record FAIL 5b-metadata-netpol "no NetworkPolicy kagent/no-cloud-metadata with the exception 169.254.169.254/32 (metadataNetworkPolicy.enabled in components/agents/values.yaml)"
+fi
 
 # ---------------------------------------------------------------- 5d. optional: HTTPS listener, Istio Add-on
 if k get certificate platform-ingress-tls -n agentgateway-system >/dev/null 2>&1; then
@@ -466,7 +473,7 @@ if k get application istiod -n argocd >/dev/null 2>&1; then
       [[ -n "$pod" ]] || continue
       if [[ "$enrolled" == enabled ]]; then in_mesh=$((in_mesh + 1)); else not_in+=" $ns/$pod"; fi
     done < <(k get pods -n "$ns" --field-selector=status.phase=Running -o json |
-      jq -r '.items[] | select(.spec.hostNetwork != true and (.metadata.labels["gateway.networking.k8s.io/gateway-name"] // "") != "waypoint") | "\(.metadata.name) \(.metadata.annotations["ambient.istio.io/redirection"] // "no")"')
+      jq -r '.items[] | select(.spec.hostNetwork != true and (.metadata.labels["gateway.networking.k8s.io/gateway-name"] // "") != "waypoint" and (.metadata.labels["istio.io/dataplane-mode"] // "") != "none") | "\(.metadata.name) \(.metadata.annotations["ambient.istio.io/redirection"] // "no")"')
   done
   [[ -n "$mesh_ns" && -z "$not_in" && "$in_mesh" -gt 0 ]] && record PASS 5d-istio-enrolled "$in_mesh running pods in the mesh (namespaces: $mesh_ns)" ||
     record FAIL 5d-istio-enrolled "namespaces: ${mesh_ns:-none}; running pods not in the mesh:${not_in:- none}; in the mesh: $in_mesh"

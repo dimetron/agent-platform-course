@@ -59,8 +59,9 @@ Agent відповідає в терміналі, а Langfuse показує tra
 | Симптом | Що робити |
 |---|---|
 | Agent ніколи не стає `Ready` | `kubectl --context kind-platform describe agent hello -n kagent` і прочитайте conditions `Accepted`, `ResolvedRefs`, `Compatible`, `Ready`. Чи існують Harness `kagent-default` і `default-model-config`? |
-| `error: no kagent CLI` або помилка версії | [L1.0](../L1.0-tools/README.uk.md): CLI має бути `1.0.1` |
+| `error: no kagent CLI` або помилка версії | [L1.0](../L1.0-tools/README.uk.md): CLI має бути версії `kagentCli` з `course/platform/platform-lock.json` |
 | Хід завершується помилкою від провайдера | Неправильний ключ провайдера або модель: запустіть `../L1.3-agentgateway/test.sh` і прочитайте його усунення проблем |
+| Session належить `admin@kagent.dev`, а не користувачу, яким ви увійшли | Так і має бути, вхід не зламаний. CLI надсилає це ім'я, якщо не вказати `--user-id`, а controller поки не перевіряє token: він довіряє імені, яке отримав. День 3 показує, що це закриває |
 | Другий чат чекає | WorkerPool має одного worker, а один worker виконує одного Actor за раз. `WORKERS=3 task up` додає workers |
 | У Langfuse немає trace | Traces надходять пакетами; зачекайте десять секунд і перезавантажте сторінку |
 

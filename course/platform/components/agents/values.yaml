@@ -203,3 +203,6 @@ monitors:
 # oauth2-proxy, the controller only from kagent, the gateway and Substrate. Since 2026-12-14.
 kagentNetworkPolicy:
   enabled: true
+# The NetworkPolicy that keeps every pod of the namespace kagent away from 169.254.169.254 (ADR-0013).
+metadataNetworkPolicy:
+  enabled: true

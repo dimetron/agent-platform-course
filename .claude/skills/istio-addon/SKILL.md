@@ -68,6 +68,8 @@ Every change is a change to the Platform repo, then `task push` (Gitea) or a Git
 
 ## Known failures
 
+- **An install with the Add-on takes about 19 minutes instead of 8, and Keycloak is the wave that waits:** a pod that already runs when its namespace joins the mesh can lose the connections it had. The Keycloak operator (wave 0) lost its watches on the API server when `keycloak` joined in wave 3 and saw the Keycloak object 6.5 minutes late. Since that day its pod carries `istio.io/dataplane-mode: none` (`components/keycloak-operator/kustomization.yaml`). The same can hit any controller that starts before wave 3 in a namespace of the mesh: keep such a pod out of the mesh, or start it after.
+
 - **After a restart of the machine or of Docker, the kagent controller crash-loops or `agentgateway-proxy` is not ready for more than a few minutes:** rule 12. `kubectl -n istio-system logs deploy/mesh-repair`; `task mesh`, then `task mesh-repair`.
 - **After the Add-on is turned off the root Application stays `Progressing`:** rule 14; look for an Application that is `OutOfSync` because it cannot prune.
 - **A sign-in or any call into a mesh namespace hangs for 10 seconds, then fails**: rule 1. `kubectl -n istio-system logs ds/ztunnel | grep 15008`.

@@ -69,6 +69,10 @@ data:
   # Those two are Progressing here. Reported as Degraded they failed the sync of the keycloak Application
   # and of the root, and each then sat out a retry backoff (20 s each, seen 2026-12-12). Any other
   # error ("Import Job failed", "Error performing operations") is Degraded.
+  # string.find needs Lua's string library, which ArgoCD gives a health check only when asked: without the
+  # line below the check failed with "attempt to index a non-table object(nil) with key 'find'" whenever
+  # HasErrors was True, and the sync of keycloak waited for a retry (2026-12-27).
+  resource.customizations.useOpenLibs.k8s.keycloak.org_KeycloakRealmImport: "true"
   resource.customizations.health.k8s.keycloak.org_KeycloakRealmImport: |
     hs = { status = "Progressing", message = "waiting for the realm import" }
     if obj.status ~= nil and obj.status.conditions ~= nil then
