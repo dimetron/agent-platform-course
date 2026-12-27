@@ -75,8 +75,12 @@ func platformRoot() string {
 	return wd
 }
 
-// hostPort reads access.hostPort from platform-lock.json (8080 when it cannot be read).
-func hostPort(root string) string {
+// hostPort is HOST_PORT from the shell or the env file, else access.hostPort from platform-lock.json
+// (8080 when it cannot be read).
+func hostPort(root string, env environment) string {
+	if p := strings.TrimSpace(env.get("HOST_PORT")); p != "" {
+		return p
+	}
 	b, err := os.ReadFile(filepath.Join(root, "platform-lock.json"))
 	if err != nil {
 		return "8080"

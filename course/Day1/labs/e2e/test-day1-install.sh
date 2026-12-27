@@ -11,7 +11,7 @@
 #   OLLAMA_API_KEY=... KAGENT_CLI=/path/to/kagent ./test-day1-install.sh   # also run the chat checkpoint
 #   ENV_FILE=/path/to/.env KAGENT_CLI=/path/to/kagent ./test-day1-install.sh  # the same, key from an env file
 #
-# It needs host port 8080 (platform-lock.json access.hostPort) for http://<name>.localhost:8080; a second
+# It needs the host port (8080, platform-lock.json access.hostPort, or HOST_PORT) for http://<name>.localhost:<port>; a second
 # cluster made by bootstrap.sh already holds that port, so stop it first or test it with REUSE=1.
 #
 # It checks the Applications of the default install, with the trace store the root Application names
@@ -30,7 +30,13 @@ SYNC_TIMEOUT_S="${SYNC_TIMEOUT_S:-1500}"       # all Applications Synced and Hea
 AGENT_READY_TIMEOUT_S="${AGENT_READY_TIMEOUT_S:-900}"   # first Agent: image pulls plus the golden snapshot
 KAGENT_CLI="${KAGENT_CLI:-kagent}"
 CODEWORD="PONG-DAY1"
-PORT="$(jq -er .access.hostPort "$LOCK")"
+# The host port: HOST_PORT from the shell, else from the env file (ENV_FILE, default .env of the Platform), else the lock file.
+PORT="${HOST_PORT:-}"
+port_env="${ENV_FILE:-$PLATFORM/.env}"
+if [[ -z "$PORT" && -r "$port_env" ]]; then
+  PORT="$(sed -n 's/^[[:space:]]*\(export[[:space:]]\{1,\}\)\{0,1\}HOST_PORT=//p' "$port_env" | tail -n1 | tr -d "\"'")"
+fi
+PORT="${PORT:-$(jq -er .access.hostPort "$LOCK")}"
 REALM="$(jq -er .access.realm "$LOCK")"
 mkdir -p "$WORK/objects"
 LEDGER="$WORK/results.txt"; : > "$LEDGER"

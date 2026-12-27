@@ -11,8 +11,8 @@ Files: `course/platform/apps/templates/wave1-7-observability.yaml`, `components/
 
 | Item | Value |
 |---|---|
-| Chart | `langfuse` 2.3.2 from `https://langfuse.github.io/langfuse-k8s`, appVersion 4.88.0, release `langfuse`, namespace `langfuse` |
-| Waves and Applications | 1 `clickhouse-operator` (chart `clickhouse-operator-helm` 0.0.8, namespace `clickhouse-operator-system`, prune off; its webhook certificate needs `cert-manager`, wave 0) -> 2 `langfuse-pg` (in the `postgres` Application) -> 6 `observability` (the component: bucket Job, NetworkPolicy, ReferenceGrant) -> 7 `langfuse` and `otel-collector` (the collector has its own skill, `otel-collector`) |
+| Chart | `langfuse` 2.4.1 from `https://langfuse.github.io/langfuse-k8s`, appVersion 4.98.0 (in the lock file since 2026-12-26, rendered only, not run; what is written below was read and observed on 2.3.2 with 4.88.0), release `langfuse`, namespace `langfuse` |
+| Waves and Applications | 1 `clickhouse-operator` (chart `clickhouse-operator-helm` 0.0.9, namespace `clickhouse-operator-system`, prune off; its webhook certificate needs `cert-manager`, wave 0) -> 2 `langfuse-pg` (in the `postgres` Application) -> 6 `observability` (the component: bucket Job, NetworkPolicy, ReferenceGrant) -> 7 `langfuse` and `otel-collector` (the collector has its own skill, `otel-collector`) |
 | Database | CloudNativePG Cluster `langfuse-pg`, service `langfuse-pg-rw.langfuse.svc:5432`, database and user `langfuse`, `args: sslmode=require` (CNPG takes TLS only). Secret `langfuse-pg-app`, key `password` |
 | ClickHouse | operator-managed `ClickHouseCluster` and `KeeperCluster` rendered by the chart, 1 replica each, `crdCheck: false` (Argo uses `helm template`). Secret `langfuse-ch`, key `password` |
 | Valkey/Redis | chart sub-chart, 1Gi. Secret `langfuse-redis`, key `default` |

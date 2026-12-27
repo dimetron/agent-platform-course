@@ -1,3 +1,6 @@
+# Set by the app-of-apps (access.hostPort): the port in http://<name>.localhost:<port>, for the addresses an
+# Agent tells the user.
+publicPort: 8080
 # Set by the app-of-apps from apps/values.yaml (agents.agentBuilder).
 agentBuilder:
   enabled: true

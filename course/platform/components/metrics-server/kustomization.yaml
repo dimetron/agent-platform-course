@@ -1,0 +1,24 @@
+# metrics-server from its own release manifest, pinned by the version in the URL. The version here is
+# metricsServer.version in platform-lock.json; kustomize cannot read the lock file, so change both together.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: kube-system
+resources:
+  - https://github.com/kubernetes-sigs/metrics-server/releases/download/v0.9.2/components.yaml
+patches:
+  # What a kind node needs, the same three changes kagent's own addon manifest makes: the kubelet's serving
+  # certificate is not signed by the cluster CA, the kubelet is reached on its default port at the node's
+  # internal address, and the first scrape can take longer than three probes.
+  - target: { kind: Deployment, name: metrics-server }
+    patch: |
+      - op: replace
+        path: /spec/template/spec/containers/0/args
+        value:
+          - --cert-dir=/tmp
+          - --secure-port=10250
+          - --kubelet-preferred-address-types=InternalIP,Hostname
+          - --kubelet-insecure-tls
+          - --metric-resolution=15s
+      - op: replace
+        path: /spec/template/spec/containers/0/readinessProbe/failureThreshold
+        value: 30

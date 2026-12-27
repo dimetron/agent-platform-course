@@ -7,8 +7,12 @@ version: '3'
 vars:
   CLUSTER: '{{.CLUSTER | default "platform"}}'
   CTX: 'kind-{{.CLUSTER}}'
+  # The port in http://<name>.localhost:<port>: HOST_PORT from the shell, else from .env, else the lock file.
   PORT:
-    sh: jq -r .access.hostPort platform-lock.json
+    sh: |
+      p="${HOST_PORT:-}"
+      if [ -z "$p" ] && [ -r .env ]; then p="$(sed -n 's/^[[:space:]]*\(export[[:space:]]\{1,\}\)\{0,1\}HOST_PORT=//p' .env | tail -n1 | tr -d "\"'")"; fi
+      echo "${p:-$(jq -r .access.hostPort platform-lock.json)}"
   KIND_VERSION:
     sh: jq -r .kind.version platform-lock.json
   TASK_VERSION: v3.54.0
@@ -143,7 +147,7 @@ tasks:
   users:
     desc: 'Realm roles and users through Git (realmctl): task users -- list | grant bob mcp-admin | revoke bob mcp-admin | add carol --roles mcp-user | remove carol | status | apply'
     dir: tools/realmctl
-    env: { CLUSTER: '{{.CLUSTER}}' }
+    env: { CLUSTER: '{{.CLUSTER}}', KEYCLOAK_URL: 'http://keycloak.localhost:{{.PORT}}' }
     cmds: ['go run . {{.CLI_ARGS}}']
 
   password-users:
@@ -180,7 +184,7 @@ tasks:
     cmds: ['CLUSTER={{.CLUSTER}} {{.KAGENT_SH}} {{.CLI_ARGS}}']
 
   kagent-version:
-    desc: Print the kagent CLI and server versions (both must be 1.1.0)
+    desc: Print the kagent CLI and server versions (both must be 1.1.1)
     cmds: ['CLUSTER={{.CLUSTER}} {{.KAGENT_SH}} version']
 
   agents:

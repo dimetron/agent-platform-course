@@ -149,6 +149,8 @@ spec:
     helm:
       valuesObject:
         oauth2ProxyImage: {{ .Values.images.oauth2Proxy }}
+        keycloakPublicUrl: http://keycloak.localhost:{{ .Values.access.hostPort }}
+        publicUrl: http://agentgateway.localhost:{{ .Values.access.hostPort }}
         model:
           provider: {{ .Values.model.provider }}
           secretName: {{ .Values.model.secretName }}
@@ -240,6 +242,7 @@ spec:
         agentBuilder:
           enabled: {{ .Values.agents.agentBuilder.enabled }}
           gitea: {{ .Values.localGitea }}
+        publicPort: {{ .Values.access.hostPort }}
         toolsImage: {{ .Values.images.tools }}
         githubMcp:
           enabled: {{ .Values.githubMcp.enabled }}

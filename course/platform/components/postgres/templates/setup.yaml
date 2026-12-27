@@ -106,6 +106,9 @@ spec:
             - |
               set -euo pipefail
               until pg_isready -q; do echo "waiting for $PGHOST"; sleep 3; done
+              # The GRANT CONNECT after setup.sql: since CloudNativePG 1.31 a new database no longer lets every
+              # role connect (CONNECT is revoked from PUBLIC), and the consumer's setup.sql does not grant it
+              # to its two users. Without it the consumer fails with "permission denied for database".
               export OWNER_PW="$(cat /work/owner)" RW_PW="$(cat /work/readwrite)"
               psql --no-psqlrc --set=ON_ERROR_STOP=1 --single-transaction \
                 --set={{ $p }}_schema={{ $db.schema }} \
@@ -115,7 +118,8 @@ spec:
                 --set={{ $p }}_readwrite_user={{ $p }}_readwrite_user \
                 --command='\getenv {{ $p }}_owner_password OWNER_PW' \
                 --command='\getenv {{ $p }}_readwrite_password RW_PW' \
-                --file=/sql/setup.sql
+                --file=/sql/setup.sql \
+                --command='GRANT CONNECT ON DATABASE "{{ $db.database }}" TO {{ $p }}_owner_user, {{ $p }}_readwrite_user'
               echo "{{ $db.database }}: roles and schema {{ $db.schema }} ready"
           volumeMounts:
             - { name: work, mountPath: /work }

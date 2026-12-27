@@ -103,7 +103,7 @@ type model struct {
 func newModel(root string, env environment, cluster string, watchOnly bool) model {
 	ctx, cancel := context.WithCancel(context.Background())
 	m := model{
-		root: root, env: env, port: hostPort(root),
+		root: root, env: env, port: hostPort(root, env),
 		ctx: ctx, cancel: cancel, ch: make(chan tea.Msg, 256),
 		start: time.Now(), now: time.Now(),
 		spinner: spinner.New(spinner.WithSpinner(spinner.MiniDot)),
