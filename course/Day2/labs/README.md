@@ -50,6 +50,8 @@ After any chat of Day 2 the model calls show in Langfuse as the gateway's spans.
 
 The objects these labs read and change (WorkerPool, ActorTemplate, Golden Tag, Actor, Session, revision) are explained in the [lecture](../Lecture.md), sections 2 to 4.
 
+For more practice with ADK Go itself, outside the cluster: [`course/adk/patterns`](../../adk/README.md) holds small runnable programs, one for each agent pattern (a single agent, a sequential pipeline, a loop, a conditional route, a coordinator, review and critique, and more). Run one on your machine, change it, and then take the same change into lab L2.3, where the agent runs on the Platform as a `byo` Harness.
+
 ## Install: tools for Day 2
 
 | Tool | Why | Check |

@@ -51,6 +51,8 @@ Skip-ahead install у Дні 2 немає. Якщо checkpoint Дня 1 не п�
 
 Об'єкти, які ці лаби читають і змінюють (WorkerPool, ActorTemplate, Golden Tag, Actor, Session, revision), пояснено в [лекції](../Lecture.uk.md), розділи 2-4.
 
+Для додаткової практики із самим ADK Go, поза кластером: [`course/adk/patterns`](../../adk/README.uk.md) містить невеликі програми, які можна запустити, по одній на кожен патерн агента (один агент, послідовний pipeline, loop, умовний route, coordinator, review і critique та інші). Запустіть одну на своїй машині, змініть її, а потім перенесіть ту саму зміну в лабу L2.3, де агент працює на Platform як `byo` Harness.
+
 ## Install: tools for Day 2
 
 | Tool | Навіщо | Check |
