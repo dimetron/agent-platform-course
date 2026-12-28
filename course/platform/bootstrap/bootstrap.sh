@@ -182,7 +182,20 @@ fi
 step "2/4 ArgoCD $(lock .argocd.version)"
 for _ in $(seq 1 30); do k get --raw=/readyz >/dev/null 2>&1 && break; sleep 2; done
 k create namespace argocd --dry-run=client -o yaml | k apply -f - >/dev/null
-render_argocd | k apply -n argocd --server-side --force-conflicts -f - >/dev/null
+# On kind, pull ArgoCD's images into the node first, each up to four times. One failed pull from a public
+# registry (ErrImagePull on redis, seen in CI on 2026-12-28) otherwise waits out the kubelet's back-off and
+# the rollout below times out. A cluster of your own (KUBE_CONTEXT) pulls by itself.
+argocd_manifest="$(render_argocd)"
+if [[ -z "$KUBE_CONTEXT" ]]; then
+  for image in $(printf '%s\n' "$argocd_manifest" | sed -n 's/^[[:space:]]*image:[[:space:]]*"\{0,1\}\([^"[:space:]]*\)"\{0,1\}.*/\1/p' | sort -u); do
+    for try in 1 2 3 4; do
+      docker exec "$CLUSTER-control-plane" crictl pull "$image" >/dev/null 2>&1 && break
+      [[ "$try" == 4 ]] && echo "warning: could not pull $image into the node; the kubelet will try again" >&2
+      sleep $((try * 5))
+    done
+  done
+fi
+printf '%s\n' "$argocd_manifest" | k apply -n argocd --server-side --force-conflicts -f - >/dev/null
 # Gitea starts now too, so its image is pulled while ArgoCD comes up (it is set up further down).
 if [[ -z "$PLATFORM_REPO_URL" ]]; then
   sed -e "s|GITEA_IMAGE|$(lock .images.gitea)|" -e "s|localhost:$DEFAULT_PORT|localhost:$HOST_PORT|g" "$ROOT/bootstrap/gitea.yaml" | k apply -f - >/dev/null
