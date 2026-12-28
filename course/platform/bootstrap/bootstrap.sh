@@ -131,7 +131,16 @@ if [[ -z "$KUBE_CONTEXT" ]]; then
   for image in $(printf '%s\n' "$argocd_manifest" | sed -n 's/^[[:space:]]*image:[[:space:]]*"\{0,1\}\([^"[:space:]]*\)"\{0,1\}.*/\1/p' | sort -u); do
     for try in 1 2 3 4; do
       docker exec "$CLUSTER-control-plane" crictl pull "$image" >/dev/null 2>&1 && break
-      [[ "$try" == 4 ]] && echo "warning: could not pull $image into the node; the kubelet will try again" >&2
+      if [[ "$try" == 4 ]]; then
+        # The node's own pulls keep failing (seen in CI: public.ecr.aws refused the node every time, while
+        # Docker on the same host had no trouble). Pull with the host's Docker and load it into the node.
+        if docker pull -q "$image" >/dev/null 2>&1 && kind load docker-image --name "$CLUSTER" "$image" >/dev/null 2>&1; then
+          echo "    $image: pulled by the host's Docker and loaded into the node"
+        else
+          echo "warning: could not pull $image into the node; the kubelet will try again" >&2
+        fi
+        break
+      fi
       sleep $((try * 5))
     done
   done
