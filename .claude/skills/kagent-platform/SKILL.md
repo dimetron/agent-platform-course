@@ -144,3 +144,14 @@ kubectl $C -n kagent get modelconfig default-model-config -o jsonpath='{.spec.op
 ```
 
 Render without a cluster: `helm template platform course/platform/apps -f course/platform/platform-lock.json --set repoURL=http://example/platform.git | grep -A3 'name: kagent$'`. A change is `TESTED` only after `task test` (or `test-fresh`) and a dated record in `research/dry-runs/` (`course-lab-testing`).
+
+## Learners: their own agents in their own namespace
+
+Two ApplicationSets in `apps/templates/wave7-learners.yaml` (on unless `learners.enabled` is false) turn every folder `learners/<name>/` of the Platform repo into two Applications:
+
+- `learner-<name>-namespace` (`learner-namespaces`, project `default`, chart `components/learner-namespace`): the namespace `learner-<name>` with the label `platform/learner=true`, and the Harness `kagent-default` on the worker pool `kagent/kagent-default`.
+- `learner-<name>` (`learners`, project `learners`): the plain YAML of the folder, kagent kinds and ConfigMaps only, in that namespace. The AppProject may not create a Namespace or anything cluster-wide.
+
+The model is the ModelConfig `kagent/learner-model-config` (`allowedNamespaces` Selector `platform/learner: "true"`), with the learners' own virtual key `kagent/learner-virtual-keys` (client `learners` at the gateway). `default-model-config` stays for `kagent` only: do not add `allowedNamespaces` to it by hand, it locks `kagent` out (seen 2026-12-28).
+
+What bites: Substrate's credential provider grants Secrets by exact atespace. Each learner needs a policy entry, made from `learners/names.yaml`, which `task push` writes from the folder list and the root Application reads (`ignoreMissingValueFiles`). Without it the first model call fails with HTTP 403 and the egress log says `atespace "learner-<name>" is not permitted to resolve secrets in namespace "kagent"`. Verify: `kubectl get agent -n learner-<name>` Ready, then one turn with `kagent -n learner-<name> agent invoke`.

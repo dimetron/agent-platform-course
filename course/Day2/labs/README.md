@@ -31,7 +31,7 @@ Day 2 installs nothing. The start state is what Day 1 left, installed through Ar
 | ModelConfig `default-model-config` | `kubectl get modelconfig -n kagent` |
 | The model | `kubectl get modelconfig default-model-config -n kagent -o jsonpath='{.spec.model}'` |
 | agentgateway, reachable by a full DNS name (L2.3 chat, L2.4 part B) | `kubectl get svc -A \ | grep agentgateway` |
-| Langfuse and the OTel Collector | `http://langfuse.localhost:8080`, sign in with the **Keycloak** button |
+| Phoenix and the OTel Collector | `http://phoenix.localhost:8080` (no sign-in; project `kagent`). With `OBSERVABILITY_PROVIDER=langfuse`: `http://langfuse.localhost:8080`, the **Keycloak** button |
 | `kubectl ate` (pinned `v1.0.1`) | `kubectl ate --help`, `kubectl ate get atespaces` |
 
 There is no skip-ahead install on Day 2. If a Day 1 checkpoint failed, repair it against Day 1's checkpoints.
@@ -44,7 +44,7 @@ Since 2026-12-11 everything that calls the gateway needs a virtual key. No file 
 - A client on your laptop reads it from the Secret `kagent/agentgateway-virtual-keys`, key `default`, and sends it as `OPENAI_API_KEY`.
 - A call without the key is a 401 at the gateway. It shows in the Actor's log (the worker pod's log) and in the gateway's log, not as an egress error.
 
-After any chat of Day 2 the model calls show in Langfuse as the gateway's spans. A managed `kagent` Agent adds its own spans (`invoke_agent`, `generate_content`, `a2a.request`). The two `byo` images of L2.3 and L2.5 send no span of their own. Reading traces is Day 4.
+After any chat of Day 2 the model calls show in the trace store (Phoenix) as the gateway's spans. A managed `kagent` Agent adds its own spans (`invoke_agent`, `generate_content`, `a2a.request`). The two `byo` images of L2.3 and L2.5 send no span of their own. Reading traces is Day 4.
 
 ### Background
 

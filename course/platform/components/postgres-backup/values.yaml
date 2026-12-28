@@ -1,0 +1,8 @@
+# Set by the app-of-apps from platform-lock.json and apps/values.yaml (postgresBackup).
+image: ""
+s3Endpoint: http://rustfs.ate-system.svc:9000
+bucket: postgres-backups
+# CloudNativePG's cron format has six fields, seconds first: "0 0 3 * * *" is 03:00 every day (UTC).
+schedule: "0 0 3 * * *"
+# The Clusters to back up: name and namespace. The app-of-apps passes every Cluster of components/postgres.
+clusters: []

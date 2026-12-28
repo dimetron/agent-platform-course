@@ -6,7 +6,7 @@ Ukrainian: [README.uk.md](README.uk.md). Needs: [L1.1](../L1.1-kind-cluster/READ
 
 ## Goal
 
-Create an `Agent` that runs as a Substrate Actor in a gVisor sandbox, chat with it, and find the conversation as a trace in Langfuse.
+Create an `Agent` that runs as a Substrate Actor in a gVisor sandbox, chat with it, and find the conversation as a trace in Phoenix, the Platform's trace store.
 
 ## What you touch
 
@@ -33,7 +33,7 @@ Create an `Agent` that runs as a Substrate Actor in a gVisor sandbox, chat with 
    kubectl ate get actors -a kagent --context kind-platform
    ```
    The Actor `session-<SESSION_ID>` uses the template `kagent/hello-<revision>`.
-5. Open `http://langfuse.localhost:8080`, sign in with the button **Keycloak**, and find the session with your `SESSION_ID`. One chat turn is one trace with spans from three services: `kagent-controller`, `hello` (the agent runtime) and `agentgateway-proxy` (the model call).
+5. Open `http://phoenix.localhost:8080` (no sign-in), project `kagent`, and find the trace of the Session with your `SESSION_ID`. (With `OBSERVABILITY_PROVIDER=langfuse` it is `http://langfuse.localhost:8080`, the button **Keycloak**.) One chat turn is one trace with spans from three services: `kagent-controller`, `hello` (the agent runtime) and `agentgateway-proxy` (the model call).
 
 ## Expected output
 
@@ -50,7 +50,7 @@ The words of the answers depend on your model. The Agent became `Ready` in under
 
 ## Checkpoint
 
-The Agent answers in the terminal, and Langfuse shows the trace of that Session with a span from `agentgateway-proxy`: the model call went through the gateway.
+The Agent answers in the terminal, and Phoenix shows the trace of that Session with a span from `agentgateway-proxy`: the model call went through the gateway.
 
 ## Troubleshooting
 
@@ -61,7 +61,7 @@ The Agent answers in the terminal, and Langfuse shows the trace of that Session 
 | The turn fails with an error from the provider | The provider key or the model is wrong: run `../L1.3-agentgateway/test.sh` and read its troubleshooting |
 | The Session belongs to `admin@kagent.dev`, not to the user you signed in with | Expected, and not a broken sign-in. The CLI sends that name unless you give `--user-id`, and the controller does not check a token yet: it trusts the name it is given. Day 3 shows what closes this |
 | A second chat waits | The WorkerPool has one worker, and one worker runs one Actor at a time. `WORKERS=3 task up` adds workers |
-| No trace in Langfuse | Traces arrive in batches; wait ten seconds and reload |
+| No trace in Phoenix | Traces arrive in batches; wait ten seconds and reload |
 
 ## Cleanup
 

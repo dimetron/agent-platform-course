@@ -96,3 +96,9 @@ curl -s --max-time 10 http://kiali.localhost:8080/api/status | jq '{kiali: .stat
 ```
 
 Render without a cluster: `helm template platform course/platform/apps -f course/platform/platform-lock.json --set repoURL=http://x/p.git --set istio.enabled=true` and `helm template t course/platform/components/istio --set prometheusImage=x --set 'waypointNamespaces={keycloak}'`. A change is `TESTED` only after `task test` and a dated record in `research/dry-runs/` (`course-lab-testing`).
+
+## On a cluster of your own (k3s, `KUBE_CONTEXT`)
+
+The CNI agent must write into the folders the node's containerd reads. On `cluster.distribution=k3s` the Platform sets the chart's k3s profile (`global.platform: k3s`: `/var/lib/rancher/k3s/agent/etc/cni/net.d`, `/var/lib/rancher/k3s/data/cni`). A node whose containerd is not k3s's own reads other folders: `bootstrap.sh` reads `bin_dirs` and `conf_dir` of the CRI CNI section from the node's containerd config and passes them as `istio.cni.binDir` and `istio.cni.confDir` (`ISTIO_CNI_BIN_DIR`, `ISTIO_CNI_CONF_DIR` in `.env` win).
+
+What bites (2026-12-28, k3s in gVisor, containerd with `bin_dirs = ['/usr/libexec/cni']`): with the wrong bin folder the agent adds `istio-cni` to the chain but containerd cannot find the plugin. Every new pod fails with `failed to find plugin "istio-cni"`, and every failed try keeps its IP, until Flannel says `no IP addresses available in range set`. Repair from a host-network privileged pod: put the plugin where containerd looks, then delete the files under `/var/lib/cni/networks/cbr0` whose IP no running pod has.

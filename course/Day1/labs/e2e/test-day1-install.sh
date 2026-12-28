@@ -45,6 +45,8 @@ port_env="${ENV_FILE:-$PLATFORM/.env}"
 if [[ -z "$PORT" && -r "$port_env" ]]; then
   PORT="$(sed -n 's/^[[:space:]]*\(export[[:space:]]\{1,\}\)\{0,1\}HOST_PORT=//p' "$port_env" | tail -n1 | tr -d "\"'")"
 fi
+# On a cluster of your own (KUBE_CONTEXT) bootstrap.sh's default is the NodePort itself (access.nodePort).
+[[ -n "$PORT" || -z "${KUBE_CONTEXT:-}" ]] || PORT="$(jq -er .access.nodePort "$LOCK")"
 PORT="${PORT:-$(jq -er .access.hostPort "$LOCK")}"
 REALM="$(jq -er .access.realm "$LOCK")"
 mkdir -p "$WORK/objects"
@@ -161,6 +163,11 @@ fi
 # ---------------------------------------------------------------- 2. the sync
 step "2 ArgoCD sync (up to ${SYNC_TIMEOUT_S}s)"
 expected_apps="agent-memory agentgateway agentgateway-crds agentgateway-routes agents cert-manager cnpg-operator gateway-api-crds ingress kagent kagent-crds keycloak keycloak-operator metrics-server namespaces observability otel-collector platform postgres sso-secrets substrate substrate-atelet substrate-bootstrap substrate-crds substrate-podcert trust-bundle-gate"
+# k3s brings its own metrics-server, so the Platform installs none there (cluster.distribution of the root
+# Application); backups of the databases are on unless postgresBackup.enabled is false.
+root_params="$(k get application platform -n argocd -o json 2>/dev/null | jq -c '[.spec.source.helm.parameters[]?] | map({(.name): .value}) | add // {}' 2>/dev/null)"; [[ -n "$root_params" ]] || root_params='{}'
+[[ "$(jq -r '."cluster.distribution" // "kind"' <<<"$root_params")" == k3s ]] && expected_apps="${expected_apps/ metrics-server/}"
+[[ "$(jq -r '."postgresBackup.enabled" // "true"' <<<"$root_params")" == false ]] || expected_apps+=" postgres-backup"
 # The trace store (observability.provider of the root Application) decides which Applications exist.
 obs_provider="$(k get application platform -n argocd -o json 2>/dev/null | jq -r '[.spec.source.helm.parameters[]? | select(.name == "observability.provider") | .value][0] // "phoenix"' 2>/dev/null)"
 obs_provider="${obs_provider:-phoenix}"

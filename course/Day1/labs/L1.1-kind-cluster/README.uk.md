@@ -6,7 +6,7 @@ English: [README.md](README.md). Перш ніж почати: [L1.0](../L1.0-to
 
 ## Мета
 
-Кластер kind на вашій машині і ArgoCD, який встановлює Platform із Platform repo в порядку sync waves. Наприкінці кожен `Application` має стан `Synced` і `Healthy`, ви можете сказати, що зробила кожна wave, і один вхід у Keycloak відкриває ArgoCD, UI kagent, UI agentgateway і Langfuse.
+Кластер kind на вашій машині і ArgoCD, який встановлює Platform із Platform repo в порядку sync waves. Наприкінці кожен `Application` має стан `Synced` і `Healthy`, ви можете сказати, що зробила кожна wave, і один вхід у Keycloak відкриває ArgoCD, UI kagent і UI agentgateway. Phoenix, сховище trace, відкривається без входу.
 
 ## Частина A — кластер і ArgoCD (одна команда)
 
@@ -44,7 +44,7 @@ kubectl --context kind-platform get applications -n argocd -w      # or: task wa
 | 3 | `trust-bundle-gate` | Job, що чекає на три live ClusterTrustBundles |
 | 4 | `substrate-atelet` | DaemonSet `atelet` |
 | 5 | `substrate`, `keycloak` | control plane Substrate, його gateways, RustFS і bucket `ate-snapshots`; Keycloak і realm `platform` (йому потрібні лише waves 1 і 2, і він стартує тут, щоб waves Substrate на нього не чекали) |
-| 6 | `kagent`, `agentgateway`, `observability` | контролер і UI kagent, WorkerPool `kagent-default`, три Harness; контролер gateway; bucket для Langfuse |
+| 6 | `kagent`, `agentgateway`, `observability` | контролер і UI kagent, WorkerPool `kagent-default`, три Harness; контролер gateway; те, що потрібно collector (з `langfuse` ще й його bucket) |
 | 7 | `agentgateway-routes`, `ingress`, `otel-collector` | Gateway `agentgateway-proxy` з моделями, маршрутами MCP і virtual keys; Gateway `platform-ingress` з одним маршрутом на кожен UI; OTel Collector |
 | 8 | `agents` | власний Agent Platform, `agent-builder` |
 
@@ -68,7 +68,7 @@ kubectl --context kind-platform get secret platform-realm-secrets -n keycloak -o
 | `http://phoenix.localhost:8080` | немає | Phoenix, куди надходять traces (з `OBSERVABILITY_PROVIDER=langfuse`: `http://langfuse.localhost:8080`, кнопка **Keycloak**) |
 | `http://gitea.localhost:8080/platform/platform` | для читання вхід не потрібен | Platform repo, який читає ArgoCD |
 
-Це і є single sign-on: один вхід у Keycloak, чотири застосунки. ArgoCD питає Keycloak через власний Dex, UI kagent і UI agentgateway стоять за oauth2-proxy, а Langfuse питає Keycloak сам.
+Це і є single sign-on: один вхід у Keycloak, три застосунки. ArgoCD питає Keycloak через власний Dex, а UI kagent і UI agentgateway стоять за oauth2-proxy. Phoenix не має входу; з `OBSERVABILITY_PROVIDER=langfuse` Langfuse питає Keycloak сам, це четвертий застосунок.
 
 API **контролера** kagent не стоїть за цим входом; SSO захищає шлях через UI. Day 3 до цього повернеться.
 

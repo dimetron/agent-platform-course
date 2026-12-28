@@ -439,7 +439,11 @@ func quote(s string) string {
 
 // ---------------------------------------------------------------- the cluster side (read-only)
 
+// kubeContext is KUBE_CONTEXT when set (a cluster that kind did not make, such as k3s), else kind-$CLUSTER.
 func kubeContext() string {
+	if c := os.Getenv("KUBE_CONTEXT"); c != "" {
+		return c
+	}
 	c := os.Getenv("CLUSTER")
 	if c == "" {
 		c = "platform"

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Production install bootstrap (ADR-0002): the only imperative steps of the Platform.
-#   1. kind cluster on the pinned node image, proxy ARP on each node
+#   1. kind cluster on the pinned node image, proxy ARP on each node; or a cluster you already have (k3s),
+#      named by KUBE_CONTEXT
 #   2. ArgoCD at the pinned version
 #   3. the provider key as a Secret (from your shell, never from Git)
 #   4. the root Application; from here on ArgoCD installs everything, in sync-wave order
@@ -9,21 +10,17 @@
 #         ./bootstrap/bootstrap.sh            # no URL: Gitea in the cluster serves this working tree
 #         ENV_FILE=/path/to/.env ./bootstrap/bootstrap.sh   # take the provider key from an env file
 #         LLM_PROVIDER=gemini ./bootstrap/bootstrap.sh           # choose the provider when several keys are set
+#         KUBE_CONTEXT=my-k3s ./bootstrap/bootstrap.sh           # install on a cluster you already have (k3s), no kind
 # Status: see the Day 1 lab L1.1 README for what a recorded run has proven.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LOCK="$ROOT/platform-lock.json"
 CLUSTER="${CLUSTER:-platform}"
-CTX="kind-$CLUSTER"
 KIND_CONFIG="${KIND_CONFIG:-$ROOT/kind/kind-config.yaml}"
 PLATFORM_REPO_URL="${PLATFORM_REPO_URL:-}"
 PLATFORM_REPO_REVISION="${PLATFORM_REPO_REVISION:-HEAD}"
 
-for tool in docker kind kubectl jq git curl; do
-  command -v "$tool" >/dev/null || { echo "error: $tool not found (versions: see platform-lock.json and lab L1.0)" >&2; exit 1; }
-done
 lock() { jq -er "$1" "$LOCK"; }
-k() { kubectl --context "$CTX" "$@"; }
 step() { printf '\n==> %s\n' "$*"; }
 
 # Settings come from your shell, or from an env file (KEY=value lines; default: .env in this folder).
@@ -38,11 +35,27 @@ key_for() { # VAR: the value from the shell, else from ENV_FILE
   printf '%s' "$v"
 }
 
+# The cluster. Default: a kind cluster named $CLUSTER, made here (context kind-$CLUSTER).
+# KUBE_CONTEXT (shell or .env) names a cluster you already have instead, for example k3s: nothing is
+# created or deleted, and the kind steps (port mapping, proxy ARP through docker) are left out.
+KUBE_CONTEXT="$(key_for KUBE_CONTEXT)"
+CTX="${KUBE_CONTEXT:-kind-$CLUSTER}"
+tools="kubectl jq git curl"; [[ -n "$KUBE_CONTEXT" ]] || tools="docker kind $tools"
+for tool in $tools; do
+  command -v "$tool" >/dev/null || { echo "error: $tool not found (versions: see platform-lock.json and lab L1.0)" >&2; exit 1; }
+done
+k() { kubectl --context "$CTX" "$@"; }
+
 # The port of your machine that leads to the Platform: http://<name>.localhost:<port>. The default is
 # access.hostPort in platform-lock.json (8080); HOST_PORT (shell or .env) names another one when 8080 is
 # taken. It is fixed when the cluster is created: the sign-in of every UI is bound to it.
+# On a cluster of your own (KUBE_CONTEXT) no port is mapped for you: the default is then the NodePort of
+# the entry point itself (access.nodePort, 30080). k3s serves a NodePort on 127.0.0.1 of its node; when the
+# node is another machine or a VM, publish that port to your machine, or use task forward.
 DEFAULT_PORT="$(lock .access.hostPort)"
-HOST_PORT="$(key_for HOST_PORT)"; HOST_PORT="${HOST_PORT:-$DEFAULT_PORT}"
+HOST_PORT="$(key_for HOST_PORT)"
+[[ -n "$HOST_PORT" || -z "$KUBE_CONTEXT" ]] || HOST_PORT="$(lock .access.nodePort)"
+HOST_PORT="${HOST_PORT:-$DEFAULT_PORT}"
 if ! [[ "$HOST_PORT" =~ ^[0-9]+$ ]] || (( HOST_PORT < 1024 || HOST_PORT > 65535 )); then
   echo "error: HOST_PORT must be a port number from 1024 to 65535, got '$HOST_PORT'" >&2; exit 1
 fi
@@ -70,55 +83,101 @@ render_argocd() {
 # ARGOCD_RENDER_ONLY=1: print those manifests and stop; no cluster is needed or touched.
 if [[ -n "${ARGOCD_RENDER_ONLY:-}" ]]; then render_argocd; exit 0; fi
 
-step "1/4 kind cluster '$CLUSTER' on $(lock .kind.nodeImage)"
-# A GitHub Codespace puts a default ACL on Docker's disk that stops every container that is not root
-# ("stat /usr/bin/tini: permission denied"). Repaired here, before the node unpacks its first image;
-# on a machine without that ACL this does nothing (bootstrap/docker-host-fix.sh).
-"$ROOT/bootstrap/docker-host-fix.sh" || true
-if ! kind get clusters 2>/dev/null | grep -qx "$CLUSTER"; then
-  kind_config="$(mktemp)"
-  sed "s/hostPort: $DEFAULT_PORT\$/hostPort: $HOST_PORT/" "$KIND_CONFIG" > "$kind_config"
-  kind create cluster --name "$CLUSTER" --image "${KIND_NODE_IMAGE:-$(lock .kind.nodeImage)}" --config "$kind_config" --wait 180s
-  rm -f "$kind_config"
+if [[ -n "$KUBE_CONTEXT" ]]; then
+  step "1/4 your cluster: context $CTX"
+  k get --raw=/readyz >/dev/null 2>&1 || { echo "error: the cluster of context $CTX does not answer (kubectl --context $CTX get nodes)" >&2; exit 1; }
+  # Agent Substrate needs the pod certificate APIs (Kubernetes 1.35 or newer, or the feature gates on).
+  for r in clustertrustbundles podcertificaterequests; do
+    k api-resources --api-group=certificates.k8s.io -o name | grep -q "^$r\." ||
+      { echo "error: the cluster does not serve $r.certificates.k8s.io: Agent Substrate needs it (Kubernetes 1.35 or newer)" >&2; exit 1; }
+  done
+  CLUSTER_DISTRIBUTION="$(k get nodes -o jsonpath='{.items[0].status.nodeInfo.kubeletVersion}' | grep -q '+k3s' && echo k3s || echo other)"
+  echo "    distribution: $CLUSTER_DISTRIBUTION, node $(k get nodes -o jsonpath='{.items[0].status.nodeInfo.kubeletVersion}')"
+  # The Substrate workers (gVisor) need proxy ARP on every node. kind's node is set by docker exec; here a
+  # short pod on each node checks it, and sets it when it is 0 and the node lets a privileged pod do that.
+  arp_script='f=/proc/sys/net/ipv4/conf/all/proxy_arp; [ "$(cat $f)" = 1 ] || echo 1 > $f 2>/dev/null; cat $f'
+  for node in $(k get nodes -o jsonpath='{.items[*].metadata.name}'); do
+    overrides="$(jq -cn --arg node "$node" --arg image "$(lock .images.tools)" --arg script "$arp_script" '{spec: {
+      nodeName: $node, hostNetwork: true, tolerations: [{operator: "Exists"}],
+      containers: [{name: "c", image: $image, command: ["sh", "-c", $script], securityContext: {privileged: true}}]}}')"
+    arp="$(k run "proxy-arp-$RANDOM" -n default --rm -i --quiet --restart=Never --image="$(lock .images.tools)" \
+      --overrides="$overrides" 2>/dev/null | tr -d '\r' | grep -E '^[0-9]+$' | tail -n1 || true)"
+    case "$arp" in
+      1) echo "    node $node: proxy ARP on" ;;
+      *) echo "warning: node $node: proxy ARP is '${arp:-unknown}', not 1; Substrate sessions may not reach their actor (set net.ipv4.conf.all.proxy_arp=1 on the node)" >&2 ;;
+    esac
+  done
+  # Where the node's containerd looks for CNI plugins and their config, for the Istio Add-on's CNI agent.
+  # k3s's own containerd uses /var/lib/rancher/k3s (the chart's k3s profile); a node with a containerd of its
+  # own does not (seen 2026-12-28: /usr/libexec/cni). ISTIO_CNI_BIN_DIR and ISTIO_CNI_CONF_DIR in .env win.
+  ISTIO_CNI_BIN_DIR="$(key_for ISTIO_CNI_BIN_DIR)"; ISTIO_CNI_CONF_DIR="$(key_for ISTIO_CNI_CONF_DIR)"
+  if [[ -z "$ISTIO_CNI_BIN_DIR$ISTIO_CNI_CONF_DIR" ]]; then
+    node="$(k get nodes -o jsonpath='{.items[0].metadata.name}')"
+    cni_script='for f in /h/etc/containerd/config.toml /h/var/lib/rancher/k3s/agent/etc/containerd/config.toml; do [ -r "$f" ] || continue; awk "/^[[:space:]]*\\[/ { s = (\$0 ~ /\\.cni\\]/) } s && /^[[:space:]]*(bin_dirs?|conf_dir)[[:space:]]*=/" "$f"; break; done'
+    overrides="$(jq -cn --arg node "$node" --arg image "$(lock .images.tools)" --arg script "$cni_script" '{spec: {
+      nodeName: $node, hostNetwork: true, tolerations: [{operator: "Exists"}],
+      containers: [{name: "c", image: $image, command: ["sh", "-c", $script], volumeMounts: [{name: "h", mountPath: "/h", readOnly: true}]}],
+      volumes: [{name: "h", hostPath: {path: "/"}}]}}')"
+    cni="$(k run "cni-dirs-$RANDOM" -n default --rm -i --quiet --restart=Never --image="$(lock .images.tools)" \
+      --overrides="$overrides" 2>/dev/null | tr -d '\r' || true)"
+    bin="$(printf '%s\n' "$cni" | grep -E '^[[:space:]]*bin_dirs?' | head -n1 | sed -E "s/^[^'\"]*['\"]([^'\"]+)['\"].*/\1/")"
+    conf="$(printf '%s\n' "$cni" | grep -E '^[[:space:]]*conf_dir' | head -n1 | sed -E "s/^[^'\"]*['\"]([^'\"]+)['\"].*/\1/")"
+    if [[ "$bin" == /* && "$bin" != /var/lib/rancher/* ]]; then ISTIO_CNI_BIN_DIR="$bin"; ISTIO_CNI_CONF_DIR="${conf:-/etc/cni/net.d}"; fi
+  fi
+  [[ -n "$ISTIO_CNI_BIN_DIR" ]] && echo "    CNI of the node's containerd: plugins $ISTIO_CNI_BIN_DIR, config ${ISTIO_CNI_CONF_DIR:-/etc/cni/net.d}"
 else
-  # The port of an existing cluster cannot change: kind maps it when the node container is created.
-  mapped="$(docker port "$CLUSTER-control-plane" "$(lock .access.nodePort)/tcp" 2>/dev/null | head -n1 | sed 's/.*://')"
-  if [[ -n "$mapped" && "$mapped" != "$HOST_PORT" ]]; then
-    echo "error: cluster '$CLUSTER' was created with host port $mapped, and HOST_PORT is $HOST_PORT." >&2
-    echo "       Set HOST_PORT=$mapped, or delete the cluster (kind delete cluster --name $CLUSTER) and run again." >&2
-    exit 1
+  CLUSTER_DISTRIBUTION=kind
+  step "1/4 kind cluster '$CLUSTER' on $(lock .kind.nodeImage)"
+  # A GitHub Codespace puts a default ACL on Docker's disk that stops every container that is not root
+  # ("stat /usr/bin/tini: permission denied"). Repaired here, before the node unpacks its first image;
+  # on a machine without that ACL this does nothing (bootstrap/docker-host-fix.sh).
+  "$ROOT/bootstrap/docker-host-fix.sh" || true
+  if ! kind get clusters 2>/dev/null | grep -qx "$CLUSTER"; then
+    kind_config="$(mktemp)"
+    sed "s/hostPort: $DEFAULT_PORT\$/hostPort: $HOST_PORT/" "$KIND_CONFIG" > "$kind_config"
+    kind create cluster --name "$CLUSTER" --image "${KIND_NODE_IMAGE:-$(lock .kind.nodeImage)}" --config "$kind_config" --wait 180s
+    rm -f "$kind_config"
+  else
+    # The port of an existing cluster cannot change: kind maps it when the node container is created.
+    mapped="$(docker port "$CLUSTER-control-plane" "$(lock .access.nodePort)/tcp" 2>/dev/null | head -n1 | sed 's/.*://')"
+    if [[ -n "$mapped" && "$mapped" != "$HOST_PORT" ]]; then
+      echo "error: cluster '$CLUSTER' was created with host port $mapped, and HOST_PORT is $HOST_PORT." >&2
+      echo "       Set HOST_PORT=$mapped, or delete the cluster (kind delete cluster --name $CLUSTER) and run again." >&2
+      exit 1
+    fi
   fi
+  # gVisor pod-to-pod traffic needs proxy ARP on the node; kind does not set it (book setup-kind.sh:38).
+  for node in $(kind get nodes --name "$CLUSTER"); do
+    # NODE_MEMORY (for example 10g): cap the node container's memory, to try the Platform as on a smaller
+    # machine. The kubelet still reports the host's memory, so this limits what the pods can use together,
+    # not what the scheduler places. Unset: no cap.
+    if [[ -n "${NODE_MEMORY:-}" ]]; then
+      docker update --memory "$NODE_MEMORY" --memory-swap "$NODE_MEMORY" "$node" >/dev/null
+      echo "    node $node: memory capped at $NODE_MEMORY"
+    fi
+    # systemd-sysctl reloads this file on node startup, including after a Docker or WSL restart.
+    # Without the file the value was 0 after every restart (observed 2026-12-13; the check of the
+    # effective value and the file name are from a learner's pull request, 2026-12-14).
+    docker exec "$node" sh -ec '
+      config=/etc/sysctl.d/90-kind-platform-proxy-arp.conf
+      printf "%s\n" "net.ipv4.conf.all.proxy_arp = 1" > "$config"
+      sysctl -q -p "$config"
+    '
+    if [[ "$(docker exec "$node" sysctl -n net.ipv4.conf.all.proxy_arp)" != 1 ]]; then
+      echo "error: could not enable proxy ARP on $node" >&2
+      exit 1
+    fi
+    # kube-proxy needs inotify instances. On WSL the limit can be 128 and kube-proxy then crashes
+    # (reported by a learner on WSL, 2026-12-10). Raise it when it is lower than 512; never lower it.
+    inotify="$(docker exec "$node" sysctl -n fs.inotify.max_user_instances 2>/dev/null || echo 0)"
+    if [[ "$inotify" -lt 512 ]]; then
+      docker exec --privileged "$node" sysctl -q -w fs.inotify.max_user_instances=512 ||
+        echo "warning: could not raise fs.inotify.max_user_instances on $node (it is $inotify)" >&2
+    fi
+  done
+  "$ROOT/bootstrap/docker-host-fix.sh" verify "$CLUSTER" || exit 1
+
 fi
-# gVisor pod-to-pod traffic needs proxy ARP on the node; kind does not set it (book setup-kind.sh:38).
-for node in $(kind get nodes --name "$CLUSTER"); do
-  # NODE_MEMORY (for example 10g): cap the node container's memory, to try the Platform as on a smaller
-  # machine. The kubelet still reports the host's memory, so this limits what the pods can use together,
-  # not what the scheduler places. Unset: no cap.
-  if [[ -n "${NODE_MEMORY:-}" ]]; then
-    docker update --memory "$NODE_MEMORY" --memory-swap "$NODE_MEMORY" "$node" >/dev/null
-    echo "    node $node: memory capped at $NODE_MEMORY"
-  fi
-  # systemd-sysctl reloads this file on node startup, including after a Docker or WSL restart.
-  # Without the file the value was 0 after every restart (observed 2026-12-13; the check of the
-  # effective value and the file name are from a learner's pull request, 2026-12-14).
-  docker exec "$node" sh -ec '
-    config=/etc/sysctl.d/90-kind-platform-proxy-arp.conf
-    printf "%s\n" "net.ipv4.conf.all.proxy_arp = 1" > "$config"
-    sysctl -q -p "$config"
-  '
-  if [[ "$(docker exec "$node" sysctl -n net.ipv4.conf.all.proxy_arp)" != 1 ]]; then
-    echo "error: could not enable proxy ARP on $node" >&2
-    exit 1
-  fi
-  # kube-proxy needs inotify instances. On WSL the limit can be 128 and kube-proxy then crashes
-  # (reported by a learner on WSL, 2026-12-10). Raise it when it is lower than 512; never lower it.
-  inotify="$(docker exec "$node" sysctl -n fs.inotify.max_user_instances 2>/dev/null || echo 0)"
-  if [[ "$inotify" -lt 512 ]]; then
-    docker exec --privileged "$node" sysctl -q -w fs.inotify.max_user_instances=512 ||
-      echo "warning: could not raise fs.inotify.max_user_instances on $node (it is $inotify)" >&2
-  fi
-done
-"$ROOT/bootstrap/docker-host-fix.sh" verify "$CLUSTER" || exit 1
 
 step "2/4 ArgoCD $(lock .argocd.version)"
 for _ in $(seq 1 30); do k get --raw=/readyz >/dev/null 2>&1 && break; sleep 2; done
@@ -165,7 +224,7 @@ if [[ -z "$PLATFORM_REPO_URL" ]]; then
     k exec -n gitea deploy/gitea -- gitea admin user create --admin --username platform \
       --password "$gitea_pass" --email platform@localhost --must-change-password=false >/dev/null
   fi
-  CLUSTER="$CLUSTER" "$ROOT/bootstrap/push-to-gitea.sh"
+  CLUSTER="$CLUSTER" KUBE_CONTEXT="$KUBE_CONTEXT" "$ROOT/bootstrap/push-to-gitea.sh"
   # A Gitea token for agents (the Gitea MCP server behind agentgateway): repository access only. It is
   # made once and lives only in the Secret agentgateway-system/gitea-mcp-token; the gateway adds it.
   k create namespace agentgateway-system --dry-run=client -o yaml | k apply -f - >/dev/null
@@ -186,6 +245,8 @@ step "3/4 model provider and key"
 # LLM_MODEL overrides the provider's default model (apps/values.yaml, model.providers).
 providers="ollama:OLLAMA_API_KEY openai:OPENAI_API_KEY anthropic:ANTHROPIC_API_KEY gemini:GEMINI_API_KEY openrouter:OPENROUTER_API_KEY"
 LLM_MODEL="$(key_for LLM_MODEL)"
+# LLM_PROVIDER may be in the env file too (.env.example names it there); before 2026-12-28 only the shell counted.
+LLM_PROVIDER="$(key_for LLM_PROVIDER)"
 LLM_KEY=""
 for pair in $providers; do
   name="${pair%%:*}"; var="${pair#*:}"
@@ -320,12 +381,17 @@ spec:
     targetRevision: $PLATFORM_REPO_REVISION
     path: apps
     helm:
-      valueFiles: ["../platform-lock.json"]
+      # learners/names.yaml lists the folders under learners/: task push writes it (push-to-gitea.sh).
+      valueFiles: ["../platform-lock.json", "../learners/names.yaml"]
+      ignoreMissingValueFiles: true
       parameters:
         - { name: repoURL, value: "$PLATFORM_REPO_URL" }
         - { name: targetRevision, value: "$PLATFORM_REPO_REVISION" }
         - { name: localGitea, value: "${LOCAL_GITEA:-false}" }
         - { name: access.hostPort, value: "$HOST_PORT" }
+        - { name: cluster.distribution, value: "$CLUSTER_DISTRIBUTION" }
+        - { name: istio.cni.binDir, value: "${ISTIO_CNI_BIN_DIR:-}" }
+        - { name: istio.cni.confDir, value: "${ISTIO_CNI_CONF_DIR:-}" }
         - { name: model.provider, value: "$LLM_PROVIDER" }
         - { name: model.name, value: "${LLM_MODEL:-}" }
         - { name: tailscale.enabled, value: "$TAILSCALE_ENABLED" }
@@ -375,6 +441,6 @@ esac
 if [[ "${LOCAL_GITEA:-}" == true ]]; then cat <<MSG
 Gitea (the Platform repo ArgoCD reads): http://gitea.localhost:$port, user "platform"
   kubectl --context $CTX get secret gitea-admin -n gitea -o jsonpath='{.data.password}' | base64 -d
-After you change a file:  CLUSTER=$CLUSTER ./bootstrap/push-to-gitea.sh
+After you change a file:  task push   (or: CLUSTER=$CLUSTER KUBE_CONTEXT=$KUBE_CONTEXT ./bootstrap/push-to-gitea.sh)
 MSG
 fi

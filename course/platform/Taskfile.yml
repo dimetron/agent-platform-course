@@ -2,22 +2,41 @@
 # install path: every task runs one script or one kubectl or kagent command that you can also run by hand.
 # Install: go install github.com/go-task/task/v3/cmd/task@v3.54.0     List: task --list
 # Another cluster name: CLUSTER=<name> task <task> (default: platform).
+# A cluster you already have, such as k3s: KUBE_CONTEXT=<context> (shell or .env); task up then installs on it
+# and makes no kind cluster.
 version: '3'
 
 vars:
   CLUSTER: '{{.CLUSTER | default "platform"}}'
-  CTX: 'kind-{{.CLUSTER}}'
+  # KUBE_CONTEXT from the shell, else from .env; empty means the kind cluster kind-<CLUSTER>.
+  KUBE_CONTEXT:
+    sh: |
+      c="${KUBE_CONTEXT:-}"
+      if [ -z "$c" ] && [ -r .env ]; then c="$(sed -n 's/^[[:space:]]*\(export[[:space:]]\{1,\}\)\{0,1\}KUBE_CONTEXT=//p' .env | tail -n1 | tr -d "\"'")"; fi
+      echo "$c"
+  CTX: '{{if .KUBE_CONTEXT}}{{.KUBE_CONTEXT}}{{else}}kind-{{.CLUSTER}}{{end}}'
   # The port in http://<name>.localhost:<port>: HOST_PORT from the shell, else from .env, else the lock file.
   PORT:
     sh: |
       p="${HOST_PORT:-}"
       if [ -z "$p" ] && [ -r .env ]; then p="$(sed -n 's/^[[:space:]]*\(export[[:space:]]\{1,\}\)\{0,1\}HOST_PORT=//p' .env | tail -n1 | tr -d "\"'")"; fi
+      # On a cluster of your own (KUBE_CONTEXT) the default is the entry point's NodePort, as in bootstrap.sh.
+      c="${KUBE_CONTEXT:-}"
+      if [ -z "$c" ] && [ -r .env ]; then c="$(sed -n 's/^[[:space:]]*\(export[[:space:]]\{1,\}\)\{0,1\}KUBE_CONTEXT=//p' .env | tail -n1 | tr -d "\"'")"; fi
+      if [ -z "$p" ] && [ -n "$c" ]; then p="$(jq -r .access.nodePort platform-lock.json)"; fi
       echo "${p:-$(jq -r .access.hostPort platform-lock.json)}"
+  # The entry point's Service listens on its NodePort number (components/ingress); task forward goes there.
+  NODE_PORT:
+    sh: jq -r .access.nodePort platform-lock.json
   KIND_VERSION:
     sh: jq -r .kind.version platform-lock.json
   TASK_VERSION: v3.54.0
   AGENT: '{{.AGENT | default "hello"}}'
   KAGENT_SH: ./bootstrap/kagent-cli.sh
+
+# Every script and Go tool below reads KUBE_CONTEXT, so the tasks work the same on kind and on k3s.
+env:
+  KUBE_CONTEXT: '{{.KUBE_CONTEXT}}'
 
 tasks:
   default:
@@ -65,7 +84,7 @@ tasks:
 
   # ---------------------------------------------------------------- Platform
   up:
-    desc: Create the kind cluster and start the Production install (provider key from your shell or .env)
+    desc: Create the kind cluster and start the Production install (provider key from your shell or .env); with KUBE_CONTEXT, install on that cluster (k3s) instead
     cmds: ['CLUSTER={{.CLUSTER}} ./bootstrap/bootstrap.sh']
 
   up-tui:
@@ -282,6 +301,14 @@ tasks:
     cmds: ['KAGENT_CLI="${KAGENT_BIN:-kagent}" ../Day1/labs/e2e/test-agents.sh']
 
   down:
-    desc: Delete the cluster and everything in it, including the databases
+    desc: Delete the kind cluster and everything in it, including the databases (never a KUBE_CONTEXT cluster)
     prompt: Delete the kind cluster "{{.CLUSTER}}" with all its data?
+    preconditions:
+      - sh: '[ -z "{{.KUBE_CONTEXT}}" ]'
+        msg: 'KUBE_CONTEXT={{.KUBE_CONTEXT}} is a cluster that task up did not make: task down deletes only kind clusters. Remove the Platform from it yourself.'
     cmds: ['kind delete cluster --name {{.CLUSTER}}']
+
+  forward:
+    desc: 'Reach the entry point http://<name>.localhost:<port> through kubectl port-forward, for a cluster whose NodePort is not on 127.0.0.1 (a VM, another machine); runs until Ctrl-C'
+    interactive: true
+    cmds: ['kubectl --context {{.CTX}} port-forward -n agentgateway-system svc/platform-ingress-nodeport {{.PORT}}:{{.NODE_PORT}}']

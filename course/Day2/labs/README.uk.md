@@ -32,7 +32,7 @@ L2.4 частина A і збірка Go в L2.3 працюють без кла�
 | ModelConfig `default-model-config` | `kubectl get modelconfig -n kagent` |
 | Модель | `kubectl get modelconfig default-model-config -n kagent -o jsonpath='{.spec.model}'` |
 | agentgateway, доступний за повним DNS-іменем (чат L2.3, частина B L2.4) | `kubectl get svc -A \ | grep agentgateway` |
-| Langfuse і OTel Collector | `http://langfuse.localhost:8080`, вхід кнопкою **Keycloak** |
+| Phoenix і OTel Collector | `http://phoenix.localhost:8080` (без входу; проєкт `kagent`). З `OBSERVABILITY_PROVIDER=langfuse`: `http://langfuse.localhost:8080`, кнопка **Keycloak** |
 | `kubectl ate` (закріплена `v1.0.1`) | `kubectl ate --help`, `kubectl ate get atespaces` |
 
 Skip-ahead install у Дні 2 немає. Якщо checkpoint Дня 1 не пройшов, лагодьте його за checkpoints Дня 1.
@@ -45,7 +45,7 @@ Skip-ahead install у Дні 2 немає. Якщо checkpoint Дня 1 не п�
 - Клієнт на вашому ноутбуці читає його із Secret `kagent/agentgateway-virtual-keys`, ключ `default`, і надсилає як `OPENAI_API_KEY`.
 - Виклик без ключа — це 401 на gateway. Його видно в логу Actor (лог pod worker) і в логу gateway, а не як помилку egress.
 
-Після будь-якого чату Дня 2 виклики моделі видно в Langfuse як spans gateway. Керований Agent `kagent` додає власні spans (`invoke_agent`, `generate_content`, `a2a.request`). Два образи `byo` з L2.3 і L2.5 не надсилають власних spans. Читання traces — День 4.
+Після будь-якого чату Дня 2 виклики моделі видно у сховищі trace (Phoenix) як spans gateway. Керований Agent `kagent` додає власні spans (`invoke_agent`, `generate_content`, `a2a.request`). Два образи `byo` з L2.3 і L2.5 не надсилають власних spans. Читання traces — День 4.
 
 ### Background
 

@@ -3,6 +3,10 @@
 **Course:** Enterprise Agent Platform on Kubernetes and Agent Substrate (FWDays Academy) · **Mentor:** Дмитро Рашко, Platform Architect
 The core of the Production install ran once; see the update block below for what that covers. Keycloak, the OTel Collector, Langfuse, agentevals, the CI runner and the dev container are not built, and the steps that use them are the target design. Ukrainian twin: [Lecture.uk.md](Lecture.uk.md). Slides: [slides.html](slides.html) (open slide items: SLIDE-TODO-2026-11-27.md). Labs: [labs/README.md](labs/README.md).
 
+## Update 2026-12-28 — Phoenix is the default trace store
+
+ADR-0022 (accepted 2026-12-28) supersedes ADR-0006: the Platform installs **Phoenix** as its trace store (`http://phoenix.localhost:8080`, no sign-in, project `kagent`) because it is smaller: one pod and one volume, no ClickHouse, no Valkey, no S3 bucket. Langfuse and Tempo stay as choices of `OBSERVABILITY_PROVIDER`. The sections below that are not dated blocks were edited to say "the trace store" or Phoenix. The dated blocks that follow are records of what ran then, with Langfuse as the store, and were not changed.
+
 ## Update 2026-12-06 — identity, Gitea and one address for every UI
 
 A second run from scratch installed the Platform with Gitea, Keycloak and SSO: 44 checkpoints passed, none failed, one was skipped (the model call, no key). Tools to install before the session: [PREREQUISITES](PREREQUISITES.md).
@@ -48,7 +52,7 @@ Time on the test host: bootstrap 73 s, everything Synced and Healthy after 217 s
 | `kagent install` is the main path | `kagent install` is the **Simple install**: shown briefly, and the fallback when the sync fails | ADR-0002 |
 | Laptop only, kind node `v1.35.0` | Two **Learner environments** (Local deploy, Codespace), localhost only; target kind `v0.33.0` + node `v1.37.0` | ADR-0003, ADR-0008 |
 | "GA candidate, pending approval" | GA stack accepted; `AGENTS.md` still names alpha14 until the dated `PROPOSAL-2026-11-27-ga-pin.md` lands | ADR-0008 |
-| Keycloak and OTel "later" | Keycloak with SSO, Langfuse, the OTel Collector and agentevals run from the start | ADR-0001, 0004, 0006, 0011 |
+| Keycloak and OTel "later" | Keycloak with SSO, the trace store (Phoenix), the OTel Collector and agentevals run from the start | ADR-0001, 0004, 0022, 0011 |
 
 ## Stack for this Day
 
@@ -59,7 +63,7 @@ Time on the test host: bootstrap 73 s, everything Synced and Healthy after 217 s
 | agentgateway | `v1.8.1` | `documented` |
 | kind | target `v0.33.0`, node `kindest/node:v1.37.0` | `documented`; `observed` on 1.37 with a plain kind config: fork `v1.0.0` from scratch (2026-12-04, 2026-12-06); fork `v1.0.1` on an upgraded cluster, not from scratch (2026-12-07) <!-- pin:evidence --> |
 | kind fallback | `v0.31.0`, node `v1.35.0`, plus the Pod Certificate feature gates | `observed` in the book's `setup-kind.sh` and `kind.yaml`; used if the first dry run fails on 1.37 |
-| Everything else (cert-manager, CNPG, Keycloak, S3 store, Langfuse, agentevals, OTel Collector, CI runner, ADK Go) | one **lock file** in the template repo | `documented`; the file does not exist; the versions come with `PROPOSAL-2026-11-27-ga-pin.md` |
+| Everything else (cert-manager, CNPG, Keycloak, S3 store, Phoenix, agentevals, OTel Collector, CI runner, ADK Go) | one **lock file** in the template repo | `documented`; the file does not exist; the versions come with `PROPOSAL-2026-11-27-ga-pin.md` |
 
 Keycloak `26.8.2` is the version named in ADR-0004. ADK Go: the course's own code uses `v2.9.1` with Go `1.27.5`; kagent v1.0.1 links `v2.6.0` for its managed harness. Every API is `api.kagent.dev/v1alpha3`: GA release, alpha API version, fields may still change.
 
@@ -68,9 +72,9 @@ Keycloak `26.8.2` is the version named in ADR-0004. ADK Go: the course's own cod
 After Day 1 you can:
 
 1. Explain why agents need isolation, durable state and cheap idleness, and which layer provides each.
-2. Draw the Platform (K8s → Agent Substrate → kagent → agentgateway, with Keycloak, Langfuse and the OTel Collector beside them) and say what each layer owns.
+2. Draw the Platform (K8s → Agent Substrate → kagent → agentgateway, with Keycloak, Phoenix and the OTel Collector beside them) and say what each layer owns.
 3. Explain how the **Production install** works: a Platform repo, an app-of-apps root, sync waves and one PreSync Job for the Substrate CA pools; and say when you would use the **Simple install** instead.
-4. Log in to the kagent UI through Keycloak SSO and find the same request as a trace in Langfuse.
+4. Log in to the kagent UI through Keycloak SSO and find the same request as a trace in Phoenix.
 5. Tell `Agent`, `AgentTemplate`, `Harness` and `ModelConfig` apart, and write a minimal `Agent`.
 6. Run a hello agent as a Substrate Actor in a gVisor sandbox, with model traffic through agentgateway.
 7. Say what survives **Suspend** and resume, and what does not.
@@ -88,7 +92,7 @@ ADR-0001 says Day 1 is the heaviest Day and the install runs live in the first 2
 | 0:50 – 1:00 | Break (sync should be finished; checkpoint 1) | break |
 | 1:00 – 1:20 | UI tour and Keycloak SSO login | demo 2 |
 | 1:20 – 1:40 | Agent, AgentTemplate, Harness, ModelConfig | lecture |
-| 1:40 – 1:55 | Hello agent through the gateway; the trace in Langfuse | demo 3 |
+| 1:40 – 1:55 | Hello agent through the gateway; the trace in Phoenix | demo 3 |
 | 1:55 – 2:05 | Break | break |
 | 2:05 – 2:25 | Suspend and resume | lecture + demo 4 |
 | 2:25 – 2:33 | The Simple install, shown briefly; Production vs Simple | lecture |
@@ -105,7 +109,7 @@ A chat completion is a stateless HTTP call. An agent is a long-running loop that
 - **Idle cost.** Most agents wait most of the time. A pod that waits still reserves memory.
 - **Governance.** Who is the agent, what may it reach, which model did it call, what did it cost?
 
-Agent Substrate answers the first three (sandboxed **Actors** with snapshots). kagent adds the agent model on top (Agent, Harness, Session, A2A). agentgateway answers the fourth for model and tool traffic. Keycloak (human identity), Langfuse and the OTel Collector (traces) make the answers visible.
+Agent Substrate answers the first three (sandboxed **Actors** with snapshots). kagent adds the agent model on top (Agent, Harness, Session, A2A). agentgateway answers the fourth for model and tool traffic. Keycloak (human identity), Phoenix and the OTel Collector (traces) make the answers visible.
 
 ```mermaid
 flowchart TB
@@ -115,7 +119,7 @@ flowchart TB
         KAG["kagent (kagent namespace)<br/>Agent, Harness, ModelConfig, Session, A2A, UI"]
         AGW["agentgateway<br/>model and tool traffic, keys, policy"]
         ID["Keycloak (operator)<br/>human identity, SSO"]
-        OBS["OTel Collector, Langfuse, agentevals<br/>traces and evals"]
+        OBS["OTel Collector, Phoenix, agentevals<br/>traces and evals"]
     end
     K8S --> SUB --> KAG
     KAG -->|"HTTP /v1/chat/completions"| AGW
@@ -135,14 +139,14 @@ Day 1 installs every **Layer**. Days 2–4 study Layers that are already running
 |---|---|---|---|
 | Kubernetes (kind), `proxy_arp=1` on each node | — | scheduling, CRDs, Pod Certificates | L1.1 |
 | ArgoCD | — | syncs the Platform from your Platform repo | L1.1 |
-| cert-manager | — | certificates for the Langfuse chart's ClickHouse operator. Substrate does not need it: it has its own pod-certificate controller | L1.1 |
+| cert-manager | — | certificates for the Langfuse chart's ClickHouse operator, only with `OBSERVABILITY_PROVIDER=langfuse`. Substrate does not need it: it has its own pod-certificate controller | L1.1 |
 | Agent Substrate + gVisor | `ate-system`, `podcertificate-controller-system` | WorkerPool, Actor, snapshots, ingress | L1.1, L1.5 |
 | kagent | `kagent` | `Agent`, `Harness`, `ModelConfig`, Sessions, UI | L1.1, L1.4 |
 | agentgateway | `agentgateway-system` | one entry for model traffic, holds the provider key | L1.3 |
 | Keycloak (operator) | — | SSO for the UI | L1.1 |
-| CNPG PostgreSQL | per consumer | one `Cluster` for each of kagent, Substrate, Keycloak, Langfuse, agentevals | L1.1 |
+| CNPG PostgreSQL | per consumer | one `Cluster` for each of kagent, Substrate, Keycloak, agentevals, and Langfuse when it is the trace store | L1.1 |
 | S3 store | — | — | L1.1, L1.5 |
-| OTel Collector, Langfuse, agentevals | — | traces to Langfuse and agentevals | L1.4 |
+| OTel Collector, Phoenix, agentevals | — | traces to Phoenix and agentevals | L1.4 |
 | Self-hosted CI runner | — | the Day 4 eval gate runs here; on Day 1 only check that it registers | L1.1 |
 
 Key idea: **kagent is the control plane for agents; Substrate is where they run; Git is where the Platform is defined.** A change to the Platform is a commit to your Platform repo, then a sync.
@@ -172,13 +176,13 @@ The book's install order is `observed` in `setup-kind.sh`; the translation into 
 
 | Order | What | Source and status |
 |---|---|---|
-| 0 | namespaces `ate-system`, `podcertificate-controller-system`, `kagent`; CRDs (`kagent-crds`, `substrate-crds`); operators: cert-manager (for the Langfuse ClickHouse operator, not for Substrate), CNPG, Keycloak | book `setup-kind.sh:43-47` `observed`; operator list from ADR-0004/0005/0009 |
+| 0 | namespaces `ate-system`, `podcertificate-controller-system`, `kagent`; CRDs (`kagent-crds`, `substrate-crds`); operators: cert-manager (for the Langfuse ClickHouse operator when Langfuse is the trace store, not for Substrate), CNPG, Keycloak | book `setup-kind.sh:43-47` `observed`; operator list from ADR-0004/0005/0009 |
 | 1 | **PreSync Job** pinned to the `kubectl-ate` CLI version: `make-ca-pool` ×5 (`service-dns`, `pod-identity`, `postgres`, `actor-id`, `egress-mitm`) and `make-jwt-pool` ×1; derives `actor-id-ca-certs`; creates the `ate-api-authentication` ConfigMap from the cluster's OIDC issuer | Existence check is mandatory (regenerating a pool orphans every issued certificate); ArgoCD must not prune the pool Secrets |
 | 2 | chart `substrate-crds`, then `substrate-podcert`; wait until the three ClusterTrustBundles are `live` | — |
 | 3 | CNPG `Cluster`s and the setup SQL | — |
 | 4 | chart `substrate-atelet`, then chart `substrate` with `atelet.enabled=false`; the S3 store credentials; WorkerPool, Harness and `snapshotLocation` values | book `observed`: four charts in the order crds, podcert, atelet, substrate |
 | 5 | `kagent` chart with an external database; `actorJwtIssuer` equal to Substrate's issuer | — |
-| 6 | agentgateway, Keycloak (`KeycloakRealmImport` once, then keycloak-config-cli as a sync hook), OTel Collector, Langfuse, agentevals, CI runner | — |
+| 6 | agentgateway, Keycloak (`KeycloakRealmImport` once, then keycloak-config-cli as a sync hook), OTel Collector, Phoenix, agentevals, CI runner | — |
 
 The CA pools expire after one year; rotation is a Day 4 operations topic.
 
@@ -252,7 +256,7 @@ In the Production install the learner adds the hello Agent as a manifest in the 
 
 ## 6. Hello agent through the gateway, and the trace
 
-The ModelConfig points at the in-cluster gateway Service; the gateway holds the provider key; the agent holds none. The OTel Collector sends the spans to Langfuse, with prompt and response content captured by default in Learner environments.
+The ModelConfig points at the in-cluster gateway Service; the gateway holds the provider key; the agent holds none. The OTel Collector sends the spans to Phoenix, with prompt and response content captured by default in Learner environments.
 
 ```mermaid
 sequenceDiagram
@@ -261,7 +265,7 @@ sequenceDiagram
     participant A as Actor (gVisor, ate-system)
     participant G as agentgateway
     participant M as OpenAI
-    participant L as Langfuse (via OTel Collector)
+    participant L as Phoenix (via OTel Collector)
     U->>K: agent invoke --session ID --task "..."
     K->>A: A2A message (Substrate ingress)
     A->>G: POST /v1/chat/completions (no key)
@@ -281,8 +285,8 @@ Risks to say out loud:
 
 | | |
 |---|---|
-| Command | `kubectl --context kind-platform apply -f labs/L1.4-hello-agent/hello.yaml`; then `labs/L1.4-hello-agent/chat.sh`; then find the Session in Langfuse at `http://langfuse.localhost:8080` |
-| Expected (inferred) | `Ready` after a short wait; a two-sentence answer; one trace for the request in Langfuse |
+| Command | `kubectl --context kind-platform apply -f labs/L1.4-hello-agent/hello.yaml`; then `labs/L1.4-hello-agent/chat.sh`; then find the trace of the Session in Phoenix at `http://phoenix.localhost:8080` (project `kagent`) |
+| Expected (inferred) | `Ready` after a short wait; a two-sentence answer; one trace for the request in Phoenix |
 | Timebox | 15 min |
 | Fallback | `kubectl apply -f hello.yaml` directly (not GitOps, but it teaches the same objects); if the gateway fails, point the Agent at `default-model-config` and say what you lose: key control and one place for policy |
 
@@ -343,7 +347,7 @@ Why it is not the course path:
 
 - a bundled PostgreSQL that has to be migrated later is wasted work and a data-loss trap;
 - it is one imperative CLI, so labs would be scripts instead of "change Git, watch the sync";
-- it installs only kagent and Substrate (plus the bundled PostgreSQL). It does not replace the rest of the Platform: Keycloak, CNPG, the S3 store, the Collector, Langfuse, agentevals and the runner stay as ArgoCD Applications.
+- it installs only kagent and Substrate (plus the bundled PostgreSQL). It does not replace the rest of the Platform: Keycloak, CNPG, the S3 store, the Collector, Phoenix, agentevals and the runner stay as ArgoCD Applications.
 
 Why it still exists on Day 1: when the sync fails live, a learner can still reach a working Agent (lab L1.2). It is never used for daily use. In the lab it runs on a kind cluster of its own, which is what ran on 2026-12-11; the variant of ADR-0019 (replace only kagent, Substrate and its database while ArgoCD keeps the rest) has no run. The learner rebuilds the Production install as homework before Day 3.
 
@@ -357,7 +361,7 @@ An `Agent` YAML covers the common case. Code is for custom tools, workflow graph
 
 1. The ArgoCD view: every `Application` `Synced` and `Healthy`, or the instructor-approved list of what is red and why.
 2. A screenshot of the kagent UI after Keycloak SSO login.
-3. The hello agent answering in the CLI and the matching trace in Langfuse.
+3. The hello agent answering in the CLI and the matching trace in Phoenix.
 4. Your three-line L1.5 note: what you saw after the turn, the resume latency, one thing that survives and one that does not.
 
 These checkpoints are for you and the group before Day 2. They are not the hand-in of homework 1: that is in [HOMEWORK.md](../HOMEWORK.md).

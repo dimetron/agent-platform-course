@@ -6,7 +6,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CLUSTER="${CLUSTER:-platform}"
-CTX="kind-$CLUSTER"
+CTX="${KUBE_CONTEXT:-kind-$CLUSTER}"   # KUBE_CONTEXT: a cluster that kind did not make (k3s)
 k() { kubectl --context "$CTX" "$@"; }
 
 user="$(k get secret gitea-admin -n gitea -o jsonpath='{.data.username}' | base64 -d)"
@@ -27,6 +27,10 @@ if [ -s "$work/kept.tar" ]; then
   tar -C "$ROOT" -xf "$work/kept.tar" && echo "kept from Gitea: $(tar -tf "$work/kept.tar" | tr '\n' ' ')"
 fi
 mkdir "$work/src" && tar -C "$ROOT" --exclude .git --exclude bin --exclude .env -cf - . | tar -C "$work/src" -xf -
+# The learners' names (the folders under learners/, without those starting with "_"), for the root chart:
+# Substrate lets each learner's namespace use the learners' model key only by its exact name.
+names="$(find "$work/src/learners" -mindepth 1 -maxdepth 1 -type d ! -name '_*' -exec basename {} \; 2>/dev/null | sort | jq -R . | jq -sc .)"
+printf '# Written by task push (push-to-gitea.sh) from the folders under learners/. Do not edit.\nlearners:\n  names: %s\n' "${names:-[]}" > "$work/src/learners/names.yaml"
 git -C "$work/src" init -q -b main
 git -C "$work/src" add -A
 # No signature: this commit is a throwaway copy for the Gitea in the cluster. With commit.gpgsign on in your

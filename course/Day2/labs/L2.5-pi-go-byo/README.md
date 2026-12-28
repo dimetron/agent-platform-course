@@ -53,7 +53,7 @@ Working directory: `cd course/Day2/labs/L2.5-pi-go-byo`. About 20 minutes; the f
 
    **Expected:** the first answer is `OK`; the second says `You asked me to remember the word pelican.` Between the two turns the Actor is suspended: `kubectl ate get actors -a kagent` shows `session-<SID>` as `ACTOR_STATE_SUSPENDED`.
 
-3. Open `http://langfuse.localhost:8080` and find the two model calls. **Expected:** the spans of the service `agentgateway-proxy` (`POST /v1/chat/completions`) for the model calls, and no span from pi-go itself. Note which spans you see.
+3. Open Phoenix (`http://phoenix.localhost:8080`, project `kagent`) and find the two model calls. **Expected:** the spans of the service `agentgateway-proxy` (`POST /v1/chat/completions`) for the model calls, and no span from pi-go itself. Note which spans you see.
 
 4. Secrets audit: read the Harness (`kubectl get harness day2-pi-go -n kagent -o yaml`). **Expected:** `env` holds `KAGENT_TASK_STORE_ADDRESS`, `PI_MODEL` and `PI_BASE_URL` only. No key.
 
@@ -72,8 +72,8 @@ Working directory: `cd course/Day2/labs/L2.5-pi-go-byo`. About 20 minutes; the f
 | TaskStore calls succeed (task found on the second turn) |  |  |
 | `/readyz` on 8081 only after A2A listens |  |  |
 | The conversation survives suspend |  |  |
-| Model traffic goes through agentgateway (a span in Langfuse) |  |  |
-| The agent's own telemetry reaches Langfuse |  |  |
+| Model traffic goes through agentgateway (a span in the trace store) |  |  |
+| The agent's own telemetry reaches the trace store |  |  |
 | Egress: only the hosts in the EgressPolicy resolve |  |  |
 | MCP tools from a template reach the runtime |  |  |
 
@@ -95,7 +95,7 @@ Run on 2026-12-11, the steps as written.
 |---|---|
 | 1 apply, wait | Agent Ready 25 s after the apply (image pulled from `ghcr.io`) |
 | 2 two turns, one Session | `OK`; the Actor was suspended between the turns; the second answer named `pelican` |
-| 3 Langfuse | the gateway's spans for the model calls; no span from pi-go itself |
+| 3 trace store | the gateway's spans for the model calls; no span from pi-go itself |
 | 4 secrets audit | `env` holds `KAGENT_TASK_STORE_ADDRESS`, `PI_MODEL`, `PI_BASE_URL` only |
 | 5 cleanup | every lab object removed |
 

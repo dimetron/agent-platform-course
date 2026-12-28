@@ -9,7 +9,7 @@ set -euo pipefail
 CLUSTER="${CLUSTER:-platform}"
 KAGENT="${KAGENT_BIN:-kagent}"
 PORT="${KAGENT_PORT:-}"
-ctx="kind-$CLUSTER"
+ctx="${KUBE_CONTEXT:-kind-$CLUSTER}"   # KUBE_CONTEXT: a cluster that kind did not make (k3s)
 
 command -v "$KAGENT" >/dev/null || { echo "error: no kagent CLI; run ./bootstrap/install-kagent-cli.sh (or: task install-kagent)" >&2; exit 1; }
 if [[ "$*" == "version --client" ]]; then exec "$KAGENT" version --client; fi

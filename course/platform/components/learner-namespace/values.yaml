@@ -1,0 +1,4 @@
+# Set by the ApplicationSet learners (apps/templates/wave7-learners.yaml): the folder name under learners/.
+learner: ""
+# Where the Substrate snapshots of this learner's Agents go: one prefix per learner in the bucket of the pool.
+snapshotBucket: ate-snapshots

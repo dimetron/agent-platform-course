@@ -6,7 +6,7 @@
 
 **Версії, ніч 2026-12-18.** Дев'ять patch-версій увійшли в lock-файл і пройшли на кластері, з якого ведеться вебінар: kagent `v1.0.2`, ArgoCD `v3.6.7`, Gateway API `v1.7.1`, cert-manager `v1.21.4`, Keycloak `26.8.3`, Istio `1.32.2`, Kiali `2.36.1`, chart Phoenix `15.0.1` (Phoenix `23.1.0`) і образ інструментів `1.37.4`; п'ять push по 53–104 с кожен, потім `task health` OK та install-тест PASS 82, FAIL 0, **на наявному кластері, не з нуля**. Дек називає ці версії. Де решта цього файлу каже kagent `v1.0.1`, chart `15.0.0` чи Phoenix `23.0.0`, це версія, на якій твердження прочитано або запущено.
 
-Із 2026-12-12 Platform має одне сховище trace, яке обирає `OBSERVABILITY_PROVIDER`: `phoenix` (типово), `langfuse` або `tempo`. З `phoenix` вона також ставить сім оцінювачів і агента `evals-agent`. Дек (`slides.html`, 80 слайдів, сім записаних демо) і сторінку ведучого (`lecture-ua.html` українською, `lecture.html` англійською) 2026-12-18 переписано під те, що встановлено. **Де розділи нижче кажуть Langfuse, читайте «ваше сховище trace»; де вони розходяться з цим розділом, діє цей розділ.** Розділи нижче не переписано, і вони зберігають власні рядки статусу.
+Із 2026-12-12 Platform має одне сховище trace, яке обирає `OBSERVABILITY_PROVIDER`: `phoenix` (типово), `langfuse` або `tempo`. З `phoenix` вона також ставить сім оцінювачів і агента `evals-agent`. Дек (`slides.html`, 80 слайдів, сім записаних демо) і сторінку ведучого (`lecture-ua.html` українською, `lecture.html` англійською) 2026-12-18 переписано під те, що встановлено. **Де вони розходяться з цим розділом, діє цей розділ.** Розділи нижче зберігають власні рядки статусу. 2026-12-28 ADR-0022 зробив Phoenix типовим сховищем trace, і розділи нижче відредаговано: вони кажуть «сховище trace» (типово Phoenix). Langfuse названо там, де текст про вибір `langfuse` або є датованим записом (оновлення 2026-12-07).
 
 **Заняття триває 150 хвилин** (11:00–13:30 за Києвом, 19 грудня): вступ 5, телеметрія 25, evals 30, операції 10, збої та runbook 10, перерва 10 (12:20, єдина), декларативні агенти 20, цикл оптимізації 20, capstone і сертифікат 10, Q&A 10. Десять хвилин прибраної перерви займають п'ять концептуальних слайдів з `ideas/day4-eval-loop-plan.md`: дерево spans як траєкторія (spans одного справжнього ходу `llm-router`), три шари перевірок, evals проти guardrails, звідки береться набір evals і hill climbing з його єдиним правилом. Вони описують практику. Одна година такого підйому пройшла в ніч перед вебінаром на workflow Agent `writer-critics`: 20 синтетичних кейсів, детерміновані оцінювачі з траєкторією зі spans у Phoenix, вісім кандидатів, один прийнято, одне виправлення набору evals; на 78 запусках набору для налаштування до і після всі оцінювачі проходять 71 проти 78, з першого ходу 0,47 проти 0,72, токенів на запуск 6150 проти 3221. Слайд про hill climbing показує цей прогін як хвилини проти частки проходжень із першого ходу, наступний слайд — звіт, а демо 7 (`demos/D7-eval-loop/`) — його запис. Демо 1, 2 і 6 тієї ночі записано заново на оновленому кластері (kagent `1.0.2`, Phoenix `23.1.0`); демо 3, 4 і 5 працюють офлайн, і зміна версій їх не зачепила. Програма, усі результати і те, чого прогін не показує: `course/harness/workflow-agent/evals/RESULTS.md`. Agent на кластері не змінено.
 
@@ -54,7 +54,7 @@
 
 ## Що змінилося 2026-11-27
 
-День 4 **нічого не встановлює**. Langfuse, agentevals і спільний OTel Collector — компоненти Platform, які День 1 уже встановив через ArgoCD з вашого Platform repo. День 4 заглиблюється в цей Layer: ви читаєте його, налаштовуєте зміною в Git, ставите на ньому gate і експлуатуєте його. Старе формулювання «звичайний Helm — це production-шлях» прибрано: Production install — це той, що у вас уже працює. Де лаба нижче каже «змініть Platform repo», це pull request, який синхронізує ArgoCD.
+День 4 **нічого не встановлює**. Сховище trace (типово Phoenix), agentevals і спільний OTel Collector — компоненти Platform, які День 1 уже встановив через ArgoCD з вашого Platform repo. День 4 заглиблюється в цей Layer: ви читаєте його, налаштовуєте зміною в Git, ставите на ньому gate і експлуатуєте його. Старе формулювання «звичайний Helm — це production-шлях» прибрано: Production install — це той, що у вас уже працює. Де лаба нижче каже «змініть Platform repo», це pull request, який синхронізує ArgoCD.
 
 ## Стек
 
@@ -64,19 +64,19 @@
 | Форк Substrate `kagent-dev/substrate` | `v1.0.1` | `documented` |
 | agentgateway | `v1.8.1` | `documented` |
 | kind / образ вузла | `v0.33.0` / `kindest/node:v1.37.0` | `documented`; запасний варіант kind `v0.31.0` + node `v1.35.0`; kagent `v1.0.1` + fork `v1.0.1` на 1.37 спостережено один раз на оновленому кластері (2026-12-07), з нуля |
-| Langfuse, agentevals, OTel Collector, CI runner, CNPG, S3-сховище | версія з **lock-файлу** вашого Platform repo | `documented` |
+| Phoenix (або Langfuse), agentevals, OTel Collector, CI runner, CNPG, S3-сховище | версія з **lock-файлу** вашого Platform repo | `documented` |
 
 Конкретні версії з lock-файлу підуть у `PROPOSAL-2026-11-27-ga-pin.md`, якого ще не існує. `AGENTS.md` досі показує pin alpha14, доки цей proposal його не виправить (конфлікт, див. звіт). `platform.sh`, `versions.env`, template-репозиторій, checker-скрипти і CI ще не існують; лаби згадують їх лише як заплановані.
 
 ## Результати
 
 Після Дня 4 ви вмієте:
-1. Прочитати один trace зі спільного collector, що вже працює, у Langfuse, що вже працює, знаючи, який hop зв'язався, а який ні (2026-12-07 span gateway бачили, а spans runtime агента — ні), і сказати, де захоплення вмісту повідомлень увімкнене та як його вимкнути.
-2. Написати eval set і запустити agentevals як regression gate у GitHub Actions workflow на self-hosted runner у вашому кластері та як нічний eval у `ScheduledRun`; пояснити, як scores потрапляють у Langfuse і чому judge ходить через agentgateway.
+1. Прочитати один trace зі спільного collector, що вже працює, у сховищі trace, що вже працює (Phoenix), знаючи, який hop зв'язався, а який ні (2026-12-07 span gateway бачили, а spans runtime агента — ні), і сказати, де захоплення вмісту повідомлень увімкнене та як його вимкнути.
+2. Написати eval set і запустити agentevals як regression gate у GitHub Actions workflow на self-hosted runner у вашому кластері та як нічний eval у `ScheduledRun`; пояснити, як scores потрапляють у сховище trace і чому judge ходить через agentgateway.
 3. Експлуатувати Platform: patch bump у lock-файлі як pull request, який синхронізує ArgoCD, ротація CA pool до спливу річного терміну, порядок відновлення.
 4. Ін'єктувати збій, знайти його в документованому сигналі й заповнити рядок runbook: симптом, сигнал, команда, виправлення.
 5. Прочитати декларативного агента: YAML-документ `adk.declarative/v0.2` з CEL для маршрутизації й guards; сказати, що відхиляє валідатор і де це працює на kagent `v1.0.1`.
-6. Накреслити цикл оптимізації на Langfuse (dataset, judge, версії prompt, правило прийняття, pull request) і назвати, що лишається вручну.
+6. Накреслити цикл оптимізації (у L4.6 на Langfuse: dataset, judge, версії prompt, правило прийняття, pull request) і назвати, що лишається вручну.
 7. Окреслити й подати capstone: ваша власна always-on команда агентів на вашій Platform, яка може бути workflow ADK `byo`.
 
 ## Хронометраж (близько 3 год наживо)
@@ -91,7 +91,7 @@
 | 20 | 4. Ін'єкція збоїв і runbook налагодження; **демо 3** (було 30) | 34–40 | L4.3 |
 | 10 | Перерва | — | — |
 | 25 | **5. Декларативні агенти: workflow як YAML-документ із CEL; демо 4** (новий) | 41–48 | L4.5 |
-| 20 | **6. Цикл оптимізації з Langfuse: dataset, scorer, версії prompt, правило прийняття, patch; демо 5: відтворення записаного запуску** (новий) | 49–55 | L4.6 |
+| 20 | **6. Цикл оптимізації (L4.6 працює на Langfuse): dataset, scorer, версії prompt, правило прийняття, patch; демо 5: відтворення записаного запуску** (новий) | 49–55 | L4.6 |
 | 15 | Примітка про записи, список лаб, застереження; постановка capstone, always-on типові значення, підсумок (було 20) | 56–65 | CAPSTONE |
 | 10 | Q&A | 65 | — |
 
@@ -112,22 +112,22 @@ flowchart LR
     GW -. OTLP .-> COL[один спільний OTel Collector]
     CTRL -. OTLP .-> COL
     RT -. OTLP .-> COL
-    COL -->|OTLP HTTP + Basic auth| LF[self-hosted Langfuse]
+    COL -->|OTLP HTTP| TS[Phoenix, типове сховище trace]
     COL -->|ті самі spans, TaskStore spans відфільтровано| EV[agentevals]
 ```
 
 Що пояснити:
-- **Один collector, два призначення.** Один спільний collector шле кожен trace і в Langfuse, і в agentevals та відфільтровує TaskStore spans. Langfuse приймає лише OTLP over HTTP, із Basic auth і заголовком `x-langfuse-ingestion-version: 4`. Усі traces йдуть у Langfuse всередині вашого середовища; Langfuse Cloud не використовується, тож traces gateway, A2A, Actor Substrate, MCP і Client apps, а також chat-feedback scores pi-bot, лежать в одному екземплярі.
+- **Один collector, два призначення.** Один спільний collector шле кожен trace і в сховище trace, і в agentevals та відфільтровує TaskStore spans. Типове сховище — Phoenix, проєкт `kagent`; з `OBSERVABILITY_PROVIDER=langfuse` той самий collector шле в Langfuse, який приймає лише OTLP over HTTP, із Basic auth і заголовком `x-langfuse-ingestion-version: 4`. Усі traces йдуть у сховище всередині вашого середовища; хмарний сервіс trace не використовується, тож traces gateway, A2A, Actor Substrate, MCP і Client apps лежать в одному екземплярі.
 - **Propagation.** Типові налаштування runtime містять `OTEL_PROPAGATORS=tracecontext`; `clientSampling` у gateway типово true.
 - **GenAI semantic conventions.** Spans `invoke_agent <name>`, `chat <model>`, `execute_tool <tool>` з `gen_ai.*`, плюс `kagent.*` і `a2a.*`; `kagent.runtime` — `adk-go` або `byo`. Сесію шукайте за `gen_ai.conversation.id`; runtime на Substrate не задають `service.session.id`.
-- **Захоплення вмісту повідомлень у Learner environments увімкнене типово**: prompts, відповіді й аргументи tools з'являються на spans, обмежені `maxCaptureBytes` (16 KiB типово, 64 KiB максимум). Причина: дані ваші, вони лишаються на localhost, а agentevals і Langfuse майже марні без них. У Platform repo є задокументований перемикач «вимкнено» для щоденної роботи з чутливими даними; його точний ключ. Go ADK досі пише `gcp.vertex.agent.tool_call_args` незалежно від налаштування (google/adk-go#1634); еталонний collector kagent відкидає його як страховку. Capture лишається рішенням про захист даних.
-- **Token usage більше не виводиться.** Langfuse v4.77 і новіші не виводять token usage. Harness або agentgateway мають самі передавати `gen_ai.usage.*` на spans; чи робить це kagent `v1.0.1` та agentgateway `v1.8.1` для кожного провайдера.
+- **Захоплення вмісту повідомлень у Learner environments увімкнене типово**: prompts, відповіді й аргументи tools з'являються на spans, обмежені `maxCaptureBytes` (16 KiB типово, 64 KiB максимум). Причина: дані ваші, вони лишаються на localhost, а agentevals і сховище trace майже марні без них. У Platform repo є задокументований перемикач «вимкнено» для щоденної роботи з чутливими даними; його точний ключ. Go ADK досі пише `gcp.vertex.agent.tool_call_args` незалежно від налаштування (google/adk-go#1634); еталонний collector kagent відкидає його як страховку. Capture лишається рішенням про захист даних.
+- **Token usage більше не виводиться.** Harness або agentgateway мають самі передавати `gen_ai.usage.*` на spans; чи робить це kagent `v1.0.1` та agentgateway `v1.8.1` для кожного провайдера.
 
 ### Демо 1 — один зв'язаний trace (8 хв)
 
 | | |
 |---|---|
-| Команда | `kagent agent invoke --session "$SID" --task "What is 17 plus 25?"`, потім відкрити свій Langfuse → Tracing, шукати `gen_ai.conversation.id` |
+| Команда | `kagent agent invoke --session "$SID" --task "What is 17 plus 25?"`, потім відкрити trace вашої Session у Phoenix (проєкт `kagent`) і знайти його за `gen_ai.conversation.id` |
 | Очікується | — |
 | Таймбокс | 8 хв разом із затримкою першого trace (~10 с) |
 | Запасний варіант | Збережений скріншот trace; або лог exporter `debug` у collector |
@@ -151,20 +151,20 @@ flowchart LR
     RUN -->|agentevals run| AE[agentevals]
     GS[(golden eval set у Git)] --> RUN
     AE -->|читає traces| COL[(дані спільного collector)]
-    AE -->|POST /api/public/scores| LF[Langfuse]
+    AE -->|score через REST| TS[сховище trace]
     AE -->|виклики judge| GW[agentgateway] --> M[провайдер моделі]
     AE -->|exit 0 або 1| GH
 ```
 
 Що пояснити:
-- **Де працює gate.** GitHub Actions workflow у вашому Platform repo, на **self-hosted runner усередині вашого кластера**. GitHub-hosted runners не дістануться до Platform, що лише на localhost, відкривати Langfuse в інтернет відхилено, а локальний `make eval` не був би CI gate, який обіцяє лістинг. Runner (Actions Runner Controller або один runner pod) — частина Platform; його вага в Codespace.
+- **Де працює gate.** GitHub Actions workflow у вашому Platform repo, на **self-hosted runner усередині вашого кластера**. GitHub-hosted runners не дістануться до Platform, що лише на localhost, відкривати сховище trace в інтернет відхилено, а локальний `make eval` не був би CI gate, який обіцяє лістинг. Runner (Actions Runner Controller або один runner pod) — частина Platform; його вага в Codespace.
 - **Реєстрація потребує GitHub token, який ви створюєте вручну**. Це секрет: він іде в Kubernetes Secret, ніколи в Git.
-- **Scores ідуть у Langfuse через REST.** `POST /api/public/scores` з одним ключем service-account у Platform: той самий виклик, що pi-bot уже робить для chat feedback. MCP-інструмент `batchCreateScores` відхилено, бо із завданням справляється простий HTTP-виклик. Чи приймає нова організація Langfuse scores лише через legacy ingestion, треба перевірити на версії Langfuse з lock-файлу.
+- **Scores ідуть у сховище trace через REST.** З Langfuse: `POST /api/public/scores` з одним ключем service-account у Platform: той самий виклик, що pi-bot уже робить для chat feedback. З Phoenix score — це span annotation, `POST /v1/span_annotations`, без ключа, поки вхід вимкнено. MCP-інструмент `batchCreateScores` відхилено, бо із завданням справляється простий HTTP-виклик. Чи приймає нова організація Langfuse scores лише через legacy ingestion, треба перевірити на версії Langfuse з lock-файлу.
 - **Judge ходить через agentgateway.** LLM judge викликає моделі як будь-який інший агент: вартість, ключі, маршрутизація й traces лишаються під керуванням. Judge в обхід gateway порушив би правило Дня 3 «увесь трафік до моделей керований». Чи можна спрямувати judge agentevals на base URL gateway.
 - **Детерміновані проти judge.** `tool_trajectory_avg_score` і `response_match_score` не потребують моделі; judge-метрики потребують і шумні. Ставте gate на детермінованих; judge-scores лише звітуйте.
 - ADK Go не має пакета evaluation у версії, яку лінкує kagent; gate курсу — agentevals на OTel traces.
 - **Два тригери, один eval set.** Gate за push відповідає на «чи зламала ця зміна агента?». Нічний eval — на «чи щось попливло, поки ніхто не пушив?» (поведінка моделі, бекенд tool, квота). Gate блокує pull request; нічний eval лише звітує scores.
-- **Нічний eval — це `ScheduledRun`**. `ScheduledRunService` — **API kagent, а не CRD**: 5-польовий cron, дозволено `CRON_TZ`, часовий пояс за замовчуванням **UTC** (`Local` відхиляється), `execution_timeout` за замовчуванням 15 хв разом із чергою, ручний `TriggerScheduledRun`, і **кожне виконання створює нову Session** (див. `research/proposals/PROPOSAL-2026-11-22-crosscutting.md`, розділ 3). Запуск надсилає eval-prompt агентові; spans ідуть через спільний collector у Langfuse та agentevals, як будь-який інший хід. Як agentevals підхоплює й оцінює scheduled trace і чи є в Helm chart або Platform repo місце для оголошення розкладу. Пропозиція evals від 2026-10-29 називала ScheduledRun «відкритим, коли вийде»; читання коду 2026-11-22 показує його у `v1.0.1`.
+- **Нічний eval — це `ScheduledRun`**. `ScheduledRunService` — **API kagent, а не CRD**: 5-польовий cron, дозволено `CRON_TZ`, часовий пояс за замовчуванням **UTC** (`Local` відхиляється), `execution_timeout` за замовчуванням 15 хв разом із чергою, ручний `TriggerScheduledRun`, і **кожне виконання створює нову Session** (див. `research/proposals/PROPOSAL-2026-11-22-crosscutting.md`, розділ 3). Запуск надсилає eval-prompt агентові; spans ідуть через спільний collector у сховище trace та agentevals, як будь-який інший хід. Як agentevals підхоплює й оцінює scheduled trace і чи є в Helm chart або Platform repo місце для оголошення розкладу. Пропозиція evals від 2026-10-29 називала ScheduledRun «відкритим, коли вийде»; читання коду 2026-11-22 показує його у `v1.0.1`.
 
 ### Демо 2 — gate перемикається (7 хв)
 
@@ -179,7 +179,7 @@ flowchart LR
 
 | | |
 |---|---|
-| Команда | показати визначення `ScheduledRun` для eval-prompt (cron в UTC, локальний час у коментарі), потім запустити один раз ручним тригером (`TriggerScheduledRun`); відкрити нову Session і її trace в Langfuse. Точний виклик клієнта (CLI, UI чи API); на час cron не чекаємо |
+| Команда | показати визначення `ScheduledRun` для eval-prompt (cron в UTC, локальний час у коментарі), потім запустити один раз ручним тригером (`TriggerScheduledRun`); відкрити нову Session і її trace у сховищі trace. Точний виклик клієнта (CLI, UI чи API); на час cron не чекаємо |
 | Очікується | — |
 | Таймбокс | 3 хв. Розклад показуємо, але не чекаємо |
 | Запасний варіант | Знімок Session і trace запуску за розкладом; визначення розкладу на слайді |
@@ -340,7 +340,9 @@ callbacks:
 
 На Platform не запускалося: записано лише офлайн-прогін автора harness на ноутбуці (2026-12-07).
 
-## 6. Цикл оптимізації з Langfuse (20 хв)
+## 6. Цикл оптимізації (20 хв; L4.6 працює на Langfuse)
+
+> **Яке сховище trace.** Типове сховище Platform — Phoenix. Програма на Go з L4.6 викликає API Langfuse, тож їй потрібен `OBSERVABILITY_PROVIDER=langfuse`; на типовій Platform можна лише відтворити записаний запуск. Порт на Phoenix — це пропозиція, а не зроблена робота (`research/proposals/PROPOSAL-2026-12-28-l46-on-phoenix.md`). Текст цього блоку через це про Langfuse.
 
 >. Половина GitOps (pull request, sync ArgoCD, eval gate, завантаження агентом нової instruction). Цикл — це програма на Go, лише зі стандартною бібліотекою, у лабі `labs/L4.6-langfuse-optimisation-loop/` з офлайн-тестами (виклики моделі через agentgateway v1.8.1 до Ollama Cloud `gpt-oss:120b`; Langfuse 4.88.0). Факти про API Langfuse, які не виконувалися, прочитано 2026-12-07 зі сторінок, перелічених у «Джерелах»; факт із OpenAPI-специфікації — це специфікація cloud (версія «4»), а не екземпляр `4.88.0` з lock-файлу.
 
@@ -392,7 +394,7 @@ callbacks:
 
 ## 7. Capstone і підсумок
 
-Постановка й рубрика: `labs/CAPSTONE.md` (100 балів, прохідний 70, близько 8 год, самостійно після Дня 4, необов'язково). Це ваша власна always-on команда агентів на вашій Platform: агенти з рутинами (`ScheduledRun`), конектори як `RemoteMCPServer` за `EgressPolicy`, Client apps через Tailscale Add-on і eval gate. **Always-on типові значення** і пояснення «ботів», яке цей блок винен учаснику: сон автоматичний (межа ходу запускає snapshot `VOLUMES`), пробудження зовнішнє (повідомлення A2A, push або `ScheduledRun`), а пам'ять живе поза процесом. Два типові значення лишаються як є: **очищення неактивних сесій kagent за 7 днів** лишається ввімкненим (воно видаляє неактивні Sessions після `idle_ttl`, за замовчуванням 7 днів, перевірка щохвилини; бот, що веде один довгий чат, втрачає стан runtime після тижня тиші, тож тримайте стан у durable volumes або зовнішньому сховищі), а розклади `ScheduledRun` пишуться в **UTC з локальним часом у коментарі**. Див. `labs/CAPSTONE.md`. Альтернативна тема для SRE: самовідновлюваний «Autonomous k8s engineer» Левана, лише цитується. Дедлайн — 25 грудня 2026, той самий, що й для домашніх завдань; домашні перевіряє ментор; для сертифіката потрібне лише ДЗ 1, capstone необов'язковий. **Always-on агент може бути workflow ADK `byo`**, написаним на Go (День 2, День 3) або як декларативний документ (блок 5, L4.5). Рубрика не змінюється: агент рахується в «Agents with routines», а workflow, що ним є, має показати свій граф у Git, запуск і свій trace у Langfuse. Декларативний документ на kagent `v1.0.1` означає образ `byo` із запеченим документом; `workflowFrom` — preview у гілці, тож capstone не повинен від нього залежати.
+Постановка й рубрика: `labs/CAPSTONE.md` (100 балів, прохідний 70, близько 8 год, самостійно після Дня 4, необов'язково). Це ваша власна always-on команда агентів на вашій Platform: агенти з рутинами (`ScheduledRun`), конектори як `RemoteMCPServer` за `EgressPolicy`, Client apps через Tailscale Add-on і eval gate. **Always-on типові значення** і пояснення «ботів», яке цей блок винен учаснику: сон автоматичний (межа ходу запускає snapshot `VOLUMES`), пробудження зовнішнє (повідомлення A2A, push або `ScheduledRun`), а пам'ять живе поза процесом. Два типові значення лишаються як є: **очищення неактивних сесій kagent за 7 днів** лишається ввімкненим (воно видаляє неактивні Sessions після `idle_ttl`, за замовчуванням 7 днів, перевірка щохвилини; бот, що веде один довгий чат, втрачає стан runtime після тижня тиші, тож тримайте стан у durable volumes або зовнішньому сховищі), а розклади `ScheduledRun` пишуться в **UTC з локальним часом у коментарі**. Див. `labs/CAPSTONE.md`. Альтернативна тема для SRE: самовідновлюваний «Autonomous k8s engineer» Левана, лише цитується. Дедлайн — 25 грудня 2026, той самий, що й для домашніх завдань; домашні перевіряє ментор; для сертифіката потрібне лише ДЗ 1, capstone необов'язковий. **Always-on агент може бути workflow ADK `byo`**, написаним на Go (День 2, День 3) або як декларативний документ (блок 5, L4.5). Рубрика не змінюється: агент рахується в «Agents with routines», а workflow, що ним є, має показати свій граф у Git, запуск і свій trace у сховищі trace. Декларативний документ на kagent `v1.0.1` означає образ `byo` із запеченим документом; `workflowFrom` — preview у гілці, тож capstone не повинен від нього залежати.
 
 ## Записано, не показуємо наживо
 
@@ -410,7 +412,7 @@ Kagent Admin Agent — це **Add-on** з коротким демо Дня 4. Ц
 
 | | |
 |---|---|
-| Команда | запитати Admin Agent «що зламано?» (він викликає `system_health`), потім попросити створити малого агента й показати запит на схвалення перед записом; відкрити trace в Langfuse |
+| Команда | запитати Admin Agent «що зламано?» (він викликає `system_health`), потім попросити створити малого агента й показати запит на схвалення перед записом; відкрити trace у сховищі trace (Phoenix) |
 | Очікується | — |
 | Таймбокс | 10 хв |
 | Запасний варіант | Збережений знімок і таблиця tools із пропозиції |
@@ -419,12 +421,12 @@ Kagent Admin Agent — це **Add-on** з коротким демо Дня 4. Ц
 
 ### Hosted-платформа з Client apps (було демо на 5 хв)
 
-Інструктор показує hosted Platform і Client apps проти неї, коротко (5 хв): pi-bot на десктопі й kagent-mobile на телефоні. Це ті самі агенти, traces і scores, які ви збудували, але з-поза кластера; у capstone цей шлях — Tailscale Add-on, від якого не залежить жоден День. Обидва застосунки мають перейти з `KAGENT_TOKEN` на Keycloak OIDC. Показати: чат у застосунку, trace в Langfuse, chat feedback score на цьому trace. Запасний варіант: запис екрана. Старий relay двох провайдерів через A2A лишається необов'язковим розширенням (`labs/demo-a2a-providers`).
+Інструктор показує hosted Platform і Client apps проти неї, коротко (5 хв): pi-bot на десктопі й kagent-mobile на телефоні. Це ті самі агенти, traces і scores, які ви збудували, але з-поза кластера; у capstone цей шлях — Tailscale Add-on, від якого не залежить жоден День. Обидва застосунки мають перейти з `KAGENT_TOKEN` на Keycloak OIDC. Показати: чат у застосунку, trace у сховищі trace, chat feedback score на цьому trace (з Langfuse). Запасний варіант: запис екрана. Старий relay двох провайдерів через A2A лишається необов'язковим розширенням (`labs/demo-a2a-providers`).
 
 ## Контрольна точка (кінець Дня 4)
 
-- [ ] Один trace у Langfuse зі spans щонайменше двох сервісів і нотатка про незв'язаний hop.
-- [ ] Eval gate, що валить workflow на runner у кластері після регресії і проходить на golden trace; score видно в Langfuse.
+- [ ] Один trace зі spans щонайменше двох сервісів і нотатка про незв'язаний hop.
+- [ ] Eval gate, що валить workflow на runner у кластері після регресії і проходить на golden trace; score видно у вашому сховищі trace.
 - [ ] Runbook із шістьма drills, кожен: симптом → сигнал → команда → виправлення.
 - [ ] Pull request із patch bump у lock-файлі та результатом sync ArgoCD і письмовий план ротації CA.
 - [ ] Необов'язково, L4.5 і L4.6: декларативний документ, провалідований або запечений в образ `byo`, із записаним рядком статусу (гілка, не реліз), і дизайн циклу оптимізації з правилом прийняття та трьома запобіжниками.

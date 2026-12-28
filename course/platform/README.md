@@ -166,6 +166,18 @@ What to know:
 - **`ate-system` is not in the mesh.** Substrate has its own pod certificates and NetworkPolicies. The call from an Actor through the Substrate egress gateway to agentgateway is therefore not mutual TLS by this Add-on.
 - Istio `1.32` lists Kubernetes 1.33 to 1.37 as supported; the Platform's node is `v1.37.0`. The charts come from Istio's Helm repository `https://blob.istio.io/istio-release/charts` (Istio publishes no chart newer than `1.30` in its OCI registry).
 
+## Optional: a cluster of your own (k3s)
+
+By default `task up` makes a kind cluster. To install on a cluster you already have, such as k3s, set `KUBE_CONTEXT=<context>` in `.env` or in the shell. Then `task up` makes no cluster and installs on that context; every task (`task password`, `task health`, `task push`, `task users`, `task mesh`) uses it; `task down` refuses, because the cluster is not the Platform's.
+
+- The cluster needs the Pod Certificate APIs (Kubernetes 1.37 has them) and `net.ipv4.conf.all.proxy_arp=1` on every node. `bootstrap.sh` checks both and stops if they are missing.
+- On k3s the Platform leaves out its `metrics-server` (k3s has one).
+- The entry point is the NodePort `30080`. If the node's ports are not reachable from your machine, run `task forward` and keep it open: `http://<name>.localhost:30080`.
+
+## Backups of the databases
+
+Every PostgreSQL database of the Platform (kagent, Substrate, Keycloak, agentgateway; Langfuse when it is the trace store) is backed up to the bucket `postgres-backups` in RustFS: the WAL all the time, a full backup at 03:00 every day, kept 7 days. Check: `kubectl get backups -A`. Change it in `apps/values.yaml` (`postgresBackup`). Restore is CloudNativePG's own: a new Cluster with `bootstrap.recovery` from that object store.
+
 ## Optional: more workers
 
 The WorkerPool `kagent-default` has one worker. One worker runs one actor at a time, so one Session is awake at once and the others wait or stay suspended. Set `WORKERS` in `.env` or in your shell and run `task up` again:
@@ -444,7 +456,7 @@ The two listeners have different ports on purpose: kagent gives an agent one cre
 | Ollama Cloud | `ollama` | `OLLAMA_API_KEY` | `gpt-oss:120b` | `ollama.com` |
 | OpenAI | `openai` | `OPENAI_API_KEY` | `gpt-5.4-mini` | OpenAI's own |
 | Anthropic | `anthropic` | `ANTHROPIC_API_KEY` | `claude-haiku-5-5` | Anthropic's own |
-| Google AI Studio | `gemini` | `GEMINI_API_KEY` | `gemini-3.5-flash-lite` | Google's own |
+| Google AI Studio | `gemini` | `GEMINI_API_KEY` | `gemini-4-hydrogen` | Google's own |
 | OpenRouter | `openrouter` | `OPENROUTER_API_KEY` | `meta/muse-ember-1.1:free` | `openrouter.ai`, path prefix `/api/v1` |
 
 The table is `model.providers` in `apps/values.yaml`. Ollama Cloud has no free tier (the cheapest plan is $20 a month); the other four bill per use.

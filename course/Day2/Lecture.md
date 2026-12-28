@@ -10,7 +10,7 @@
 
 - **An Agent has five conditions:** `Accepted`, `EgressPoliciesApplied`, `ResolvedRefs`, `Compatible`, `Ready`. `kubectl ate` works with no token (it warns that you act as the shared identity `ate-client`). A Session's Actor is `session-<id>`, and it is created suspended: `ACTOR_STATE_SUSPENDED` before the first message and again 8 s after the reply.
 - **The Platform has no image registry.** The `byo` labs use images published to `ghcr.io`, by digest.
-- **The gateway needs a virtual key.** Since 2026-12-11 it refuses a call without one (HTTP 401). An Agent gets the key by naming a ModelConfig: kagent's egress adds it outside the sandbox. Langfuse and the OTel Collector are installed; after a chat the model calls show there as the gateway's spans.
+- **The gateway needs a virtual key.** Since 2026-12-11 it refuses a call without one (HTTP 401). An Agent gets the key by naming a ModelConfig: kagent's egress adds it outside the sandbox. Phoenix (the trace store) and the OTel Collector are installed; after a chat the model calls show there as the gateway's spans.
 
 ADR-0020 (accepted 2026-12-07) put ADK in every Day: Day 2 has a new block 5, ADK agent internals (25 min), and block 8, ADK Workflows (25 min: an LLM node, a tool node, four patterns); the session is 150 minutes (see Timing). Nothing was deleted: what no longer fits live sits under a **Reading, not shown live** heading in its section. Versions, once: kagent v1.0.1's managed harness links ADK Go `v2.6.0`; the course's own ADK code (L2.3, L2.4) uses `v2.9.1`. Every ADK Go name in sections 5 and 8 was read in the `v2.9.0` source.
 
@@ -24,7 +24,7 @@ ADR-0008 (accepted 2026-11-27) fixes the GA stack. It was amended on 2026-12-07 
 | Substrate fork `kagent-dev/substrate` | `v1.0.1` | the pin; kagent v1.0.1's Go module still requires `substrate v1.0.0` in its `go.mod`; 7 Actor states |
 | agentgateway | `v1.8.1` | Day 1 and Day 3; here only as the model hop |
 | kind | `v0.33.0`, node `kindest/node:v1.37.0` | ADR-0008 amendment. Node 1.37 ran from scratch with no feature gates; the fallback pair is kind `v0.31.0` + node `v1.35.0` |
-| S3 store | bucket `ate-snapshots`, RustFS | ADR-0010. One store for Substrate snapshots and Langfuse (its event and media files). |
+| S3 store | bucket `ate-snapshots`, RustFS | ADR-0010. One store for Substrate snapshots, and for Langfuse's event and media files when Langfuse is the trace store. |
 | ADK Go | the course's own ADK code (L2.3, L2.4, Day 1 L1.6) uses `v2.9.1`; kagent v1.0.1's managed harness links `v2.6.0` | the lock-file pin is `v2.6.0`. A `byo` image built with `v2.9.x` lifts `a2a-go` to `v2.8.0` and talked to the v1.0.1 controller (L2.3 on 2026-12-11). Go `>= 1.26.10` |
 | Go toolchain | `1.27.5` | declared by the course `go.mod` files (Go security release of 2026-12-08); kagent v1.0.1 `go/go.mod` declares `1.27.3` |
 | pi-go | `v0.4.8` | the lock-file pin (`harnesses.piGo`); an optional Harness of the Platform and the subject of L2.5. L2.5 ran on 2026-12-11 on `v0.4.6`: it answered chat turns; its MCP tools were not tested |
@@ -67,12 +67,12 @@ Live ADK time: blocks 5, 7 and 8 are 63 of the 150 minutes, 75 with block 6 on h
 
 ## 1. Recap and starting state
 
-Everything is already running. Day 1 installed the whole Platform through ArgoCD from the learner's Platform repo: kind, cert-manager, kagent, Agent Substrate with gVisor, agentgateway, Keycloak, PostgreSQL (CNPG), the shared S3 store, the OTel Collector and Langfuse (agentevals and the CI runner are not in the Platform yet). **Day 2 installs nothing new.** It goes deeper into the Substrate and harness Layer that is already there. There is no skip-ahead path: a Day 1 failure is fixed on Day 1's checkpoints, not by a second install on Day 2 (the old `kagent install` skip-ahead is gone).
+Everything is already running. Day 1 installed the whole Platform through ArgoCD from the learner's Platform repo: kind, cert-manager, kagent, Agent Substrate with gVisor, agentgateway, Keycloak, PostgreSQL (CNPG), the shared S3 store, the OTel Collector and Phoenix (agentevals and the CI runner are not in the Platform yet). **Day 2 installs nothing new.** It goes deeper into the Substrate and harness Layer that is already there. There is no skip-ahead path: a Day 1 failure is fixed on Day 1's checkpoints, not by a second install on Day 2 (the old `kagent install` skip-ahead is gone).
 
 **Pull the latest and apply (first thing in the session).** Day 2 adds no component, but the Platform had minor updates and fixes since Day 1. In the clone of the course repository: `git pull`, then `task up` (the bootstrap runs again, pushes the tree to Gitea, and ArgoCD applies the changes). What the update brings (`course/platform/README.md`):
 
 - agentgateway stands before every model and every MCP server, and admits a caller only with a virtual key; the provider keys stay in the gateway.
-- MCP servers behind the gateway: `langfuse`, `gitea`, `argocd`; `github` when `GITHUB_TOKEN` is set.
+- MCP servers behind the gateway: `phoenix` (`langfuse` with that provider), `gitea`, `argocd`; `github` when `GITHUB_TOKEN` is set.
 - Agents: `agent-builder` (creates agents from a description), the demo workflows `llm-router` and `writer-critics`, and your own agents as files in `components/agents/custom/`.
 - Optional: the Claude Harness (`ANTHROPIC_API_KEY`), the pi-go Harness (`HARNESS_PI_GO=true`), more than one model provider (one key each).
 
@@ -429,7 +429,7 @@ BeforeToolCallbacks: []llmagent.BeforeToolCallback{
 - From `v2.7` the span schema follows the GenAI semantic conventions v2 by default; `ADK_TELEMETRY_SCHEMA_VERSION_OPT_IN=otel_semconv_1_36` restores the old one.
 - Message content is off by default: kagent sets ADK's capture variable to `disabled` unless the runtime config asks for span capture (`go/adk/pkg/telemetry/tracing.go:20-25`).
 - The L2.3 `main.go` as written calls neither: its spans are created and dropped.
-- Where the spans land: the Platform's OTel Collector sends them to Langfuse (`http://langfuse.localhost:8080`), both installed on Day 1. In the L2.3 run of 2026-12-07 Langfuse showed the gateway's spans for each model call (`POST /v1/chat/completions`) and no `invoke_agent`, `generate_content` or `execute_tool` span from the `byo` image. Reading and scoring traces is Day 4.
+- Where the spans land: the Platform's OTel Collector sends them to the trace store (Phoenix at `http://phoenix.localhost:8080`, project `kagent`), both installed on Day 1. In the L2.3 run of 2026-12-07, with Langfuse as the store, it showed the gateway's spans for each model call (`POST /v1/chat/completions`) and no `invoke_agent`, `generate_content` or `execute_tool` span from the `byo` image. Reading and scoring traces is Day 4.
 
 ### 5.7 What the Platform gives, and what you own (1 min)
 
@@ -582,7 +582,7 @@ The refinement loop is the one with a cost risk. ADK's own `loopagent.Config.Max
 ### 8.3 Where this goes next (1 min)
 
 - **Day 3:** a workflow whose tool node calls an MCP server through agentgateway with the caller's identity, a guard callback, and a human approval step.
-- **Day 4:** the same graph as a YAML document (`adk.declarative/v0.2`) with CEL for routing and guards, baked into a `byo` image, then a loop that scores traces in Langfuse and proposes a better prompt through a pull request. The loop is a design until a recorded run.
+- **Day 4:** the same graph as a YAML document (`adk.declarative/v0.2`) with CEL for routing and guards, baked into a `byo` image, then a loop that scores traces (in Langfuse, in L4.6) and proposes a better prompt through a pull request. The loop is a design until a recorded run.
 - The Day 4 workflow harness ran on the Platform (2026-12-07, 2026-12-10 and 2026-12-11); the Day 3 workflow and the scoring loop have not run. The Go API in this section stays the reference: the YAML compiles to the same graph.
 
 ## 9. Shared vs Dedicated subagents, and why the managed harness has no graph (5 min)

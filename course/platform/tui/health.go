@@ -45,7 +45,13 @@ type healthOptions struct {
 	parallel   int           // pings at the same time; 0: all
 }
 
-func (o healthOptions) kubeContext() string { return "kind-" + o.cluster }
+// kubeContext is KUBE_CONTEXT when set (a cluster that kind did not make, such as k3s), else kind-<cluster>.
+func (o healthOptions) kubeContext() string {
+	if c := os.Getenv("KUBE_CONTEXT"); c != "" {
+		return c
+	}
+	return "kind-" + o.cluster
+}
 
 // agentInfo is one Agent as `kubectl get agents` reports it.
 type agentInfo struct {

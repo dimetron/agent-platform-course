@@ -8,7 +8,7 @@ English: [README.md](README.md). Потрібно: [L1.1](../L1.1-kind-cluster/R
 
 ## Мета
 
-Створити `Agent`, який працює як Actor Substrate у sandbox gVisor, поспілкуватися з ним і знайти розмову як trace у Langfuse.
+Створити `Agent`, який працює як Actor Substrate у sandbox gVisor, поспілкуватися з ним і знайти розмову як trace у Phoenix, сховищі trace Platform.
 
 ## З чим ви працюєте
 
@@ -35,7 +35,7 @@ English: [README.md](README.md). Потрібно: [L1.1](../L1.1-kind-cluster/R
    kubectl ate get actors -a kagent --context kind-platform
    ```
    Actor `session-<SESSION_ID>` використовує template `kagent/hello-<revision>`.
-5. Відкрийте `http://langfuse.localhost:8080`, увійдіть кнопкою **Keycloak** і знайдіть session із вашим `SESSION_ID`. Один хід чату — це один trace зі spans від трьох сервісів: `kagent-controller`, `hello` (runtime агента) і `agentgateway-proxy` (виклик моделі).
+5. Відкрийте `http://phoenix.localhost:8080` (без входу), проєкт `kagent`, і знайдіть trace Session із вашим `SESSION_ID`. (З `OBSERVABILITY_PROVIDER=langfuse` це `http://langfuse.localhost:8080`, кнопка **Keycloak**.) Один хід чату — це один trace зі spans від трьох сервісів: `kagent-controller`, `hello` (runtime агента) і `agentgateway-proxy` (виклик моделі).
 
 ## Очікуваний вивід
 
@@ -52,7 +52,7 @@ Keep SESSION_ID=01a266dd-6c65-702d-b1e7-40d63f459ccc for L1.5
 
 ## Checkpoint
 
-Agent відповідає в терміналі, а Langfuse показує trace цієї Session зі span від `agentgateway-proxy`: виклик моделі пройшов через gateway.
+Agent відповідає в терміналі, а Phoenix показує trace цієї Session зі span від `agentgateway-proxy`: виклик моделі пройшов через gateway.
 
 ## Усунення проблем
 
@@ -63,7 +63,7 @@ Agent відповідає в терміналі, а Langfuse показує tra
 | Хід завершується помилкою від провайдера | Неправильний ключ провайдера або модель: запустіть `../L1.3-agentgateway/test.sh` і прочитайте його усунення проблем |
 | Session належить `admin@kagent.dev`, а не користувачу, яким ви увійшли | Так і має бути, вхід не зламаний. CLI надсилає це ім'я, якщо не вказати `--user-id`, а controller поки не перевіряє token: він довіряє імені, яке отримав. День 3 показує, що це закриває |
 | Другий чат чекає | WorkerPool має одного worker, а один worker виконує одного Actor за раз. `WORKERS=3 task up` додає workers |
-| У Langfuse немає trace | Traces надходять пакетами; зачекайте десять секунд і перезавантажте сторінку |
+| У Phoenix немає trace | Traces надходять пакетами; зачекайте десять секунд і перезавантажте сторінку |
 
 ## Прибирання
 

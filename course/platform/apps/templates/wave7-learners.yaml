@@ -1,0 +1,168 @@
+{{- if .Values.learners.enabled }}
+{{- $llm := index .Values.model.providers .Values.model.provider | default dict }}
+{{- $modelName := .Values.model.name | default $llm.model }}
+{{- /* Each learner's own set of agents: an ApplicationSet with a Git directory generator. Every folder
+       learners/<name>/ of this Platform repo becomes two Applications: "learner-<name>-namespace", the
+       Platform's part (the namespace learner-<name>, its label and the Harness kagent-default; project
+       default; components/learner-namespace), and "learner-<name>", which applies the plain YAML of the folder
+       to that namespace (project learners). Remove the folder and push: the
+       Application, the Agents and the namespace's content go. A folder whose name starts with "_" is left out.
+       The Applications belong to the AppProject "learners": only this repo, only namespaces learner-*, only
+       kagent's own kinds and ConfigMaps. A folder cannot add a Role, a Secret or a Deployment, and cannot
+       touch the namespace kagent or another learner's namespace.
+       agents/<name>/ (wave7-learner-agents.yaml) stays: Agents of the Platform's team, in kagent. */}}
+# The model of every learner's Agents: the same gateway and model as default-model-config, with the learners'
+# own virtual key, usable from the learners' namespaces (label platform/learner=true). kagent's chart cannot
+# set allowedNamespaces on its own default-model-config, so the Platform adds this one. Substrate must also let
+# each learner's namespace read the key: learners.names (wave1-5-substrate.yaml).
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata:
+  name: learner-model-config
+  namespace: kagent
+  annotations:
+    argocd.argoproj.io/sync-wave: "7"
+    # The root Application makes this object; on a new cluster kagent's CRDs come later (kagent-crds, wave 0).
+    # Without this the dry run of the whole sync fails at once (seen 2026-12-28 on k3s, from scratch).
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  provider: OpenAI
+  model: {{ $modelName | quote }}
+  stream: true
+  # The learners' own virtual key (client "learners" at the gateway), not the Platform's.
+  apiKeySecret: learner-virtual-keys
+  apiKeySecretKey: default
+  openAI:
+    baseUrl: http://agentgateway-proxy.agentgateway-system.svc.cluster.local/v1
+    apiFormat: {{ .Values.model.apiFormat }}
+  allowedNamespaces:
+    from: Selector
+    selector:
+      matchLabels:
+        platform/learner: "true"
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: learners
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "7"
+spec:
+  description: Each learner's Agents, from the folders learners/<name>/ of the Platform repo, in learner-<name>
+  sourceRepos:
+    - {{ required "repoURL is required" .Values.repoURL }}
+  destinations:
+    - { server: https://kubernetes.default.svc, namespace: "learner-*" }
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - { group: kagent.dev, kind: "*" }
+    - { group: "*.kagent.dev", kind: "*" }
+    - { group: "", kind: ConfigMap }
+---
+# The Platform's part of each learner: the namespace, its label, and the Harness kagent-default.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: learner-namespaces
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "7"
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: {{ .Values.repoURL }}
+        revision: {{ .Values.targetRevision }}
+        requeueAfterSeconds: {{ .Values.learners.requeueAfterSeconds }}
+        directories:
+          - path: learners/*
+          - path: learners/_*
+            exclude: true
+  template:
+    metadata:
+      name: 'learner-{{ `{{ .path.basename }}` }}-namespace'
+      labels:
+        platform/learner: '{{ `{{ .path.basename }}` }}'
+      finalizers:
+        - resources-finalizer.argocd.argoproj.io
+    spec:
+      project: default
+      source:
+        repoURL: {{ .Values.repoURL }}
+        targetRevision: {{ .Values.targetRevision }}
+        path: components/learner-namespace
+        helm:
+          valuesObject:
+            learner: '{{ `{{ .path.basename }}` }}'
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: 'learner-{{ `{{ .path.basename }}` }}'
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - ServerSideApply=true
+        retry:
+          limit: 5
+          backoff:
+            duration: 10s
+            factor: 2
+            maxDuration: 1m
+---
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: learners
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "7"
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: {{ .Values.repoURL }}
+        revision: {{ .Values.targetRevision }}
+        requeueAfterSeconds: {{ .Values.learners.requeueAfterSeconds }}
+        directories:
+          - path: learners/*
+          - path: learners/_*
+            exclude: true
+  template:
+    metadata:
+      name: 'learner-{{ `{{ .path.basename }}` }}'
+      labels:
+        platform/learner: '{{ `{{ .path.basename }}` }}'
+      finalizers:
+        - resources-finalizer.argocd.argoproj.io
+    spec:
+      project: learners
+      source:
+        repoURL: {{ .Values.repoURL }}
+        targetRevision: {{ .Values.targetRevision }}
+        path: '{{ `{{ .path.path }}` }}'
+        directory:
+          recurse: false
+          include: "*.yaml"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: 'learner-{{ `{{ .path.basename }}` }}'
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - ServerSideApply=true
+          - CreateNamespace=false
+        # The namespace comes from learner-<name>-namespace, made at the same time: the first tries can find
+        # it missing. A folder with a kind the project refuses fails the same way on every try.
+        retry:
+          limit: 5
+          backoff:
+            duration: 10s
+            factor: 2
+            maxDuration: 1m
+{{- end }}
