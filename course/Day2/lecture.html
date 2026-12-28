@@ -102,7 +102,7 @@
     <li>The <code>assistant</code> Agent for Demo 1: <code>kubectl apply -f course/Day2/labs/L2.1-trace-revision/assistant-agent.yaml</code>, then <code>kubectl get agent assistant -n kagent</code> (Ready in about 20 s).</li>
     <li><code>kubectl ate --help</code> works (there is no <code>version</code> command); the pinned kagent CLI v1.0.1 is installed.</li>
     <li>Go 1.27.5 for Demo 2: one dry run beforehand, <code>cd course/Day2/labs/L2.4-workflow-graph &amp;&amp; go test ./... &amp;&amp; go run . console</code>.</li>
-    <li>Langfuse open in a tab: <code>http://langfuse.localhost:8080</code> (sign in as <code>learner</code>, never show the password).</li>
+    <li>Phoenix open in a tab: <code>http://phoenix.localhost:8080</code> (no sign-in; project <code>kagent</code>).</li>
     <li>Terminal: large font, dark theme, history cleared; never print <code>*_API_KEY</code> or virtual keys.</li>
     <li>Open <code>slides.html</code> in Chrome full screen (<kbd>F</kbd>) with notes (<kbd>N</kbd>) and this page on the second screen.</li>
   </ol></div>
@@ -150,7 +150,7 @@
 <section class="slide" data-min="1.5" data-kind="lecture">
   <header><h2>Day 2 installs nothing new: pull the latest and apply</h2></header>
   
-  <div class="say en"><p>The start state: the Platform from Day 1 already runs, and today adds no component. But there were minor updates and fixes since Thursday: ask everyone to run <code>git pull</code> and <code>task up</code> in their clone of the course repository; it runs in the background.</p><p>What the update brings: agentgateway before every model and every MCP server, with virtual keys; the MCP servers Langfuse, Gitea, Argo CD (GitHub is optional); the agents <code>agent-builder</code>, <code>llm-router</code>, <code>writer-critics</code> and your own through GitOps; optionally the Claude and pi-go Harnesses and more than one provider.</p><p>Say it plainly: this was checked on the mentor's cluster (from scratch on 2026-12-11, then further changes on the same cluster); the update of a Day 1 cluster is not a recorded run. On an updated cluster the virtual keys appear after <code>sso-secrets</code> syncs, and the Langfuse sign-in through Keycloak will not appear (the realm is imported once).</p><p>The model of the day in one sentence: kagent decides what an agent is; Substrate decides where it runs.</p></div>
+  <div class="say en"><p>The start state: the Platform from Day 1 already runs, and today adds no component. But there were minor updates and fixes since Thursday: ask everyone to run <code>git pull</code> and <code>task up</code> in their clone of the course repository; it runs in the background.</p><p>What the update brings: agentgateway before every model and every MCP server, with virtual keys; the MCP servers Phoenix (Langfuse if you chose it), Gitea, Argo CD (GitHub is optional); the agents <code>agent-builder</code>, <code>llm-router</code>, <code>writer-critics</code> and your own through GitOps; optionally the Claude and pi-go Harnesses and more than one provider.</p><p>Say it plainly: this was checked on the mentor's cluster (from scratch on 2026-12-11, then further changes on the same cluster); the update of a Day 1 cluster is not a recorded run. On an updated cluster the virtual keys appear after <code>sso-secrets</code> syncs, and, if you chose Langfuse as the trace store, its sign-in through Keycloak will not appear (the realm is imported once).</p><p>The model of the day in one sentence: kagent decides what an agent is; Substrate decides where it runs.</p></div>
   <pre><code>git pull &amp;&amp; task up                    # in the clone of the course repository
 kubectl get applications -n argocd     # the room: all Synced and Healthy?</code></pre>
   <div class="tip"><b>Timebox 3 min</b><span class="en">No live repair of an update: note the Application and sort it out after the session.</span></div>
@@ -328,8 +328,8 @@ kubectl ate get workers        # ACTORS 1/1000 in the run</code></pre>
 <section class="slide" data-min="2.5" data-kind="lecture">
   <header><h2>ADK emits the spans itself; nothing leaves until you install an exporter</h2></header>
   
-  <div class="say en"><p>ADK creates the spans itself through the global OpenTelemetry tracer: <code>invoke_agent</code>, <code>generate_content</code>, <code>execute_tool</code>; graphs add <code>invoke_workflow</code> and <code>invoke_node</code>. Nothing leaves the process until an exporter is installed. kagent's own runtime calls <code>telemetry.Init</code>; the L2.3 <code>main.go</code> does not.</p><p>Seen in Langfuse on 2026-12-11: the gateway's spans (26 × <code>POST /v1/chat/completions</code>) and the managed harness's (<code>invoke_agent assistant</code>); no service <code>adk-go-byo</code> and no <code>day2-pi-go</code>: the <code>byo</code> images sent no span. How to read traces is Day 4.</p></div>
-  <ul class="links"><li><a href="http://langfuse.localhost:8080">langfuse.localhost:8080</a></li></ul>
+  <div class="say en"><p>ADK creates the spans itself through the global OpenTelemetry tracer: <code>invoke_agent</code>, <code>generate_content</code>, <code>execute_tool</code>; graphs add <code>invoke_workflow</code> and <code>invoke_node</code>. Nothing leaves the process until an exporter is installed. kagent's own runtime calls <code>telemetry.Init</code>; the L2.3 <code>main.go</code> does not.</p><p>Seen on 2026-12-11, with Langfuse as the store then: the gateway's spans (26 × <code>POST /v1/chat/completions</code>) and the managed harness's (<code>invoke_agent assistant</code>); no service <code>adk-go-byo</code> and no <code>day2-pi-go</code>: the <code>byo</code> images sent no span. How to read traces is Day 4.</p></div>
+  <ul class="links"><li><a href="http://phoenix.localhost:8080">phoenix.localhost:8080</a></li></ul>
 </section>
 
 <section class="slide" data-min="2.5" data-kind="lecture">
@@ -456,7 +456,7 @@ go test ./... &amp;&amp; go run . console
 <section class="slide" data-min="0.5" data-kind="lecture">
   <header><h2>Where this goes next: Day 3 governs the graph, Day 4 writes it as YAML</h2></header>
   
-  <div class="say en"><p>Where this goes. Day 3: a tool node calls an MCP server through agentgateway with the caller's identity, plus a guard callback and a human approval step. Day 4: the same graph as a YAML document, <code>adk.declarative/v0.2</code>, with CEL (on v1.0.1 it is baked into a <code>byo</code> image), then a loop that scores traces in Langfuse, <b>a design for now</b>. The Go API stays the reference.</p></div>
+  <div class="say en"><p>Where this goes. Day 3: a tool node calls an MCP server through agentgateway with the caller's identity, plus a guard callback and a human approval step. Day 4: the same graph as a YAML document, <code>adk.declarative/v0.2</code>, with CEL (on v1.0.1 it is baked into a <code>byo</code> image), then a loop that scores traces (in Langfuse, in L4.6), <b>a design for now</b>. The Go API stays the reference.</p></div>
 </section>
 
 <section class="slide" data-at="13:15" data-min="3" data-kind="lecture">
@@ -565,7 +565,7 @@ go test ./... &amp;&amp; go run . console
 
   <h3><span class="en">Platform UIs</span></h3>
   <ul>
-    <li><a href="http://argocd.localhost:8080">argocd.localhost:8080</a> · <a href="http://kagent.localhost:8080">kagent.localhost:8080</a> · <a href="http://agentgateway.localhost:8080">agentgateway.localhost:8080</a> · <a href="http://langfuse.localhost:8080">langfuse.localhost:8080</a></li>
+    <li><a href="http://argocd.localhost:8080">argocd.localhost:8080</a> · <a href="http://kagent.localhost:8080">kagent.localhost:8080</a> · <a href="http://agentgateway.localhost:8080">agentgateway.localhost:8080</a> · <a href="http://phoenix.localhost:8080">phoenix.localhost:8080</a></li>
   </ul>
 
   <h3><span class="en">Component docs</span></h3>

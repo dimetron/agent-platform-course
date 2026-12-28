@@ -100,11 +100,11 @@
   <div class="en"><ol>
     <li>The cluster is alive: <code>task status</code> shows every Application <code>Synced</code> and <code>Healthy</code>. If not: <code>task watch</code>; as a last resort <code>task down</code> and <code>task up</code> (about 10 minutes on the mentor's Mac).</li>
     <li>The provider key is in the shell that runs <code>task up</code>, never on screen. Test a chat beforehand: <code>task chat AGENT=hello TASK="Say hi in one sentence"</code>.</li>
-    <li>Browser tabs already signed in as <code>learner</code> (password: <code>task password</code>, do not show it): ArgoCD, kagent, Langfuse, agentgateway. Addresses: <code>task urls</code>.</li>
+    <li>Browser tabs already signed in as <code>learner</code> (password: <code>task password</code>, do not show it): ArgoCD, kagent, agentgateway; Phoenix needs no sign-in. Addresses: <code>task urls</code>.</li>
     <li>A cluster with another name: <code>export CLUSTER=&lt;name&gt;</code> for <code>task</code>, and <code>--context kind-&lt;name&gt;</code> instead of <code>kind-platform</code> in the kubectl commands on this page.</li>
     <li>Terminal: large font, dark theme, history cleared; never print the <code>*_API_KEY</code> variables.</li>
     <li>Open <code>slides.html</code> in Chrome full screen (<kbd>F</kbd>) and this page on the second screen. <kbd>N</kbd> in the deck shows the notes.</li>
-    <li>Fallback screenshots at hand: a finished ArgoCD sync, the kagent UI, a trace in Langfuse.</li>
+    <li>Fallback screenshots at hand: a finished ArgoCD sync, the kagent UI, a trace in Phoenix.</li>
     <li>Course chat: links to the <a href="https://github.com/dimetron/agent-platform-course">learner repo</a> and <a href="PREREQUISITES.md">PREREQUISITES.md</a>.</li>
   </ol></div>
   <table>
@@ -130,7 +130,7 @@
 <section class="slide" data-min="2" data-kind="lecture">
   <header><h2>By the end of today you run the whole Platform and an agent in a sandbox</h2></header>
   
-  <div class="say en"><p>Six outcomes, read them as a checklist: draw the five Layers and the path of one chat; install the Platform from your own Platform repo with ArgoCD; sign in with Keycloak SSO and find a trace in Langfuse; tell Agent, AgentTemplate, Harness and ModelConfig apart; run a hello Agent as an Actor in gVisor through the gateway; say what survives a Suspend.</p><p>ADK Go (L1.6) is optional.</p></div>
+  <div class="say en"><p>Six outcomes, read them as a checklist: draw the five Layers and the path of one chat; install the Platform from your own Platform repo with ArgoCD; sign in with Keycloak SSO and find a trace in Phoenix; tell Agent, AgentTemplate, Harness and ModelConfig apart; run a hello Agent as an Actor in gVisor through the gateway; say what survives a Suspend.</p><p>ADK Go (L1.6) is optional.</p></div>
   <ul class="links"><li><a href="Lecture.md">Lecture.md</a> · <a href="Lecture.uk.md">UK</a> — <span class="en">"Learning outcomes"</span></li></ul>
 </section>
 
@@ -184,15 +184,15 @@ task watch                       # Applications turning Synced · Healthy</code>
 <section class="slide" data-min="5" data-kind="diagram">
   <header><h2>One Platform, five Layers (the map of the course)</h2></header>
   
-  <div class="say en"><p>The map of the course; we come back to it every Day. Compass: north is outside (you, a Client app, models, MCP); each band further south is deeper: govern, run, state, foundation. Observe stands on the east, beside every Layer.</p><p>Bottom to top is the install order. The arrows are one chat: in on the west side (Keycloak login → kagent Session → Actor in gVisor), out on the east side (the model through agentgateway, no key in the agent), spans east to the Collector and Langfuse.</p></div>
+  <div class="say en"><p>The map of the course; we come back to it every Day. Compass: north is outside (you, a Client app, models, MCP); each band further south is deeper: govern, run, state, foundation. Observe stands on the east, beside every Layer.</p><p>Bottom to top is the install order. The arrows are one chat: in on the west side (Keycloak login → kagent Session → Actor in gVisor), out on the east side (the model through agentgateway, no key in the agent), spans east to the Collector and Phoenix.</p></div>
   <ul class="links"><li><a href="diagrams/platform-layers.html">diagrams/platform-layers.html</a></li><li><a href="../platform/README.md">course/platform README</a> · <a href="../platform/README.uk.md">UK</a></li><li class="vid"><a href="https://www.youtube.com/watch?v=z_q6L-ESTkE">Postcard from 2028: a platform team's retro — Nick Nellis (7:31)</a></li></ul>
 </section>
 
 <section class="slide" data-min="3" data-kind="lecture">
   <header><h2>Five Layers, each owns one job</h2></header>
   
-  <div class="say en"><p>The same content as a table, read bottom to top: foundation (kind, ArgoCD, Platform repo), state (PostgreSQL on CNPG, the RustFS S3 store), run (kagent, Substrate), govern (agentgateway, Keycloak), observe (OTel Collector, Langfuse).</p><p>The "Day" column says when we go deep. Everything is installed today. cert-manager is there too: the Langfuse ClickHouse operator needs it, Substrate does not.</p></div>
-  <ul class="links"><li><a href="https://cloudnative-pg.io/documentation/current/">CloudNativePG</a></li><li><a href="https://www.keycloak.org/operator/installation">Keycloak Operator</a></li><li><a href="https://langfuse.com/self-hosting">Langfuse self-hosting</a></li><li><a href="https://opentelemetry.io/docs/collector/">OTel Collector</a></li></ul>
+  <div class="say en"><p>The same content as a table, read bottom to top: foundation (kind, ArgoCD, Platform repo), state (PostgreSQL on CNPG, the RustFS S3 store), run (kagent, Substrate), govern (agentgateway, Keycloak), observe (OTel Collector, Phoenix).</p><p>The "Day" column says when we go deep. Everything is installed today. cert-manager is there too, but only if you choose Langfuse as the trace store (its ClickHouse operator needs it). Substrate does not.</p></div>
+  <ul class="links"><li><a href="https://cloudnative-pg.io/documentation/current/">CloudNativePG</a></li><li><a href="https://www.keycloak.org/operator/installation">Keycloak Operator</a></li><li><a href="https://arize.com/docs/phoenix">Phoenix docs</a></li><li><a href="https://opentelemetry.io/docs/collector/">OTel Collector</a></li></ul>
 </section>
 
 <section class="slide" data-min="3" data-kind="lecture">
@@ -322,9 +322,9 @@ task password    # do not show it on screen</code></pre>
 </section>
 
 <section class="slide" data-min="12" data-kind="demo">
-  <header><h2>Demo 3: chat with the hello Agent, then find its trace in Langfuse</h2></header>
+  <header><h2>Demo 3: chat with the hello Agent, then find its trace in Phoenix</h2></header>
   
-  <div class="say en"><p>Apply the nine-line Agent from slide 23 on <code>default-model-config</code> (it already points at the gateway and your provider), wait for Ready, one turn through the CLI. <code>task chat</code> creates a Session, prints its id and streams the answer. Say "remember pelican": Demo 4 needs it. Keep the Session id.</p><p>Then Langfuse: the same request as a trace: the agent span, the model call, tokens. Say that the trace arrives through the OTel Collector.</p></div>
+  <div class="say en"><p>Apply the nine-line Agent from slide 23 on <code>default-model-config</code> (it already points at the gateway and your provider), wait for Ready, one turn through the CLI. <code>task chat</code> creates a Session, prints its id and streams the answer. Say "remember pelican": Demo 4 needs it. Keep the Session id.</p><p>Then Phoenix (project <code>kagent</code>, no sign-in): the same request as a trace: the agent span, the model call, tokens. Say that the trace arrives through the OTel Collector.</p></div>
   <pre><code>kubectl --context kind-platform apply -f - &lt;&lt;'YAML'
 apiVersion: api.kagent.dev/v1alpha3
 kind: Agent
@@ -339,9 +339,9 @@ YAML
 kubectl --context kind-platform get agent hello -n kagent -w
 task chat AGENT=hello TASK="Remember the word pelican. Reply in one sentence."
 export SID=&lt;printed session id&gt;
-open http://langfuse.localhost:8080</code></pre>
+open http://phoenix.localhost:8080</code></pre>
   <div class="tip"><b>Timebox 12 min</b><span class="en">The L1.4 <code>hello.yaml</code> brings its own ModelConfig on gpt-4.1-mini: it fits only an OpenAI key. Fallback: <code>labs/L1.4-hello-agent/chat.sh</code>; if the model does not answer, the gateway <code>kubectl logs</code> and a trace screenshot.</span></div>
-  <ul class="links"><li><a href="labs/L1.4-hello-agent/README.md">L1.4</a> · <a href="labs/L1.4-hello-agent/README.uk.md">UK</a></li><li><a href="http://langfuse.localhost:8080">langfuse.localhost:8080</a></li><li><a href="https://langfuse.com/docs/observability/overview">Langfuse tracing</a></li><li><a href="https://a2a-protocol.org/">A2A protocol</a></li></ul>
+  <ul class="links"><li><a href="labs/L1.4-hello-agent/README.md">L1.4</a> · <a href="labs/L1.4-hello-agent/README.uk.md">UK</a></li><li><a href="http://phoenix.localhost:8080">phoenix.localhost:8080</a></li><li><a href="https://arize.com/docs/phoenix/tracing/llm-traces">Phoenix tracing</a></li><li><a href="https://a2a-protocol.org/">A2A protocol</a></li></ul>
 </section>
 
 <section class="break" data-at="20:10" data-title="Break 20:10"><span class="en">20:10 — 10-minute break. The "pelican" turn happened before the break, so the Actor is already asleep.</span></section>
@@ -397,7 +397,7 @@ task actors</code></pre>
 <section class="slide" data-min="3" data-kind="lecture">
   <header><h2>The Simple install is the fallback, not the course path</h2></header>
   
-  <div class="say en"><p>Three minutes at most. <code>kagent install</code> is one command: CRDs, pools, Substrate, kagent and a bundled PostgreSQL. No Keycloak, no Langfuse. Useful when the sync fails live: it replaces only kagent, Substrate and their database, and ArgoCD keeps syncing the rest. Rebuild the Production install before Day 3.</p><p>Short on time? Cut this slide and ADK Go first.</p></div>
+  <div class="say en"><p>Three minutes at most. <code>kagent install</code> is one command: CRDs, pools, Substrate, kagent and a bundled PostgreSQL. No Keycloak, no Phoenix. Useful when the sync fails live: it replaces only kagent, Substrate and their database, and ArgoCD keeps syncing the rest. Rebuild the Production install before Day 3.</p><p>Short on time? Cut this slide and ADK Go first.</p></div>
   <ul class="links"><li><a href="labs/L1.2-kagent-install/README.md">L1.2</a> · <a href="labs/L1.2-kagent-install/README.uk.md">UK</a></li><li><a href="https://github.com/kagent-dev/kagent/blob/v1.0.1/docs/architecture/installation.md">installation.md (v1.0.1)</a></li></ul>
 </section>
 
@@ -458,7 +458,7 @@ task actors</code></pre>
 
   <h3><span class="en">Platform UIs (after <code>task up</code>)</span></h3>
   <ul>
-    <li><a href="http://argocd.localhost:8080">argocd.localhost:8080</a> · <a href="http://kagent.localhost:8080">kagent.localhost:8080</a> · <a href="http://agentgateway.localhost:8080">agentgateway.localhost:8080</a> · <a href="http://keycloak.localhost:8080">keycloak.localhost:8080</a> · <a href="http://gitea.localhost:8080">gitea.localhost:8080</a> · <a href="http://langfuse.localhost:8080">langfuse.localhost:8080</a></li>
+    <li><a href="http://argocd.localhost:8080">argocd.localhost:8080</a> · <a href="http://kagent.localhost:8080">kagent.localhost:8080</a> · <a href="http://agentgateway.localhost:8080">agentgateway.localhost:8080</a> · <a href="http://keycloak.localhost:8080">keycloak.localhost:8080</a> · <a href="http://gitea.localhost:8080">gitea.localhost:8080</a> · <a href="http://phoenix.localhost:8080">phoenix.localhost:8080</a></li>
   </ul>
 
   <h3><span class="en">Component docs</span></h3>
@@ -467,7 +467,7 @@ task actors</code></pre>
     <li><a href="https://github.com/kagent-dev/substrate/tree/v1.0.1">kagent-dev/substrate v1.0.1</a> · <a href="https://github.com/agent-substrate/substrate">agent-substrate/substrate</a></li>
     <li><a href="https://agentgateway.dev/docs/">agentgateway</a> · <a href="https://github.com/agentgateway/agentgateway/tree/v1.8.1">v1.8.1</a></li>
     <li><a href="https://gvisor.dev/docs/">gVisor</a> · <a href="https://kind.sigs.k8s.io/">kind</a> · <a href="https://argo-cd.readthedocs.io/en/stable/">Argo CD</a> · <a href="https://cloudnative-pg.io/documentation/current/">CloudNativePG</a></li>
-    <li><a href="https://www.keycloak.org/documentation">Keycloak</a> · <a href="https://langfuse.com/self-hosting">Langfuse self-hosting</a> · <a href="https://opentelemetry.io/docs/collector/">OTel Collector</a></li>
+    <li><a href="https://www.keycloak.org/documentation">Keycloak</a> · <a href="https://arize.com/docs/phoenix">Phoenix docs</a> · <a href="https://opentelemetry.io/docs/collector/">OTel Collector</a></li>
     <li><a href="https://github.com/google/adk-go">ADK Go</a> · <a href="https://google.github.io/adk-docs/">ADK docs</a> · <a href="https://a2a-protocol.org/">A2A</a> · <a href="https://taskfile.dev">Task</a></li>
   </ul>
 

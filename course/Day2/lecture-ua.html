@@ -101,7 +101,7 @@
     <li>Agent <code>assistant</code> для Demo 1: <code>kubectl apply -f course/Day2/labs/L2.1-trace-revision/assistant-agent.yaml</code>, потім <code>kubectl get agent assistant -n kagent</code> (Ready приблизно за 20 с).</li>
     <li><code>kubectl ate --help</code> працює (команди <code>version</code> немає); pinned kagent CLI v1.0.1 встановлено.</li>
     <li>Go 1.27.5 для Demo 2: один прогін заздалегідь — <code>cd course/Day2/labs/L2.4-workflow-graph &amp;&amp; go test ./... &amp;&amp; go run . console</code>.</li>
-    <li>Вкладка Langfuse відкрита: <code>http://langfuse.localhost:8080</code> (логін <code>learner</code>, пароль не показувати).</li>
+    <li>Вкладка Phoenix відкрита: <code>http://phoenix.localhost:8080</code> (без логіну; project <code>kagent</code>).</li>
     <li>Термінал: великий шрифт, темна тема, історія очищена; <code>*_API_KEY</code> і virtual keys не друкувати.</li>
     <li>Відкрити <code>slides.html</code> у Chrome на весь екран (<kbd>F</kbd>) з нотатками (<kbd>N</kbd>), цю сторінку — на другому екрані.</li>
   </ol></div>
@@ -149,7 +149,7 @@
 
 <section class="slide" data-min="1.5" data-kind="lecture">
   <header><h2>Day 2 installs nothing new: pull the latest and apply</h2></header>
-  <div class="say uk"><p>Стартовий стан: Platform після Дня 1 уже працює, нового компонента сьогодні не ставимо. Але з четверга були дрібні оновлення і виправлення: попросіть усіх зробити <code>git pull</code> і <code>task up</code> у своєму клоні репозиторію курсу, воно йде у фоні.</p><p>Що нового після оновлення: agentgateway перед кожною моделлю і кожним MCP-сервером, з virtual keys; MCP-сервери Langfuse, Gitea, Argo CD (GitHub — опція); агенти <code>agent-builder</code>, <code>llm-router</code>, <code>writer-critics</code> і власні через GitOps; опційно Harness Claude і pi-go та кілька провайдерів.</p><p>Скажіть чесно: це перевірено на кластері ментора (з нуля 2026-12-11 і подальші зміни на тому ж кластері); оновлення кластера Дня 1 як окремий запуск не записано. На оновленому кластері virtual keys з'являються після синхронізації <code>sso-secrets</code>, а входу в Langfuse через Keycloak не буде (realm імпортується один раз).</p><p>Модель дня одним реченням: kagent вирішує, що таке агент; Substrate вирішує, де він працює.</p></div>
+  <div class="say uk"><p>Стартовий стан: Platform після Дня 1 уже працює, нового компонента сьогодні не ставимо. Але з четверга були дрібні оновлення і виправлення: попросіть усіх зробити <code>git pull</code> і <code>task up</code> у своєму клоні репозиторію курсу, воно йде у фоні.</p><p>Що нового після оновлення: agentgateway перед кожною моделлю і кожним MCP-сервером, з virtual keys; MCP-сервери Phoenix (Langfuse, якщо ви його обрали), Gitea, Argo CD (GitHub — опція); агенти <code>agent-builder</code>, <code>llm-router</code>, <code>writer-critics</code> і власні через GitOps; опційно Harness Claude і pi-go та кілька провайдерів.</p><p>Скажіть чесно: це перевірено на кластері ментора (з нуля 2026-12-11 і подальші зміни на тому ж кластері); оновлення кластера Дня 1 як окремий запуск не записано. На оновленому кластері virtual keys з'являються після синхронізації <code>sso-secrets</code>, а якщо trace store — Langfuse, входу в нього через Keycloak не буде (realm імпортується один раз).</p><p>Модель дня одним реченням: kagent вирішує, що таке агент; Substrate вирішує, де він працює.</p></div>
   
   <pre><code>git pull &amp;&amp; task up                    # in the clone of the course repository
 kubectl get applications -n argocd     # the room: all Synced and Healthy?</code></pre>
@@ -327,9 +327,9 @@ kubectl ate get workers        # ACTORS 1/1000 in the run</code></pre>
 
 <section class="slide" data-min="2.5" data-kind="lecture">
   <header><h2>ADK emits the spans itself; nothing leaves until you install an exporter</h2></header>
-  <div class="say uk"><p>ADK сам створює spans через глобальний OpenTelemetry tracer: <code>invoke_agent</code>, <code>generate_content</code>, <code>execute_tool</code>; графи — ще <code>invoke_workflow</code>, <code>invoke_node</code>. Поки не встановлено exporter, нічого не виходить із процесу. Власний runtime kagent викликає <code>telemetry.Init</code>; <code>main.go</code> з L2.3 — ні.</p><p>Спостерігали 2026-12-11 у Langfuse: spans gateway (26 × <code>POST /v1/chat/completions</code>) і керованого harness (<code>invoke_agent assistant</code>); сервісів <code>adk-go-byo</code> і <code>day2-pi-go</code> немає — образи <code>byo</code> не слали spans. Як читати traces — День 4.</p></div>
+  <div class="say uk"><p>ADK сам створює spans через глобальний OpenTelemetry tracer: <code>invoke_agent</code>, <code>generate_content</code>, <code>execute_tool</code>; графи — ще <code>invoke_workflow</code>, <code>invoke_node</code>. Поки не встановлено exporter, нічого не виходить із процесу. Власний runtime kagent викликає <code>telemetry.Init</code>; <code>main.go</code> з L2.3 — ні.</p><p>Спостерігали 2026-12-11, тоді з Langfuse як сховищем: spans gateway (26 × <code>POST /v1/chat/completions</code>) і керованого harness (<code>invoke_agent assistant</code>); сервісів <code>adk-go-byo</code> і <code>day2-pi-go</code> немає — образи <code>byo</code> не слали spans. Як читати traces — День 4.</p></div>
   
-  <ul class="links"><li><a href="http://langfuse.localhost:8080">langfuse.localhost:8080</a></li></ul>
+  <ul class="links"><li><a href="http://phoenix.localhost:8080">phoenix.localhost:8080</a></li></ul>
 </section>
 
 <section class="slide" data-min="2.5" data-kind="lecture">
@@ -455,7 +455,7 @@ go test ./... &amp;&amp; go run . console
 
 <section class="slide" data-min="0.5" data-kind="lecture">
   <header><h2>Where this goes next: Day 3 governs the graph, Day 4 writes it as YAML</h2></header>
-  <div class="say uk"><p>Куди далі. День 3: tool node викликає MCP-сервер через agentgateway з identity викликача, плюс guard callback і крок схвалення людиною. День 4: той самий граф як YAML <code>adk.declarative/v0.2</code> із CEL (на v1.0.1 запікається в <code>byo</code> образ), потім цикл оцінки traces у Langfuse — <b>поки лише дизайн</b>. Go API лишається еталоном.</p></div>
+  <div class="say uk"><p>Куди далі. День 3: tool node викликає MCP-сервер через agentgateway з identity викликача, плюс guard callback і крок схвалення людиною. День 4: той самий граф як YAML <code>adk.declarative/v0.2</code> із CEL (на v1.0.1 запікається в <code>byo</code> образ), потім цикл оцінки traces (у Langfuse, у L4.6) — <b>поки лише дизайн</b>. Go API лишається еталоном.</p></div>
   
 </section>
 
@@ -565,7 +565,7 @@ go test ./... &amp;&amp; go run . console
 
   <h3><span class="uk">UI Platform</span></h3>
   <ul>
-    <li><a href="http://argocd.localhost:8080">argocd.localhost:8080</a> · <a href="http://kagent.localhost:8080">kagent.localhost:8080</a> · <a href="http://agentgateway.localhost:8080">agentgateway.localhost:8080</a> · <a href="http://langfuse.localhost:8080">langfuse.localhost:8080</a></li>
+    <li><a href="http://argocd.localhost:8080">argocd.localhost:8080</a> · <a href="http://kagent.localhost:8080">kagent.localhost:8080</a> · <a href="http://agentgateway.localhost:8080">agentgateway.localhost:8080</a> · <a href="http://phoenix.localhost:8080">phoenix.localhost:8080</a></li>
   </ul>
 
   <h3><span class="uk">Документація компонентів</span></h3>
