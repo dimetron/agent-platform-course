@@ -180,8 +180,9 @@ metadata:
   namespace: istio-system
 spec:
   replicas: 1
-  # One pod at a time: two cannot write to the same volume.
-  strategy: { type: Recreate }
+  # One pod at a time: two cannot write to the same volume. Not "Recreate": ArgoCD's server-side apply cannot
+  # switch a running Deployment to it (the defaulted rollingUpdate stays and the API refuses both).
+  strategy: { type: RollingUpdate, rollingUpdate: { maxSurge: 0, maxUnavailable: 1 } }
   selector:
     matchLabels: { app: prometheus }
   template:
