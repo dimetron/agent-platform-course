@@ -1,3 +1,10 @@
+{{- define "postgres.probes" -}}
+# Every readiness check starts pg_isready and a database session. With one instance there is no other to
+# switch to, so every 30 s is enough (the default is 10 s).
+probes:
+  readiness:
+    periodSeconds: 30
+{{- end }}
 {{- define "postgres.backup" -}}
 {{- if .root.Values.backup.enabled }}
 # Base backups and WAL to the Platform's S3 store; the bucket and the Secret are made by postgres-backup.
@@ -38,6 +45,7 @@ spec:
     requests:
       cpu: 50m
       memory: 192Mi
+  {{- include "postgres.probes" . | nindent 2 }}
   {{- include "postgres.backup" (dict "root" $ "name" $db.name) | nindent 2 }}
 {{- end }}
 
@@ -72,5 +80,6 @@ spec:
     requests:
       cpu: 50m
       memory: 192Mi
+  {{- include "postgres.probes" . | nindent 2 }}
   {{- include "postgres.backup" (dict "root" $ "name" $db.name) | nindent 2 }}
 {{- end }}
