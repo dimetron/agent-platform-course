@@ -1,8 +1,10 @@
 {{- if .Values.prometheus.enabled }}
 # A small Prometheus for the Istio Add-on. Kiali draws its traffic graph from the metrics that ztunnel
 # (TCP), the waypoints (HTTP) and istiod expose; without a Prometheus the graph is empty. It scrapes the
-# pods of istio-system that ask for it (annotation prometheus.io/scrape) and the waypoint pods, keeps
-# {{ .Values.retention }} in the pod and has no route: it is Kiali's data source, not a metrics store for the Platform.
+# pods of istio-system that ask for it (annotation prometheus.io/scrape) and the waypoint pods. With
+# prometheus.platformMetrics it also keeps the CPU and memory of the node and of every container, and the
+# timings of the Kubernetes API's own database, to explain a cluster that stalls. It keeps
+# {{ .Values.retention }} on a volume and has no route.
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -27,6 +29,31 @@ metadata:
 roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: prometheus }
 subjects:
   - { kind: ServiceAccount, name: prometheus, namespace: istio-system }
+{{- if .Values.prometheus.platformMetrics }}
+---
+# The kubelet's /metrics/resource of each node and the API server's /metrics. Read-only.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: platform-prometheus
+rules:
+  - apiGroups: [""]
+    resources: ["nodes"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["nodes/metrics"]
+    verbs: ["get"]
+  - nonResourceURLs: ["/metrics"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: platform-prometheus
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: platform-prometheus }
+subjects:
+  - { kind: ServiceAccount, name: prometheus, namespace: istio-system }
+{{- end }}
 {{- range $ns := .Values.waypointNamespaces }}
 ---
 # To find the waypoint pod of {{ $ns }}.
@@ -105,6 +132,46 @@ data:
             action: keep
             regex: istio_.*
       {{- end }}
+      {{- if .Values.prometheus.platformMetrics }}
+      # CPU and memory of the node and of every container (about 450 series). There is no load average:
+      # the kubelet does not report one.
+      - job_name: node
+        scrape_interval: 30s
+        scheme: https
+        metrics_path: /metrics/resource
+        authorization: { credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token }
+        # The kubelet's certificate is signed by itself on kind.
+        tls_config: { insecure_skip_verify: true }
+        kubernetes_sd_configs:
+          - role: node
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_node_name]
+            target_label: node
+      # The API server answers with about 70,000 series and 0.7 s of CPU: read it once a minute and keep
+      # little. kine_* are the queries to the database of k3s (SQLite); a cluster with etcd has none.
+      - job_name: apiserver
+        scrape_interval: 60s
+        scrape_timeout: 30s
+        scheme: https
+        authorization: { credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token }
+        tls_config: { ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt }
+        static_configs:
+          - targets: [kubernetes.default.svc:443]
+        metric_relabel_configs:
+          - source_labels: [__name__]
+            action: keep
+            regex: kine_sql_time_seconds_(sum|count)|process_cpu_seconds_total|process_resident_memory_bytes|go_goroutines|apiserver_current_inflight_requests
+      {{- end }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: prometheus
+  namespace: istio-system
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: { storage: {{ .Values.prometheus.storage }} }
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -113,6 +180,8 @@ metadata:
   namespace: istio-system
 spec:
   replicas: 1
+  # One pod at a time: two cannot write to the same volume.
+  strategy: { type: Recreate }
   selector:
     matchLabels: { app: prometheus }
   template:
@@ -120,7 +189,7 @@ spec:
       labels: { app: prometheus }
       annotations:
         # A changed retention or list of waypoints restarts the pod, which then reads the new config.
-        checksum/config: {{ printf "%s %v" .Values.retention .Values.waypointNamespaces | sha256sum | trunc 16 }}
+        checksum/config: {{ printf "2 %s %v %v" .Values.retention .Values.waypointNamespaces .Values.prometheus | sha256sum | trunc 16 }}
     spec:
       serviceAccountName: prometheus
       securityContext: { runAsNonRoot: true, runAsUser: 65534, fsGroup: 65534 }
@@ -131,6 +200,7 @@ spec:
             - --config.file=/etc/prometheus/prometheus.yml
             - --storage.tsdb.path=/prometheus
             - --storage.tsdb.retention.time={{ .Values.retention }}
+            - --storage.tsdb.retention.size={{ .Values.prometheus.maxSize }}
           ports:
             - { name: http, containerPort: 9090 }
           readinessProbe:
@@ -145,7 +215,7 @@ spec:
         - name: config
           configMap: { name: prometheus }
         - name: data
-          emptyDir: {}
+          persistentVolumeClaim: { claimName: prometheus }
 ---
 apiVersion: v1
 kind: Service

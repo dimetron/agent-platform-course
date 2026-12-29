@@ -79,6 +79,7 @@ spec:
           command: ["/bin/sh", "/scripts/mesh-repair.sh"]
           env:
             - { name: INTERVAL_SECONDS, value: {{ .Values.repair.intervalSeconds | quote }} }
+            - { name: IDLE_INTERVAL_SECONDS, value: {{ .Values.repair.idleIntervalSeconds | quote }} }
             - { name: HOME, value: /tmp }
           resources:
             requests: { cpu: 5m, memory: 32Mi }

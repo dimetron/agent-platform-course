@@ -3,8 +3,13 @@ prometheusImage: ""
 # Set by the app-of-apps (istio.kiali.enabled): the small Prometheus that Kiali reads.
 prometheus:
   enabled: true
-# How long the mesh metrics are kept. They live in the pod (an emptyDir): a restart starts empty.
-retention: 6h
+  # Also keep CPU and memory of the node and of every container, and the timings of the API's database.
+  platformMetrics: true
+  # The volume, and the size at which the oldest data goes even before the retention time is over.
+  storage: 1Gi
+  maxSize: 700MB
+# How long the metrics are kept, on the volume above.
+retention: 24h
 # Set by the app-of-apps from platform-lock.json (images.tools): the image of the mesh-repair pod.
 toolsImage: ""
 # A small pod that deletes a pod of a mesh namespace when ztunnel does not serve it (after a restart of the
@@ -12,5 +17,8 @@ toolsImage: ""
 repair:
   enabled: true
   intervalSeconds: 30
+  # After ten checks in a row that found nothing it checks this often instead. Every check starts kubectl
+  # seven times, and on a sandboxed node (gVisor) that was 0.1 CPU and 300 MB of disk reads every 30 s.
+  idleIntervalSeconds: 300
 # Set by the app-of-apps (istio.waypointNamespaces): one waypoint proxy per namespace of this list.
 waypointNamespaces: []

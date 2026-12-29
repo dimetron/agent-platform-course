@@ -9,11 +9,16 @@
 # default interval), only when every ztunnel answered, and never in the first two minutes of a ztunnel's
 # life: a ztunnel that is starting, or a pod that is just joining, is left alone. (With two checks and no
 # waiting it deleted four pods 94 s after a restart of the node, perhaps too early: 2026-12-13.)
+# After ten clean checks in a row it slows down to IDLE_INTERVAL_SECONDS. A restart of the node restarts
+# this pod too, so it is back at the fast pace when it matters; so is it after any check that was not clean
+# (a pod missing, a ztunnel young or not answering).
 set -u
 interval="${INTERVAL_SECONDS:-30}"
-prev=""; prev2=""
+idle="${IDLE_INTERVAL_SECONDS:-300}"
+prev=""; prev2=""; clean=0
 while true; do
-  sleep "$interval"
+  if [ "$clean" -ge 10 ]; then sleep "$idle"; else sleep "$interval"; fi
+  quiet="$clean"; clean=0  # stays 0 when a check below gives up early
   served=""; ok=1
   ztjson="$(kubectl get pods -n istio-system -l app=ztunnel -o json)"
   zts="$(printf '%s' "$ztjson" | jq -r '.items[] | select(.status.phase == "Running") | select([.status.containerStatuses[]?.ready] | all) | .metadata.name')"
@@ -46,4 +51,5 @@ while true; do
     fi
   done
   prev2="$prev"; prev="$missing"
+  [ -n "$missing" ] || clean=$((quiet + 1))
 done
