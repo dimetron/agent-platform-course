@@ -46,3 +46,6 @@ k exec -n gitea "$pod" -- env GIT_USER="$user" GIT_PASS="$pass" sh -c '
   git -C /tmp/snapshot.git push -q --force "http://$GIT_USER:$GIT_PASS@localhost:3000/$GIT_USER/platform.git" main
   rm -rf /tmp/snapshot.git'
 echo "pushed the working tree to http://gitea.gitea.svc.cluster.local:3000/$user/platform.git (main)"
+# ArgoCD looks at Git every five minutes (timeout.reconciliation); this makes it look now. On a first
+# install there is no Application yet.
+k annotate applications.argoproj.io --all -n argocd argocd.argoproj.io/refresh=normal --overwrite >/dev/null 2>&1 || true

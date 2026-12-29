@@ -12,6 +12,9 @@ data:
   # An account for agents (the Argo CD MCP server): API tokens only, no password login.
   # What it may do is in argocd-rbac-cm (bootstrap.sh).
   accounts.agents: apiKey
+  # Every Application is compared with Git this often (plus up to a minute). The default, 2 minutes, wrote about
+  # 2,700 status updates in 4 hours with 35 Applications and no change. push-to-gitea.sh asks for a refresh itself.
+  timeout.reconciliation: 300s
   dex.config: |
     connectors:
       - type: oidc
