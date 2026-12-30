@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Production install bootstrap (ADR-0002): the only imperative steps of the Platform.
-#   1. kind cluster on the pinned node image, proxy ARP on each node; or a cluster you already have (k3s),
-#      named by KUBE_CONTEXT
+#   1. kind cluster on the pinned node image, proxy ARP on each node; or a cluster you already have: k3s as
+#      the current kubectl context, or the one KUBE_CONTEXT names (bootstrap/kube-context.sh)
 #   2. ArgoCD at the pinned version
 #   3. the provider key as a Secret (from your shell, never from Git)
 #   4. the root Application; from here on ArgoCD installs everything, in sync-wave order
@@ -10,12 +10,12 @@
 #         ./bootstrap/bootstrap.sh            # no URL: Gitea in the cluster serves this working tree
 #         ENV_FILE=/path/to/.env ./bootstrap/bootstrap.sh   # take the provider key from an env file
 #         LLM_PROVIDER=gemini ./bootstrap/bootstrap.sh           # choose the provider when several keys are set
-#         KUBE_CONTEXT=my-k3s ./bootstrap/bootstrap.sh           # install on a cluster you already have (k3s), no kind
+#         KUBE_CONTEXT=my-k3s ./bootstrap/bootstrap.sh           # install on this cluster, no kind
+#         CLUSTER=platform ./bootstrap/bootstrap.sh              # kind, also when the current context is k3s
 # Status: see the Day 1 lab L1.1 README for what a recorded run has proven.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LOCK="$ROOT/platform-lock.json"
-CLUSTER="${CLUSTER:-platform}"
 KIND_CONFIG="${KIND_CONFIG:-$ROOT/kind/kind-config.yaml}"
 PLATFORM_REPO_URL="${PLATFORM_REPO_URL:-}"
 PLATFORM_REPO_REVISION="${PLATFORM_REPO_REVISION:-HEAD}"
@@ -35,10 +35,11 @@ key_for() { # VAR: the value from the shell, else from ENV_FILE
   printf '%s' "$v"
 }
 
-# The cluster. Default: a kind cluster named $CLUSTER, made here (context kind-$CLUSTER).
-# KUBE_CONTEXT (shell or .env) names a cluster you already have instead, for example k3s: nothing is
-# created or deleted, and the kind steps (port mapping, proxy ARP through docker) are left out.
-KUBE_CONTEXT="$(key_for KUBE_CONTEXT)"
+# The cluster: one you already have (k3s is found by itself), else a kind cluster named $CLUSTER, made here.
+# With your own cluster nothing is created or deleted, kind and Docker are not needed, and KUBE_CONTEXT is
+# its kubectl context from here on.
+KUBE_CONTEXT="$("$ROOT/bootstrap/kube-context.sh")"
+CLUSTER="${CLUSTER:-platform}"
 CTX="${KUBE_CONTEXT:-kind-$CLUSTER}"
 tools="kubectl jq git curl"; [[ -n "$KUBE_CONTEXT" ]] || tools="docker kind $tools"
 for tool in $tools; do
