@@ -30,11 +30,10 @@ spec:
         config:
           server:
             grpcReflection: true
-          # One controller pod (controller.replicas 1), so leader election buys nothing and costs a lease
-          # renewal every 2 s: on a k3s whose SQLite datastore cannot answer a PUT inside the 5 s renewal
-          # deadline, the lease is lost and the controller exits (observed 2026-12-29: 43 restarts, the
-          # API's 502 on SystemService/ListSubstrateWorkers while it was down). Without it the controller
-          # skips the lease and its own liveness no longer depends on the datastore.
+          # No leader election: there is one controller pod. With it, the controller exits when it cannot
+          # renew its lease in time, for example when the API server is slow on a busy single-node cluster.
+          # Turn it back on before you raise controller.replicas. During an upgrade the old and the new pod
+          # can run together for a short time: the chart has no setting for the Deployment's strategy.
           kubernetes:
             leaderElection: false
           # The guest image of standalone sandboxes (SandboxTemplate, the kagent CLI's "sandbox" commands,
@@ -58,21 +57,18 @@ spec:
         controller:
           substrateClientCertificate:
             enabled: true
-          # The chart's default probes are timeoutSeconds 1. On a loaded datastore a single probe can
-          # time out, and every failure writes an event: the events then slow the datastore further
-          # (observed 2026-12-29: probes timing out on 30 pods at once, ~1900 event writes a minute).
-          # Five seconds covers a stalled SQLite write without hiding a controller that is really down.
+          # The chart's probes give up after 1 second. Five seconds keeps a slow answer on a busy machine from
+          # marking the pod not ready. The chart sets no liveness probe, so this does not change restarts.
           startupProbe:
-            httpGet: { path: /health, port: http, scheme: HTTP }
+            httpGet: { path: /health, port: http }
             periodSeconds: 5
             timeoutSeconds: 5
             failureThreshold: 120
           readinessProbe:
-            httpGet: { path: /health, port: http, scheme: HTTP }
+            httpGet: { path: /health, port: http }
             periodSeconds: 30
             timeoutSeconds: 5
             failureThreshold: 3
-            successThreshold: 1
         # PostgreSQL is the CNPG Cluster kagent-pg; the connection Secrets come from the postgres Application.
         database:
           postgres:
