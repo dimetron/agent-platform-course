@@ -1,0 +1,66 @@
+{{- if .Values.prometheus.enabled }}
+# What Prometheus needs to read agentgateway and the PostgreSQL clusters (files/cluster-scrape.yml): it may list the
+# pods of these namespaces, and it gets past the two NetworkPolicies that would block it.
+# Only add a NetworkPolicy here for pods that another one already selects: the first policy on a pod blocks
+# everything it does not name. agentgateway-pg and keycloak-pg have none, so one for Prometheus would cut them off
+# from their own clients.
+{{- range $ns := list "agentgateway-system" "ate-system" "kagent" "keycloak" "langfuse" }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: prometheus-scrape
+  namespace: {{ $ns }}
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: prometheus-scrape
+  namespace: {{ $ns }}
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: prometheus-scrape }
+subjects:
+  - { kind: ServiceAccount, name: prometheus, namespace: istio-system }
+{{- end }}
+---
+# Beside the policy kagent-pg (components/postgres).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: prometheus-to-kagent-pg
+  namespace: kagent
+spec:
+  podSelector:
+    matchLabels: { cnpg.io/cluster: kagent-pg }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: istio-system }
+          podSelector:
+            matchLabels: { app: prometheus }
+      ports:
+        - { protocol: TCP, port: 9187 }
+---
+# Beside the policy agentgateway-proxy (components/agentgateway).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: prometheus-to-agentgateway
+  namespace: agentgateway-system
+spec:
+  podSelector:
+    matchLabels: { gateway.networking.k8s.io/gateway-name: agentgateway-proxy }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: istio-system }
+          podSelector:
+            matchLabels: { app: prometheus }
+      ports:
+        - { protocol: TCP, port: 15020 }
+{{- end }}

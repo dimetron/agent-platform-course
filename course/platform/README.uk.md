@@ -168,6 +168,32 @@ curl --cacert platform-ca.crt https://keycloak.localhost:8443/realms/platform/.w
 - **`ate-system` не в mesh.** Substrate має власні pod-сертифікати й NetworkPolicy. Тому виклик від Actor через egress gateway Substrate до agentgateway цей Add-on не переводить на mutual TLS.
 - Istio `1.32` називає підтримуваними Kubernetes 1.33–1.37; вузол Platform — `v1.37.0`. Charts беруться з Helm-репозиторію Istio `https://blob.istio.io/istio-release/charts` (в OCI-реєстрі Istio немає chart, новішого за `1.30`).
 
+## Необов'язково: Grafana
+
+Не перевірено: встановлення з нуля.
+
+`ISTIO=true` і `GRAFANA=true` у `.env` (або в shell), потім `task up`. Grafana `13.4.1` відкривається на `http://grafana.localhost:8080`, без входу і лише для читання. Вона читає малий Prometheus з Istio Add-on, тож без `ISTIO=true` (або з `istio.kiali.enabled: false`) її не буде встановлено.
+
+| Dashboard | Що показує |
+|---|---|
+| Platform: cluster status (головна сторінка) | nodes, Applications, перезапуски, наскільки зайняті CPU, пам'ять і томи, і що їх займає |
+| Platform: workloads | CPU, пам'ять, томи й нещодавно запущені контейнери вибраних namespaces |
+| Platform: models and tools | виклики моделей, tokens, орієнтовна вартість, затримка й виклики MCP tools, з agentgateway |
+| Platform: PostgreSQL | з'єднання, транзакції, розмір і резервні копії кожного кластера баз даних |
+| Platform: mesh traffic | запити, помилки й затримку для namespaces із waypoint; байти та mutual TLS для всього mesh |
+
+- Dashboard є JSON-файлом у `components/grafana/dashboards/`: додайте або змініть файл і запустіть `task push`. У браузері нічого зберегти не можна.
+- Історія така довга, як її тримає Prometheus. Власного тому Grafana не має.
+- Щоб вимкнути: приберіть `GRAFANA` і запустіть `task up`.
+- CLI Grafana [`gcx`](https://github.com/grafana/gcx) (перевірено: `1.12.0`) читає її без token; запис відхиляється (403). `gcx` може не знайти адресу `*.localhost`, тож прокиньте порт:
+
+```bash
+kubectl -n istio-system port-forward svc/grafana 3000:3000 &
+export GRAFANA_SERVER=http://localhost:3000 GRAFANA_ORG_ID=1
+gcx config check
+gcx metrics query -d prometheus 'sum(up)'
+```
+
 ## Необов'язково: власний кластер (k3s)
 
 Типово `task up` створює кластер kind. Якщо ваш поточний context kubectl - кластер k3s, `task up` знаходить його, пропускає kind і встановлює туди; Docker і kind не потрібні. Для іншого кластера, або якщо ви часто перемикаєте contexts, задайте `KUBE_CONTEXT=<context>` у `.env` або в shell. Щоб отримати kind, хоча поточний context - k3s: `CLUSTER=platform task up`, і той самий `CLUSTER` для решти tasks. На власному кластері усі tasks (`task password`, `task health`, `task push`, `task users`, `task mesh`) використовують його; `task down` відмовляє, бо кластер не належить Platform.

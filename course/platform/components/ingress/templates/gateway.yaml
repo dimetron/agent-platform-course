@@ -73,6 +73,10 @@ spec:
 {{- /* Kiali runs without sign-in and read-only: the listener is on 127.0.0.1 only. */}}
 {{- $routes = append $routes (dict "host" "kiali.localhost" "namespace" "istio-system" "service" "kiali" "port" 20001) }}
 {{- end }}
+{{- if .Values.grafana }}
+{{- /* Grafana runs without sign-in, every visitor is a Viewer: the listener is on 127.0.0.1 only. */}}
+{{- $routes = append $routes (dict "host" "grafana.localhost" "namespace" "istio-system" "service" "grafana" "port" 3000) }}
+{{- end }}
 {{- range $r := $routes }}
 ---
 apiVersion: gateway.networking.k8s.io/v1

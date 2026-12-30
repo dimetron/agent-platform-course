@@ -9,6 +9,8 @@ phoenix: true
 tempo: false
 # Set by the app-of-apps: true when the Istio Add-on is on with Kiali (istio.kiali.enabled).
 kiali: false
+# Set by the app-of-apps: true when Grafana is installed (grafana.enabled, with the Istio Add-on).
+grafana: false
 # HTTPS on the same Gateway (optional, off by default; set by the app-of-apps from ingressTls in
 # apps/values.yaml). cert-manager makes a CA for this Platform and a certificate for every route host.
 tls:

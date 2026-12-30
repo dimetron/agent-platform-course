@@ -166,6 +166,32 @@ What to know:
 - **`ate-system` is not in the mesh.** Substrate has its own pod certificates and NetworkPolicies. The call from an Actor through the Substrate egress gateway to agentgateway is therefore not mutual TLS by this Add-on.
 - Istio `1.32` lists Kubernetes 1.33 to 1.37 as supported; the Platform's node is `v1.37.0`. The charts come from Istio's Helm repository `https://blob.istio.io/istio-release/charts` (Istio publishes no chart newer than `1.30` in its OCI registry).
 
+## Optional: Grafana
+
+Not tested: an install from scratch.
+
+`ISTIO=true` and `GRAFANA=true` in `.env` (or the shell), then `task up`. Grafana `13.4.1` opens at `http://grafana.localhost:8080`, without a sign-in and read-only. It reads the small Prometheus of the Istio Add-on, so without `ISTIO=true` (or with `istio.kiali.enabled: false`) it is not installed.
+
+| Dashboard | Shows |
+|---|---|
+| Platform: cluster status (the home page) | nodes, Applications, restarts, how full CPU, memory and volumes are, and what uses them |
+| Platform: workloads | CPU, memory, volumes and young containers of the namespaces you select |
+| Platform: models and tools | model calls, tokens, estimated cost, latency and MCP tool calls, from agentgateway |
+| Platform: PostgreSQL | connections, transactions, size and backups of every database cluster |
+| Platform: mesh traffic | requests, errors and latency of the namespaces with a waypoint; bytes and mutual TLS of the whole mesh |
+
+- A dashboard is a JSON file in `components/grafana/dashboards/`: add or change one and run `task push`. Nothing can be saved in the browser.
+- History is as long as Prometheus keeps it. Grafana has no volume of its own.
+- To turn it off: remove `GRAFANA` and run `task up`.
+- Grafana's CLI [`gcx`](https://github.com/grafana/gcx) (tested: `1.12.0`) reads it without a token; writing is refused (403). `gcx` may not resolve `*.localhost`, so forward the port:
+
+```bash
+kubectl -n istio-system port-forward svc/grafana 3000:3000 &
+export GRAFANA_SERVER=http://localhost:3000 GRAFANA_ORG_ID=1
+gcx config check
+gcx metrics query -d prometheus 'sum(up)'
+```
+
 ## Optional: a cluster of your own (k3s)
 
 By default `task up` makes a kind cluster. When your current kubectl context is a k3s cluster, `task up` finds it, skips kind and installs there; Docker and kind are not needed. For another cluster, or when you often switch contexts, set `KUBE_CONTEXT=<context>` in `.env` or in the shell. To get kind although the current context is k3s: `CLUSTER=platform task up`, and the same `CLUSTER` for the other tasks. On your own cluster every task (`task password`, `task health`, `task push`, `task users`, `task mesh`) uses it; `task down` refuses, because the cluster is not the Platform's.

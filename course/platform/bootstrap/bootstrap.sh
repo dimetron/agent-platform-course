@@ -358,6 +358,14 @@ ISTIO="$(key_for ISTIO)"; [[ "$ISTIO" == true ]] || ISTIO=false
 # platform-ingress with a certificate from cert-manager (ingressTls in apps/values.yaml).
 INGRESS_TLS="$(key_for INGRESS_TLS)"; [[ "$INGRESS_TLS" == true ]] || INGRESS_TLS=false
 [[ "$INGRESS_TLS" == false ]] || echo "HTTPS listener on platform-ingress: on"
+# Optional: Grafana (GRAFANA=true; default off), dashboards over the Prometheus of the Istio Add-on. Without the
+# Add-on there is nothing to read, so it stays off (grafana in apps/values.yaml).
+GRAFANA="$(key_for GRAFANA)"; [[ "$GRAFANA" == true ]] || GRAFANA=false
+if [[ "$GRAFANA" == true && "$ISTIO" == false ]]; then
+  echo "Grafana: off, GRAFANA=true also needs ISTIO=true (it reads the Prometheus of the Istio Add-on)" >&2
+  GRAFANA=false
+fi
+[[ "$GRAFANA" == false ]] || echo "Grafana: on"
 
 # Optional: how many Substrate workers the pool kagent-default has (WORKERS, shell or ENV_FILE; default 1).
 # One worker runs one actor at a time. An idle worker is small (about 15 Mi observed); an agent's own
@@ -437,6 +445,7 @@ spec:
         - { name: tailscale.enabled, value: "$TAILSCALE_ENABLED" }
         - { name: istio.enabled, value: "$ISTIO" }
         - { name: ingressTls.enabled, value: "$INGRESS_TLS" }
+        - { name: grafana.enabled, value: "$GRAFANA" }
         - { name: workerPool.replicas, value: "$WORKERS" }
         - { name: harnesses.piGo.enabled, value: "$HARNESS_PI_GO" }
         - { name: harnesses.claude.enabled, value: "$HARNESS_CLAUDE" }

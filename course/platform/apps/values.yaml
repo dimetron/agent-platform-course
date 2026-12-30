@@ -103,6 +103,12 @@ istio:
 ingressTls:
   enabled: false
   port: 8443
+# Grafana at http://grafana.localhost:<port> (optional, off by default): dashboards over the small Prometheus of
+# the Istio Add-on, from components/grafana/dashboards. bootstrap.sh turns it on with GRAFANA=true (shell or
+# .env). It is only installed together with that Prometheus: istio.enabled and istio.kiali.enabled. No sign-in
+# and read-only, like Kiali.
+grafana:
+  enabled: false
 # The trace store: one, chosen by name. bootstrap.sh sets it from OBSERVABILITY_PROVIDER (shell or .env);
 # without it the provider is phoenix. The OTel Collector sends every trace to it.
 #   phoenix:  Arize Phoenix, a UI for LLM traces at http://phoenix.localhost:<port>. One pod, SQLite on a

@@ -1,0 +1,5 @@
+apiVersion: v2
+name: platform-grafana
+description: Optional Grafana (GRAFANA=true) that reads the small Prometheus of the Istio Add-on, with its dashboards from Git.
+type: application
+version: 0.1.0
