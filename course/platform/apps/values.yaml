@@ -4,6 +4,10 @@ targetRevision: HEAD
 # Versions come from ../platform-lock.json (the root Application lists it as a values file).
 # True when bootstrap.sh installed Gitea in the cluster; adds the route gitea.localhost.
 localGitea: false
+# The kind of cluster, set by bootstrap.sh: kind (made by bootstrap.sh), k3s or other (KUBE_CONTEXT, a cluster
+# you already have). k3s ships its own metrics-server, so the Platform does not install a second one there.
+cluster:
+  distribution: kind
 # The model every agent calls through the gateway. bootstrap.sh sets "provider" from the key you give it
 # (OLLAMA_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY, GEMINI_API_KEY or OPENROUTER_API_KEY) and writes the key
 # to the Secret llm-secret; the key is never in Git. "name" overrides the provider's default model.
@@ -17,8 +21,12 @@ model:
     ollama:     { type: openai,    host: ollama.com,   model: "gpt-oss:120b" }
     openai:     { type: openai,                        model: gpt-5.4-mini }
     anthropic:  { type: anthropic,                     model: claude-haiku-5-5 }
-    gemini:     { type: gemini,                        model: gemini-2.5-flash }
+    gemini:     { type: gemini,                        model: gemini-4-hydrogen }
     openrouter: { type: openai,    host: openrouter.ai, pathPrefix: /api/v1, model: "meta/muse-ember-1.1:free" }
+  # A model server on your own machine (a local Ollama) is an entry with a port, for example
+  #   ollama: { type: openai, host: "host.docker.internal:11434", model: "<a model you pulled>" }
+  # A host with a port is called over plain http; "scheme: https" in the entry changes that. The gateway
+  # still wants the Secret llm-secret: give the bootstrap any non-empty OLLAMA_API_KEY.
   # More providers beside the default one. bootstrap.sh fills this in when it finds more than one key:
   # every other provider with a key (or the ones named in LLM_EXTRA_PROVIDERS) gets its own Secret
   # llm-secret-<provider>, its own models on the gateway (its default model by name, any other as
@@ -66,6 +74,9 @@ tailscale:
 # for the namespaces of this list. Removing a namespace from the list takes its pods out of the mesh.
 istio:
   enabled: false
+  # Where the node's containerd keeps CNI plugins and config, when not where the chart expects (bootstrap.sh
+  # reads them from the node on a cluster of your own; ISTIO_CNI_BIN_DIR, ISTIO_CNI_CONF_DIR in .env win).
+  cni: { binDir: "", confDir: "" }
   ambientNamespaces: [agentgateway-system, keycloak, observability, kagent]
   # A waypoint proxy for each namespace of this list (it must also be in ambientNamespaces). ztunnel only
   # sees TCP; a waypoint reads HTTP: with it Kiali shows request rates, response codes and latencies for
@@ -144,6 +155,21 @@ agents:
   # Agent evals-agent, which configures evaluations in Phoenix. Only with observability.provider phoenix.
   phoenixLlmProvider:
     enabled: true
+# Your own agents, one folder each (templates/wave7-learner-agents.yaml): every folder agents/<name>/ of this
+# repo becomes the ArgoCD Application agent-<name>. See agents/README.md. The folders are listed again every
+# requeueAfterSeconds; from a push to the new Application took about three minutes in the run of 2026-12-27.
+learnerAgents:
+  enabled: true
+  requeueAfterSeconds: 60
+# Each learner's own Agents: learners/<name>/ becomes the Application learner-<name> in the namespace
+# learner-<name> (apps/templates/wave7-learners.yaml). Dmytro's choice of 2026-12-28.
+learners:
+  enabled: true
+  requeueAfterSeconds: 60
+  # The folders under learners/ (not those starting with "_"). task push writes them to learners/names.yaml,
+  # which the root Application reads after this file. Substrate needs each name to let that namespace use the
+  # learners' model key. With your own Platform repo (PLATFORM_REPO_URL), keep learners/names.yaml yourself.
+  names: []
 # Extra Harnesses (optional, off by default). The image and version are harnesses.piGo in platform-lock.json.
 # The pin is v0.4.8 since 2026-12-15 (amd64 image fixed); it answered a turn that day on arm64, from scratch.
 # pi-go v0.4.6 answered chat turns on kagent v1.0.1 on 2026-12-11 (existing cluster, default model through
@@ -169,3 +195,12 @@ harnesses:
 # bootstrap.sh sets it from WORKERS (shell or .env); without it there is one worker.
 workerPool:
   replicas: 1
+# Backups of the Platform's PostgreSQL databases (CloudNativePG): WAL all the time and a base backup every day
+# at 03:00 UTC, kept 7 days, in the bucket postgres-backups of the Platform's S3 store (RustFS). Dmytro's choice
+# of 2026-12-28. The store lives in the same cluster: this protects against a broken database or a bad
+# change, not against the loss of the cluster. Restore: course/platform/README.md, "Backups".
+postgresBackup:
+  enabled: true
+  schedule: "0 0 3 * * *"
+  retention: 7d
+  bucket: postgres-backups

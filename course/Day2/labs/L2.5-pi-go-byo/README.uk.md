@@ -54,7 +54,7 @@ pi-go — опція Platform, типово вимкнена. `HARNESS_PI_GO=tru
 
    **Expected:** перша відповідь — `OK`; друга: `You asked me to remember the word pelican.` Між двома turns Actor призупинено: `kubectl ate get actors -a kagent` показує `session-<SID>` як `ACTOR_STATE_SUSPENDED`.
 
-3. Відкрийте `http://langfuse.localhost:8080` і знайдіть два виклики моделі. **Expected:** spans сервісу `agentgateway-proxy` (`POST /v1/chat/completions`) для викликів моделі і жодного span від самого pi-go. Запишіть, які spans бачите.
+3. Відкрийте Phoenix (`http://phoenix.localhost:8080`, проєкт `kagent`) і знайдіть два виклики моделі. **Expected:** spans сервісу `agentgateway-proxy` (`POST /v1/chat/completions`) для викликів моделі і жодного span від самого pi-go. Запишіть, які spans бачите.
 
 4. Аудит секретів: прочитайте Harness (`kubectl get harness day2-pi-go -n kagent -o yaml`). **Expected:** `env` містить лише `KAGENT_TASK_STORE_ADDRESS`, `PI_MODEL` і `PI_BASE_URL`. Ключа немає.
 
@@ -73,8 +73,8 @@ pi-go — опція Platform, типово вимкнена. `HARNESS_PI_GO=tru
 | Виклики TaskStore успішні (task знайдено на другому turn) |  |  |
 | `/readyz` на 8081 лише після того, як A2A слухає |  |  |
 | Розмова переживає suspend |  |  |
-| Трафік моделі йде через agentgateway (span у Langfuse) |  |  |
-| Власна telemetry агента доходить до Langfuse |  |  |
+| Трафік моделі йде через agentgateway (span у сховищі trace) |  |  |
+| Власна telemetry агента доходить до сховища trace |  |  |
 | Egress: резолвляться лише хости з EgressPolicy |  |  |
 | MCP tools з template доходять до runtime |  |  |
 
@@ -96,7 +96,7 @@ pi-go — опція Platform, типово вимкнена. `HARNESS_PI_GO=tru
 |---|---|
 | 1 apply, wait | Agent Ready за 25 с після apply (image підтягнуто з `ghcr.io`) |
 | 2 два turns, одна Session | `OK`; Actor призупинено між turns; друга відповідь назвала `pelican` |
-| 3 Langfuse | spans gateway для викликів моделі; жодного span від самого pi-go |
+| 3 сховище trace | spans gateway для викликів моделі; жодного span від самого pi-go |
 | 4 аудит секретів | `env` містить лише `KAGENT_TASK_STORE_ADDRESS`, `PI_MODEL`, `PI_BASE_URL` |
 | 5 cleanup | усі об'єкти лаби видалено |
 

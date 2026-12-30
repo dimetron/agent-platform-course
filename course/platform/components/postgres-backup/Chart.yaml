@@ -1,0 +1,4 @@
+apiVersion: v2
+name: platform-postgres-backup
+description: Daily backups of the Platform's CloudNativePG Clusters to the Platform's one S3 store (RustFS, ADR-0010).
+version: 0.1.0

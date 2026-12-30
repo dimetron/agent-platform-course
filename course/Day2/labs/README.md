@@ -31,7 +31,7 @@ Day 2 installs nothing. The start state is what Day 1 left, installed through Ar
 | ModelConfig `default-model-config` | `kubectl get modelconfig -n kagent` |
 | The model | `kubectl get modelconfig default-model-config -n kagent -o jsonpath='{.spec.model}'` |
 | agentgateway, reachable by a full DNS name (L2.3 chat, L2.4 part B) | `kubectl get svc -A \ | grep agentgateway` |
-| Langfuse and the OTel Collector | `http://langfuse.localhost:8080`, sign in with the **Keycloak** button |
+| Phoenix and the OTel Collector | `http://phoenix.localhost:8080` (no sign-in; project `kagent`). With `OBSERVABILITY_PROVIDER=langfuse`: `http://langfuse.localhost:8080`, the **Keycloak** button |
 | `kubectl ate` (pinned `v1.0.1`) | `kubectl ate --help`, `kubectl ate get atespaces` |
 
 There is no skip-ahead install on Day 2. If a Day 1 checkpoint failed, repair it against Day 1's checkpoints.
@@ -44,11 +44,13 @@ Since 2026-12-11 everything that calls the gateway needs a virtual key. No file 
 - A client on your laptop reads it from the Secret `kagent/agentgateway-virtual-keys`, key `default`, and sends it as `OPENAI_API_KEY`.
 - A call without the key is a 401 at the gateway. It shows in the Actor's log (the worker pod's log) and in the gateway's log, not as an egress error.
 
-After any chat of Day 2 the model calls show in Langfuse as the gateway's spans. A managed `kagent` Agent adds its own spans (`invoke_agent`, `generate_content`, `a2a.request`). The two `byo` images of L2.3 and L2.5 send no span of their own. Reading traces is Day 4.
+After any chat of Day 2 the model calls show in the trace store (Phoenix) as the gateway's spans. A managed `kagent` Agent adds its own spans (`invoke_agent`, `generate_content`, `a2a.request`). The two `byo` images of L2.3 and L2.5 send no span of their own. Reading traces is Day 4.
 
 ### Background
 
 The objects these labs read and change (WorkerPool, ActorTemplate, Golden Tag, Actor, Session, revision) are explained in the [lecture](../Lecture.md), sections 2 to 4.
+
+For more practice with ADK Go itself, outside the cluster: [`course/adk/patterns`](../../adk/README.md) holds small runnable programs, one for each agent pattern (a single agent, a sequential pipeline, a loop, a conditional route, a coordinator, review and critique, and more). Run one on your machine, change it, and then take the same change into lab L2.3, where the agent runs on the Platform as a `byo` Harness.
 
 ## Install: tools for Day 2
 
@@ -75,7 +77,7 @@ The Platform has no image registry and needs none for these labs.
 ```bash
 kubectl delete -n kagent agent adk-go-byo support-a support-b day2-pi-go assistant --ignore-not-found
 kubectl delete -n kagent harness adk-go-byo day2-kagent day2-pi-go --ignore-not-found
-kubectl delete -n kagent egresspolicy day2-pi-go-egress --ignore-not-found   # never the Platform's own pi-go objects: ArgoCD owns them
+kubectl delete -n kagent egresspolicy adk-go-byo-gateway day2-pi-go-egress --ignore-not-found   # adk-go-byo-gateway is made by L2.3 (apply.sh); never the Platform's own pi-go objects: ArgoCD owns them
 kubectl delete -n kagent agenttemplate support-persona --ignore-not-found
 kubectl delete -n kagent workerpools.ate.dev day2-pool --ignore-not-found
 rm -f course/Day2/labs/_kagent        # only if build-push.sh created the symlink

@@ -1,0 +1,16 @@
+# The Harness kagent-default of this learner's namespace. An Agent names its Harness in its own namespace
+# only (harnessRef has no namespace), so each learner gets one. It runs on the Platform's worker pool in
+# kagent; the learner's snapshots keep to their own prefix.
+apiVersion: api.kagent.dev/v1alpha3
+kind: Harness
+metadata:
+  name: kagent-default
+  namespace: learner-{{ .Values.learner }}
+spec:
+  kagent: {}
+  substrate:
+    snapshotPolicy:
+      location: s3://{{ .Values.snapshotBucket }}/learner-{{ required "learner is required" .Values.learner }}/
+    workerPoolRef:
+      name: kagent-default
+      namespace: kagent

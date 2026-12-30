@@ -24,7 +24,7 @@
 </section>
 
 <section class="slide">
-<h2>By the end of today you run the whole Platform and an agent in a sandbox</h2><ul><li class="step">Draw the five Layers and the path of one chat</li><li class="step">Install the Platform from your own Platform repo with ArgoCD</li><li class="step">Log in with Keycloak SSO and find a trace in Langfuse</li><li class="step">Tell Agent, AgentTemplate, Harness, ModelConfig apart</li><li class="step">Run a hello Agent as an Actor in gVisor, through the gateway</li><li class="step">Say what survives Suspend and resume</li></ul>
+<h2>By the end of today you run the whole Platform and an agent in a sandbox</h2><ul><li class="step">Draw the five Layers and the path of one chat</li><li class="step">Install the Platform from your own Platform repo with ArgoCD</li><li class="step">Log in with Keycloak SSO and find a trace in Phoenix</li><li class="step">Tell Agent, AgentTemplate, Harness, ModelConfig apart</li><li class="step">Run a hello Agent as an Actor in gVisor, through the gateway</li><li class="step">Say what survives Suspend and resume</li></ul>
 <aside class="notes">Результати дня. Той самий агент на ADK Go (L1.6) — необов’язковий.</aside>
 </section>
 
@@ -59,13 +59,13 @@
 </section>
 
 <section class="slide diagram">
-<iframe src="diagrams/platform-layers.html?depth" title="One Platform, five Layers, drawn north to south from outside to most internal: outside (you and a Client app, model providers and MCP servers), govern (Keycloak, agentgateway), run (kagent, Agent Substrate, Actor in gVisor), state (PostgreSQL on CNPG, S3 store), foundation (Platform repo, ArgoCD, kind). Observe (OTel Collector, Langfuse, agentevals) stands on the east side, beside every Layer. Day 1 installs all of them; Days 2 to 4 go deeper into a Layer that already runs. One chat comes in from the north on the west side: login, Session, Actor. It leaves north on the east side through agentgateway to the model, and its spans go east to the collector."></iframe>
-<aside class="notes">Головна карта курсу. Компас однаковий на всіх діаграмах: північ - зовні (ви, Client app, моделі та MCP), кожна смуга південніше - глибше всередині: govern на межі, далі run, state, foundation. Observe стоїть на сході, поруч із кожним Layer. Знизу вгору - порядок встановлення: Platform repo і ArgoCD ставлять кожен Layer. Стрілки - шлях одного чату: вхід із півночі західним боком (SSO-логін у Keycloak, Session у kagent, Actor у gVisor на Substrate), вихід на північ східним боком (виклик моделі через agentgateway без ключа в агента), spans ідуть на схід у collector і Langfuse.</aside>
+<iframe src="diagrams/platform-layers.html?depth" title="One Platform, five Layers, drawn north to south from outside to most internal: outside (you and a Client app, model providers and MCP servers), govern (Keycloak, agentgateway), run (kagent, Agent Substrate, Actor in gVisor), state (PostgreSQL on CNPG, S3 store), foundation (Platform repo, ArgoCD, kind). Observe (OTel Collector, Phoenix, agentevals) stands on the east side, beside every Layer. Day 1 installs all of them; Days 2 to 4 go deeper into a Layer that already runs. One chat comes in from the north on the west side: login, Session, Actor. It leaves north on the east side through agentgateway to the model, and its spans go east to the collector."></iframe>
+<aside class="notes">Головна карта курсу. Компас однаковий на всіх діаграмах: північ - зовні (ви, Client app, моделі та MCP), кожна смуга південніше - глибше всередині: govern на межі, далі run, state, foundation. Observe стоїть на сході, поруч із кожним Layer. Знизу вгору - порядок встановлення: Platform repo і ArgoCD ставлять кожен Layer. Стрілки - шлях одного чату: вхід із півночі західним боком (SSO-логін у Keycloak, Session у kagent, Actor у gVisor на Substrate), вихід на північ східним боком (виклик моделі через agentgateway без ключа в агента), spans ідуть на схід у collector і Phoenix.</aside>
 </section>
 
 <section class="slide">
-<h2>Five Layers, each owns one job</h2><table><tr><th>Layer</th><th>Components</th><th>Job</th><th>Day</th></tr><tr class="step"><td><strong>5 · observe</strong></td><td>OTel Collector, Langfuse, agentevals</td><td>every trace, every eval, beside every Layer</td><td>4</td></tr><tr class="step"><td><strong>4 · govern</strong></td><td>agentgateway, Keycloak</td><td>model and tool traffic, SSO</td><td>3</td></tr><tr class="step"><td><strong>3 · run</strong></td><td>kagent, Agent Substrate</td><td>Agents, Sessions, Actors in gVisor</td><td>2</td></tr><tr class="step"><td><strong>2 · state</strong></td><td>PostgreSQL on CNPG, S3 store</td><td>databases, snapshots</td><td>1</td></tr><tr class="step"><td><strong>1 · foundation</strong></td><td>kind, ArgoCD, Platform repo</td><td>Git installs everything</td><td>1</td></tr></table>
-<aside class="notes">Те саме, що на діаграмі, але як список: читаємо знизу вгору. На діаграмі observe стоїть збоку (на сході), бо бачить кожен Layer; тут він перший у списку лише за номером. Усі п’ять Layer уже працюють після Day 1. Кожен наступний день заглиблюється в один Layer і нічого не встановлює. cert-manager теж є в Platform — він потрібен ClickHouse-оператору Langfuse, а не Substrate.</aside>
+<h2>Five Layers, each owns one job</h2><table><tr><th>Layer</th><th>Components</th><th>Job</th><th>Day</th></tr><tr class="step"><td><strong>5 · observe</strong></td><td>OTel Collector, Phoenix, agentevals</td><td>every trace, every eval, beside every Layer</td><td>4</td></tr><tr class="step"><td><strong>4 · govern</strong></td><td>agentgateway, Keycloak</td><td>model and tool traffic, SSO</td><td>3</td></tr><tr class="step"><td><strong>3 · run</strong></td><td>kagent, Agent Substrate</td><td>Agents, Sessions, Actors in gVisor</td><td>2</td></tr><tr class="step"><td><strong>2 · state</strong></td><td>PostgreSQL on CNPG, S3 store</td><td>databases, snapshots</td><td>1</td></tr><tr class="step"><td><strong>1 · foundation</strong></td><td>kind, ArgoCD, Platform repo</td><td>Git installs everything</td><td>1</td></tr></table>
+<aside class="notes">Те саме, що на діаграмі, але як список: читаємо знизу вгору. На діаграмі observe стоїть збоку (на сході), бо бачить кожен Layer; тут він перший у списку лише за номером. Усі п’ять Layer уже працюють після Day 1. Кожен наступний день заглиблюється в один Layer і нічого не встановлює. cert-manager теж є в Platform, але лише якщо trace store — Langfuse (його потребує ClickHouse-оператор); Substrate його не потребує.</aside>
 </section>
 
 <section class="slide">
@@ -101,7 +101,7 @@ featureGates: ClusterTrustBundle, ClusterTrustBundleProjection,
 </section>
 
 <section class="slide diagram">
-<iframe src="diagrams/install-production.html?depth" title="Day 1 install: you push Git, ArgoCD builds the Platform. You copy the course template into your own Platform repo; ArgoCD watches it and applies six waves into the kind cluster of your Local deploy or Codespace: CRDs and operators, CA and JWT pools by a hook Job, PostgreSQL on CNPG and the S3 store, Substrate, kagent, then gateway, Keycloak, Langfuse and evals. Git is the installer; after Day 1 nothing else is installed."></iframe>
+<iframe src="diagrams/install-production.html?depth" title="Day 1 install: you push Git, ArgoCD builds the Platform. You copy the course template into your own Platform repo; ArgoCD watches it and applies six waves into the kind cluster of your Local deploy or Codespace: CRDs and operators, CA and JWT pools by a hook Job, PostgreSQL on CNPG and the S3 store, Substrate, kagent, then gateway, Keycloak, Phoenix and evals. Git is the installer; after Day 1 nothing else is installed."></iframe>
 <aside class="notes">Що робите ви: копіюєте template у власний Platform repo, створюєте кластер, спрямовуєте ArgoCD на repo і дивитесь sync. Що робить ArgoCD: застосовує хвилі по порядку, кожна чекає Healthy попередньої. Номери хвиль ілюстративні, важливий порядок.</aside>
 </section>
 
@@ -185,7 +185,7 @@ spec:
 </section>
 
 <section class="slide lab">
-<h2>Demo 3: chat with the hello Agent, then find its trace in Langfuse</h2><pre><code>kubectl apply -f hello.yaml
+<h2>Demo 3: chat with the hello Agent, then find its trace in Phoenix</h2><pre><code>kubectl apply -f hello.yaml
 ./chat.sh   # session create + agent invoke --stream</code></pre><div class="caption">expected: Ready, two-sentence answer, gateway log line</div><p><strong>Timebox:</strong> 10 min · <strong>Fallback:</strong> the recording on the next slide, or use <code>default-model-config</code> (direct to OpenAI)</p>
 <aside class="notes">Демо 2. Застосувати маніфест, чекати Ready, чат через CLI. Fallback: переключити на default-model-config і пояснити, що втрачаємо — контроль ключів.</aside>
 </section>
@@ -240,7 +240,7 @@ kagent-default  WORKER_STATE_ACTIVE  0/1000</code></pre><p><strong>Read:</strong
 </section>
 
 <section class="slide">
-<h2>The Simple install is the fallback, not the course path</h2><div class="cols"><div class="card"><h3><code>kagent install</code></h3><ul><li>One command: CRDs, pools, Substrate, kagent</li><li>Brings a bundled PostgreSQL</li><li>No Keycloak, Langfuse, evals or runner</li></ul></div><div class="card hero"><h3>When the sync fails live</h3><ul><li>It replaces only kagent, Substrate and its database</li><li>ArgoCD keeps syncing everything else</li><li>Rebuild the Production install before Day 3</li></ul></div></div>
+<h2>The Simple install is the fallback, not the course path</h2><div class="cols"><div class="card"><h3><code>kagent install</code></h3><ul><li>One command: CRDs, pools, Substrate, kagent</li><li>Brings a bundled PostgreSQL</li><li>No Keycloak, Phoenix, evals or runner</li></ul></div><div class="card hero"><h3>When the sync fails live</h3><ul><li>It replaces only kagent, Substrate and its database</li><li>ArgoCD keeps syncing everything else</li><li>Rebuild the Production install before Day 3</li></ul></div></div>
 <aside class="notes">П’ять хвилин, не більше. Для щоденної роботи не годиться: bundled PostgreSQL не для production. Якщо бракує часу — цей слайд і ADK Go скорочуємо першими.</aside>
 </section>
 
@@ -267,8 +267,8 @@ a, _ := llmagent.New(llmagent.Config{
 <section class="slide lead">
 <div class="kicker">Day 1 wrap</div>
 <h1>Next: Day 2 — Substrate internals, your own harness, workflows</h1>
-<p class="big">Finish L1.0 to L1.5 and bring a running hello Agent</p><ul><li class="step"><strong>Next action:</strong> run <code>labs/L1.1</code> tonight</li><li class="step"><strong>Homework:</strong> L1.0-L1.5 done, L1.6 optional</li><li class="step"><strong>Bring:</strong> hello Agent running; screenshot of <code>verify.sh</code></li><li class="step"><strong>Think:</strong> what goes in a durable dir, what stays in memory?</li><li class="step"><strong>Day 2:</strong> Substrate internals, own harness, workflows</li></ul><p class="muted small">Lab pack: course/Day1/labs/ · Q&amp;A now</p>
-<aside class="notes">Закриття: наступна дія, домашнє завдання і що принести на Day 2. Відкрийте Q&A.</aside>
+<p class="big">Finish L1.0 to L1.5 and bring a running hello Agent</p><ul><li class="step"><strong>Next action:</strong> run <code>labs/L1.1</code> tonight</li><li class="step"><strong>Homework 1:</strong> your Platform and first agent; the task and its proofs are in <code>course/HOMEWORK.md</code></li><li class="step"><strong>Bring:</strong> hello Agent running (L1.0-L1.5 done, L1.6 optional)</li><li class="step"><strong>Think:</strong> what goes in a durable dir, what stays in memory?</li><li class="step"><strong>Day 2:</strong> Substrate internals, own harness, workflows</li></ul><p class="muted small">Lab pack: course/Day1/labs/ · Q&amp;A now</p>
+<aside class="notes">Закриття: наступна дія, домашнє завдання і що принести на Day 2. Домашнє 1 — власна Platform і перший агент; завдання, докази і здача описані в course/HOMEWORK.md (вивід перевірки встановлення без FAIL, знімок ArgoCD, відповідь агента). На Day 2 принесіть hello Agent, що працює. Відкрийте Q&A.</aside>
 </section>
 </div>
 <script src="../assets/terms.js"></script>

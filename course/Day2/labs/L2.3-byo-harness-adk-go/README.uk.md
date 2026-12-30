@@ -58,7 +58,7 @@ export KAGENT_SRC="$HOME/src/kagent-v1.0.1"
 
 ```bash
 ln -s "$KAGENT_SRC" ../_kagent          # go.mod: replace github.com/kagent-dev/kagent/go => ../_kagent/go
-go build ./... && go vet ./... && go test ./...
+go build ./... && go vet ./... && go test -count=1 ./...
 ```
 
 **Expected:** без помилок від `go build` і `go vet`, а далі
@@ -131,6 +131,43 @@ $KAGENT agent invoke --session "$ID" --task "What is my name?" -n kagent
 
 **Expected:** Actor стає `ACTOR_STATE_SUSPENDED` через 12 с після першої відповіді (це робить controller; публічного керування suspend для Session немає), а друга відповідь — "Your name is Ada." Compiler задає `session_db_url` і для BYO Harness, тож sqlite session store у `/data` переживає suspend. У логу worker pod (`kubectl logs -n kagent <kagent-default-... pod>`) є рядок `durable session store` (observed 2026-12-07); `no session_db_url` означало б in-memory sessions.
 
+### 7. Зробіть агента своїм (ДЗ 2)
+
+> **Не запускалось.** Кожна команда нижче. Скрипти, які вона використовує (`build-push.sh`, `apply.sh`), запускали в кроках 3 і 4; саму цю послідовність — ні.
+
+Кроки 1–6 розгортають образ курсу: власного коду ви не писали. ДЗ 2 просить **власного** агента, тож змініть його, зберіть власний образ і розгорніть його за digest. Скрипти вже беруть ваш образ: `build-push.sh` друкує `IMAGE_REF`, а `apply.sh` розгортає той `IMAGE_REF`, який ви йому дали.
+
+1. **Змініть агента.** Оберіть одне:
+   - Додайте другий tool в `agent.go`: напишіть функцію на зразок `describeNamespace`, створіть tool через `functiontool.New` і додайте його в `cfg.Tools` у `newLoop`. Це найзрозуміліша зміна: новий tool видно у відповідях.
+   - Змініть інструкцію. У `main.go` текст `"You are a concise assistant."` — лише запасний: `cmp.Or` бере його, коли в bootstrap-конфігурації інструкції немає. Agent у `harness-and-agent.yaml` задає `systemPrompt`, тож змініть і цей текст, а тоді перевірте за відповідями, якого з них агент дотримується.
+
+   Якщо ви змінюєте текст, який шукає тест (наприклад `3 pods`), змініть і тест. Потім запустіть `go build ./... && go vet ./... && go test -count=1 ./...`, як у кроці 2.
+2. **Зберіть і запуште образ** у registry, яким ви володієте. Спершу увійдіть у нього (`docker login`). Atelet тягне образ сам. Пакет курсу публічний і тягнеться без secret, а в цій лабі немає кроку, що дає atelet pull secret, тож зробіть свій образ теж публічним. Пакет на `ghcr.io` приватний, доки ви не змінили його видимість у налаштуваннях пакета на GitHub.
+
+   ```bash
+   REGISTRY=ghcr.io/<your-github-login> PULL_REGISTRY=ghcr.io/<your-github-login> KAGENT_SRC="$KAGENT_SRC" ./build-push.sh
+   ```
+
+   Останній рядок — `IMAGE_REF=<registry>/day2-adk-byo@sha256:<64 hex>`. Експортуйте його. `IMAGE=<name>` задає іншу назву образу. Ім'я registry, у який ви пушите, і ім'я, з якого тягне atelet, можуть відрізнятися: див. необов'язковий шлях кроку 3.
+3. **Розгорніть за digest.** Дайте агентові власне ім'я, щоб агент курсу з кроку 4 лишився:
+
+   ```bash
+   export IMAGE_REF=<the line you exported>
+   AGENT_NAME=my-adk-agent ./apply.sh
+   ```
+
+   `apply.sh` перейменовує Harness, Agent і EgressPolicy на `my-adk-agent` і `my-adk-agent-gateway` та відхиляє посилання без `@sha256:`.
+4. **Поставте одне питання** так, як у кроці 5, з `--agent my-adk-agent`, і побачте свою зміну у відповіді.
+5. **Візьміть доказ** для ДЗ 2. Рядок статусу:
+
+   ```bash
+   kubectl get agent my-adk-agent -n kagent -o jsonpath='{.status.conditions[?(@.type=="Ready")].status}{"  "}{.status.workloadImage}{"\n"}'
+   ```
+
+   Він має надрукувати `True` і образ, що дорівнює вашому `IMAGE_REF`. Покладіть цей рядок, змінені файли, маніфести Harness і Agent (вивід `kubectl get harness,agent my-adk-agent -n kagent -o yaml`) і відповідь у `homework/hw2/` вашого власного репозиторію. Повне завдання: [HOMEWORK.uk.md](../../../HOMEWORK.uk.md).
+
+Наприкінці видаліть свої об'єкти (див. [Cleanup](../README.uk.md#cleanup)): `my-adk-agent` для Agent і Harness та `my-adk-agent-gateway` для EgressPolicy.
+
 ## Checkpoint
 
 - `go build`, `go vet` і `go test` проходять.
@@ -141,7 +178,7 @@ $KAGENT agent invoke --session "$ID" --task "What is my name?" -n kagent
 
 ## Part B: tool, guard and state
 
-> Код — `agent.go` у цій теці, на ADK Go `v2.9.1`. `go test ./...` запускає його проти scripted fake model. На Platform tool і guard запущено 2026-12-11. Контекст: [Lecture](../../Lecture.uk.md), розділи 5.2, 5.4 і 5.5.
+> Код — `agent.go` у цій теці, на ADK Go `v2.9.1`. `go test -count=1 ./...` запускає його проти scripted fake model. На Platform tool і guard запущено 2026-12-11. Контекст: [Lecture](../../Lecture.uk.md), розділи 5.2, 5.4 і 5.5.
 
 **Мета.** Розширити агента з частини A трьома речами, які вчить блок 5: tool, один guard у callback `before_tool` і State.
 
@@ -154,7 +191,7 @@ $KAGENT agent invoke --session "$ID" --task "What is my name?" -n kagent
 | before-tool guard | `blockNamespaces`: відхиляє `kube-system`, `kagent`, `agentgateway-system`, повертаючи map з `error` | `llmagent.BeforeToolCallback` у `llmagent.Config.BeforeToolCallbacks` |
 | перемикач | `DEMO_TOOLS=off` дає простого агента з частини A | `newLoop` |
 
-`main.go` будує агента через `newLoop`, тож образ із кроку 3 уже містить tool і guard. `go test ./...` (крок 2) запускає `TestToolRunsAndWritesState`, `TestBeforeToolRejectsBlockedNamespace` і `TestDemoToolsOffGivesPlainAgent`.
+`main.go` будує агента через `newLoop`, тож образ із кроку 3 уже містить tool і guard. `go test -count=1 ./...` (крок 2) запускає `TestToolRunsAndWritesState`, `TestBeforeToolRejectsBlockedNamespace` і `TestDemoToolsOffGivesPlainAgent`.
 
 ### B1. Design, no code: an MCP toolset
 
@@ -180,13 +217,15 @@ $KAGENT agent invoke --session "$ID" --task "Describe the namespace kube-system.
 
 **Скажіть одним реченням:** guard зупинив модель, а не викликача. Будь-що інше в pod усе ще може робити те, що робить tool. Авторизація — справа gateway (День 3).
 
+Guard порівнює ім'я точно, тож `Kube-System` він не блокує (див. `blockNamespaces` в `agent.go`). Імена namespace у Kubernetes — малими літерами, тож такого namespace в API не буває; guard — зручність для моделі, а не авторизація.
+
 ### B3. State
 
 `describe_namespace` пише ключ `last_namespace`. Цей ключ ззовні Actor прочитати не можна, тож курс його показати не може. Показати можна, що Session переживає suspend (крок 6): session store — sqlite у `/data`.
 
 ### Part B checkpoint
 
-- `go test ./...` проходить; заблокований namespace отримує map з помилкою, дозволений — підсумок.
+- `go test -count=1 ./...` проходить; заблокований namespace отримує map з помилкою, дозволений — підсумок.
 - Ви можете сказати, чому guard не є авторизацією.
 - Ви можете сказати, що ключ `last_namespace` ззовні Actor прочитати не можна.
 
@@ -223,4 +262,4 @@ $KAGENT agent invoke --session "$ID" --task "Describe the namespace kube-system.
 | 6 suspend | `ACTOR_STATE_SUSPENDED` через 12 с після "My name is Ada."; "What is my name?" дало "Your name is Ada." |
 | Langfuse | 26 spans gateway за всі лаби Дня 2; жодного span від цього image |
 
-Не запускалось: MCP toolset (B1), ключ state `last_namespace` (ззовні Actor не читається), spans від цього image (він не встановлює експортер), Codespace, Linux, `amd64`.
+Не запускалось: крок 7 (власний образ, `AGENT_NAME`, рядок статусу), MCP toolset (B1), ключ state `last_namespace` (ззовні Actor не читається), spans від цього image (він не встановлює експортер), Codespace, Linux, `amd64`.

@@ -2,6 +2,8 @@
 
 > Українською: [README.uk.md](README.uk.md). Steps 1 and 3 to 7 ran on the Platform (Local deploy, macOS arm64, an existing cluster, not from scratch) on 2026-12-14 and 2026-12-18, as demos [D1](../../demos/D1-linked-trace/README.md) and [D2](../../demos/D2-phoenix-evaluators/README.md). Step 8 (capture off through Git) was not run. Nothing here ran with `langfuse` or `tempo`. Time: about 1 h.
 
+**What this lab needs.** The default Platform, with Phoenix as the trace store. It does not need `OBSERVABILITY_PROVIDER=langfuse` (the folder name is from the first version).
+
 **Goal.** Nothing is installed today. One OTel Collector and one trace store have run since Day 1. Find one trace that has spans from the agent and from the gateway, read the token usage and the cost on it, read the scores Phoenix wrote on it, and know where message content capture is switched.
 
 > **Old files in this folder.** `01-prereqs.sh`, `02-secrets.sh`, `03-install-langfuse.sh`, `04-install-collector.sh` and `verify.sh` were written for an install by hand, with Langfuse. Do not run them: ArgoCD owns the trace store and the collector. The YAML files beside them are older reference; the real configuration is in the Platform's files named in step 2.

@@ -1,7 +1,7 @@
 # Day 1 · opening — the Platform as five Layers; Day 1 installs all of them, Days 2-4 go deeper.
 # Sources (decisions and files read, not a run):
 #  docs/adr/0001 (Day 1 installs the whole Platform; later Days install nothing), 0002 (ArgoCD from the Platform repo),
-#  0005 (CNPG), 0006 + 0011 (OTel Collector, Langfuse, agentevals), 0010 (one S3 store), 0004 (Keycloak)
+#  0005 (CNPG), 0006 + 0011 (OTel Collector, Phoenix, agentevals), 0010 (one S3 store), 0004 (Keycloak)
 #  GLOSSARY.md — Platform, Layer, Actor (a kagent Session runs as one Actor)
 #  course/Day1/Lecture.md — component table and the request path of the hello Agent
 # Compass (course-slide-diagrams): north is outside, each band south is more internal; flow runs west to east; observe is the plane on the east side.
@@ -35,7 +35,7 @@ nodes:
   - {id: ext, label: "models · MCP", x: 840, y: 161, w: 230, h: 56, role: egress, size: 22, icon: none, at: 5.8}
   # 5 · observe: beside every Layer
   - {id: otel, label: "OTel Collector", x: 1245, y: 381, w: 220, h: 56, role: success, size: 21, icon: none, at: 5.1}
-  - {id: lf, label: "Langfuse", x: 1245, y: 491, w: 220, h: 56, role: success, size: 24, icon: none, at: 5.2}
+  - {id: lf, label: "Phoenix", x: 1245, y: 491, w: 220, h: 56, role: success, size: 24, icon: none, at: 5.2}
   - {id: evals, label: "agentevals", x: 1245, y: 601, w: 220, h: 56, role: success, size: 24, at: 5.3}
 edges:
   - {id: sync, from: repo, to: argo, role: product, at: 1.8, dur: 0.5}

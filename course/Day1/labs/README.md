@@ -26,7 +26,7 @@ One script checks everything L1.1, L1.3 and L1.4 expect and prints one line per 
 
 ```bash
 cd course/Day1/labs/e2e
-CLUSTER=platform REUSE=1 ./test-day1-install.sh     # check the Platform you built in L1.1 (the same as: task test)
+CLUSTER=platform REUSE=1 ./test-day1-install.sh     # check the Platform you built in L1.1 (equal to: task test; `task` is optional)
 ./test-day1-install.sh                              # a new cluster "platform-e2e", deleted at the end; needs port 8080 free
 ```
 

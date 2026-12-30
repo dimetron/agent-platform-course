@@ -52,7 +52,7 @@ Instead of your own machine you can use a GitHub Codespace: **Code → Codespace
 
 ## Homework
 
-Make your own repository from this one, do the work there, and add the mentor (`dimetron`) as a collaborator. Put each homework in `homework/hwN/` with a `README.md` and the evidence the task names. Never commit keys or passwords; `.env` is ignored by Git. Deadline: 25 December 2026.
+The four tasks, the proof each one needs and how to hand in are in [`course/HOMEWORK.md`](course/HOMEWORK.md). In short: make your own repository from this one, add the mentor (`dimetron`) as a collaborator, and put each homework in `homework/hwN/README.md` with the evidence the task names. The folder `homework/` goes at the root of your own repository, **not** under `course/`: `course/` belongs to this repository, and its files can be overwritten when you take new changes from it. Never commit keys or passwords; `.env` is ignored by Git. Deadline: 25 December 2026.
 
 ## Skills for your coding agent
 

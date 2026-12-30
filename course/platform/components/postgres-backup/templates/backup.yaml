@@ -1,0 +1,190 @@
+{{- /* The Clusters themselves carry spec.backup (components/postgres, templates/cluster.yaml): where the base
+       backups and the WAL go. This chart adds what has to wait for the S3 store, which the Substrate chart
+       starts in wave 5: the bucket, a copy of the store's credentials in each database's namespace, a rule
+       that lets the databases reach the store, and one ScheduledBackup per Cluster. */}}
+# ate-system denies all ingress by default (the substrate chart); the databases need a rule to reach RustFS.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: rustfs-from-postgres
+  namespace: ate-system
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  podSelector:
+    matchLabels:
+      app: rustfs
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        {{- range $ns := (include "postgresBackup.namespaces" . | fromJsonArray) }}
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $ns }}
+          podSelector:
+            matchExpressions:
+              - { key: cnpg.io/cluster, operator: Exists }
+        {{- end }}
+        # The Job below, which makes the bucket.
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: cnpg-system
+          podSelector:
+            matchLabels:
+              app: postgres-backup-s3
+      ports:
+        - { protocol: TCP, port: 9000 }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: postgres-backup-s3
+  namespace: cnpg-system
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+---
+# Read the store's credentials where the Substrate chart keeps them ...
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: postgres-backup-s3
+  namespace: ate-system
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: ["rustfs-credentials"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: postgres-backup-s3
+  namespace: ate-system
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: postgres-backup-s3 }
+subjects:
+  - { kind: ServiceAccount, name: postgres-backup-s3, namespace: cnpg-system }
+{{- range $ns := (include "postgresBackup.namespaces" . | fromJsonArray) }}
+---
+# ... and write a copy, postgres-backup-s3, in the namespace of each database.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: postgres-backup-s3
+  namespace: {{ $ns }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get", "create", "patch"]
+  # To restart a Cluster that started before its Secret existed (see the Job).
+  - apiGroups: ["postgresql.cnpg.io"]
+    resources: ["clusters"]
+    verbs: ["get", "list", "watch", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: postgres-backup-s3
+  namespace: {{ $ns }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: postgres-backup-s3 }
+subjects:
+  - { kind: ServiceAccount, name: postgres-backup-s3, namespace: cnpg-system }
+{{- end }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: postgres-backup-s3
+  namespace: cnpg-system
+  annotations:
+    # A Sync hook: it runs on every sync and only creates what is missing. Wave 0: after its account and
+    # rules (wave -1), before the ScheduledBackups (wave 1). Without the waves the first, immediate backups
+    # raced the bucket and failed with NoSuchBucket (seen 2026-12-28).
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/sync-wave: "0"
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 6
+  # A hung hook holds the whole sync and every later wave; stop it after 5 minutes.
+  activeDeadlineSeconds: 600
+  template:
+    metadata:
+      labels:
+        app: postgres-backup-s3
+    spec:
+      serviceAccountName: postgres-backup-s3
+      restartPolicy: Never
+      containers:
+        - name: s3
+          image: {{ required "image is required" .Values.image | quote }}
+          env:
+            - { name: AWS_ENDPOINT_URL, value: {{ .Values.s3Endpoint | quote }} }
+            - { name: AWS_REGION, value: us-east-1 }
+            - { name: BUCKET, value: {{ .Values.bucket | quote }} }
+            - { name: NAMESPACES, value: {{ include "postgresBackup.namespaces" . | fromJsonArray | join " " | quote }} }
+            - name: CLUSTERS
+              value: "{{ range .Values.clusters }}{{ .namespace }}/{{ .name }} {{ end }}"
+          command:
+            - /bin/sh
+            - -c
+            - |
+              set -eu
+              get() { kubectl get secret rustfs-credentials -n ate-system -o json | jq -r --arg k "$1" '.data[$k]' | base64 -d; }
+              AWS_ACCESS_KEY_ID="$(get AWS_ACCESS_KEY_ID)"; AWS_SECRET_ACCESS_KEY="$(get AWS_SECRET_ACCESS_KEY)"
+              export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
+              for ns in $NAMESPACES; do
+                kubectl create secret generic postgres-backup-s3 -n "$ns" \
+                  --from-literal=ACCESS_KEY_ID="$AWS_ACCESS_KEY_ID" --from-literal=ACCESS_SECRET_KEY="$AWS_SECRET_ACCESS_KEY" \
+                  --dry-run=client -o yaml | kubectl apply -f - >/dev/null
+                echo "secret $ns/postgres-backup-s3 written"
+              done
+              bucket=""
+              for i in $(seq 1 30); do
+                if aws s3api head-bucket --bucket "$BUCKET" 2>/dev/null; then bucket="exists"; break; fi
+                if aws s3api create-bucket --bucket "$BUCKET" >/dev/null 2>&1; then bucket="created"; break; fi
+                echo "waiting for the S3 store ($i/30)"; sleep 2
+              done
+              [ -n "$bucket" ] || { echo "the S3 store did not answer"; exit 1; }
+              echo "bucket $BUCKET $bucket"
+              # A Cluster that started before its Secret existed (a new Platform: postgres is wave 2, this is
+              # wave 6) never archives: "failed to get envs: cache miss" (seen 2026-12-28). Restart those, and
+              # wait until archiving works, so the first backups of the ScheduledBackups (wave 1) succeed.
+              restarted=""
+              for c in $CLUSTERS; do
+                ns="${c%/*}"; name="${c#*/}"
+                ok="$(kubectl get cluster "$name" -n "$ns" -o jsonpath='{.status.conditions[?(@.type=="ContinuousArchiving")].status}' 2>/dev/null || true)"
+                if [ "$ok" != "True" ]; then
+                  kubectl annotate cluster "$name" -n "$ns" kubectl.kubernetes.io/restartedAt="$(date -u +%Y-%m-%dT%H:%M:%SZ)" --overwrite >/dev/null
+                  echo "restarted $ns/$name (archiving: ${ok:-unknown})"; restarted="$restarted $c"
+                fi
+              done
+              for c in $restarted; do
+                kubectl wait --for=condition=ContinuousArchiving=True "cluster/${c#*/}" -n "${c%/*}" --timeout=300s >/dev/null &&
+                  echo "$c: archiving works" || echo "$c: archiving still fails; the ScheduledBackup will try at its time"
+              done
+{{- range $c := .Values.clusters }}
+---
+# One base backup a day; the WAL in between goes to the bucket all the time (spec.backup of the Cluster).
+# immediate: the first backup is taken as soon as this is applied, so a new Platform has one at once.
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: {{ $c.name }}-daily
+  namespace: {{ $c.namespace }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  schedule: {{ $.Values.schedule | quote }}
+  immediate: true
+  backupOwnerReference: self
+  method: barmanObjectStore
+  cluster:
+    name: {{ $c.name }}
+{{- end }}

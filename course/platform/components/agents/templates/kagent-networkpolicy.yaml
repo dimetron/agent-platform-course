@@ -45,3 +45,27 @@ spec:
         - namespaceSelector:
             matchLabels: {kubernetes.io/metadata.name: ate-system}
 {{- end }}
+{{- if .Values.metadataNetworkPolicy.enabled }}
+---
+# No pod of the namespace kagent may open a connection to the cloud metadata address (ADR-0013). On a cloud
+# node that address hands out the node's credentials, and a pod reaches it by default: on 2026-12-27 a plain
+# pod here got an answer from a stand-in server on 169.254.169.254, and nothing after this policy.
+# Everything else stays open: this policy only takes one address away. A sandbox or an Agent on Substrate
+# has no route to it anyway (seen the same day); the policy is for the ordinary pods: the controller, the UI,
+# the tool servers, a Declarative Agent that runs as a Deployment.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: no-cloud-metadata
+  namespace: kagent
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [169.254.169.254/32]
+        - ipBlock:
+            cidr: ::/0
+{{- end }}

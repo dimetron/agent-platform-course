@@ -2,6 +2,8 @@
 
 > Переклад з [README.md](README.md) (джерело — англійська). Кроки 1 і 3–7 запускались на Platform (Local deploy, macOS arm64, наявний кластер, не з нуля) 2026-12-14 і 2026-12-18 як демо [D1](../../demos/D1-linked-trace/README.uk.md) і [D2](../../demos/D2-phoenix-evaluators/README.uk.md). Крок 8 (вимкнення capture через Git) не запускали. Нічого з цього не запускали з `langfuse` чи `tempo`. Час: близько 1 год.
 
+**Що потрібно цій лабі.** Типова Platform із Phoenix як сховищем trace. `OBSERVABILITY_PROVIDER=langfuse` не потрібен (назва теки лишилась від першої версії).
+
 **Мета.** Сьогодні нічого не встановлюємо. Один OTel Collector і одне сховище trace працюють із Дня 1. Знайдіть один trace зі spans агента і gateway, прочитайте на ньому витрату токенів і вартість, прочитайте оцінки, які поставив Phoenix, і з'ясуйте, де перемикається захоплення вмісту повідомлень.
 
 > **Старі файли в цій теці.** `01-prereqs.sh`, `02-secrets.sh`, `03-install-langfuse.sh`, `04-install-collector.sh` і `verify.sh` писали під ручне встановлення з Langfuse. Не запускайте їх: сховищем trace і collector володіє ArgoCD. YAML-файли поруч — старіша довідка; справжня конфігурація — у файлах Platform із кроку 2.

@@ -13,3 +13,13 @@ patches:
       - op: replace
         path: /spec/template/spec/containers/0/resources/requests
         value: { cpu: 100m, memory: 256Mi }
+  # The operator stays out of the Istio Add-on's mesh. It starts in wave 0, and its namespace joins the mesh
+  # in wave 3: the watches it already had on the API server then stopped delivering, and it saw the Keycloak
+  # object 6.5 minutes after ArgoCD made it (2026-12-27, two installs of 1150 s instead of 500 s). The
+  # operator talks to the API server only, so it needs nothing from the mesh. Without the Add-on the label
+  # does nothing.
+  - target: { kind: Deployment, name: keycloak-operator }
+    patch: |
+      - op: add
+        path: /spec/template/metadata/labels/istio.io~1dataplane-mode
+        value: none

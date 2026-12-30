@@ -15,6 +15,12 @@ configCliImage: ""
 # Secret keycloak/platform-realm-secrets (task password-users). It is never in Git.
 # The two roles are what Day 3 uses for per-tool authorization at the gateway.
 realmConfig:
+  # The Job runs with a sync of this Application only. A change made by hand in Keycloak (a role taken from
+  # a user of this list) therefore stays until the next sync, and ArgoCD shows Synced meanwhile. Give a
+  # cron schedule here, for example "*/10 * * * *", and the CronJob keycloak-realm-reconcile applies the
+  # list again at that pace. Empty: no CronJob. A user that is not in the list is never removed, by either.
+  reconcile:
+    schedule: ""
   roles:
     - { name: mcp-user, description: "May call the read-only MCP tools" }
     - { name: mcp-admin, description: "May call every MCP tool" }

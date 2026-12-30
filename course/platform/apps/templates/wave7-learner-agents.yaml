@@ -1,0 +1,81 @@
+{{- if .Values.learnerAgents.enabled }}
+{{- /* Your own agents, one folder each: an ApplicationSet with a Git directory generator. Every folder
+       agents/<name>/ of this Platform repo becomes the Application "agent-<name>", which applies the plain
+       YAML in that folder to the namespace kagent. Add a folder and push: an Application and an Agent appear.
+       Remove the folder and push: both go. A folder whose name starts with "_" is left out (agents/_example).
+       The Applications belong to the AppProject "learner-agents": only this repo, only the namespace kagent,
+       only kagent's own kinds and ConfigMaps. A folder here cannot add a Role, a Secret or a Deployment. */}}
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: learner-agents
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "7"
+spec:
+  description: Agents from the folders agents/<name>/ of the Platform repo
+  sourceRepos:
+    - {{ required "repoURL is required" .Values.repoURL }}
+  destinations:
+    - { server: https://kubernetes.default.svc, namespace: kagent }
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - { group: kagent.dev, kind: "*" }
+    - { group: "*.kagent.dev", kind: "*" }
+    - { group: "", kind: ConfigMap }
+---
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: learner-agents
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "7"
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: {{ .Values.repoURL }}
+        revision: {{ .Values.targetRevision }}
+        # How often the folders are listed again. A change to the files of a folder that exists is seen by
+        # its Application as usual (ArgoCD polls every 3 minutes).
+        requeueAfterSeconds: {{ .Values.learnerAgents.requeueAfterSeconds }}
+        directories:
+          - path: agents/*
+          - path: agents/_*
+            exclude: true
+  template:
+    metadata:
+      name: 'agent-{{ `{{ .path.basename }}` }}'
+      labels:
+        platform/learner-agent: "true"
+      finalizers:
+        - resources-finalizer.argocd.argoproj.io
+    spec:
+      project: learner-agents
+      source:
+        repoURL: {{ .Values.repoURL }}
+        targetRevision: {{ .Values.targetRevision }}
+        path: '{{ `{{ .path.path }}` }}'
+        directory:
+          recurse: false
+          include: "*.yaml"
+      destination: { server: https://kubernetes.default.svc, namespace: kagent }
+      # Two retries, not the ten of the Platform's own Applications: a folder with a kind the project refuses
+      # fails the same way every time, and while a sync is still retrying ArgoCD does not delete the
+      # Application, so a removed folder would stay for up to 15 minutes.
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - ServerSideApply=true
+          - CreateNamespace=false
+        retry:
+          limit: 2
+          backoff:
+            duration: 10s
+            factor: 2
+            maxDuration: 1m
+{{- end }}

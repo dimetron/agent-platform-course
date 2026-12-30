@@ -5,6 +5,10 @@
 **Курс:** Enterprise Agent Platform on Kubernetes and Agent Substrate (FWDays Academy) · **Ментор:** Дмитро Рашко, Platform Architect
 Ядро Production install один раз виконано; що саме це охоплює, сказано в блоці оновлення нижче. Keycloak, OTel Collector, Langfuse, agentevals, CI runner і dev container не побудовано, а кроки з ними лишаються цільовим дизайном. English: [Lecture.md](Lecture.md). Слайди: [slides.html](slides.html) (відкриті пункти щодо слайдів: SLIDE-TODO-2026-11-27.md). Лабораторні: [labs/README.uk.md](labs/README.uk.md).
 
+## Оновлення 2026-12-28 — Phoenix є типовим сховищем trace
+
+ADR-0022 (прийнято 2026-12-28) замінює ADR-0006: Platform встановлює **Phoenix** як сховище trace (`http://phoenix.localhost:8080`, без входу, проєкт `kagent`), бо він менший: один pod і один volume, без ClickHouse, Valkey і S3 bucket. Langfuse і Tempo лишаються варіантами `OBSERVABILITY_PROVIDER`. Розділи нижче, що не є датованими блоками, відредаговано: вони кажуть «сховище trace» або Phoenix. Датовані блоки далі — записи того, що виконувалося тоді, з Langfuse як сховищем, їх не змінено.
+
 ## Оновлення 2026-12-06 — ідентичність, Gitea і одна адреса для кожного UI
 
 Другий прогін з нуля встановив Platform з Gitea, Keycloak і SSO: 44 checkpoints пройдено, жоден не впав, один пропущено (виклик моделі, ключа немає). Інструменти, які треба встановити до заняття: [PREREQUISITES](PREREQUISITES.uk.md).
@@ -50,7 +54,7 @@
 | `kagent install` — основний шлях | `kagent install` — це **Simple install**: показується коротко і є запасним варіантом, коли sync не вдається | ADR-0002 |
 | Лише ноутбук, kind із вузлом `v1.35.0` | Два **Learner environment** (Local deploy, Codespace), лише localhost; ціль kind `v0.33.0` + вузол `v1.37.0` | ADR-0003, ADR-0008 |
 | «GA-кандидат, очікує затвердження» | GA-стек прийнято; `AGENTS.md` досі називає alpha14, доки не з'явиться датований `PROPOSAL-2026-11-27-ga-pin.md` | ADR-0008 |
-| Keycloak і OTel «пізніше» | Keycloak із SSO, Langfuse, OTel Collector і agentevals працюють із самого початку | ADR-0001, 0004, 0006, 0011 |
+| Keycloak і OTel «пізніше» | Keycloak із SSO, сховище trace (Phoenix), OTel Collector і agentevals працюють із самого початку | ADR-0001, 0004, 0022, 0011 |
 
 ## Стек на цей день
 
@@ -61,7 +65,7 @@
 | agentgateway | `v1.8.1` | `documented` |
 | kind | ціль `v0.33.0`, вузол `kindest/node:v1.37.0` | `documented`; `observed` на 1.37 зі звичайним kind-конфігом: fork `v1.0.0` з нуля (2026-12-04, 2026-12-06); fork `v1.0.1` на оновленому кластері, не з нуля (2026-12-07) <!-- pin:evidence --> |
 | запасний kind | `v0.31.0`, вузол `v1.35.0`, плюс feature gates Pod Certificate | `observed` у `setup-kind.sh` і `kind.yaml` книги; застосовується, якщо перший dry run на 1.37 не вдасться |
-| Решта (cert-manager, CNPG, Keycloak, S3 store, Langfuse, agentevals, OTel Collector, CI runner, ADK Go) | один **lock-файл** у template repo | `documented`; файлу немає; версії прийдуть із `PROPOSAL-2026-11-27-ga-pin.md` |
+| Решта (cert-manager, CNPG, Keycloak, S3 store, Phoenix, agentevals, OTel Collector, CI runner, ADK Go) | один **lock-файл** у template repo | `documented`; файлу немає; версії прийдуть із `PROPOSAL-2026-11-27-ga-pin.md` |
 
 Keycloak `26.8.2` — версія з ADR-0004. ADK Go: власний код курсу використовує `v2.9.1` з Go `1.27.5`; kagent v1.0.1 лінкує `v2.6.0` для свого керованого harness. Усі API — `api.kagent.dev/v1alpha3`: GA-реліз, але alpha-версія API, поля ще можуть змінитись.
 
@@ -70,9 +74,9 @@ Keycloak `26.8.2` — версія з ADR-0004. ADK Go: власний код к
 Після Day 1 ви вмієте:
 
 1. Пояснити, чому агентам потрібні ізоляція, durable-стан і дешеве простоювання, і який шар що забезпечує.
-2. Намалювати Platform (K8s → Agent Substrate → kagent → agentgateway, поряд Keycloak, Langfuse і OTel Collector) і сказати, чим володіє кожен шар.
+2. Намалювати Platform (K8s → Agent Substrate → kagent → agentgateway, поряд Keycloak, Phoenix і OTel Collector) і сказати, чим володіє кожен шар.
 3. Пояснити, як працює **Production install**: Platform repo, app-of-apps root, sync waves і один PreSync Job для CA pools Substrate; і коли замість нього використати **Simple install**.
-4. Увійти в UI kagent через Keycloak SSO і знайти той самий запит як trace у Langfuse.
+4. Увійти в UI kagent через Keycloak SSO і знайти той самий запит як trace у Phoenix.
 5. Розрізняти `Agent`, `AgentTemplate`, `Harness` і `ModelConfig` та написати мінімальний `Agent`.
 6. Запустити hello-агента як Actor Substrate у sandbox gVisor з model-трафіком через agentgateway.
 7. Сказати, що переживає **Suspend** і resume, а що ні.
@@ -90,7 +94,7 @@ ADR-0001 каже, що Day 1 найважчий, а встановлення й
 | 0:50 – 1:00 | Перерва (sync має завершитись; checkpoint 1) | перерва |
 | 1:00 – 1:20 | Тур по UI і вхід через Keycloak SSO | demo 2 |
 | 1:20 – 1:40 | Agent, AgentTemplate, Harness, ModelConfig | лекція |
-| 1:40 – 1:55 | Hello agent через gateway; trace у Langfuse | demo 3 |
+| 1:40 – 1:55 | Hello agent через gateway; trace у Phoenix | demo 3 |
 | 1:55 – 2:05 | Перерва | перерва |
 | 2:05 – 2:25 | Suspend і resume | лекція + demo 4 |
 | 2:25 – 2:33 | Simple install, коротко; Production проти Simple | лекція |
@@ -107,7 +111,7 @@ Chat completion — це stateless HTTP-виклик. Агент — це дов
 - **Idle cost.** Більшість агентів більшість часу чекають. Pod, що чекає, все одно резервує пам'ять.
 - **Governance.** Хто агент, до чого він має доступ, яку модель викликав, скільки це коштувало?
 
-Agent Substrate відповідає на перші три (**Actor** у sandbox зі snapshot-ами). kagent додає зверху модель агента (Agent, Harness, Session, A2A). agentgateway відповідає на четверте для model- і tool-трафіку. Keycloak (людська ідентичність), Langfuse і OTel Collector (traces) роблять відповіді видимими.
+Agent Substrate відповідає на перші три (**Actor** у sandbox зі snapshot-ами). kagent додає зверху модель агента (Agent, Harness, Session, A2A). agentgateway відповідає на четверте для model- і tool-трафіку. Keycloak (людська ідентичність), Phoenix і OTel Collector (traces) роблять відповіді видимими.
 
 ```mermaid
 flowchart TB
@@ -117,7 +121,7 @@ flowchart TB
         KAG["kagent (kagent namespace)<br/>Agent, Harness, ModelConfig, Session, A2A, UI"]
         AGW["agentgateway<br/>model and tool traffic, keys, policy"]
         ID["Keycloak (operator)<br/>human identity, SSO"]
-        OBS["OTel Collector, Langfuse, agentevals<br/>traces and evals"]
+        OBS["OTel Collector, Phoenix, agentevals<br/>traces and evals"]
     end
     K8S --> SUB --> KAG
     KAG -->|"HTTP /v1/chat/completions"| AGW
@@ -137,14 +141,14 @@ Day 1 ставить кожен **Layer**. Day 2–4 вивчають Layers, щ
 |---|---|---|---|
 | Kubernetes (kind), `proxy_arp=1` на кожному вузлі | — | scheduling, CRD, Pod Certificates | L1.1 |
 | ArgoCD | — | синхронізує Platform із вашого Platform repo | L1.1 |
-| cert-manager | — | сертифікати для ClickHouse operator із chart Langfuse. Substrate його не потребує: має власний pod-certificate controller | L1.1 |
+| cert-manager | — | сертифікати для ClickHouse operator із chart Langfuse, лише з `OBSERVABILITY_PROVIDER=langfuse`. Substrate його не потребує: має власний pod-certificate controller | L1.1 |
 | Agent Substrate + gVisor | `ate-system`, `podcertificate-controller-system` | WorkerPool, Actor, snapshots, ingress | L1.1, L1.5 |
 | kagent | `kagent` | `Agent`, `Harness`, `ModelConfig`, Sessions, UI | L1.1, L1.4 |
 | agentgateway | `agentgateway-system` | єдиний вхід для model-трафіку, тримає ключ провайдера | L1.3 |
 | Keycloak (operator) | — | SSO для UI | L1.1 |
-| CNPG PostgreSQL | на кожного споживача | один `Cluster` для kagent, Substrate, Keycloak, Langfuse, agentevals | L1.1 |
+| CNPG PostgreSQL | на кожного споживача | один `Cluster` для kagent, Substrate, Keycloak, agentevals і Langfuse, коли він є сховищем trace | L1.1 |
 | S3 store | — | — | L1.1, L1.5 |
-| OTel Collector, Langfuse, agentevals | — | traces у Langfuse і agentevals | L1.4 |
+| OTel Collector, Phoenix, agentevals | — | traces у Phoenix і agentevals | L1.4 |
 | Self-hosted CI runner | — | тут працює eval gate Day 4; на Day 1 лише перевірте, що він зареєструвався | L1.1 |
 
 Ключова ідея: **kagent — control plane для агентів; Substrate — де вони працюють; Git — де визначена Platform.** Зміна Platform — це commit у ваш Platform repo, потім sync.
@@ -174,13 +178,13 @@ Day 1 ставить кожен **Layer**. Day 2–4 вивчають Layers, щ
 
 | Порядок | Що | Джерело і статус |
 |---|---|---|
-| 0 | namespaces `ate-system`, `podcertificate-controller-system`, `kagent`; CRD (`kagent-crds`, `substrate-crds`); оператори: cert-manager (для ClickHouse operator Langfuse, не для Substrate), CNPG, Keycloak | `setup-kind.sh:43-47` книги `observed`; список операторів з ADR-0004/0005/0009 |
+| 0 | namespaces `ate-system`, `podcertificate-controller-system`, `kagent`; CRD (`kagent-crds`, `substrate-crds`); оператори: cert-manager (для ClickHouse operator Langfuse, коли Langfuse є сховищем trace, не для Substrate), CNPG, Keycloak | `setup-kind.sh:43-47` книги `observed`; список операторів з ADR-0004/0005/0009 |
 | 1 | **PreSync Job**, прив'язаний до версії CLI `kubectl-ate`: `make-ca-pool` ×5 (`service-dns`, `pod-identity`, `postgres`, `actor-id`, `egress-mitm`) і `make-jwt-pool` ×1; виводить `actor-id-ca-certs`; створює ConfigMap `ate-api-authentication` з OIDC issuer кластера | Перевірка існування обов'язкова (повторна генерація pool осиротить усі видані сертифікати); ArgoCD не повинен prune-ити Secrets pools |
 | 2 | chart `substrate-crds`, потім `substrate-podcert`; чекаємо, поки три ClusterTrustBundle стануть `live` | — |
 | 3 | CNPG `Cluster` і setup SQL | — |
 | 4 | chart `substrate-atelet`, потім chart `substrate` з `atelet.enabled=false`; облікові дані S3 store; значення WorkerPool, Harness і `snapshotLocation` | книга `observed`: чотири chart-и в порядку crds, podcert, atelet, substrate |
 | 5 | chart `kagent` із зовнішньою базою; `actorJwtIssuer` дорівнює issuer Substrate | ADR-0009 `documented`; як chart kagent вказує на зовнішню базу |
-| 6 | agentgateway, Keycloak (`KeycloakRealmImport` один раз, далі keycloak-config-cli як sync hook), OTel Collector, Langfuse, agentevals, CI runner | — |
+| 6 | agentgateway, Keycloak (`KeycloakRealmImport` один раз, далі keycloak-config-cli як sync hook), OTel Collector, Phoenix, agentevals, CI runner | — |
 
 CA pools спливають через рік; ротація — тема операцій Day 4.
 
@@ -254,7 +258,7 @@ flowchart LR
 
 ## 6. Hello agent через gateway і trace
 
-ModelConfig вказує на in-cluster Service gateway; gateway тримає ключ провайдера; агент не тримає жодного. OTel Collector надсилає spans у Langfuse; вміст prompt і відповіді за замовчуванням захоплюється в Learner environments.
+ModelConfig вказує на in-cluster Service gateway; gateway тримає ключ провайдера; агент не тримає жодного. OTel Collector надсилає spans у Phoenix; вміст prompt і відповіді за замовчуванням захоплюється в Learner environments.
 
 ```mermaid
 sequenceDiagram
@@ -263,7 +267,7 @@ sequenceDiagram
     participant A as Actor (gVisor, ate-system)
     participant G as agentgateway
     participant M as OpenAI
-    participant L as Langfuse (via OTel Collector)
+    participant L as Phoenix (via OTel Collector)
     U->>K: agent invoke --session ID --task "..."
     K->>A: A2A message (Substrate ingress)
     A->>G: POST /v1/chat/completions (no key)
@@ -279,14 +283,14 @@ sequenceDiagram
 
 - Egress Actor-а — allowlist, зібраний із хоста `baseUrl` (IP-адреси не підтримуються); чи проходять його cluster-local імена Service.
 - Platform забороняє wildcard `EgressPolicy` і блокує `169.254.169.254/32` з кожного namespace агентів. Не «лагодьте» заблокований виклик через `*`.
-- Які spans випромінюють Actor і gateway на цьому pin і чи показує Langfuse використання токенів,.
+- Які spans випромінюють Actor і gateway на цьому pin і чи показує сховище trace використання токенів,.
 
 ### Demo 3 — чат із hello-агентом, потім відкриваємо trace
 
 | | |
 |---|---|
-| Команда | `kubectl --context kind-platform apply -f labs/L1.4-hello-agent/hello.yaml`; потім `labs/L1.4-hello-agent/chat.sh`; потім знайти Session у Langfuse на `http://langfuse.localhost:8080` |
-| Очікується (inferred) | `Ready` після короткого очікування; відповідь із двох речень; один trace запиту в Langfuse |
+| Команда | `kubectl --context kind-platform apply -f labs/L1.4-hello-agent/hello.yaml`; потім `labs/L1.4-hello-agent/chat.sh`; потім знайти trace Session у Phoenix на `http://phoenix.localhost:8080` (проєкт `kagent`) |
+| Очікується (inferred) | `Ready` після короткого очікування; відповідь із двох речень; один trace запиту в Phoenix |
 | Time box | 15 хв |
 | Fallback | `kubectl apply -f hello.yaml` напряму (не GitOps, але вчить тих самих об'єктів); якщо gateway не працює, вкажіть Agent на `default-model-config` і скажіть, що ви втрачаєте: контроль ключів і єдине місце для policy |
 
@@ -335,7 +339,7 @@ stateDiagram-v2
 | | |
 |---|---|
 | Команда | `kagent agent invoke --session $SID --task "What word did I ask you to remember?" --stream` (після попереднього ходу «remember pelican»); CLI `kagent` тут лише клієнт, він нічого не встановлює |
-| Очікується (inferred) | агент відповідає «pelican»; перший токен повільніший, ніж у попередньому ході |
+| Очікується | агент відповідає «pelican». Не чекайте, що resume буде видно на око: чотири ходи в одній Session тривали по 1,2-2,1 с кожен, з паузою 45 с перед ходом чи без неї. Actor призупиняється після кожного ходу, тож кожен хід містить resume; дивіться на стани Actor (лаба L1.5) |
 | Time box | 8 хв |
 | Fallback | якщо агент забув — скажіть це: це знахідка про persistence; покажіть `kagent agent session get $SID --output-format json` |
 
@@ -347,7 +351,7 @@ stateDiagram-v2
 
 - вбудований PostgreSQL, який потім треба мігрувати, — марна робота і пастка втрати даних;
 - це один імперативний CLI, тож лаби були б скриптами, а не «змінити Git, дивитись sync»;
-- він ставить лише kagent і Substrate (та вбудований PostgreSQL). Решту Platform він не замінює: Keycloak, CNPG, S3 store, Collector, Langfuse, agentevals і runner лишаються Application в ArgoCD.
+- він ставить лише kagent і Substrate (та вбудований PostgreSQL). Решту Platform він не замінює: Keycloak, CNPG, S3 store, Collector, Phoenix, agentevals і runner лишаються Application в ArgoCD.
 
 Чому він усе ж є на Day 1: коли sync наживо падає, учень усе одно дістає робочий Agent (лаба L1.2). Для щоденного використання він не застосовується ніколи. У лабі він працює на окремому кластері kind, і саме це запускали 2026-12-11; варіант з ADR-0019 (замінити лише kagent, Substrate і його базу, поки ArgoCD тримає решту) не запускали. Production install учень перебудовує як домашнє завдання до Day 3.
 
@@ -361,14 +365,18 @@ YAML `Agent` покриває типовий випадок. Код потріб
 
 1. Вид ArgoCD: кожен `Application` `Synced` і `Healthy`, або погоджений з інструктором список того, що червоне, і чому.
 2. Скріншот UI kagent після входу через Keycloak SSO.
-3. Hello-агент, що відповідає в CLI, і відповідний trace у Langfuse.
+3. Hello-агент, що відповідає в CLI, і відповідний trace у Phoenix.
 4. Ваша нотатка з трьох рядків за L1.5: що ви побачили після ходу, затримка resume, одна річ, що переживає, і одна, що ні.
+
+Ці checkpoints — для вас і групи перед Днем 2. Це не здача ДЗ 1: вона описана в [HOMEWORK.uk.md](../HOMEWORK.uk.md).
 
 Правила «пропустити вперед» — у [labs/README.uk.md](labs/README.uk.md#якщо-лаба-не-вдається).
 
 ## Homework
 
-Завершіть L1.0–L1.5 (L1.6 необов'язкова). Принесіть: hello `Agent`, що працює на вашій Platform, і вашу відповідь на «що б ви зберігали в DurableDir, а що тримали б у пам'яті?»
+**Домашнє завдання 1** — власна Platform і перший агент: вивід перевірки встановлення без рядків `FAIL`, знімок ArgoCD, де кожен `Application` має `Synced` і `Healthy`, і відповідь hello-агента, у `homework/hw1/` вашого власного репозиторію. Завдання, докази і спосіб здачі — у [HOMEWORK.uk.md](../HOMEWORK.uk.md).
+
+**До Дня 2:** завершіть L1.0–L1.5 (L1.6 необов'язкова). Принесіть: hello `Agent`, що працює на вашій Platform, і вашу відповідь на «що б ви зберігали в DurableDir, а що тримали б у пам'яті?»
 
 ## Застереження і невирішені конфлікти
 
@@ -377,19 +385,10 @@ YAML `Agent` покриває типовий випадок. Код потріб
 - kagent `v1.0.1` із fork `v1.0.1` на Kubernetes 1.37 запускався лише на оновленому кластері (2026-12-07, install test 51 PASS), ніколи з нуля; запасний варіант — kind `v0.31.0` + вузол `v1.35.0` + gates.
 - Чи може chart kagent використовувати зовнішню (CNPG) базу без `kagent install`, чи підтримує CNPG `verify-full` із клієнтськими сертифікатами Pod Certificate і чи працює PreSync Job із in-cluster credentials.
 - Розмір машини Codespace і те, чи вміщається вся Platform, не виміряно. Timing Day 1 не виміряно.
-- **Правило fallback:** Simple install замінює лише kagent, Substrate і його базу, тож Keycloak, Langfuse і runner усе одно приходять з ArgoCD. Перебудова Production install до Day 3 — домашнє завдання. Підключення kagent до Keycloak з тими самими values на обох шляхах.
+- **Правило fallback:** Simple install замінює лише kagent, Substrate і його базу, тож Keycloak, Phoenix і runner усе одно приходять з ArgoCD. Перебудова Production install до Day 3 — домашнє завдання. Підключення kagent до Keycloak з тими самими values на обох шляхах.
 - Версія ADK Go: власний код курсу використовує `v2.9.1` (реліз 2026-12-09); kagent v1.0.1 лінкує `v2.6.0`.
 
 ## Джерела
-
-Репозиторій:
-- `docs/adr/0001` – `0018` (ADR перекривають усе інше); `GLOSSARY.md`
-- `research/notes/BOOK-EXAMPLES-DEEP-DIVE-2026-11-27.md`, розділи 4.1–4.4 (порядок встановлення, chart-и, CA pools, `proxy_arp`)
-- `research/notes/LEVAN-HARD-WAY-DEEP-DIVE-2026-11-27.md`, розділи 3.8–3.10 (Kubernetes 1.37, що має відтворити ArgoCD + CNPG); репозиторії Levan без ліцензії: лише цитуємо, ніколи не копіюємо
-- `research/notes/GA-STACK-FACTS-2026-11-15.md`
-- `research/notes/INSTALL-SETUP-kind-2026-10-24.md`, `...-kagent-...`, `...-agentgateway-...`
-- [`course/PLAN.md`](../PLAN.md) (ADR перекривають його там, де вони розходяться), `COURSE_INFO_V2.md`
-- `research/internals-daily/00-COMPONENT-MAP.md`
 
 Upstream (прочитано за тегами, 2026-11-15 і 2026-11-27):
 - [kagent v1.0.1](https://github.com/kagent-dev/kagent/tree/v1.0.1): `docs/architecture/{installation,configuration-and-compilation,runtime-and-lifecycle,a2a-gateway}.md`

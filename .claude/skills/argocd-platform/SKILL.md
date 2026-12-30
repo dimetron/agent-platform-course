@@ -27,12 +27,16 @@ Every Application has one skill that says how the component is installed here, h
 | `substrate` | 5 | `substrate-platform` |
 | `cnpg-operator` | 0 | `cnpg-postgres` |
 | `postgres` | 2 | `cnpg-postgres` |
+| `postgres-backup` | 6 | `cnpg-postgres` |
 | `gateway-api-crds` | 0 | `agentgateway-platform` |
 | `agentgateway-crds` | 0 | `agentgateway-platform` |
 | `agentgateway` | 6 | `agentgateway-platform` |
 | `agent-memory` | 6 | `agent-memory-platform` |
 | `agentgateway-routes` | 7 | `agentgateway-platform` |
 | `agents` | 8 | `kagent-platform` |
+| `learner-agents` | 7 | `kagent-platform` |
+| `learner-namespaces` | 7 | `kagent-platform` |
+| `learners` | 7 | `kagent-platform` |
 | `ingress` | 7 | `agentgateway-platform` |
 | `keycloak-operator` | 0 | `keycloak-sso` |
 | `sso-secrets` | 1 | `keycloak-sso` |
@@ -54,7 +58,7 @@ Every Application has one skill that says how the component is installed here, h
 | `kiali` | 4 | `istio-addon` |
 <!-- coverage:end -->
 
-`tailscale-operator` and `tailscale` are optional: they exist only when `tailscale.enabled` is true. `harnesses` is optional too (`harnesses.piGo.enabled` or `harnesses.claude.enabled`). The trace store is chosen by `observability.provider`: `phoenix` (the default) gives the Application `phoenix`, `tempo` gives `tempo`, and `langfuse` gives `clickhouse-operator` and `langfuse` (and the Cluster `langfuse-pg` in `postgres`, the bucket objects in `observability`). Exactly one set exists. The coverage script renders with the options on and once per provider.
+`learner-agents` is an ApplicationSet with its AppProject, not an Application (`apps/templates/wave7-learner-agents.yaml`, on unless `learnerAgents.enabled` is false): it makes one Application `agent-<name>` for every folder `agents/<name>/` of the Platform repo; those are not in this table. `learner-namespaces` and `learners` are two ApplicationSets too (`apps/templates/wave7-learners.yaml`, on unless `learners.enabled` is false): for every folder `learners/<name>/` the first makes `learner-<name>-namespace` (project `default`: the namespace, its label, the Harness `kagent-default`), the second `learner-<name>` (project `learners`: the folder's YAML). Substrate grants each learner the Secret `kagent/learner-virtual-keys` by exact name, from `learners/names.yaml`, which `task push` writes. `postgres-backup` exists unless `postgresBackup.enabled` is false: the bucket in RustFS, its credentials in each database namespace, and one ScheduledBackup per Cluster (sync waves -1, 0, 1, so the bucket exists before the first immediate backup). `metrics-server` is left out on k3s (`cluster.distribution`), which ships its own. `tailscale-operator` and `tailscale` are optional: they exist only when `tailscale.enabled` is true. `harnesses` is optional too (`harnesses.piGo.enabled` or `harnesses.claude.enabled`). The trace store is chosen by `observability.provider`: `phoenix` (the default) gives the Application `phoenix`, `tempo` gives `tempo`, and `langfuse` gives `clickhouse-operator` and `langfuse` (and the Cluster `langfuse-pg` in `postgres`, the bucket objects in `observability`). Exactly one set exists. The coverage script renders with the options on and once per provider.
 
 A new Application is not done until it has a row here and its skill names it. `scripts/check-skill-coverage.sh` renders the app-of-apps and fails on an Application without a row, a row without a skill, a skill that never names its Application, or a row for an Application that is gone. Run it after any change to `course/platform/apps/templates/`.
 

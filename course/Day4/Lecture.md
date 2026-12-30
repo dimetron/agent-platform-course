@@ -6,7 +6,7 @@
 
 **Versions, the night of 2026-12-18.** Nine patch bumps went into the lock file and ran on the cluster the webinar is presented from: kagent `v1.0.2`, ArgoCD `v3.6.7`, Gateway API `v1.7.1`, cert-manager `v1.21.4`, Keycloak `26.8.3`, Istio `1.32.2`, Kiali `2.36.1`, the Phoenix chart `15.0.1` (Phoenix `23.1.0`) and the tools image `1.37.4`; five pushes of 53 to 104 s each, then `task health` OK and the install test at PASS 82, FAIL 0, **on an existing cluster, not from scratch**. The deck names these versions. Where the rest of this file says kagent `v1.0.1`, chart `15.0.0` or Phoenix `23.0.0`, it is the version the statement was read or run on.
 
-Since 2026-12-12 the Platform has one trace store, chosen by `OBSERVABILITY_PROVIDER`: `phoenix` (the default), `langfuse` or `tempo`. With `phoenix` it also installs seven evaluators and the Agent `evals-agent`. The deck (`slides.html`, 80 slides, seven recorded demos) and the presenter companion (`lecture.html` in English, `lecture-ua.html` in Ukrainian) were rewritten on 2026-12-18 to what is installed. **Where the sections below say Langfuse, read "your trace store"; where they differ from this section, this section wins.** The sections below were not rewritten and keep their own status lines.
+Since 2026-12-12 the Platform has one trace store, chosen by `OBSERVABILITY_PROVIDER`: `phoenix` (the default), `langfuse` or `tempo`. With `phoenix` it also installs seven evaluators and the Agent `evals-agent`. The deck (`slides.html`, 80 slides, seven recorded demos) and the presenter companion (`lecture.html` in English, `lecture-ua.html` in Ukrainian) were rewritten on 2026-12-18 to what is installed. **Where they differ from this section, this section wins.** The sections below keep their own status lines. On 2026-12-28 ADR-0022 made Phoenix the default trace store and the sections below were edited to say "the trace store" (Phoenix by default). Langfuse is named where the text is about the `langfuse` choice or is a dated record (the update of 2026-12-07).
 
 **The session is 150 minutes** (11:00 to 13:30 Kyiv on 19 December): recap 5, telemetry 25, evals 30, operations 10, failures and the runbook 10, break 10 (12:20, the only one), declarative agents 20, optimisation loop 20, capstone and certificate 10, Q&A 10. The ten minutes of the removed break carry five concept slides taken from `ideas/day4-eval-loop-plan.md`: the span tree as the trajectory (the spans of one real turn of `llm-router`), three layers of checks, evals against guardrails, where an eval set comes from, and hill climbing with its one rule. They describe a practice. One hour of that climb did run, in the night before the webinar, on the workflow Agent `writer-critics`: 20 synthetic cases, deterministic graders with the trajectory read from Phoenix spans, eight candidates, one accepted, one correction of the eval set; on 78 tuning runs before and after, the gate went from 71 to 78 passes, the first-pass rate from 0.47 to 0.72 and the tokens per run from 6,150 to 3,221. The hill-climbing slide draws that run as minutes against the first-pass rate, the slide after it is the report, and demo 7 (`demos/D7-eval-loop/`) is its recording. Demos 1, 2 and 6 were recorded again that night on the upgraded cluster (kagent `1.0.2`, Phoenix `23.1.0`); demos 3, 4 and 5 run offline and were not affected by the version change. The program, every result and what the run does not show: `course/harness/workflow-agent/evals/RESULTS.md`. The Agent on the cluster was not changed.
 
@@ -23,7 +23,7 @@ What changed, block by block:
 | 5. Declarative agents | The Platform runs two Agents from a YAML document, `llm-router` and `writer-critics`: the Harness `workflow` is the course's `byo` image by digest, and the document travels as the Agent's system prompt. | Both answer on every `task health`. The image is built with ADK Go `v2.9.1`. `workflowFrom` stays a preview on the branch. |
 | 6. Optimisation loop | One loop, two things to tune: a judge's prompt (with `evals-agent` on Phoenix) and an agent's instruction (the Go program of L4.6). | The judge `answers_question` went from 71 "no" of 119 labels to 7 of 48 to 0 of 45 in three rounds on 2026-12-13, against a reviewer's labels, not human ones. The L4.6 run is the one of 2026-12-07 with the `langfuse` trace store. |
 
-Homework 4 is two fault drills on the learner's own Platform and a runbook table in `homework/hw4/`. Lab L4.3 now has eight drills, seven with a file in `labs/L4.3-fault-injection/drills/`; all eight ran on the Platform on 2026-12-18 (a missing ModelConfig, a missing Harness, a missing key Secret, a wrong key that gives 401 on the gateway span, a broken workflow document, an image digest that does not exist, an ArgoCD Application with a revision that does not exist, and a worker pod killed during a turn: the Actor went to `ACTOR_STATE_CRASHED`, a new worker was Running 25 s later, and the Session had to be deleted with `--force`). Demo 6, recorded the same day ([demos/D6-ask-what-is-broken](demos/D6-ask-what-is-broken/README.md)), asks `k8s-agent` why the first of them is not Ready. It stands in for the Kagent Admin Agent recording that the programme names: `admin-mcp` does not exist, and no recording of the Client apps is in this repository.
+Homework 4 is two fault drills on the learner's own Platform and a runbook table in `homework/hw4/` (the full text: [HOMEWORK.md](../HOMEWORK.md)). Lab L4.3 now has eight drills, seven with a file in `labs/L4.3-fault-injection/drills/`; all eight ran on the Platform on 2026-12-18 (a missing ModelConfig, a missing Harness, a missing key Secret, a wrong key that gives 401 on the gateway span, a broken workflow document, an image digest that does not exist, an ArgoCD Application with a revision that does not exist, and a worker pod killed during a turn: the Actor went to `ACTOR_STATE_CRASHED`, a new worker was Running 25 s later, and the Session had to be deleted with `--force`). Demo 6, recorded the same day ([demos/D6-ask-what-is-broken](demos/D6-ask-what-is-broken/README.md)), asks `k8s-agent` why the first of them is not Ready. It stands in for the Kagent Admin Agent recording that the programme names: `admin-mcp` does not exist, and no recording of the Client apps is in this repository.
 
 Lab L4.1 was rewritten for Phoenix on 2026-12-18 (its steps 1 and 3 to 7 ran as demos D1 and D2; step 8 did not); L4.2 to L4.4 and the capstone brief now say "your trace store" and mark the in-cluster runner as a plan.
 
@@ -54,7 +54,7 @@ Not run: Parts B and C of L4.2 (the runner), the version bump and the rollback o
 
 ## What changed on 2026-11-27
 
-Day 4 **installs nothing**. Langfuse, agentevals and the shared OTel Collector are Platform components that Day 1 already installed through ArgoCD from your Platform repo. Day 4 goes deeper into that Layer: you read it, configure it by changing Git, gate on it and operate it. The older "plain Helm is the production path" framing is gone: the Production install is the one you already run. Where a lab below says "change the Platform repo", the change is a pull request that ArgoCD syncs.
+Day 4 **installs nothing**. The trace store (Phoenix by default), agentevals and the shared OTel Collector are Platform components that Day 1 already installed through ArgoCD from your Platform repo. Day 4 goes deeper into that Layer: you read it, configure it by changing Git, gate on it and operate it. The older "plain Helm is the production path" framing is gone: the Production install is the one you already run. Where a lab below says "change the Platform repo", the change is a pull request that ArgoCD syncs.
 
 ## Stack
 
@@ -64,19 +64,19 @@ Day 4 **installs nothing**. Langfuse, agentevals and the shared OTel Collector a
 | Substrate fork `kagent-dev/substrate` | `v1.0.1` | `documented` |
 | agentgateway | `v1.8.1` | `documented` |
 | kind / node image | `v0.33.0` / `kindest/node:v1.37.0` | — |
-| Langfuse, agentevals, OTel Collector, CI runner, CNPG, S3 store | the version in your Platform repo's **lock file** | `documented` |
+| Phoenix (or Langfuse), agentevals, OTel Collector, CI runner, CNPG, S3 store | the version in your Platform repo's **lock file** | `documented` |
 
 The concrete lock-file versions go into `PROPOSAL-2026-11-27-ga-pin.md`, which does not exist yet. `AGENTS.md` still shows the alpha14 pin until that proposal fixes it (conflict, see the report). `platform.sh`, `versions.env`, the template repository, checker scripts and CI do not exist yet; the labs name them only as planned.
 
 ## Outcomes
 
 After Day 4 you can:
-1. Read one trace from the already-running collector in the already-running Langfuse, knowing which hop linked and which did not (on 2026-12-07 the gateway's span was seen and the agent runtime's were not), and say where message content capture is on and how to switch it off.
-2. Write an eval set and run agentevals as a regression gate in a GitHub Actions workflow on the self-hosted runner in your cluster, and as a nightly `ScheduledRun` eval; explain how scores reach Langfuse and why the judge goes through agentgateway.
+1. Read one trace from the already-running collector in the already-running trace store (Phoenix), knowing which hop linked and which did not (on 2026-12-07 the gateway's span was seen and the agent runtime's were not), and say where message content capture is on and how to switch it off.
+2. Write an eval set and run agentevals as a regression gate in a GitHub Actions workflow on the self-hosted runner in your cluster, and as a nightly `ScheduledRun` eval; explain how scores reach the trace store and why the judge goes through agentgateway.
 3. Operate the Platform: a patch bump in the lock file as a pull request synced by ArgoCD, CA pool rotation before the one-year expiry, a restore order.
 4. Inject a fault, find it in a documented signal, and fill a runbook row: symptom, signal, command, fix.
 5. Read a declarative agent: an `adk.declarative/v0.2` YAML document with CEL for routing and guards; say what the validator rejects and where it runs on kagent `v1.0.1`.
-6. Sketch an optimisation loop on Langfuse (dataset, judge, prompt versions, acceptance rule, pull request) and name what stays manual.
+6. Sketch an optimisation loop (on Langfuse in L4.6: dataset, judge, prompt versions, acceptance rule, pull request) and name what stays manual.
 7. Scope and submit the capstone: your own always-on agent team on your Platform, which may be a `byo` ADK workflow.
 
 ## Timing (about 3 h live)
@@ -91,7 +91,7 @@ After Day 4 you can:
 | 20 | 4. Failure injection and the debug runbook; **demo 3** (was 30) | 34–40 | L4.3 |
 | 10 | Break | — | — |
 | 25 | **5. Declarative agents: the workflow as a YAML document with CEL; demo 4** (new) | 41–48 | L4.5 |
-| 20 | **6. Optimisation loop with Langfuse: dataset, scorer, prompt versions, accept rule, patch; demo 5: replay the recorded run** (new) | 49–55 | L4.6 |
+| 20 | **6. Optimisation loop (L4.6 runs on Langfuse): dataset, scorer, prompt versions, accept rule, patch; demo 5: replay the recorded run** (new) | 49–55 | L4.6 |
 | 15 | Recordings note, lab list, caveats; capstone brief, always-on defaults, wrap (was 20) | 56–65 | CAPSTONE |
 | 10 | Q&A | 65 | — |
 
@@ -112,22 +112,21 @@ flowchart LR
     GW -. OTLP .-> COL[one shared OTel Collector]
     CTRL -. OTLP .-> COL
     RT -. OTLP .-> COL
-    COL -->|OTLP HTTP + Basic auth| LF[self-hosted Langfuse]
+    COL -->|OTLP HTTP| TS[Phoenix, the default trace store]
     COL -->|same spans, TaskStore spans filtered| EV[agentevals]
 ```
 
 Points to teach:
-- **One collector, two destinations.** One shared collector sends every trace to both Langfuse and agentevals and filters out TaskStore spans. Langfuse accepts OTLP over HTTP only, with Basic auth and the header `x-langfuse-ingestion-version: 4`. All traces go to the Langfuse inside your environment; Langfuse Cloud is not used, so gateway, A2A, Substrate Actor, MCP and Client app traces, and pi-bot's chat feedback scores, share one instance.
+- **One collector, two destinations.** One shared collector sends every trace to both the trace store and agentevals and filters out TaskStore spans. The default store is Phoenix, in the project `kagent`; with `OBSERVABILITY_PROVIDER=langfuse` the same collector sends to Langfuse, which accepts OTLP over HTTP only, with Basic auth and the header `x-langfuse-ingestion-version: 4`. All traces go to the store inside your environment; no cloud trace service is used, so gateway, A2A, Substrate Actor, MCP and Client app traces share one instance.
 - **Propagation.** Runtime defaults include `OTEL_PROPAGATORS=tracecontext`; the gateway's `clientSampling` defaults to true.
 - **GenAI semantic conventions.** Spans `invoke_agent <name>`, `chat <model>`, `execute_tool <tool>` with `gen_ai.*`, plus `kagent.*` and `a2a.*`; `kagent.runtime` is `adk-go` or `byo`. Find a session by `gen_ai.conversation.id`; Substrate runtimes set no `service.session.id`.
-- **Message content capture is on by default in Learner environments**: prompts, responses and tool arguments appear on spans, bounded by `maxCaptureBytes` (16 KiB default, 64 KiB max). The reason: the data is yours, it stays on localhost, and agentevals and Langfuse are of little use without it. The Go ADK still writes `gcp.vertex.agent.tool_call_args` whatever the setting (google/adk-go#1634); kagent's reference collector drops it as a backstop. Capture stays a data-protection decision.
-- **Token usage is not inferred any more.** Langfuse v4.77 and later no longer infers token usage.
+- **Message content capture is on by default in Learner environments**: prompts, responses and tool arguments appear on spans, bounded by `maxCaptureBytes` (16 KiB default, 64 KiB max). The reason: the data is yours, it stays on localhost, and agentevals and the trace store are of little use without it. The Go ADK still writes `gcp.vertex.agent.tool_call_args` whatever the setting (google/adk-go#1634); kagent's reference collector drops it as a backstop. Capture stays a data-protection decision.
 
 ### Demo 1 — one linked trace (8 min)
 
 | | |
 |---|---|
-| Command | `kagent agent invoke --session "$SID" --task "What is 17 plus 25?"` then open your Langfuse → Tracing, search `gen_ai.conversation.id` |
+| Command | `kagent agent invoke --session "$SID" --task "What is 17 plus 25?"` then open the trace of your Session in Phoenix (project `kagent`) and find it by `gen_ai.conversation.id` |
 | Expected | — |
 | Timebox | 8 min including the first-trace delay (~10 s) |
 | Fallback | A saved screenshot of a trace; or the collector `debug` exporter log |
@@ -151,20 +150,20 @@ flowchart LR
     RUN -->|agentevals run| AE[agentevals]
     GS[(golden eval set, in Git)] --> RUN
     AE -->|reads traces| COL[(shared collector data)]
-    AE -->|POST /api/public/scores| LF[Langfuse]
+    AE -->|score over REST| TS[trace store]
     AE -->|judge calls| GW[agentgateway] --> M[model provider]
     AE -->|exit 0 or 1| GH
 ```
 
 Points to teach:
-- **Where the gate runs.** A GitHub Actions workflow in your Platform repo, on a **self-hosted runner inside your own cluster**. GitHub-hosted runners cannot reach a Platform that is only on localhost, exposing Langfuse to the internet was rejected, and a local `make eval` would not be the CI gate the listing promises.
+- **Where the gate runs.** A GitHub Actions workflow in your Platform repo, on a **self-hosted runner inside your own cluster**. GitHub-hosted runners cannot reach a Platform that is only on localhost, exposing the trace store to the internet was rejected, and a local `make eval` would not be the CI gate the listing promises.
 - **Registration needs a GitHub token you make by hand**. It is a secret: it goes into a Kubernetes Secret, never into Git.
-- **Scores go to Langfuse over REST.** `POST /api/public/scores`, with one service-account key held in the Platform: the same call pi-bot already makes for chat feedback. An MCP `batchCreateScores` tool was rejected because a plain HTTP call does the job. Whether a new Langfuse organisation accepts scores only through legacy ingestion must be checked at the Langfuse version in the lock file.
+- **Scores go to the trace store over REST.** With Langfuse: `POST /api/public/scores`, with one service-account key held in the Platform: the same call pi-bot already makes for chat feedback. With Phoenix a score is a span annotation, `POST /v1/span_annotations`, with no key while sign-in is off. An MCP `batchCreateScores` tool was rejected because a plain HTTP call does the job. Whether a new Langfuse organisation accepts scores only through legacy ingestion must be checked at the Langfuse version in the lock file.
 - **The judge goes through agentgateway.** An LLM judge calls models like any other agent: cost, keys, routing and traces stay governed. A judge that skipped the gateway would break the "all model traffic is governed" rule from Day 3.
 - **Deterministic vs judge.** `tool_trajectory_avg_score` and `response_match_score` need no model; judge metrics do and are noisy. Gate on deterministic ones; report judge scores.
 - ADK Go has no evaluation package in the version kagent links; the course gate is agentevals on OTel traces.
 - **Two triggers, one eval set.** The push-triggered gate answers "did this change break the agent?". The nightly eval answers "did anything drift while nobody pushed?" (model behaviour, a tool backend, a quota). The gate blocks a pull request; the nightly eval only reports scores.
-- **The nightly eval is a `ScheduledRun`**. `ScheduledRunService` is a kagent **API, not a CRD**: 5-field cron, `CRON_TZ` allowed, time zone defaults to **UTC** (`Local` is rejected), `execution_timeout` default 15 min including queueing, a manual `TriggerScheduledRun`, and **every occurrence creates a fresh Session** (see `research/proposals/PROPOSAL-2026-11-22-crosscutting.md` section 3). The run sends the eval prompt to an Agent; the spans flow through the shared collector to Langfuse and agentevals like any other turn. The 2026-10-29 evals proposal called ScheduledRun "open, once it ships"; the 2026-11-22 source read shows it in `v1.0.1`.
+- **The nightly eval is a `ScheduledRun`**. `ScheduledRunService` is a kagent **API, not a CRD**: 5-field cron, `CRON_TZ` allowed, time zone defaults to **UTC** (`Local` is rejected), `execution_timeout` default 15 min including queueing, a manual `TriggerScheduledRun`, and **every occurrence creates a fresh Session** (see `research/proposals/PROPOSAL-2026-11-22-crosscutting.md` section 3). The run sends the eval prompt to an Agent; the spans flow through the shared collector to the trace store and agentevals like any other turn. The 2026-10-29 evals proposal called ScheduledRun "open, once it ships"; the 2026-11-22 source read shows it in `v1.0.1`.
 
 ### Demo 2 — the gate flips (7 min)
 
@@ -179,7 +178,7 @@ Points to teach:
 
 | | |
 |---|---|
-| Command | show the `ScheduledRun` definition for the eval prompt (cron in UTC, local time in a comment), then fire it once with the manual trigger (`TriggerScheduledRun`); open the new Session and its trace in Langfuse. |
+| Command | show the `ScheduledRun` definition for the eval prompt (cron in UTC, local time in a comment), then fire it once with the manual trigger (`TriggerScheduledRun`); open the new Session and its trace in the trace store. |
 | Expected | — |
 | Timebox | 3 min. The schedule is shown, never waited for |
 | Fallback | Screenshot of a scheduled run's Session and trace; the schedule definition on a slide |
@@ -203,7 +202,7 @@ The old "production path" slide is replaced. You already have the Production ins
 - **The upgrade demo is a real patch bump through a pull request**. Edit the Platform repo's lock file: a **patch** release of one component (not a minor or major), with its new checksum or digest; open a pull request, read the diff and the upstream release notes, merge, and **watch ArgoCD sync it**. The CA pool rotation (next bullets) is the second half of the same demo. This is the "change Git, watch the sync" shape from ADR-0002. ArgoCD enforces image digests through kustomize `images:` because it cannot run a Helm post-renderer. Move pieces together: kagent and the Substrate CRDs, control plane and workers; controller and runtime images together; snapshots of older runtime images are recreated.
 - **Rollback is Git.** Revert the pull request; ArgoCD syncs back.
 - **CA pool rotation.** The Substrate CA pools created by the PreSync hook Job expire after one year. Rotation recreates 6 of the 7 secrets. Rotate before expiry, not after: after expiry the mTLS and Actor identity paths fail.
-- **Restore order, on paper.** Lock file at the old commit → CNPG clusters from backup → Substrate → kagent → secrets → wait for `desiredRevision == latestSuccessfulRevision`.
+- **Restore order, on paper.** Lock file at the old commit → CNPG clusters from backup → Substrate → kagent → secrets → wait for `desiredRevision == latestSuccessfulRevision`. The Platform as the course installs it configures **no backup** for its CloudNativePG Clusters (no `Backup`, no `ScheduledBackup`, no object store for WAL): this order is a plan until you add one. Until then a deleted cluster loses what kagent, Keycloak, Agent Substrate and the gateway keep in their databases.
 
 ### Reading, not shown live
 
@@ -340,7 +339,9 @@ callbacks:
 
 Not run on the Platform: only the harness author's offline laptop run (2026-12-07) is recorded.
 
-## 6. Optimisation loop with Langfuse (20 min)
+## 6. Optimisation loop (20 min; L4.6 runs on Langfuse)
+
+> **Which trace store.** The Platform's default store is Phoenix. The Go program of L4.6 calls Langfuse's API, so it needs `OBSERVABILITY_PROVIDER=langfuse`; on the default Platform only the recorded run can be replayed. A port to Phoenix is a proposal, not built (`research/proposals/PROPOSAL-2026-12-28-l46-on-phoenix.md`). The text of this block is about Langfuse for that reason.
 
 >. The loop is a Go program, standard library only, in lab `labs/L4.6-langfuse-optimisation-loop/` with offline tests (model calls through agentgateway v1.8.1 to Ollama Cloud `gpt-oss:120b`; Langfuse 4.88.0). Langfuse API facts that were not exercised were read on 2026-12-07 from the pages listed under Sources; a fact from the OpenAPI spec is the cloud spec (version "4"), not the `4.88.0` instance in the lock file.
 
@@ -392,7 +393,7 @@ Marked **observed for the recorded run; a live re-run is not recorded.** The Lan
 
 ## 7. Capstone and wrap
 
-Brief and rubric: `labs/CAPSTONE.md` (100 points, pass 70, about 8 h, self-paced after Day 4, optional). It is the learner's own always-on agent team on their own Platform: agents with routines (`ScheduledRun`), connectors as `RemoteMCPServer` behind `EgressPolicy`, the Client apps over the Tailscale Add-on, and an eval gate. **Always-on defaults**, and the "bots" explanation that this block owes the learner: sleep is automatic (a turn boundary triggers a `VOLUMES` snapshot), wake is external (an A2A message, a push, or a `ScheduledRun`), and memory lives outside the process. Two defaults stay as they are: kagent's **7-day idle-session cleanup** stays on (it deletes idle Sessions after `idle_ttl`, default 7 days, sweep every minute; a bot that keeps one long chat Session loses its runtime state after a week of silence, so keep state in durable volumes or an external store), and `ScheduledRun` schedules are written in **UTC with the local time in a comment**. See `labs/CAPSTONE.md`. Alternative theme for SREs: Levan's self-healing "Autonomous k8s engineer", cited only. Deadline: 25 December 2026, the same as the homework; homework is checked by the mentor; the certificate needs homework 1 only, and the capstone is optional. **The always-on agent may be a `byo` ADK workflow**, written in Go (Day 2, Day 3) or as a declarative document (block 5, L4.5). The rubric does not change: the agent counts under "Agents with routines", and a workflow that does is expected to show its graph in Git, a run, and its trace in Langfuse. A declarative document on kagent `v1.0.1` means a `byo` image with the document baked in; `workflowFrom` is a preview on a branch, so a capstone must not depend on it.
+Brief and rubric: `labs/CAPSTONE.md` (100 points, pass 70, about 8 h, self-paced after Day 4, optional). It is the learner's own always-on agent team on their own Platform: agents with routines (`ScheduledRun`), connectors as `RemoteMCPServer` behind `EgressPolicy`, the Client apps over the Tailscale Add-on, and an eval gate. **Always-on defaults**, and the "bots" explanation that this block owes the learner: sleep is automatic (a turn boundary triggers a `VOLUMES` snapshot), wake is external (an A2A message, a push, or a `ScheduledRun`), and memory lives outside the process. Two defaults stay as they are: kagent's **7-day idle-session cleanup** stays on (it deletes idle Sessions after `idle_ttl`, default 7 days, sweep every minute; a bot that keeps one long chat Session loses its runtime state after a week of silence, so keep state in durable volumes or an external store), and `ScheduledRun` schedules are written in **UTC with the local time in a comment**. See `labs/CAPSTONE.md`. Alternative theme for SREs: Levan's self-healing "Autonomous k8s engineer", cited only. Deadline: 25 December 2026, the same as the homework; homework is checked by the mentor; the certificate needs homework 1 only, and the capstone is optional. **The always-on agent may be a `byo` ADK workflow**, written in Go (Day 2, Day 3) or as a declarative document (block 5, L4.5). The rubric does not change: the agent counts under "Agents with routines", and a workflow that does is expected to show its graph in Git, a run, and its trace in the trace store. A declarative document on kagent `v1.0.1` means a `byo` image with the document baked in; `workflowFrom` is a preview on a branch, so a capstone must not depend on it.
 
 ## Recorded, not shown live
 
@@ -410,7 +411,7 @@ Design, from `research/proposals/PROPOSAL-kagent-admin-agent.md` (a draft, read 
 
 | | |
 |---|---|
-| Command | ask the Admin Agent "what is broken?" (it calls `system_health`), then ask it to create a small agent and show the approval prompt before the write; open the trace in Langfuse |
+| Command | ask the Admin Agent "what is broken?" (it calls `system_health`), then ask it to create a small agent and show the approval prompt before the write; open the trace in the trace store (Phoenix) |
 | Expected | — |
 | Timebox | 10 min |
 | Fallback | A saved screenshot and the tool table from the proposal |
@@ -419,12 +420,12 @@ The build lab (about 1.5 h in the proposal) stays an Add-on. It is not on the Da
 
 ### The hosted platform with the Client apps (was a 5 min demo)
 
-The instructor shows a hosted Platform and the Client apps against it, short (5 min): pi-bot on the desktop and kagent-mobile on the phone. They are the same agents, traces and scores you built, reached from outside the cluster; in the capstone that path is the Tailscale Add-on, which no Day depends on. Both apps are to move from `KAGENT_TOKEN` to Keycloak OIDC. Show: a chat in an app, the resulting trace in Langfuse, a chat feedback score on that trace. Fallback: recorded screen capture. The older two-provider A2A relay is kept as an optional extension (`labs/demo-a2a-providers`).
+The instructor shows a hosted Platform and the Client apps against it, short (5 min): pi-bot on the desktop and kagent-mobile on the phone. They are the same agents, traces and scores you built, reached from outside the cluster; in the capstone that path is the Tailscale Add-on, which no Day depends on. Both apps are to move from `KAGENT_TOKEN` to Keycloak OIDC. Show: a chat in an app, the resulting trace in the trace store, a chat feedback score on that trace (with Langfuse). Fallback: recorded screen capture. The older two-provider A2A relay is kept as an optional extension (`labs/demo-a2a-providers`).
 
 ## Checkpoint (end of Day 4)
 
-- [ ] One Langfuse trace with spans from at least two services, and a note on the unlinked hop.
-- [ ] An eval gate that fails the workflow on the in-cluster runner after a regression and passes on the golden trace; a score visible in Langfuse.
+- [ ] One trace with spans from at least two services, and a note on the unlinked hop.
+- [ ] An eval gate that fails the workflow on the in-cluster runner after a regression and passes on the golden trace; a score visible in your trace store.
 - [ ] A runbook with six drills, each symptom → signal → command → fix.
 - [ ] A lock-file patch-bump pull request with its ArgoCD sync result, and a written CA rotation plan.
 - [ ] Optional, L4.5 and L4.6: a declarative document validated or baked into a `byo` image with its status line written down (branch, not release), and an optimisation-loop design with the acceptance rule and the three guard rails.
@@ -437,12 +438,8 @@ The instructor shows a hosted Platform and the Client apps against it, short (5 
 
 ## Sources
 
-- ADRs 0001, 0002, 0003, 0006, 0007, 0008, 0009, 0011, 0013, 0015, 0016, 0017, 0018, 0019 (`docs/adr/`).
-- `research/proposals/PROPOSAL-2026-11-22-crosscutting.md` section 3 (ScheduledRun, idle TTL); `research/proposals/PROPOSAL-kagent-admin-agent.md`; `modules/evals-module/PROPOSAL-2026-10-29.md`.
 - kagent `v1.0.1`: `docs/architecture/telemetry.md`, `configuration-and-compilation.md`, `egress-policies.md`, `docs/lifecycle-retries.md`, `helm/README.md`.
 - agentgateway `v1.7.0`: `schema/config.md`, `examples/fault-injection`. <!-- pin:evidence -->
 - agentevals: `README.md`, `docs/eval-set-format.md`, `src/agentevals/cli.py` (the 2026-11-15 reading was at `v0.13.0`).
-- Course: `review/ADR-PROPOSAL-RECONCILIATION-2026-11-27.md`, `research/notes/BOOK-EXAMPLES-DEEP-DIVE-2026-11-27.md`, `research/notes/LEVAN-DEMO-REPO-DEEP-DIVE-2026-11-27.md`.
-- ADR-0020 (`docs/adr/`); `research/notes/ADK-MATERIALS-REVIEW-2026-12-07.md` (sections 2.2, 3.3).
 - Block 5, `dimetron/kagent` branch `feat/adk-declarative-workflows` at `5e0ffea3` (Apache-2.0), read 2026-12-07: `docs/architecture/workflow-agents.md`, `workflow-patterns.md`, `go/adk/pkg/declarative/` (`spec.go`, `validate.go`, `cel_node.go`, `hooks.go`, `prompts.go`, `mcp.go`, `mcp_test.go`), `go/adk/examples/declarative/main.go`, `go/adk/examples/workflow/llm-router/`. Go side of the router: `google/adk-go` `v2.9.0`, `examples/workflow/routing/llm/main.go` (Apache-2.0, Copyright 2026 Google LLC), read in the local Go module cache.
 - Block 6, Langfuse docs, all read 2026-12-07: https://langfuse.com/docs/prompt-management/get-started.md, https://langfuse.com/docs/prompt-management/features/prompt-version-control.md, https://langfuse.com/docs/evaluation/experiments/datasets.md, https://langfuse.com/docs/evaluation/experiments/experiments-via-sdk.md, https://langfuse.com/docs/evaluation/experiments/experiments-via-ui.md, https://langfuse.com/docs/evaluation/experiments/experiments-ci-cd.md, https://langfuse.com/docs/evaluation/experiments/data-model.md, https://langfuse.com/docs/evaluation/evaluation-methods/llm-as-a-judge.md, and the OpenAPI spec https://cloud.langfuse.com/generated/api/openapi.yml. The page `https://langfuse.com/docs/evaluation/experiments/overview.md` answered 404, so the experiments facts come from the pages above.
