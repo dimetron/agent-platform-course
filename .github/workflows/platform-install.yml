@@ -7,10 +7,12 @@
 #   istio-tls      ISTIO=true INGRESS_TLS=true (the Istio Add-on and the HTTPS listener)
 #   codespace-acl  the default install on a Docker disk that carries the default ACL of a GitHub Codespace
 #                  (no execute bit for others); bootstrap/docker-host-fix.sh must repair it
+#   k3s            the default install on k3s instead of kind, on linux/arm64: k3s with a containerd of its
+#                  own, crun and separate CNI plugins (.github/scripts/k3s-containerd.sh)
 #   devcontainer   the default install inside the dev container (.devcontainer/, what a Codespace runs),
 #                  Docker inside the container, its volume under the same ACL
 #
-# A runner is linux/amd64 with 4 CPUs and 16 GB of memory, the size of a 4-core Codespace.
+# A runner is linux/amd64 (k3s: linux/arm64) with 4 CPUs and 16 GB of memory, the size of a 4-core Codespace.
 # Without a provider key the model call of the test is skipped (SKIP 6-chat), everything else runs.
 # To run it too, add one repository secret: OLLAMA_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY or OPENROUTER_API_KEY.
 #
@@ -23,7 +25,7 @@ on:
       - course/platform/**
       - course/Day1/labs/e2e/**
       - .devcontainer/**
-      - .github/scripts/ci-install-test.sh
+      - .github/scripts/**
       - .github/workflows/platform-install.yml
   push:
     branches: ['ci/**']
@@ -42,7 +44,7 @@ env:
 jobs:
   install:
     name: ${{ matrix.flavour }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ matrix.runner || 'ubuntu-24.04' }}
     timeout-minutes: 90
     strategy:
       fail-fast: false
@@ -53,6 +55,7 @@ jobs:
           - { flavour: tempo, provider: tempo }
           - { flavour: istio-tls, istio: 'true', tls: 'true' }
           - { flavour: codespace-acl, acl: 'true' }
+          - { flavour: k3s, k3s: 'true', runner: ubuntu-24.04-arm }
     env:
       FLAVOUR: ${{ matrix.flavour }}
       OBSERVABILITY_PROVIDER: ${{ matrix.provider || 'phoenix' }}
@@ -99,8 +102,9 @@ jobs:
           set -euo pipefail
           mkdir -p "$HOME/.local/bin"
           go install "sigs.k8s.io/kind@$(jq -er .kind.version course/platform/platform-lock.json)"
-          curl -fsSL --retry 3 -o kubectl "https://dl.k8s.io/release/$KUBECTL_VERSION/bin/linux/amd64/kubectl"
-          echo "$(curl -fsSL --retry 3 "https://dl.k8s.io/release/$KUBECTL_VERSION/bin/linux/amd64/kubectl.sha256")  kubectl" | sha256sum -c --quiet -
+          url="https://dl.k8s.io/release/$KUBECTL_VERSION/bin/linux/$(dpkg --print-architecture)/kubectl"
+          curl -fsSL --retry 3 -o kubectl "$url"
+          echo "$(curl -fsSL --retry 3 "$url.sha256")  kubectl" | sha256sum -c --quiet -
           install -m 0755 kubectl "$HOME/.local/bin/kubectl" && rm kubectl
           course/platform/bootstrap/install-kagent-cli.sh
           course/platform/bootstrap/install-kubectl-ate.sh
@@ -115,6 +119,10 @@ jobs:
           root="$(docker info --format '{{.DockerRootDir}}')"
           sudo setfacl -d -m o::rw "$root/volumes"
           sudo getfacl -p "$root/volumes"
+
+      - name: Start k3s with its own containerd
+        if: matrix.k3s == 'true'
+        run: .github/scripts/k3s-containerd.sh
 
       - name: Install the Platform and run the install test
         if: steps.have.outputs.run == 'true'

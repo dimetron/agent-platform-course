@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Production install bootstrap (ADR-0002): the only imperative steps of the Platform.
-#   1. kind cluster on the pinned node image, proxy ARP on each node; or a cluster you already have (k3s),
-#      named by KUBE_CONTEXT
+#   1. kind cluster on the pinned node image, proxy ARP on each node; or a cluster you already have: k3s as
+#      the current kubectl context, or the one KUBE_CONTEXT names (bootstrap/kube-context.sh)
 #   2. ArgoCD at the pinned version
 #   3. the provider key as a Secret (from your shell, never from Git)
 #   4. the root Application; from here on ArgoCD installs everything, in sync-wave order
@@ -10,12 +10,12 @@
 #         ./bootstrap/bootstrap.sh            # no URL: Gitea in the cluster serves this working tree
 #         ENV_FILE=/path/to/.env ./bootstrap/bootstrap.sh   # take the provider key from an env file
 #         LLM_PROVIDER=gemini ./bootstrap/bootstrap.sh           # choose the provider when several keys are set
-#         KUBE_CONTEXT=my-k3s ./bootstrap/bootstrap.sh           # install on a cluster you already have (k3s), no kind
+#         KUBE_CONTEXT=my-k3s ./bootstrap/bootstrap.sh           # install on this cluster, no kind
+#         CLUSTER=platform ./bootstrap/bootstrap.sh              # kind, also when the current context is k3s
 # Status: see the Day 1 lab L1.1 README for what a recorded run has proven.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LOCK="$ROOT/platform-lock.json"
-CLUSTER="${CLUSTER:-platform}"
 KIND_CONFIG="${KIND_CONFIG:-$ROOT/kind/kind-config.yaml}"
 PLATFORM_REPO_URL="${PLATFORM_REPO_URL:-}"
 PLATFORM_REPO_REVISION="${PLATFORM_REPO_REVISION:-HEAD}"
@@ -35,10 +35,11 @@ key_for() { # VAR: the value from the shell, else from ENV_FILE
   printf '%s' "$v"
 }
 
-# The cluster. Default: a kind cluster named $CLUSTER, made here (context kind-$CLUSTER).
-# KUBE_CONTEXT (shell or .env) names a cluster you already have instead, for example k3s: nothing is
-# created or deleted, and the kind steps (port mapping, proxy ARP through docker) are left out.
-KUBE_CONTEXT="$(key_for KUBE_CONTEXT)"
+# The cluster: one you already have (k3s is found by itself), else a kind cluster named $CLUSTER, made here.
+# With your own cluster nothing is created or deleted, kind and Docker are not needed, and KUBE_CONTEXT is
+# its kubectl context from here on.
+KUBE_CONTEXT="$("$ROOT/bootstrap/kube-context.sh")"
+CLUSTER="${CLUSTER:-platform}"
 CTX="${KUBE_CONTEXT:-kind-$CLUSTER}"
 tools="kubectl jq git curl"; [[ -n "$KUBE_CONTEXT" ]] || tools="docker kind $tools"
 for tool in $tools; do
@@ -113,15 +114,15 @@ if [[ -n "$KUBE_CONTEXT" ]]; then
   ISTIO_CNI_BIN_DIR="$(key_for ISTIO_CNI_BIN_DIR)"; ISTIO_CNI_CONF_DIR="$(key_for ISTIO_CNI_CONF_DIR)"
   if [[ -z "$ISTIO_CNI_BIN_DIR$ISTIO_CNI_CONF_DIR" ]]; then
     node="$(k get nodes -o jsonpath='{.items[0].metadata.name}')"
-    cni_script='for f in /h/etc/containerd/config.toml /h/var/lib/rancher/k3s/agent/etc/containerd/config.toml; do [ -r "$f" ] || continue; awk "/^[[:space:]]*\\[/ { s = (\$0 ~ /\\.cni\\]/) } s && /^[[:space:]]*(bin_dirs?|conf_dir)[[:space:]]*=/" "$f"; break; done'
+    cni_script='for f in /h/etc/containerd/*.toml /h/var/lib/rancher/k3s/agent/etc/containerd/config.toml; do [ -r "$f" ] || continue; awk "/^[[:space:]]*\\[/ { s = (\$0 ~ /\\.cni\\]/) } s && /^[[:space:]]*(bin_dirs?|conf_dir)[[:space:]]*=/" "$f"; done'
     overrides="$(jq -cn --arg node "$node" --arg image "$(lock .images.tools)" --arg script "$cni_script" '{spec: {
       nodeName: $node, hostNetwork: true, tolerations: [{operator: "Exists"}],
       containers: [{name: "c", image: $image, command: ["sh", "-c", $script], volumeMounts: [{name: "h", mountPath: "/h", readOnly: true}]}],
       volumes: [{name: "h", hostPath: {path: "/"}}]}}')"
     cni="$(k run "cni-dirs-$RANDOM" -n default --rm -i --quiet --restart=Never --image="$(lock .images.tools)" \
       --overrides="$overrides" 2>/dev/null | tr -d '\r' || true)"
-    bin="$(printf '%s\n' "$cni" | grep -E '^[[:space:]]*bin_dirs?' | head -n1 | sed -E "s/^[^'\"]*['\"]([^'\"]+)['\"].*/\1/")"
-    conf="$(printf '%s\n' "$cni" | grep -E '^[[:space:]]*conf_dir' | head -n1 | sed -E "s/^[^'\"]*['\"]([^'\"]+)['\"].*/\1/")"
+    bin="$(printf '%s\n' "$cni" | sed -nE "s/^[[:space:]]*bin_dirs?[^'\"]*['\"]([^'\"]+)['\"].*/\1/p" | sed -n 1p)"   # empty when no file names one
+    conf="$(printf '%s\n' "$cni" | sed -nE "s/^[[:space:]]*conf_dir[^'\"]*['\"]([^'\"]+)['\"].*/\1/p" | sed -n 1p)"
     if [[ "$bin" == /* && "$bin" != /var/lib/rancher/* ]]; then ISTIO_CNI_BIN_DIR="$bin"; ISTIO_CNI_CONF_DIR="${conf:-/etc/cni/net.d}"; fi
   fi
   [[ -n "$ISTIO_CNI_BIN_DIR" ]] && echo "    CNI of the node's containerd: plugins $ISTIO_CNI_BIN_DIR, config ${ISTIO_CNI_CONF_DIR:-/etc/cni/net.d}"
@@ -182,26 +183,43 @@ fi
 step "2/4 ArgoCD $(lock .argocd.version)"
 for _ in $(seq 1 30); do k get --raw=/readyz >/dev/null 2>&1 && break; sleep 2; done
 k create namespace argocd --dry-run=client -o yaml | k apply -f - >/dev/null
-# On kind, pull ArgoCD's images into the node first, each up to four times. One failed pull from a public
-# registry (ErrImagePull on redis, seen in CI on 2026-12-28) otherwise waits out the kubelet's back-off and
-# the rollout below times out. A cluster of your own (KUBE_CONTEXT) pulls by itself.
+# On kind, pull ArgoCD's images into the node first. One failed pull from a public registry otherwise waits
+# out the kubelet's back-off and the rollout below times out. public.ecr.aws refuses some machines for
+# minutes at a time, so its copies of the Docker Official Images (Redis) have two other sources with the same
+# tag. A cluster of your own (KUBE_CONTEXT) pulls by itself.
+node_pull() { # node_pull IMAGE: pull it into the kind node; on failure print the last line of the error
+  local out
+  out="$(docker exec "$CLUSTER-control-plane" crictl pull "$1" 2>&1)" && return 0
+  echo "    $1: pull failed: $(printf '%s\n' "$out" | tail -n1)" >&2
+  return 1
+}
+preload_image() { # preload_image IMAGE: the image is in the kind node under this name afterwards
+  local image="$1" try source out
+  for try in 1 2 3; do
+    node_pull "$image" && return 0
+    [[ "$try" == 3 ]] || sleep $((try * 5))
+  done
+  if [[ "$image" == public.ecr.aws/docker/library/* ]]; then
+    for source in mirror.gcr.io/library docker.io/library; do
+      source="$source/${image#public.ecr.aws/docker/library/}"
+      if node_pull "$source" &&
+        docker exec "$CLUSTER-control-plane" ctr -n k8s.io images tag --force "$source" "$image" >/dev/null; then
+        echo "    $image: taken from $source"
+        return 0
+      fi
+    done
+  fi
+  # Last try: the host's Docker pulls it, kind loads it into the node.
+  if out="$(docker pull -q "$image" 2>&1 && kind load docker-image --name "$CLUSTER" "$image" 2>&1)"; then
+    echo "    $image: pulled by the host's Docker and loaded into the node"
+    return 0
+  fi
+  echo "warning: could not get $image into the node, the kubelet will try again: $(printf '%s\n' "$out" | tail -n1)" >&2
+}
 argocd_manifest="$(render_argocd)"
 if [[ -z "$KUBE_CONTEXT" ]]; then
   for image in $(printf '%s\n' "$argocd_manifest" | sed -n 's/^[[:space:]]*image:[[:space:]]*"\{0,1\}\([^"[:space:]]*\)"\{0,1\}.*/\1/p' | sort -u); do
-    for try in 1 2 3 4; do
-      docker exec "$CLUSTER-control-plane" crictl pull "$image" >/dev/null 2>&1 && break
-      if [[ "$try" == 4 ]]; then
-        # The node's own pulls keep failing (seen in CI: public.ecr.aws refused the node every time, while
-        # Docker on the same host had no trouble). Pull with the host's Docker and load it into the node.
-        if docker pull -q "$image" >/dev/null 2>&1 && kind load docker-image --name "$CLUSTER" "$image" >/dev/null 2>&1; then
-          echo "    $image: pulled by the host's Docker and loaded into the node"
-        else
-          echo "warning: could not pull $image into the node; the kubelet will try again" >&2
-        fi
-        break
-      fi
-      sleep $((try * 5))
-    done
+    preload_image "$image"
   done
 fi
 printf '%s\n' "$argocd_manifest" | k apply -n argocd --server-side --force-conflicts -f - >/dev/null

@@ -6,10 +6,11 @@
 #         KAGENT_BIN=/path/to/kagent ./bootstrap/kagent-cli.sh version
 # The local port is a free one picked by kubectl; KAGENT_PORT=<port> fixes it.
 set -euo pipefail
+KUBE_CONTEXT="$("$(dirname "${BASH_SOURCE[0]}")/kube-context.sh")"   # a cluster that kind did not make (k3s), or empty
 CLUSTER="${CLUSTER:-platform}"
 KAGENT="${KAGENT_BIN:-kagent}"
 PORT="${KAGENT_PORT:-}"
-ctx="${KUBE_CONTEXT:-kind-$CLUSTER}"   # KUBE_CONTEXT: a cluster that kind did not make (k3s)
+ctx="${KUBE_CONTEXT:-kind-$CLUSTER}"
 
 command -v "$KAGENT" >/dev/null || { echo "error: no kagent CLI; run ./bootstrap/install-kagent-cli.sh (or: task install-kagent)" >&2; exit 1; }
 if [[ "$*" == "version --client" ]]; then exec "$KAGENT" version --client; fi

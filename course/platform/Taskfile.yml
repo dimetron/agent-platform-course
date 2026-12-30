@@ -2,28 +2,24 @@
 # install path: every task runs one script or one kubectl or kagent command that you can also run by hand.
 # Install: go install github.com/go-task/task/v3/cmd/task@v3.54.0     List: task --list
 # Another cluster name: CLUSTER=<name> task <task> (default: platform).
-# A cluster you already have, such as k3s: KUBE_CONTEXT=<context> (shell or .env); task up then installs on it
-# and makes no kind cluster.
+# A cluster you already have: with k3s as the current kubectl context, or KUBE_CONTEXT=<context> (shell or .env),
+# task up installs on it and makes no kind cluster (bootstrap/kube-context.sh).
 version: '3'
 
 vars:
-  CLUSTER: '{{.CLUSTER | default "platform"}}'
-  # KUBE_CONTEXT from the shell, else from .env; empty means the kind cluster kind-<CLUSTER>.
+  CLUSTER: '{{.CLUSTER}}'   # the kind cluster you named, else empty
+  # The context of your own cluster (KUBE_CONTEXT, or k3s as the current context); empty: the kind cluster.
   KUBE_CONTEXT:
-    sh: |
-      c="${KUBE_CONTEXT:-}"
-      if [ -z "$c" ] && [ -r .env ]; then c="$(sed -n 's/^[[:space:]]*\(export[[:space:]]\{1,\}\)\{0,1\}KUBE_CONTEXT=//p' .env | tail -n1 | tr -d "\"'")"; fi
-      echo "$c"
-  CTX: '{{if .KUBE_CONTEXT}}{{.KUBE_CONTEXT}}{{else}}kind-{{.CLUSTER}}{{end}}'
+    sh: CLUSTER='{{.CLUSTER}}' ./bootstrap/kube-context.sh
+  KIND_CLUSTER: '{{.CLUSTER | default "platform"}}'
+  CTX: '{{if .KUBE_CONTEXT}}{{.KUBE_CONTEXT}}{{else}}kind-{{.KIND_CLUSTER}}{{end}}'
   # The port in http://<name>.localhost:<port>: HOST_PORT from the shell, else from .env, else the lock file.
   PORT:
     sh: |
       p="${HOST_PORT:-}"
       if [ -z "$p" ] && [ -r .env ]; then p="$(sed -n 's/^[[:space:]]*\(export[[:space:]]\{1,\}\)\{0,1\}HOST_PORT=//p' .env | tail -n1 | tr -d "\"'")"; fi
-      # On a cluster of your own (KUBE_CONTEXT) the default is the entry point's NodePort, as in bootstrap.sh.
-      c="${KUBE_CONTEXT:-}"
-      if [ -z "$c" ] && [ -r .env ]; then c="$(sed -n 's/^[[:space:]]*\(export[[:space:]]\{1,\}\)\{0,1\}KUBE_CONTEXT=//p' .env | tail -n1 | tr -d "\"'")"; fi
-      if [ -z "$p" ] && [ -n "$c" ]; then p="$(jq -r .access.nodePort platform-lock.json)"; fi
+      # On a cluster of your own the default is the entry point's NodePort, as in bootstrap.sh.
+      if [ -z "$p" ] && [ -n "{{.KUBE_CONTEXT}}" ]; then p="$(jq -r .access.nodePort platform-lock.json)"; fi
       echo "${p:-$(jq -r .access.hostPort platform-lock.json)}"
   # The entry point's Service listens on its NodePort number (components/ingress); task forward goes there.
   NODE_PORT:
@@ -84,21 +80,21 @@ tasks:
 
   # ---------------------------------------------------------------- Platform
   up:
-    desc: Create the kind cluster and start the Production install (provider key from your shell or .env); with KUBE_CONTEXT, install on that cluster (k3s) instead
-    cmds: ['CLUSTER={{.CLUSTER}} ./bootstrap/bootstrap.sh']
+    desc: Create the kind cluster and start the Production install (provider key from your shell or .env); on k3s, or with KUBE_CONTEXT, install on that cluster instead
+    cmds: ['CLUSTER={{.KIND_CLUSTER}} ./bootstrap/bootstrap.sh']
 
   up-tui:
     desc: 'The same install with a terminal UI: a form, the bootstrap output, then the Applications (needs Go). Only watch: task tui -- --watch'
     aliases: [tui]
     interactive: true
-    cmds: ['CLUSTER={{.CLUSTER}} ./bootstrap/bootstrap-tui.sh {{.CLI_ARGS}}']
+    cmds: ['CLUSTER={{.KIND_CLUSTER}} ./bootstrap/bootstrap-tui.sh {{.CLI_ARGS}}']
 
   docker-host-fix:
     desc: 'Codespace: repair Docker''s disk when containers fail with "permission denied" (task up does it by itself; this is for a cluster made before)'
     aliases: [codespace-fix]
     cmds:
       - ./bootstrap/docker-host-fix.sh
-      - ./bootstrap/docker-host-fix.sh verify {{.CLUSTER}}
+      - ./bootstrap/docker-host-fix.sh verify {{.KIND_CLUSTER}}
 
   status:
     desc: Show every ArgoCD Application with its sync and health status
@@ -107,7 +103,7 @@ tasks:
   health:
     desc: 'Health dashboard: checks the Applications, pods and Agents, then pings every Agent in parallel; no answer within SLA seconds fails (SLA=120 PARALLEL=0 AGENTS="a b" PING=0; a ping is a model call)'
     interactive: true
-    env: { CLUSTER: '{{.CLUSTER}}', AGENTS: '{{.AGENTS}}', PING: '{{.PING | default "1"}}', SLA: '{{.SLA | default "120"}}', PARALLEL: '{{.PARALLEL | default "0"}}' }
+    env: { CLUSTER: '{{.KIND_CLUSTER}}', AGENTS: '{{.AGENTS}}', PING: '{{.PING | default "1"}}', SLA: '{{.SLA | default "120"}}', PARALLEL: '{{.PARALLEL | default "0"}}' }
     cmds: ['./bootstrap/health.sh {{.CLI_ARGS}}']
 
   watch:
@@ -116,7 +112,7 @@ tasks:
 
   push:
     desc: Push the working tree to the Gitea in the cluster; ArgoCD then syncs the change
-    cmds: ['CLUSTER={{.CLUSTER}} ./bootstrap/push-to-gitea.sh']
+    cmds: ['CLUSTER={{.KIND_CLUSTER}} ./bootstrap/push-to-gitea.sh']
 
   urls:
     desc: Print the UI addresses and the learner login
@@ -153,13 +149,13 @@ tasks:
   mesh:
     desc: 'Istio Add-on: list the pods ztunnel really serves; fails when a pod of a mesh namespace is not served'
     dir: tools/meshctl
-    env: { CLUSTER: '{{.CLUSTER}}' }
+    env: { CLUSTER: '{{.KIND_CLUSTER}}' }
     cmds: ['go run . check']
 
   mesh-repair:
     desc: 'Istio Add-on: after a restart of the node or of Docker, restart the pods that came up outside the mesh'
     dir: tools/meshctl
-    env: { CLUSTER: '{{.CLUSTER}}' }
+    env: { CLUSTER: '{{.KIND_CLUSTER}}' }
     cmds: ['go run . repair']
 
   password:
@@ -171,7 +167,7 @@ tasks:
   users:
     desc: 'Realm roles and users through Git (realmctl): task users -- list | grant bob mcp-admin | revoke bob mcp-admin | add carol --roles mcp-user | remove carol | status | apply'
     dir: tools/realmctl
-    env: { CLUSTER: '{{.CLUSTER}}', KEYCLOAK_URL: 'http://keycloak.localhost:{{.PORT}}' }
+    env: { CLUSTER: '{{.KIND_CLUSTER}}', KEYCLOAK_URL: 'http://keycloak.localhost:{{.PORT}}' }
     cmds: ['go run . {{.CLI_ARGS}}']
 
   schedule:
@@ -205,9 +201,9 @@ tasks:
     cmds:
       - |
         set -e
-        learner=$(task password CLUSTER={{.CLUSTER}})
-        shared=$(task password-users CLUSTER={{.CLUSTER}})
-        admin=$(task password-keycloak CLUSTER={{.CLUSTER}})
+        learner=$(task password CLUSTER={{.KIND_CLUSTER}})
+        shared=$(task password-users CLUSTER={{.KIND_CLUSTER}})
+        admin=$(task password-keycloak CLUSTER={{.KIND_CLUSTER}})
         users=$(cd tools/realmctl && go run . list | awk '/^  users:/ {u=1; next} u && NF {print $1}')
         printf '%-12s %-34s %s\n' USER PASSWORD 'SIGN IN TO'
         printf '%-12s %-34s %s\n' learner "$learner" 'Platform UIs (SSO)'
@@ -217,56 +213,56 @@ tasks:
   # ---------------------------------------------------------------- kagent CLI (each call opens a port-forward to the controller)
   kagent:
     desc: 'Run any kagent CLI command against the Platform, e.g. task kagent -- agent list'
-    cmds: ['CLUSTER={{.CLUSTER}} {{.KAGENT_SH}} {{.CLI_ARGS}}']
+    cmds: ['CLUSTER={{.KIND_CLUSTER}} {{.KAGENT_SH}} {{.CLI_ARGS}}']
 
   kagent-version:
     desc: Print the kagent CLI and server versions (both must be 1.1.1)
-    cmds: ['CLUSTER={{.CLUSTER}} {{.KAGENT_SH}} version']
+    cmds: ['CLUSTER={{.KIND_CLUSTER}} {{.KAGENT_SH}} version']
 
   agents:
     desc: List the Agents
-    cmds: ['CLUSTER={{.CLUSTER}} {{.KAGENT_SH}} agent list']
+    cmds: ['CLUSTER={{.KIND_CLUSTER}} {{.KAGENT_SH}} agent list']
 
   agent:
     desc: Show one Agent (AGENT=hello)
-    cmds: ['CLUSTER={{.CLUSTER}} {{.KAGENT_SH}} agent get "$AGENT"']
+    cmds: ['CLUSTER={{.KIND_CLUSTER}} {{.KAGENT_SH}} agent get "$AGENT"']
     env: { AGENT: '{{.AGENT}}' }
 
   templates:
     desc: List the AgentTemplates
-    cmds: ['CLUSTER={{.CLUSTER}} {{.KAGENT_SH}} agent template list']
+    cmds: ['CLUSTER={{.KIND_CLUSTER}} {{.KAGENT_SH}} agent template list']
 
   apply:
     desc: Create or update an Agent or AgentTemplate from a manifest (FILE=path)
     requires: { vars: [FILE] }
-    cmds: ['CLUSTER={{.CLUSTER}} {{.KAGENT_SH}} apply -f "$FILE"']
+    cmds: ['CLUSTER={{.KIND_CLUSTER}} {{.KAGENT_SH}} apply -f "$FILE"']
     env: { FILE: '{{.FILE}}' }
 
   sessions:
     desc: List your Sessions
-    cmds: ['CLUSTER={{.CLUSTER}} {{.KAGENT_SH}} agent session list']
+    cmds: ['CLUSTER={{.KIND_CLUSTER}} {{.KAGENT_SH}} agent session list']
 
   session:
     desc: Show one Session (SESSION=<id>)
     requires: { vars: [SESSION] }
-    cmds: ['CLUSTER={{.CLUSTER}} {{.KAGENT_SH}} agent session get "$SESSION"']
+    cmds: ['CLUSTER={{.KIND_CLUSTER}} {{.KAGENT_SH}} agent session get "$SESSION"']
     env: { SESSION: '{{.SESSION}}' }
 
   session-new:
     desc: Start a Session with an Agent and print its id (AGENT=hello)
-    cmds: ['CLUSTER={{.CLUSTER}} {{.KAGENT_SH}} agent session create --agent "$AGENT" -o json | jq -r .session.id']
+    cmds: ['CLUSTER={{.KIND_CLUSTER}} {{.KAGENT_SH}} agent session create --agent "$AGENT" -o json | jq -r .session.id']
     env: { AGENT: '{{.AGENT}}' }
 
   session-delete:
     desc: Delete a Session (SESSION=<id>)
     requires: { vars: [SESSION] }
-    cmds: ['CLUSTER={{.CLUSTER}} {{.KAGENT_SH}} agent session delete "$SESSION"']
+    cmds: ['CLUSTER={{.KIND_CLUSTER}} {{.KAGENT_SH}} agent session delete "$SESSION"']
     env: { SESSION: '{{.SESSION}}' }
 
   chat:
     desc: 'Send one message and stream the answer: task chat AGENT=hello TASK="Hi" (SESSION=<id> continues a conversation)'
     requires: { vars: [TASK] }
-    env: { AGENT: '{{.AGENT}}', SESSION: '{{.SESSION}}', CHAT_TASK: '{{.TASK}}', CLUSTER: '{{.CLUSTER}}' }
+    env: { AGENT: '{{.AGENT}}', SESSION: '{{.SESSION}}', CHAT_TASK: '{{.TASK}}', CLUSTER: '{{.KIND_CLUSTER}}' }
     cmds:
       - |
         if [ -z "$SESSION" ]; then
@@ -288,7 +284,7 @@ tasks:
   # ---------------------------------------------------------------- tests and teardown
   test:
     desc: Run the Day 1 install test against this cluster
-    cmds: ['CLUSTER={{.CLUSTER}} REUSE=1 ../Day1/labs/e2e/test-day1-install.sh']
+    cmds: ['CLUSTER={{.KIND_CLUSTER}} REUSE=1 ../Day1/labs/e2e/test-day1-install.sh']
 
   test-fresh:
     desc: Run the Day 1 install test on a new cluster that is deleted at the end (needs the host port free)
@@ -297,16 +293,16 @@ tasks:
   test-agents:
     desc: 'Agents end to end: one real turn for every Agent, each must answer what is expected (AGENTS="a b" for some; costs model calls)'
     aliases: [test-e2e]
-    env: { CLUSTER: '{{.CLUSTER}}', AGENTS: '{{.AGENTS}}' }
+    env: { CLUSTER: '{{.KIND_CLUSTER}}', AGENTS: '{{.AGENTS}}' }
     cmds: ['KAGENT_CLI="${KAGENT_BIN:-kagent}" ../Day1/labs/e2e/test-agents.sh']
 
   down:
     desc: Delete the kind cluster and everything in it, including the databases (never a KUBE_CONTEXT cluster)
-    prompt: Delete the kind cluster "{{.CLUSTER}}" with all its data?
+    prompt: Delete the kind cluster "{{.KIND_CLUSTER}}" with all its data?
     preconditions:
       - sh: '[ -z "{{.KUBE_CONTEXT}}" ]'
         msg: 'KUBE_CONTEXT={{.KUBE_CONTEXT}} is a cluster that task up did not make: task down deletes only kind clusters. Remove the Platform from it yourself.'
-    cmds: ['kind delete cluster --name {{.CLUSTER}}']
+    cmds: ['kind delete cluster --name {{.KIND_CLUSTER}}']
 
   forward:
     desc: 'Reach the entry point http://<name>.localhost:<port> through kubectl port-forward, for a cluster whose NodePort is not on 127.0.0.1 (a VM, another machine); runs until Ctrl-C'

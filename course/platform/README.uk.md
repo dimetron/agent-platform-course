@@ -170,7 +170,7 @@ curl --cacert platform-ca.crt https://keycloak.localhost:8443/realms/platform/.w
 
 ## Необов'язково: власний кластер (k3s)
 
-Типово `task up` створює кластер kind. Щоб встановити на кластер, який у вас уже є, наприклад k3s, задайте `KUBE_CONTEXT=<context>` у `.env` або в shell. Тоді `task up` не створює кластер і встановлює в цей context; усі tasks (`task password`, `task health`, `task push`, `task users`, `task mesh`) використовують його; `task down` відмовляє, бо кластер не належить Platform.
+Типово `task up` створює кластер kind. Якщо ваш поточний context kubectl - кластер k3s, `task up` знаходить його, пропускає kind і встановлює туди; Docker і kind не потрібні. Для іншого кластера, або якщо ви часто перемикаєте contexts, задайте `KUBE_CONTEXT=<context>` у `.env` або в shell. Щоб отримати kind, хоча поточний context - k3s: `CLUSTER=platform task up`, і той самий `CLUSTER` для решти tasks. На власному кластері усі tasks (`task password`, `task health`, `task push`, `task users`, `task mesh`) використовують його; `task down` відмовляє, бо кластер не належить Platform.
 
 - Кластеру потрібні Pod Certificate APIs (у Kubernetes 1.37 вони є) і `net.ipv4.conf.all.proxy_arp=1` на кожному node. `bootstrap.sh` перевіряє обидва й зупиняється, якщо їх немає.
 - На k3s Platform не ставить свій `metrics-server` (у k3s він є).

@@ -168,7 +168,7 @@ What to know:
 
 ## Optional: a cluster of your own (k3s)
 
-By default `task up` makes a kind cluster. To install on a cluster you already have, such as k3s, set `KUBE_CONTEXT=<context>` in `.env` or in the shell. Then `task up` makes no cluster and installs on that context; every task (`task password`, `task health`, `task push`, `task users`, `task mesh`) uses it; `task down` refuses, because the cluster is not the Platform's.
+By default `task up` makes a kind cluster. When your current kubectl context is a k3s cluster, `task up` finds it, skips kind and installs there; Docker and kind are not needed. For another cluster, or when you often switch contexts, set `KUBE_CONTEXT=<context>` in `.env` or in the shell. To get kind although the current context is k3s: `CLUSTER=platform task up`, and the same `CLUSTER` for the other tasks. On your own cluster every task (`task password`, `task health`, `task push`, `task users`, `task mesh`) uses it; `task down` refuses, because the cluster is not the Platform's.
 
 - The cluster needs the Pod Certificate APIs (Kubernetes 1.37 has them) and `net.ipv4.conf.all.proxy_arp=1` on every node. `bootstrap.sh` checks both and stops if they are missing.
 - On k3s the Platform leaves out its `metrics-server` (k3s has one).

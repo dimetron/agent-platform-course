@@ -5,8 +5,9 @@
 # not the place where history lives.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+KUBE_CONTEXT="$("$(dirname "${BASH_SOURCE[0]}")/kube-context.sh")"   # a cluster that kind did not make (k3s), or empty
 CLUSTER="${CLUSTER:-platform}"
-CTX="${KUBE_CONTEXT:-kind-$CLUSTER}"   # KUBE_CONTEXT: a cluster that kind did not make (k3s)
+CTX="${KUBE_CONTEXT:-kind-$CLUSTER}"
 k() { kubectl --context "$CTX" "$@"; }
 
 user="$(k get secret gitea-admin -n gitea -o jsonpath='{.data.username}' | base64 -d)"
