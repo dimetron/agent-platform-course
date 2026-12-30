@@ -127,7 +127,7 @@ k create namespace argocd --dry-run=client -o yaml | k apply -f - >/dev/null
 # registry (ErrImagePull on redis, seen in CI on 2026-12-28) otherwise waits out the kubelet's back-off and
 # the rollout below times out. A cluster of your own (KUBE_CONTEXT) pulls by itself.
 argocd_manifest="$(render_argocd)"
-if [[ -z "$KUBE_CONTEXT" ]]; then
+if [[ -z "${KUBE_CONTEXT:-}" ]]; then
   for image in $(printf '%s\n' "$argocd_manifest" | sed -n 's/^[[:space:]]*image:[[:space:]]*"\{0,1\}\([^"[:space:]]*\)"\{0,1\}.*/\1/p' | sort -u); do
     for try in 1 2 3 4; do
       docker exec "$CLUSTER-control-plane" crictl pull "$image" >/dev/null 2>&1 && break
