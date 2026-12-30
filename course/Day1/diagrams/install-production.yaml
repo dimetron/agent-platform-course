@@ -17,10 +17,10 @@ nodes:
   - {id: cluster, label: "kind cluster · Local deploy or Codespace", labelPos: top, labelTop: 12, x: 880, y: 140, w: 610, h: 452, style: soft, role: muted, size: 19, at: 1.9}
   - {id: w1, label: "1 · CRDs and operators", x: 905, y: 190, w: 560, h: 54, role: ink, size: 20, tint: 0.06, at: 4.9}
   - {id: w2, label: "2 · CA and JWT pools (hook Job)", x: 905, y: 256, w: 560, h: 54, role: amber, size: 20, tint: 0.08, at: 5.9}
-  - {id: w3, label: "3 · PostgreSQL ×5 (CNPG) · S3 store", x: 905, y: 322, w: 560, h: 54, role: amber, size: 20, tint: 0.08, at: 6.9}
+  - {id: w3, label: "3 · PostgreSQL ×4 (CNPG) · S3 store", x: 905, y: 322, w: 560, h: 54, role: amber, size: 20, tint: 0.08, at: 6.9}
   - {id: w4, label: "4 · Substrate: podcert → atelet → substrate", x: 905, y: 388, w: 560, h: 54, role: product, size: 20, tint: 0.1, at: 7.9}
   - {id: w5, label: "5 · kagent", x: 905, y: 454, w: 560, h: 54, role: product, size: 20, tint: 0.1, at: 8.9}
-  - {id: w6, label: "6 · gateway · Keycloak · Langfuse · evals", x: 905, y: 520, w: 560, h: 54, role: success, size: 20, tint: 0.1, at: 9.9}
+  - {id: w6, label: "6 · gateway · Keycloak · Phoenix · evals", x: 905, y: 520, w: 560, h: 54, role: success, size: 20, tint: 0.1, at: 9.9}
 edges:
   - {id: push, from: you, to: repo, fromSide: b, toSide: t, role: product, label: "git push", labelX: 276, labelY: 249, labelAnchor: start, at: 2.5, dur: 0.4}
   - {id: watch, from: repo, to: argo, fromSide: b, toSide: t, role: ingress, label: "watches", labelX: 276, labelY: 405, labelAnchor: start, at: 3.3, dur: 0.4}

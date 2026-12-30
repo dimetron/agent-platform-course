@@ -68,6 +68,8 @@ Every change is a change to the Platform repo, then `task push` (Gitea) or a Git
 
 ## Known failures
 
+- **An install with the Add-on takes about 19 minutes instead of 8, and Keycloak is the wave that waits:** a pod that already runs when its namespace joins the mesh can lose the connections it had. The Keycloak operator (wave 0) lost its watches on the API server when `keycloak` joined in wave 3 and saw the Keycloak object 6.5 minutes late. Since that day its pod carries `istio.io/dataplane-mode: none` (`components/keycloak-operator/kustomization.yaml`). The same can hit any controller that starts before wave 3 in a namespace of the mesh: keep such a pod out of the mesh, or start it after.
+
 - **After a restart of the machine or of Docker, the kagent controller crash-loops or `agentgateway-proxy` is not ready for more than a few minutes:** rule 12. `kubectl -n istio-system logs deploy/mesh-repair`; `task mesh`, then `task mesh-repair`.
 - **After the Add-on is turned off the root Application stays `Progressing`:** rule 14; look for an Application that is `OutOfSync` because it cannot prune.
 - **A sign-in or any call into a mesh namespace hangs for 10 seconds, then fails**: rule 1. `kubectl -n istio-system logs ds/ztunnel | grep 15008`.
@@ -94,3 +96,9 @@ curl -s --max-time 10 http://kiali.localhost:8080/api/status | jq '{kiali: .stat
 ```
 
 Render without a cluster: `helm template platform course/platform/apps -f course/platform/platform-lock.json --set repoURL=http://x/p.git --set istio.enabled=true` and `helm template t course/platform/components/istio --set prometheusImage=x --set 'waypointNamespaces={keycloak}'`. A change is `TESTED` only after `task test` and a dated record in `research/dry-runs/` (`course-lab-testing`).
+
+## On a cluster of your own (k3s, `KUBE_CONTEXT`)
+
+The CNI agent must write into the folders the node's containerd reads. On `cluster.distribution=k3s` the Platform sets the chart's k3s profile (`global.platform: k3s`: `/var/lib/rancher/k3s/agent/etc/cni/net.d`, `/var/lib/rancher/k3s/data/cni`). A node whose containerd is not k3s's own reads other folders: `bootstrap.sh` reads `bin_dirs` and `conf_dir` of the CRI CNI section from the node's containerd config and passes them as `istio.cni.binDir` and `istio.cni.confDir` (`ISTIO_CNI_BIN_DIR`, `ISTIO_CNI_CONF_DIR` in `.env` win).
+
+What bites (2026-12-28, k3s in gVisor, containerd with `bin_dirs = ['/usr/libexec/cni']`): with the wrong bin folder the agent adds `istio-cni` to the chain but containerd cannot find the plugin. Every new pod fails with `failed to find plugin "istio-cni"`, and every failed try keeps its IP, until Flannel says `no IP addresses available in range set`. Repair from a host-network privileged pod: put the plugin where containerd looks, then delete the files under `/var/lib/cni/networks/cbr0` whose IP no running pod has.

@@ -16,7 +16,7 @@
 # It costs model calls: one turn per Agent, several model calls for agents with tools.
 set -uo pipefail
 CLUSTER="${CLUSTER:-platform}"
-CTX="kind-$CLUSTER"
+CTX="${KUBE_CONTEXT:-kind-$CLUSTER}"   # KUBE_CONTEXT: a cluster that kind did not make (k3s)
 NS=kagent
 KAGENT_CLI="${KAGENT_CLI:-kagent}"
 TURN_TIMEOUT_S="${TURN_TIMEOUT_S:-300}"

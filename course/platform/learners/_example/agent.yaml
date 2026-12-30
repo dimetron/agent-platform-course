@@ -1,0 +1,21 @@
+# An example. This folder starts with "_", so ArgoCD leaves it out.
+# Copy it to learners/<your-name>/ (cp -r learners/_example learners/alex), change metadata.name, and push.
+# Your Agents then live in the namespace learner-<your-name>, which the Platform makes for you.
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: my-agent
+spec:
+  template:
+    inline:
+      description: My first agent, in my own namespace
+      # The Platform's model for learners, in the namespace kagent. default-model-config is for the
+      # Platform's own Agents and refuses other namespaces.
+      modelConfig:
+        name: learner-model-config
+        namespace: kagent
+      systemPrompt: |
+        You are a helpful assistant for a platform engineer. Answer in short, plain sentences.
+  # The Harness the Platform puts in your namespace.
+  harnessRef:
+    name: kagent-default

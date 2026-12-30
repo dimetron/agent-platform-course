@@ -67,3 +67,13 @@ kubectl $C get pods -A -l app=postgres              # must be empty
 ```
 
 Render without a cluster: `helm template t course/platform/components/postgres --set toolsImage=x --set postgresImage=x`. Never print a connection string: it holds the password. A change is `TESTED` only after `task test` and a dated record in `research/dry-runs/` (`course-lab-testing`).
+
+## Backups: `postgres-backup`
+
+On unless `postgresBackup.enabled` is false (`apps/values.yaml`: schedule, retention, bucket). The `postgres` chart adds `barmanObjectStore` to every Cluster (WAL archive and base backups to `s3://postgres-backups/` in RustFS, `http://rustfs.ate-system.svc:9000`). The Application `postgres-backup` (wave 6, `components/postgres-backup`) makes, in sync-wave order:
+
+1. `-1`: the NetworkPolicy `rustfs-from-postgres` in `ate-system`, and the ServiceAccount and Roles of the Job.
+2. `0`: the Sync hook Job `postgres-backup-s3` in `cnpg-system`: copies the RustFS credentials to each database namespace as `postgres-backup-s3` and creates the bucket.
+3. `1`: one ScheduledBackup `<cluster>-daily` per Cluster, `immediate: true`.
+
+What bites, on a new Platform: the Clusters (wave 2) start before their Secret `postgres-backup-s3` exists, and the instance manager never reads it later: `ContinuousArchiving` False, `failed to get envs: cache miss`, the first backups end `walArchivingFailing`. The Job therefore restarts every Cluster whose archiving does not work (annotation `kubectl.kubernetes.io/restartedAt`) and waits until it works. Also: with the ScheduledBackups in the same wave as the Job, the immediate backups ran before the bucket existed and failed (`NoSuchBucket`, 2026-12-28). A failed Backup stays failed: delete it and its ScheduledBackup and ArgoCD makes them again. Verify: `kubectl get backups -A` all `completed`, and the Cluster's log has `Archived WAL file`. A restore was not tested.

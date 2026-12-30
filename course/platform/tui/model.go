@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"os"
 	"regexp"
 	"strings"
 	"time"
@@ -164,7 +165,13 @@ func defaultProvider(env environment) int {
 	return 0
 }
 
-func (m model) kubeContext() string { return "kind-" + m.cluster.Value() }
+// kubeContext is KUBE_CONTEXT when set (a cluster that kind did not make, such as k3s), else kind-<cluster>.
+func (m model) kubeContext() string {
+	if c := os.Getenv("KUBE_CONTEXT"); c != "" {
+		return c
+	}
+	return "kind-" + m.cluster.Value()
+}
 
 func (m model) Init() tea.Cmd {
 	if m.stage == stageWatch {

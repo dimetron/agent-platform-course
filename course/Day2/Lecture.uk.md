@@ -11,7 +11,7 @@
 
 - **Agent має п'ять conditions:** `Accepted`, `EgressPoliciesApplied`, `ResolvedRefs`, `Compatible`, `Ready`. `kubectl ate` працює без token (попереджає, що ви дієте як спільна ідентичність `ate-client`). Actor Session — це `session-<id>`, і його створено призупиненим: `ACTOR_STATE_SUSPENDED` до першого повідомлення і знову через 8 с після відповіді.
 - **У Platform немає registry для images.** Лаби `byo` використовують images, опубліковані в `ghcr.io`, за digest.
-- **Gateway потребує virtual key.** Від 2026-12-11 він відхиляє виклик без нього (HTTP 401). Agent отримує ключ, назвавши ModelConfig: egress kagent додає його поза sandbox. Langfuse і OTel Collector встановлені; після чату виклики моделі видно там як spans gateway.
+- **Gateway потребує virtual key.** Від 2026-12-11 він відхиляє виклик без нього (HTTP 401). Agent отримує ключ, назвавши ModelConfig: egress kagent додає його поза sandbox. Phoenix (сховище trace) і OTel Collector встановлені; після чату виклики моделі видно там як spans gateway.
 
 ADR-0020 (accepted 2026-12-07) ставить ADK у кожен День: у Дні 2 новий блок 5, ADK agent internals (25 хв), і блок 8, ADK Workflows (25 хв: LLM node, tool node, чотири шаблони); заняття триває 150 хвилин (див. Timing). Нічого не видалено: що не вмістилось наживо, лежить під заголовком **Reading, not shown live** у своєму розділі. Версії, один раз: керований harness kagent v1.0.1 лінкує ADK Go `v2.6.0`; власний ADK-код курсу (L2.3, L2.4) використовує `v2.9.1`. Кожне ім'я ADK Go у розділах 5 і 8 прочитано в коді `v2.9.0`.
 
@@ -25,7 +25,7 @@ ADR-0008 (accepted 2026-11-27) фіксує GA-стек. Його доповне
 | Substrate fork `kagent-dev/substrate` | `v1.0.1` | pin; Go-модуль kagent v1.0.1 у своєму `go.mod` досі вимагає `substrate v1.0.0`; 7 станів Actor |
 | agentgateway | `v1.8.1` | День 1 і День 3; тут лише як hop до моделі |
 | kind | `v0.33.0`, node `kindest/node:v1.37.0` | поправка ADR-0008. Node 1.37 пройшов з нуля без feature gates; пара fallback — kind `v0.31.0` + node `v1.35.0` (пара, перевірена в книзі) |
-| S3 store | bucket `ate-snapshots`, RustFS | ADR-0010. Одне сховище для snapshots Substrate і Langfuse (його файли подій і медіа). |
+| S3 store | bucket `ate-snapshots`, RustFS | ADR-0010. Одне сховище для snapshots Substrate і, коли Langfuse є сховищем trace, для його файлів подій і медіа. |
 | ADK Go | власний ADK-код курсу (L2.3, L2.4, L1.6 Дня 1) використовує `v2.9.1`; керований harness kagent v1.0.1 лінкує `v2.6.0` | pin у lock-файлі — `v2.6.0`. `byo`-образ, зібраний з `v2.9.x`, піднімає `a2a-go` до `v2.8.0` і працював з controller v1.0.1 (L2.3, 2026-12-11). Go `>= 1.26.10` |
 | Go toolchain | `1.27.5` | заявлено у файлах `go.mod` курсу (випуск безпеки Go від 2026-12-08); `go/go.mod` kagent v1.0.1 заявляє `1.27.3` |
 | pi-go | `v0.4.8` | pin у lock-файлі (`harnesses.piGo`); опційний Harness Platform і предмет L2.5. L2.5 запускали 2026-12-11 на `v0.4.6`: він відповідав у чаті; його MCP tools не перевіряли |
@@ -68,12 +68,12 @@ ADR-0008 (accepted 2026-11-27) фіксує GA-стек. Його доповне
 
 ## 1. Recap and starting state
 
-Усе вже працює. День 1 встановив усю Platform через ArgoCD із Platform repo слухача: kind, cert-manager, kagent, Agent Substrate з gVisor, agentgateway, Keycloak, PostgreSQL (CNPG), спільний S3 store, OTel Collector і Langfuse (agentevals і CI runner у Platform ще немає). **День 2 не встановлює нічого нового.** Він заглиблюється в Layer Substrate і harness, який уже стоїть. Шляху skip-ahead немає: збій Дня 1 виправляють за checkpoints Дня 1, а не другою інсталяцією в День 2 (старий skip-ahead через `kagent install` прибрано).
+Усе вже працює. День 1 встановив усю Platform через ArgoCD із Platform repo слухача: kind, cert-manager, kagent, Agent Substrate з gVisor, agentgateway, Keycloak, PostgreSQL (CNPG), спільний S3 store, OTel Collector і Phoenix (agentevals і CI runner у Platform ще немає). **День 2 не встановлює нічого нового.** Він заглиблюється в Layer Substrate і harness, який уже стоїть. Шляху skip-ahead немає: збій Дня 1 виправляють за checkpoints Дня 1, а не другою інсталяцією в День 2 (старий skip-ahead через `kagent install` прибрано).
 
 **Заберіть останні зміни і застосуйте (перше, що робимо на занятті).** День 2 не додає жодного компонента, але після Дня 1 у Platform були дрібні оновлення і виправлення. У клоні репозиторію курсу: `git pull`, потім `task up` (bootstrap запускається знову, пушить дерево в Gitea, і ArgoCD застосовує зміни). Що приносить оновлення (`course/platform/README.md`):
 
 - agentgateway стоїть перед кожною моделлю і кожним MCP-сервером і пускає лише з virtual key; ключі провайдерів лишаються в gateway.
-- MCP-сервери за gateway: `langfuse`, `gitea`, `argocd`; `github`, коли задано `GITHUB_TOKEN`.
+- MCP-сервери за gateway: `phoenix` (`langfuse` з цим провайдером), `gitea`, `argocd`; `github`, коли задано `GITHUB_TOKEN`.
 - Агенти: `agent-builder` (створює агентів за описом), демо-workflows `llm-router` і `writer-critics` та власні агенти як файли в `components/agents/custom/`.
 - Опційно: Harness Claude (`ANTHROPIC_API_KEY`), Harness pi-go (`HARNESS_PI_GO=true`), кілька провайдерів моделей (по одному ключу на кожен).
 
@@ -431,7 +431,7 @@ BeforeToolCallbacks: []llmagent.BeforeToolCallback{
 - Від `v2.7` схема spans типово йде за семантичними конвенціями GenAI v2; `ADK_TELEMETRY_SCHEMA_VERSION_OPT_IN=otel_semconv_1_36` повертає стару. Чи відрізняються наведені імена spans.
 - Вміст повідомлень вимкнено за замовчуванням: kagent ставить змінну capture в ADK у `disabled`, якщо runtime config не просить span capture (`go/adk/pkg/telemetry/tracing.go:20-25`).
 - `main.go` з L2.3 у поточному вигляді не викликає жодного з них: його spans створюються й губляться.
-- Куди spans потрапляють: OTel Collector у Platform надсилає їх у Langfuse (`http://langfuse.localhost:8080`), обидва встановлено в День 1. У запуску L2.3 2026-12-07 Langfuse показав spans gateway для кожного виклику моделі (`POST /v1/chat/completions`) і жодного span `invoke_agent`, `generate_content` чи `execute_tool` від `byo` image. Читання й оцінювання traces — День 4.
+- Куди spans потрапляють: OTel Collector у Platform надсилає їх у сховище trace (Phoenix на `http://phoenix.localhost:8080`, проєкт `kagent`), обидва встановлено в День 1. У запуску L2.3 2026-12-07, зі сховищем Langfuse, він показав spans gateway для кожного виклику моделі (`POST /v1/chat/completions`) і жодного span `invoke_agent`, `generate_content` чи `execute_tool` від `byo` image. Читання й оцінювання traces — День 4.
 
 ### 5.7 What the Platform gives, and what you own (1 хв)
 
@@ -584,7 +584,7 @@ Refinement loop — той, де є ризик вартості. Власний 
 ### 8.3 Where this goes next (1 хв)
 
 - **День 3:** workflow, чий tool node викликає MCP-сервер через agentgateway з ідентичністю викликача, guard callback і крок людського схвалення.
-- **День 4:** той самий граф як YAML-документ (`adk.declarative/v0.2`) з CEL для routing і guards, запечений у `byo` image, потім цикл, що оцінює traces у Langfuse і пропонує кращий prompt через pull request. Цикл — дизайн до записаного запуску.
+- **День 4:** той самий граф як YAML-документ (`adk.declarative/v0.2`) з CEL для routing і guards, запечений у `byo` image, потім цикл, що оцінює traces (у Langfuse, у L4.6) і пропонує кращий prompt через pull request. Цикл — дизайн до записаного запуску.
 - Workflow harness Дня 4 працював на Platform (2026-12-07, 2026-12-10 і 2026-12-11); workflow Дня 3 і цикл оцінювання не запускали. Go API з цього розділу лишається еталоном: YAML компілюється в той самий граф.
 
 ## 9. Shared vs Dedicated subagents, and why the managed harness has no graph (5 хв)
@@ -621,6 +621,8 @@ Refinement loop — той, де є ризик вартості. Власний 
 
 Лаби до Дня 3: L2.1 (простежити Agent до його Actor) → L2.2 → L2.3 (опублікований image за digest) → L2.4 (workflows, preview; частина A офлайн, частина B — LLM node через gateway) → L2.5 (за бажанням). Усі п'ять запускали на Platform 2026-12-11; refinement loop, tool node і MCP toolset — дизайн.
 
+**Домашнє завдання 2** (необов'язкове) — власний агент на ADK Go: власний `main.go`, власний образ у registry, розгорнутий як harness `byo` за digest. Завдання і докази — у [HOMEWORK.uk.md](../HOMEWORK.uk.md). У лабі L2.3 є крок, що це будує.
+
 ## Caveats
 
 - **Стан запусків:** лаби Дня 2 запускали один раз, на одній машині (macOS arm64, kind), 2026-12-11. Не запускали: Codespace, Linux, `amd64`.
@@ -637,14 +639,10 @@ Refinement loop — той, де є ризик вартості. Власний 
 
 ## Sources
 
-- `docs/adr/0001`, `0008` (з поправками), `0010`, `0017`; `GLOSSARY.md` (розділ Substrate); `research/notes/BOOK-EXAMPLES-DEEP-DIVE-2026-11-27.md`; `research/notes/LEVAN-HARD-WAY-DEEP-DIVE-2026-11-27.md`.
 - `solo-io/substrate-book-src` `e655c83` (Apache-2.0): `README.md`, `scripts/lib.sh`, `tests/verify_chapters.py`, `manifests/*`.
 
-- `research/notes/GA-STACK-FACTS-2026-11-15.md`; kagent `v1.0.1` (`558e3d76`): `docs/architecture/{configuration-and-compilation,runtime-and-lifecycle,persistence-checkpoints-and-forks,human-in-the-loop,a2a-subagents,sandboxes}.md`, `go/api/v1alpha3/*`, `go/go.mod`, `go/core/test/byoa2a/main.go`, `go/adk/cmd/main.go`, `helm/kagent/templates/{harnesses,substrate-workerpool}.yaml`.
 - Fork `kagent-dev/substrate v1.0.0` (`563df06f`): `docs/concepts/architecture.md`, `docs/reference/{sandbox-classes,kubectl-ate,glossary}.md`, `api/ateapi/v1/ateapi.proto`. <!-- pin:evidence -->
 - `google/adk-go` `v2.5.0`: `workflow/validation.go`, `workflow/join_node.go`, `examples/workflow/*`.
 - `google/adk-go` `v2.9.0` (прочитано 2026-12-07, розділи 5 і 8): `runner/runner.go`, `runner/run_node.go`, `internal/llminternal/base_flow.go`, `session/{session,service,inmemory}.go`, `session/database/service.go`, `agent/llmagent/llmagent.go`, `agent/common_context.go`, `model/llm.go`, `model/openaimodel/openaimodel.go`, `tool/{tool.go,functiontool/function.go,mcptoolset/set.go,agenttool/agent_tool.go}`, `internal/telemetry/{telemetry,node_tracing}.go`, `telemetry/telemetry.go`, `server/adka2a/v2/metadata.go`, `workflow/{agent_node,tool_node,config}.go`, `agent/workflowagents/loopagent/agent.go`, `examples/workflow/routing/llm/main.go`.
 - kagent `v1.0.1` (прочитано 2026-12-07): `go/adk/cmd/main.go`, `go/adk/pkg/{session/local.go,telemetry/tracing.go,app/app.go,runner/adapter.go}`, `go/core/internal/translator/{adkconfig/builder.go,byo/compiler.go}`.
 - **Provenance, розділи 5 і 8:** пояснення циклу Runner, state і events, умов зупинки та родин вузлів адаптовано з `prometheus-courses` ментора (приватний репозиторій, українською, ADK v2.8.0; повторне використання попросив власник 2026-12-07). Переписано англійською, кожне ім'я API перевірено на `v2.9.0`.
-- `docs/adr/0020-adk-workflows-thread-days-2-to-4.md`; `research/notes/ADK-MATERIALS-REVIEW-2026-12-07.md`.
-- Репозиторій: `research/internals-daily/00-COMPONENT-MAP.md` і `components/FLOW-*` (часів alpha, лише для форми), `research/notes/SUBSTRATE-V1-API-2026-10-26.md`, `demos/day2/`, `demos/harness-adk-go-workflow/DESIGN.md`, `modules/custom-harness-pi-go/`, `research/proposals/PROPOSAL-2026-11-04-workflows-and-extensions.md`, `COURSE_INFO_V2.md`.

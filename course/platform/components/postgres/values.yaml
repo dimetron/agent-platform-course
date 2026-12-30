@@ -32,3 +32,12 @@ plainDatabases:
     database: agentgateway
 # Set by the app-of-apps: true when observability.provider is langfuse. Adds langfuse-pg (namespace langfuse, database langfuse).
 langfuse: false
+# Backups (set by the app-of-apps from postgresBackup in apps/values.yaml). On: every Cluster sends its WAL
+# and its base backups to the bucket in the Platform's S3 store (RustFS, ADR-0010), one folder per Cluster.
+# The bucket, its credentials (Secret postgres-backup-s3) and the daily ScheduledBackups come from the
+# Application postgres-backup (components/postgres-backup), after the store is up in wave 5.
+backup:
+  enabled: false
+  bucket: postgres-backups
+  endpoint: http://rustfs.ate-system.svc:9000
+  retention: 7d

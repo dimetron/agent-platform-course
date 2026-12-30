@@ -47,6 +47,24 @@ spec:
       releaseName: istio-cni
       valuesObject:
         profile: ambient
+        {{- if eq .Values.cluster.distribution "k3s" }}
+        # k3s keeps its CNI config and plugins under /var/lib/rancher/k3s: the chart's k3s platform profile.
+        # Without it the agent waits for /etc/cni/net.d forever (seen 2026-12-28).
+        global:
+          platform: k3s
+        {{- end }}
+        {{- with .Values.istio.cni }}
+        {{- if or .binDir .confDir }}
+        # The node's containerd keeps CNI elsewhere (bootstrap.sh reads it from the node): these win.
+        cni:
+          {{- with .binDir }}
+          cniBinDir: {{ . | quote }}
+          {{- end }}
+          {{- with .confDir }}
+          cniConfDir: {{ . | quote }}
+          {{- end }}
+        {{- end }}
+        {{- end }}
   {{- include "platform.istioSync" . | nindent 2 }}
 ---
 apiVersion: argoproj.io/v1alpha1

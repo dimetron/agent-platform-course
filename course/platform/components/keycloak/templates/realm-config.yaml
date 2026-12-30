@@ -1,3 +1,32 @@
+{{- /* The pod that makes the realm match realmConfig: one definition for the PostSync Job and the CronJob. */}}
+{{- define "keycloak.realmConfigPod" -}}
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  containers:
+    - name: config-cli
+      image: {{ required "configCliImage is required" .Values.configCliImage | quote }}
+      env:
+        - { name: KEYCLOAK_URL, value: "http://keycloak-service.keycloak.svc:8080" }
+        - name: KEYCLOAK_USER
+          valueFrom: { secretKeyRef: { name: keycloak-initial-admin, key: username } }
+        - name: KEYCLOAK_PASSWORD
+          valueFrom: { secretKeyRef: { name: keycloak-initial-admin, key: password } }
+        - { name: KEYCLOAK_AVAILABILITYCHECK_ENABLED, value: "true" }
+        - { name: KEYCLOAK_AVAILABILITYCHECK_TIMEOUT, value: "120s" }
+        - { name: IMPORT_FILES_LOCATIONS, value: "/config/realm.json" }
+        # "$(env:NAME)" in the file is replaced by the variable NAME: the password never is in Git.
+        - { name: IMPORT_VARSUBSTITUTION_ENABLED, value: "true" }
+        # Apply the file on every run, also when it did not change: a role changed by hand is written back.
+        - { name: IMPORT_CACHE_ENABLED, value: "false" }
+        - name: REALM_USERS_PASSWORD
+          valueFrom: { secretKeyRef: { name: platform-realm-secrets, key: REALM_USERS_PASSWORD } }
+      volumeMounts:
+        - { name: config, mountPath: /config, readOnly: true }
+  volumes:
+    - name: config
+      configMap: { name: keycloak-realm-config }
+{{- end }}
 # Realm roles and users from Git (ADR-0004): keycloak-config-cli after every sync.
 #
 # KeycloakRealmImport only creates a realm. What must keep following Git afterwards, the realm roles and
@@ -52,29 +81,26 @@ spec:
   backoffLimit: 3
   activeDeadlineSeconds: 300
   template:
+    {{- include "keycloak.realmConfigPod" . | nindent 4 }}
+{{- with .Values.realmConfig.reconcile }}{{- if .schedule }}
+---
+# The same pod on a schedule (realmConfig.reconcile.schedule). The Job above runs only when ArgoCD syncs this
+# Application, and a change made by hand in Keycloak is not a difference ArgoCD can see: without this
+# CronJob a role taken from a user by hand stays away until the next sync, while ArgoCD shows Synced.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: keycloak-realm-reconcile
+  namespace: keycloak
+spec:
+  schedule: {{ .schedule | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
     spec:
-      restartPolicy: Never
-      automountServiceAccountToken: false
-      containers:
-        - name: config-cli
-          image: {{ required "configCliImage is required" .Values.configCliImage | quote }}
-          env:
-            - { name: KEYCLOAK_URL, value: "http://keycloak-service.keycloak.svc:8080" }
-            - name: KEYCLOAK_USER
-              valueFrom: { secretKeyRef: { name: keycloak-initial-admin, key: username } }
-            - name: KEYCLOAK_PASSWORD
-              valueFrom: { secretKeyRef: { name: keycloak-initial-admin, key: password } }
-            - { name: KEYCLOAK_AVAILABILITYCHECK_ENABLED, value: "true" }
-            - { name: KEYCLOAK_AVAILABILITYCHECK_TIMEOUT, value: "120s" }
-            - { name: IMPORT_FILES_LOCATIONS, value: "/config/realm.json" }
-            # "$(env:NAME)" in the file is replaced by the variable NAME: the password never is in Git.
-            - { name: IMPORT_VARSUBSTITUTION_ENABLED, value: "true" }
-            # Apply the file on every run, also when it did not change: a role changed by hand is written back.
-            - { name: IMPORT_CACHE_ENABLED, value: "false" }
-            - name: REALM_USERS_PASSWORD
-              valueFrom: { secretKeyRef: { name: platform-realm-secrets, key: REALM_USERS_PASSWORD } }
-          volumeMounts:
-            - { name: config, mountPath: /config, readOnly: true }
-      volumes:
-        - name: config
-          configMap: { name: keycloak-realm-config }
+      backoffLimit: 1
+      activeDeadlineSeconds: 300
+      template:
+        {{- include "keycloak.realmConfigPod" $ | nindent 8 }}
+{{- end }}{{- end }}

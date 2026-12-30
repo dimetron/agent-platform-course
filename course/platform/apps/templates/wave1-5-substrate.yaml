@@ -44,8 +44,41 @@ spec:
         postgresImage: {{ .Values.images.postgres }}
         langfuse: {{ eq .Values.observability.provider "langfuse" }}
         ambientNamespaces: {{ if .Values.istio.enabled }}{{ toJson .Values.istio.ambientNamespaces }}{{ else }}[]{{ end }}
+        backup:
+          enabled: {{ .Values.postgresBackup.enabled }}
+          bucket: {{ .Values.postgresBackup.bucket }}
+          retention: {{ .Values.postgresBackup.retention | quote }}
   # prune stays off: a pruned Cluster takes its data with it.
   {{- include "platform.sync" (dict "prune" false) | nindent 2 }}
+{{- if .Values.postgresBackup.enabled }}
+---
+# The part of the backups that needs the S3 store, which starts in wave 5 (the substrate Application): the
+# bucket, the credentials beside each database, and one ScheduledBackup per Cluster. The list of Clusters is
+# the one of components/postgres/values.yaml (databases and plainDatabases), plus langfuse-pg with Langfuse.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+{{ include "platform.meta" (dict "name" "postgres-backup" "wave" 6) }}
+spec:
+  project: default
+  destination: { server: https://kubernetes.default.svc }
+  source:
+    {{- include "platform.path" (dict "root" . "path" "components/postgres-backup") | nindent 4 }}
+    helm:
+      valuesObject:
+        image: {{ .Values.images.tools }}
+        bucket: {{ .Values.postgresBackup.bucket }}
+        schedule: {{ .Values.postgresBackup.schedule | quote }}
+        clusters:
+          - { name: kagent-pg, namespace: kagent }
+          - { name: substrate-pg, namespace: ate-system }
+          - { name: keycloak-pg, namespace: keycloak }
+          - { name: agentgateway-pg, namespace: agentgateway-system }
+          {{- if eq .Values.observability.provider "langfuse" }}
+          - { name: langfuse-pg, namespace: langfuse }
+          {{- end }}
+  # prune is on: nothing here holds data. The backups are in the bucket, and a Backup object only records one.
+  {{- include "platform.sync" (dict "prune" true) | nindent 2 }}
+{{- end }}
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
@@ -133,4 +166,16 @@ spec:
           namespacePolicies:
             - atespace: kagent
               allowedNamespaces: [kagent]
+            {{- if .Values.learners.enabled }}
+            {{- /* Substrate grants Secrets by exact atespace, so each learner is listed: learners.names, the
+                   folders under learners/, set by bootstrap.sh and task push. Only the Secret with the label
+                   platform/learner-key=true (learner-virtual-keys) is granted. */}}
+            {{- range .Values.learners.names }}
+            - atespace: learner-{{ . }}
+              allowedNamespaces: [kagent]
+              secretSelector:
+                matchLabels:
+                  platform/learner-key: "true"
+            {{- end }}
+            {{- end }}
   {{- include "platform.sync" (dict "prune" true) | nindent 2 }}

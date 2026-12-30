@@ -2,13 +2,13 @@
 
 > Українською: [README.uk.md](README.uk.md). Pins: kagent `v1.0.1`, Substrate fork `v1.0.1`, agentgateway `v1.8.1`, kind `v0.33.0` with node `v1.37.0`; every other component is the version in your Platform repo's lock file. No lab has a recorded run.
 
-**Nothing is installed on Day 4.** Langfuse, agentevals and one shared OTel Collector have run since Day 1, installed by ArgoCD from your Platform repo. These labs read, configure by pull request, gate on and operate them.
+**Nothing is installed on Day 4.** The trace store, agentevals and one shared OTel Collector have run since Day 1, installed by ArgoCD from your Platform repo. These labs read, configure by pull request, gate on and operate them.
 
 `platform.sh`, `versions.env`, the template repository, checker scripts and the CI runner do **not exist yet**. Files in the lab folders dated 2026-11-15 (`01-prereqs.sh`, `03-install-langfuse.sh`, `04-install-collector.sh`, `02-secrets.sh`, the `kagent install` steps, `04-uninstall.sh`) were written for the old "install it on Day 4" design. They are **superseded: do not run them**. They stay in the folder as reference for what the Platform repo must express, until the labs are rewritten (open item in `SLIDE-TODO-2026-11-27.md`).
 
 ## Update 2026-12-18 — the trace store is Phoenix; L4.1 is rewritten for it
 
-The Platform's default trace store is Phoenix (`http://phoenix.localhost:8080`, project `kagent`), with seven evaluators; `langfuse` and `tempo` are the other choices of `OBSERVABILITY_PROVIDER`. L4.1 is rewritten for Phoenix and starts with how Phoenix was installed and how to check it. L4.2 to L4.4 and the capstone brief say "your trace store"; **the steps about an in-cluster CI runner are a plan**, and the descriptions further down this page were written before the change: where they say Langfuse, read your trace store. Two demo folders run on the Platform as they are: [demos/D1-linked-trace](../demos/D1-linked-trace/README.md) (one turn and the spans of its trace, the shortest way through L4.1) and [demos/D2-phoenix-evaluators](../demos/D2-phoenix-evaluators/README.md) (the scores Phoenix writes on one turn). Homework 4 is L4.3: two fault drills and a runbook table in `homework/hw4/`. L4.3 has eight drills, seven with a file in `L4.3-fault-injection/drills/`, all run on 2026-12-18; the simplest is an Agent that names a ModelConfig that does not exist (`kubectl describe agent` then shows `ResolvedRefs=False` with the missing object named). [demos/D6-ask-what-is-broken](../demos/D6-ask-what-is-broken/README.md) asks an agent the same question. The live session is 150 minutes, not 180: the plan is in [Lecture.md](../Lecture.md), "Update 2026-12-18".
+The Platform's default trace store is Phoenix (`http://phoenix.localhost:8080`, project `kagent`), with seven evaluators; `langfuse` and `tempo` are the other choices of `OBSERVABILITY_PROVIDER`. **Which lab needs which store:** L4.1 to L4.5 run on the default Platform (L4.2's score call and the steps of L4.4 that name the store are written for it or say what differs); **L4.6 calls Langfuse's API and needs `OBSERVABILITY_PROVIDER=langfuse`** until it is ported (`research/proposals/PROPOSAL-2026-12-28-l46-on-phoenix.md`). L4.1 is rewritten for Phoenix and starts with how Phoenix was installed and how to check it. L4.2 to L4.4 and the capstone brief say "your trace store"; **the steps about an in-cluster CI runner are a plan**, and the descriptions further down this page were written before the change: where they say Langfuse, read your trace store. Two demo folders run on the Platform as they are: [demos/D1-linked-trace](../demos/D1-linked-trace/README.md) (one turn and the spans of its trace, the shortest way through L4.1) and [demos/D2-phoenix-evaluators](../demos/D2-phoenix-evaluators/README.md) (the scores Phoenix writes on one turn). Homework 4 is L4.3: two fault drills and a runbook table in `homework/hw4/`. L4.3 has eight drills, seven with a file in `L4.3-fault-injection/drills/`, all run on 2026-12-18; the simplest is an Agent that names a ModelConfig that does not exist (`kubectl describe agent` then shows `ResolvedRefs=False` with the missing object named). [demos/D6-ask-what-is-broken](../demos/D6-ask-what-is-broken/README.md) asks an agent the same question. The live session is 150 minutes, not 180: the plan is in [Lecture.md](../Lecture.md), "Update 2026-12-18".
 
 ## Update 2026-12-07 — two new labs, two demos become recordings
 
@@ -26,12 +26,12 @@ ADR-0020 adds blocks 5 and 6 to the live Day and two optional homework labs, **L
 
 | Lab | What | Time | Folder |
 |---|---|---|---|
-| L4.1 | Read and verify the running collector and Langfuse; one linked trace; content capture on and off | ~1.5 h | [L4.1-otel-langfuse](L4.1-otel-langfuse/README.md) |
-| L4.2 | Eval gate: GitHub Actions on the in-cluster runner, scores to Langfuse, judge through the gateway | ~2 h | [L4.2-agentevals-gate](L4.2-agentevals-gate/README.md) |
+| L4.1 | Read and verify the running collector and the trace store (Phoenix); one linked trace; content capture on and off | ~1.5 h | [L4.1-otel-langfuse](L4.1-otel-langfuse/README.md) |
+| L4.2 | Eval gate: GitHub Actions on the in-cluster runner, scores to the trace store, judge through the gateway | ~2 h | [L4.2-agentevals-gate](L4.2-agentevals-gate/README.md) |
 | L4.3 | Fault injection and the debugging runbook | ~2 h | [L4.3-fault-injection](L4.3-fault-injection/README.md) |
 | L4.4 | Operations: lock-file patch-bump PR, CA pool rotation plan, restore order | ~1.5 h | [L4.4-upgrade-drill](L4.4-upgrade-drill/README.md) |
 | L4.5 | Declarative CEL agent: run the course's workflow-agent `byo` harness (`course/harness/workflow-agent/`) on stock `v1.0.1`, break the document, preview `workflowFrom`. | ~2 h | [L4.5-declarative-cel-agent](L4.5-declarative-cel-agent/README.md) |
-| L4.6 | Optimisation loop with Langfuse: dataset, scorer, prompt versions, acceptance rule, patch. | ~1 h | [L4.6-langfuse-optimisation-loop](L4.6-langfuse-optimisation-loop/README.md) |
+| L4.6 | Optimisation loop on Langfuse (needs `OBSERVABILITY_PROVIDER=langfuse`): dataset, scorer, prompt versions, acceptance rule, patch. | ~1 h | [L4.6-langfuse-optimisation-loop](L4.6-langfuse-optimisation-loop/README.md) |
 | L4.2 Part C | Nightly eval as a `ScheduledRun` (instructor demo 2b; learner optional) | ~20 min | [L4.2-agentevals-gate](L4.2-agentevals-gate/README.md) |
 | Recording | Kagent Admin Agent (`admin-mcp`, write approval), **not shown live**. No Day 4 lab; the build lab is an Add-on. `admin-mcp` does not exist in this repo yet | ~10 min | `research/proposals/PROPOSAL-kagent-admin-agent.md` |
 | Recording | The hosted platform with the Client apps, **not shown live**; optional two-provider relay | ~5 min | [demo-a2a-providers](demo-a2a-providers/README.md) |
@@ -57,7 +57,7 @@ A failed lab must not block the next one. The ADR-0001 design is that the Platfo
 
 | If this failed | Do this |
 |---|---|
-| L4.1 (no trace in Langfuse) | Read the collector `debug` exporter log instead; L4.2 and L4.3 can use a saved trace file. |
+| L4.1 (no trace in Phoenix) | Read the collector `debug` exporter log instead; L4.2 and L4.3 can use a saved trace file. |
 | L4.2 runner does not register | Do the offline part (agentevals `samples/`) and read the workflow; the gate concept is the same. |
 | L4.3 gateway fault config | Break things with kagent only: `missing-key`, a bad image digest, the egress drill. |
 | L4.4 | Do the lock-file PR as a dry diff only; write the CA rotation plan on paper. |

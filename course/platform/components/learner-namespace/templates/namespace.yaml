@@ -1,0 +1,10 @@
+# The learner's namespace. The label lets its Agents use the ModelConfig learner-model-config in kagent.
+# Made here, by the Platform (AppProject default), and not by the learner's own Application: the AppProject
+# learners may not create a Namespace, so a learner's folder cannot make or take over any namespace.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: learner-{{ required "learner is required" .Values.learner }}
+  labels:
+    platform/learner: "true"
+    platform/learner-name: {{ .Values.learner | quote }}

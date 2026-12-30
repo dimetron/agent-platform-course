@@ -2,6 +2,8 @@
 
 > Переклад з [README.md](README.md) (джерело — англійська). Необов'язкове домашнє, близько 1 год, щоб прочитати, запустити й змінити. Лекція: [День 4, блок 6](../../Lecture.uk.md). Файли `dataset.jsonl` і `evaluator.json` скопійовано з `dimetron/kagent`, гілка `feat/adk-declarative-workflows`, коміт `5e0ffea3`, Apache-2.0; див. `NOTICE`. Go-програма, `baseline-weak.txt` і `out/` — код курсу, написаний 2026-12-07.
 
+**Що потрібно цій лабі: `OBSERVABILITY_PROVIDER=langfuse`.** Програма викликає REST API Langfuse (`langfuse.go`) і не працює з Phoenix, типовим сховищем trace. На типовій Platform її можна запустити офлайн (`go test ./...`, `-stub`) і прочитати записаний запуск у `out/`. Порт на Phoenix — лише пропозиція: PROPOSAL-2026-12-28-l46-on-phoenix. Усе нижче написано для Langfuse.
+
 **Мета.** Запустити невеликий цикл, що покращує `instruction` вузла `classify` декларативного агента з L4.5 ([`llm-router.yaml`](../../../harness/workflow-agent/examples/llm-router.yaml)): він оцінює instruction на dataset Langfuse, просить модель переписати її, лишає правку лише якщо виконується правило прийняття, зберігає її як версію prompt у Langfuse з label `candidate` і пише patch, який став би pull request. Підвищує й зливає людина.
 
 **Передумови.** L4.5; Langfuse за адресою `http://langfuse.localhost:8080` (project `platform`); model gateway (agentgateway `v1.8.1`, Service `agentgateway-proxy`); Go 1.26 або новіший; `kubectl` з контекстом `kind-platform`. Eval gate (блок 2) не збудований.

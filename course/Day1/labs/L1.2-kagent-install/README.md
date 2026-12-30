@@ -20,7 +20,7 @@ The **Simple install** is the fallback for the session: when your Production ins
 
 ## Steps
 
-1. If the cluster `platform` is broken, you can delete it to free its memory. The Simple install also runs beside it:
+1. If the cluster `platform` is broken, you can delete it to free its memory. The Simple install also runs beside it. This lab makes a second kind cluster, `simple`. The Platform's node uses about 7 GiB and this one about 1.6 GiB (the table above), so on a small Docker VM the two together may not fit: delete the cluster `platform` first.
    ```bash
    kind delete cluster --name platform
    ```

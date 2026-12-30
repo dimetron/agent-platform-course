@@ -6,7 +6,7 @@ English: [README.md](README.md). Перш ніж почати: [L1.0](../L1.0-to
 
 ## Мета
 
-Кластер kind на вашій машині і ArgoCD, який встановлює Platform із Platform repo в порядку sync waves. Наприкінці кожен `Application` має стан `Synced` і `Healthy`, ви можете сказати, що зробила кожна wave, і один вхід у Keycloak відкриває ArgoCD, UI kagent, UI agentgateway і Langfuse.
+Кластер kind на вашій машині і ArgoCD, який встановлює Platform із Platform repo в порядку sync waves. Наприкінці кожен `Application` має стан `Synced` і `Healthy`, ви можете сказати, що зробила кожна wave, і один вхід у Keycloak відкриває ArgoCD, UI kagent і UI agentgateway. Phoenix, сховище trace, відкривається без входу.
 
 ## Частина A — кластер і ArgoCD (одна команда)
 
@@ -44,11 +44,11 @@ kubectl --context kind-platform get applications -n argocd -w      # or: task wa
 | 3 | `trust-bundle-gate` | Job, що чекає на три live ClusterTrustBundles |
 | 4 | `substrate-atelet` | DaemonSet `atelet` |
 | 5 | `substrate`, `keycloak` | control plane Substrate, його gateways, RustFS і bucket `ate-snapshots`; Keycloak і realm `platform` (йому потрібні лише waves 1 і 2, і він стартує тут, щоб waves Substrate на нього не чекали) |
-| 6 | `kagent`, `agentgateway`, `observability` | контролер і UI kagent, WorkerPool `kagent-default`, три Harness; контролер gateway; bucket для Langfuse |
+| 6 | `kagent`, `agentgateway`, `observability` | контролер і UI kagent, WorkerPool `kagent-default`, три Harness; контролер gateway; те, що потрібно collector (з `langfuse` ще й його bucket) |
 | 7 | `agentgateway-routes`, `ingress`, `otel-collector` | Gateway `agentgateway-proxy` з моделями, маршрутами MCP і virtual keys; Gateway `platform-ingress` з одним маршрутом на кожен UI; OTel Collector |
 | 8 | `agents` | власний Agent Platform, `agent-builder` |
 
-Це 25 Applications і кореневий `platform`: 26 рядків. `phoenix` — сховище traces. З `OBSERVABILITY_PROVIDER=langfuse` його місце займають `clickhouse-operator` (wave 1) і `langfuse` (wave 7), а `postgres` додає Cluster `langfuse-pg`: на один рядок більше. З `tempo` його місце у wave 2 займає `tempo`. Увімкнені вами опції додають ще (`harnesses`, `tailscale-operator`, `tailscale`).
+Не звіряйте кількість рядків із числом: вона залежить від сховища traces, від Add-ons, від додаткових Harnesses і від ваших власних агентів (`agent-<name>`). Install test сам каже, що рахує: його рядок `2-sync` називає, скільки Applications він очікує, разом із кореневим `platform`, і перелічує необов'язкові, які він не перевіряє. `phoenix` — сховище traces. З `OBSERVABILITY_PROVIDER=langfuse` його місце займають `clickhouse-operator` (wave 1) і `langfuse` (wave 7), а `postgres` додає Cluster `langfuse-pg`: на один рядок більше. З `tempo` його місце у wave 2 займає `tempo`. Увімкнені вами опції додають ще (`harnesses`, `tailscale-operator`, `tailscale`).
 
 Перше встановлення завантажує кілька гігабайтів. На швидкому з'єднанні від запуску скрипта до стану Healthy в усіх Applications минуло від чотирьох з половиною до п'яти з половиною хвилин (три прогони 2026-12-12, macOS arm64); розраховуйте на десять. Після нього вузол використовує близько 6 GiB пам'яті.
 
@@ -68,7 +68,7 @@ kubectl --context kind-platform get secret platform-realm-secrets -n keycloak -o
 | `http://phoenix.localhost:8080` | немає | Phoenix, куди надходять traces (з `OBSERVABILITY_PROVIDER=langfuse`: `http://langfuse.localhost:8080`, кнопка **Keycloak**) |
 | `http://gitea.localhost:8080/platform/platform` | для читання вхід не потрібен | Platform repo, який читає ArgoCD |
 
-Це і є single sign-on: один вхід у Keycloak, чотири застосунки. ArgoCD питає Keycloak через власний Dex, UI kagent і UI agentgateway стоять за oauth2-proxy, а Langfuse питає Keycloak сам.
+Це і є single sign-on: один вхід у Keycloak, три застосунки. ArgoCD питає Keycloak через власний Dex, а UI kagent і UI agentgateway стоять за oauth2-proxy. Phoenix не має входу; з `OBSERVABILITY_PROVIDER=langfuse` Langfuse питає Keycloak сам, це четвертий застосунок.
 
 API **контролера** kagent не стоїть за цим входом; SSO захищає шлях через UI. Day 3 до цього повернеться.
 
@@ -88,7 +88,7 @@ kubectl ate get actors -a kagent --context kind-platform   # the Substrate CLI; 
 
 У zsh пишіть `kubectl --context kind-platform` повністю або використовуйте `task status`.
 
-Усе одразу: `CLUSTER=platform REUSE=1 ../e2e/test-day1-install.sh` (те саме, що `task test`).
+Усе одразу: `CLUSTER=platform REUSE=1 ../e2e/test-day1-install.sh` з цієї теки або `task test`. Вони рівноцінні: `task test` запускає цей самий скрипт з тими самими налаштуваннями, а `task` необов'язковий (L1.0). Вивід будь-якої з них — доказ для [ДЗ 1](../../../HOMEWORK.uk.md).
 
 ## Частина E — змінюємо Git, спостерігаємо sync
 
@@ -129,6 +129,8 @@ kagent-default   1         1          1       gvisor-default   True
 ## Checkpoint
 
 ArgoCD на `http://argocd.localhost:8080`, вхід як `learner`, кожен `Application` у стані `Synced` і `Healthy`; або тест встановлення без жодного рядка `FAIL`.
+
+Для ДЗ 1 ви здаєте і те, і те. Якщо ви залишили кластер і перевіряєте його знову з `REUSE=1`, зробіть знімок ArgoCD **після** запуску тесту, щоб картинка й вивід тесту показували один і той самий стан.
 
 ## Усунення проблем
 

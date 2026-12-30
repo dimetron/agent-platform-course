@@ -57,7 +57,7 @@ Read `main.go` top to bottom first. Four numbered comments mark the four jobs: b
 
 ```bash
 ln -s "$KAGENT_SRC" ../_kagent          # go.mod: replace github.com/kagent-dev/kagent/go => ../_kagent/go
-go build ./... && go vet ./... && go test ./...
+go build ./... && go vet ./... && go test -count=1 ./...
 ```
 
 **Expected:** no error from `go build` and `go vet`, and
@@ -130,6 +130,43 @@ $KAGENT agent invoke --session "$ID" --task "What is my name?" -n kagent
 
 **Expected:** the Actor is `ACTOR_STATE_SUSPENDED` 12 s after the first answer (the controller suspends it; there is no public Session suspend control), and the second answer is "Your name is Ada." The compiler sets `session_db_url` for BYO Harnesses too, so the sqlite session store on `/data` survives the suspend. The worker pod log (`kubectl logs -n kagent <kagent-default-... pod>`) has the line `durable session store` (observed 2026-12-07); a log with `no session_db_url` would mean in-memory sessions.
 
+### 7. Make the agent yours (homework 2)
+
+> The scripts it uses (`build-push.sh`, `apply.sh`) ran in steps 3 and 4; this exact sequence did not.
+
+Steps 1 to 6 deploy the course's image: you wrote no code. Homework 2 asks for **your own** agent, so change it, build your own image and deploy that, by digest. The scripts already take your image: `build-push.sh` prints an `IMAGE_REF`, and `apply.sh` deploys the `IMAGE_REF` you give it.
+
+1. **Change the agent.** Pick one:
+   - Add a second tool in `agent.go`: write a function like `describeNamespace`, make it with `functiontool.New`, and add it to `cfg.Tools` in `newLoop`. This is the clearest change: you see the new tool in the answers.
+   - Change the instruction. In `main.go` the text `"You are a concise assistant."` is only the fallback: `cmp.Or` takes it when the bootstrap config has no instruction. The Agent in `harness-and-agent.yaml` sets `systemPrompt`, so change that text as well, then check in the answers which one the agent follows.
+
+   If you change a text that a test looks for (for example `3 pods`), change the test too. Then run `go build ./... && go vet ./... && go test -count=1 ./...` as in step 2.
+2. **Build and push the image** to a registry you own. Log in to it first (`docker login`). The atelet pulls the image itself. The course's package is public and is pulled with no secret, and this lab has no step that gives the atelet a pull secret, so make your image public too. A package on `ghcr.io` is private until you change its visibility in the package settings on GitHub.
+
+   ```bash
+   REGISTRY=ghcr.io/<your-github-login> PULL_REGISTRY=ghcr.io/<your-github-login> KAGENT_SRC="$KAGENT_SRC" ./build-push.sh
+   ```
+
+   The last line is `IMAGE_REF=<registry>/day2-adk-byo@sha256:<64 hex>`. Export it. Set `IMAGE=<name>` to use another image name. The name of the registry that you push to and the name that the atelet pulls from can differ: see the optional path of step 3.
+3. **Deploy it by digest.** Use an agent name of your own, so that the course's agent from step 4 stays:
+
+   ```bash
+   export IMAGE_REF=<the line you exported>
+   AGENT_NAME=my-adk-agent ./apply.sh
+   ```
+
+   `apply.sh` renames the Harness, the Agent and the EgressPolicy to `my-adk-agent` and `my-adk-agent-gateway`, and refuses a reference without `@sha256:`.
+4. **Ask one question** the way step 5 does, with `--agent my-adk-agent`, and see your change in the answer.
+5. **Take the proof** for homework 2. The status line:
+
+   ```bash
+   kubectl get agent my-adk-agent -n kagent -o jsonpath='{.status.conditions[?(@.type=="Ready")].status}{"  "}{.status.workloadImage}{"\n"}'
+   ```
+
+   It must print `True` and an image equal to your `IMAGE_REF`. Put this line, your changed files, the Harness and Agent manifests (the output of `kubectl get harness,agent my-adk-agent -n kagent -o yaml`) and the answer in `homework/hw2/` of your own repository. The full task: [HOMEWORK.md](../../../HOMEWORK.md).
+
+Delete your objects at the end (see [Cleanup](../README.md#cleanup)): use `my-adk-agent` for the Agent and the Harness, and `my-adk-agent-gateway` for the EgressPolicy.
+
 ## Checkpoint
 
 - `go build`, `go vet` and `go test` pass.
@@ -140,7 +177,7 @@ $KAGENT agent invoke --session "$ID" --task "What is my name?" -n kagent
 
 ## Part B: tool, guard and state
 
-> The code is `agent.go` in this folder, built on ADK Go `v2.9.1`. `go test ./...` runs it against a scripted fake model. On the Platform the tool and the guard were run on 2026-12-11. Background: [Lecture](../../Lecture.md) sections 5.2, 5.4 and 5.5.
+> The code is `agent.go` in this folder, built on ADK Go `v2.9.1`. `go test -count=1 ./...` runs it against a scripted fake model. On the Platform the tool and the guard were run on 2026-12-11. Background: [Lecture](../../Lecture.md) sections 5.2, 5.4 and 5.5.
 
 **Goal.** Extend the Part A agent with the three things block 5 teaches: a tool, one guard in a `before_tool` callback, and State.
 
@@ -153,7 +190,7 @@ $KAGENT agent invoke --session "$ID" --task "What is my name?" -n kagent
 | before-tool guard | `blockNamespaces`: rejects `kube-system`, `kagent`, `agentgateway-system` by returning a map with `error` | `llmagent.BeforeToolCallback` in `llmagent.Config.BeforeToolCallbacks` |
 | switch | `DEMO_TOOLS=off` gives the plain Part A agent | `newLoop` |
 
-`main.go` builds the agent through `newLoop`, so the image from step 3 already contains the tool and the guard. `go test ./...` (step 2) runs `TestToolRunsAndWritesState`, `TestBeforeToolRejectsBlockedNamespace` and `TestDemoToolsOffGivesPlainAgent`.
+`main.go` builds the agent through `newLoop`, so the image from step 3 already contains the tool and the guard. `go test -count=1 ./...` (step 2) runs `TestToolRunsAndWritesState`, `TestBeforeToolRejectsBlockedNamespace` and `TestDemoToolsOffGivesPlainAgent`.
 
 ### B1. Design, no code: an MCP toolset
 
@@ -179,13 +216,15 @@ $KAGENT agent invoke --session "$ID" --task "Describe the namespace kube-system.
 
 **Say it in one sentence:** the guard stopped the model, not a caller. Anything else in the pod can still do what the tool does. Authorization is the gateway's job (Day 3).
 
+The guard compares the name exactly, so `Kube-System` is not blocked by it (see `blockNamespaces` in `agent.go`). Kubernetes namespace names are lowercase, so the API never has such a namespace; the guard is a convenience for the model, not authorization.
+
 ### B3. State
 
 `describe_namespace` writes the key `last_namespace`. That key cannot be read from outside the Actor, so the course cannot show it. What you can show is that the Session survives a suspend (step 6): the session store is sqlite on `/data`.
 
 ### Part B checkpoint
 
-- `go test ./...` passes; the blocked namespace gets the error map and the allowed one the summary.
+- `go test -count=1 ./...` passes; the blocked namespace gets the error map and the allowed one the summary.
 - You can say why the guard is not authorization.
 - You can say that the `last_namespace` key cannot be read from outside the Actor.
 
@@ -222,4 +261,4 @@ The image installs no OpenTelemetry exporter. In Langfuse you see the gateway's 
 | 6 suspend | `ACTOR_STATE_SUSPENDED` 12 s after "My name is Ada."; "What is my name?" gave "Your name is Ada." |
 | Langfuse | 26 gateway spans across all Day 2 labs; no span from this image |
 
-Not run: the MCP toolset (B1), the state key `last_namespace` (not readable from outside the Actor), spans from this image (it installs no exporter), a Codespace, Linux, `amd64`.
+Not run: step 7 (your own image, `AGENT_NAME`, the status line), the MCP toolset (B1), the state key `last_namespace` (not readable from outside the Actor), spans from this image (it installs no exporter), a Codespace, Linux, `amd64`.

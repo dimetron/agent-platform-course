@@ -79,7 +79,11 @@ func kubectl(args ...string) (string, error) {
 	if cluster == "" {
 		cluster = "platform"
 	}
-	c := exec.Command("kubectl", append([]string{"--context", "kind-" + cluster}, args...)...)
+	ctx := "kind-" + cluster
+	if c := os.Getenv("KUBE_CONTEXT"); c != "" { // a cluster that kind did not make, such as k3s
+		ctx = c
+	}
+	c := exec.Command("kubectl", append([]string{"--context", ctx}, args...)...)
 	var out, errb bytes.Buffer
 	c.Stdout, c.Stderr = &out, &errb
 	if err := c.Run(); err != nil {

@@ -1,0 +1,4 @@
+apiVersion: v2
+name: platform-learner-namespace
+description: What the Platform adds to each learner's namespace learner-<name> (the ApplicationSet learners).
+version: 0.1.0

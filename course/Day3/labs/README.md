@@ -60,6 +60,21 @@ Remove only what the labs added. Never delete Platform components (Keycloak, age
 kubectl -n kagent delete -f L3.2-go-mcp-server/k8s/ --ignore-not-found
 kubectl -n kagent delete remotemcpserver course-tools-gw --ignore-not-found
 kubectl -n kagent delete agenttemplate,agent tools-demo --ignore-not-found; kubectl -n kagent delete agent tools-demo-pypi --ignore-not-found
-kubectl -n kagent delete sandboxtemplate py-tools; kubectl -n kagent delete egresspolicy pypi ticket-api --ignore-not-found
+kubectl -n kagent delete sandboxtemplate py-tools go-tools java-tools --ignore-not-found; kubectl -n kagent delete egresspolicy pypi ticket-api go-modules maven-central --ignore-not-found
+# Secrets of L3.2 and L3.3 (names from 00-secrets.sh and the headers of the L3.3 files)
+kubectl -n kagent delete secret course-tools-token course-tools-auth gateway-mcp-auth --ignore-not-found
+# L3.1 part C and L3.3 put objects next to the Platform's gateway. Delete them by name. Never delete the Gateway agentgateway-proxy, nor the A2A objects kagent-a2a, kagent-agents and kagent-agents-client-auth (L3.5): the Platform's chart makes them when its A2A route is on
+kubectl -n agentgateway-system delete httproute llm-failover mcp-course-tools --ignore-not-found
+kubectl -n agentgateway-system delete agentgatewaypolicy llm-failover-eviction course-tools-authn-authz --ignore-not-found
+kubectl -n agentgateway-system delete agentgatewaybackend llm-failover mcp-course-tools --ignore-not-found
+kubectl -n agentgateway-system delete secret openai-secret anthropic-secret course-tools-backend-auth --ignore-not-found
+kubectl -n kagent delete modelconfig gateway-llm --ignore-not-found      # L3.1 part C, after you delete the Agent that uses it
+# L3.3, only if you applied kagent/networkpolicy-ui-controller.yaml
+kubectl -n kagent delete networkpolicy ui-only-from-oauth2-proxy controller-from-platform-only --ignore-not-found
+# L3.6: its sandbox and the objects it made (the sandbox ID: `kagent sandbox list -n kagent`, or the same with the Platform's wrapper `course/platform/bootstrap/kagent-cli.sh`)
+kubectl -n kagent delete sandboxtemplate l36-workbench --ignore-not-found; kubectl -n kagent delete egresspolicy l36-broker --ignore-not-found
+kubectl -n kagent delete secret l36-publish-token --ignore-not-found; kubectl delete namespace l36 --ignore-not-found
+# L3.4 and L3.6: sandboxes you created with the CLI and did not delete
+kagent sandbox list -n kagent        # then: kagent sandbox delete <ID> -n kagent
 ```
 L3.3: revert the role change in your Platform repo and sync. L3.6: delete the Actors (deleting an Actor also deletes its egress policy; steps in its README). Remove the `/etc/hosts` line for the Keycloak host if you added one.

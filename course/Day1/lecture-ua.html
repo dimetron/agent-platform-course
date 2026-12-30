@@ -99,11 +99,11 @@
   <div class="uk"><ol>
     <li>Кластер живий: <code>task status</code> — усі Applications <code>Synced</code> і <code>Healthy</code>. Якщо ні: <code>task watch</code>, у крайньому разі <code>task down</code> і <code>task up</code> (близько 10 хвилин на Mac ментора).</li>
     <li>Ключ провайдера в оболонці, де запускається <code>task up</code>; ніколи на екрані. Перевірити чат заздалегідь: <code>task chat AGENT=hello TASK="Say hi in one sentence"</code>.</li>
-    <li>Вкладки браузера, вже з логіном <code>learner</code> (пароль: <code>task password</code>, не показувати): ArgoCD, kagent, Langfuse, agentgateway. Адреси: <code>task urls</code>.</li>
+    <li>Вкладки браузера, вже з логіном <code>learner</code> (пароль: <code>task password</code>, не показувати): ArgoCD, kagent, agentgateway; Phoenix без логіну. Адреси: <code>task urls</code>.</li>
     <li>Кластер з іншою назвою: <code>export CLUSTER=&lt;name&gt;</code> для <code>task</code>, а в командах kubectl на цій сторінці — <code>--context kind-&lt;name&gt;</code> замість <code>kind-platform</code>.</li>
     <li>Термінал: великий шрифт, тема темна, історія очищена; змінні <code>*_API_KEY</code> не друкувати.</li>
     <li>Відкрити <code>slides.html</code> у Chrome на весь екран (<kbd>F</kbd>), цю сторінку — на другому екрані. <kbd>N</kbd> у слайдах показує нотатки.</li>
-    <li>Скріншоти для fallback під рукою: завершений sync в ArgoCD, kagent UI, трейс у Langfuse.</li>
+    <li>Скріншоти для fallback під рукою: завершений sync в ArgoCD, kagent UI, трейс у Phoenix.</li>
     <li>Чат курсу: посилання на <a href="https://github.com/dimetron/agent-platform-course">репозиторій учнів</a> і на <a href="PREREQUISITES.uk.md">PREREQUISITES.uk.md</a>.</li>
   </ol></div>
   
@@ -129,7 +129,7 @@
 
 <section class="slide" data-min="2" data-kind="lecture">
   <header><h2>By the end of today you run the whole Platform and an agent in a sandbox</h2></header>
-  <div class="say uk"><p>Шість результатів дня, читаємо їх як чекліст: намалювати п'ять шарів і шлях одного чату; встановити Platform із власного Platform repo через ArgoCD; увійти через Keycloak SSO і знайти трейс у Langfuse; розрізняти Agent, AgentTemplate, Harness, ModelConfig; запустити hello Agent як Actor у gVisor через gateway; сказати, що переживає Suspend.</p><p>ADK Go (L1.6) — необов'язковий.</p></div>
+  <div class="say uk"><p>Шість результатів дня, читаємо їх як чекліст: намалювати п'ять шарів і шлях одного чату; встановити Platform із власного Platform repo через ArgoCD; увійти через Keycloak SSO і знайти трейс у Phoenix; розрізняти Agent, AgentTemplate, Harness, ModelConfig; запустити hello Agent як Actor у gVisor через gateway; сказати, що переживає Suspend.</p><p>ADK Go (L1.6) — необов'язковий.</p></div>
   
   <ul class="links"><li><a href="Lecture.md">Lecture.md</a> · <a href="Lecture.uk.md">UK</a> — <span class="uk">«Learning outcomes»</span></li></ul>
 </section>
@@ -183,16 +183,16 @@ task watch                       # Applications turning Synced · Healthy</code>
 
 <section class="slide" data-min="5" data-kind="diagram">
   <header><h2>One Platform, five Layers (the map of the course)</h2></header>
-  <div class="say uk"><p>Головна карта курсу, повертатимемося до неї щодня. Компас: північ — зовні (ви, Client app, моделі, MCP); кожна смуга південніше — глибше: govern, run, state, foundation. Observe стоїть на сході, поруч із кожним шаром.</p><p>Знизу вгору — порядок встановлення. Стрілки — один чат: вхід західним боком (логін у Keycloak → Session у kagent → Actor у gVisor), вихід східним (модель через agentgateway, ключа в агента немає), spans — на схід у Collector і Langfuse.</p></div>
+  <div class="say uk"><p>Головна карта курсу, повертатимемося до неї щодня. Компас: північ — зовні (ви, Client app, моделі, MCP); кожна смуга південніше — глибше: govern, run, state, foundation. Observe стоїть на сході, поруч із кожним шаром.</p><p>Знизу вгору — порядок встановлення. Стрілки — один чат: вхід західним боком (логін у Keycloak → Session у kagent → Actor у gVisor), вихід східним (модель через agentgateway, ключа в агента немає), spans — на схід у Collector і Phoenix.</p></div>
   
   <ul class="links"><li><a href="diagrams/platform-layers.html">diagrams/platform-layers.html</a></li><li><a href="../platform/README.md">course/platform README</a> · <a href="../platform/README.uk.md">UK</a></li><li class="vid"><a href="https://www.youtube.com/watch?v=z_q6L-ESTkE">Postcard from 2028: a platform team's retro — Nick Nellis (7:31)</a></li></ul>
 </section>
 
 <section class="slide" data-min="3" data-kind="lecture">
   <header><h2>Five Layers, each owns one job</h2></header>
-  <div class="say uk"><p>Той самий зміст таблицею, читаємо знизу вгору: foundation (kind, ArgoCD, Platform repo) — state (PostgreSQL на CNPG, S3-сховище RustFS) — run (kagent, Substrate) — govern (agentgateway, Keycloak) — observe (OTel Collector, Langfuse).</p><p>Колонка «Day»: у який день заглиблюємось. Встановлено все сьогодні. cert-manager теж є — він потрібен ClickHouse-оператору Langfuse, а не Substrate.</p></div>
+  <div class="say uk"><p>Той самий зміст таблицею, читаємо знизу вгору: foundation (kind, ArgoCD, Platform repo) — state (PostgreSQL на CNPG, S3-сховище RustFS) — run (kagent, Substrate) — govern (agentgateway, Keycloak) — observe (OTel Collector, Phoenix).</p><p>Колонка «Day»: у який день заглиблюємось. Встановлено все сьогодні. cert-manager теж є, але лише якщо trace store — Langfuse (його потребує ClickHouse-оператор). Substrate його не потребує.</p></div>
   
-  <ul class="links"><li><a href="https://cloudnative-pg.io/documentation/current/">CloudNativePG</a></li><li><a href="https://www.keycloak.org/operator/installation">Keycloak Operator</a></li><li><a href="https://langfuse.com/self-hosting">Langfuse self-hosting</a></li><li><a href="https://opentelemetry.io/docs/collector/">OTel Collector</a></li></ul>
+  <ul class="links"><li><a href="https://cloudnative-pg.io/documentation/current/">CloudNativePG</a></li><li><a href="https://www.keycloak.org/operator/installation">Keycloak Operator</a></li><li><a href="https://arize.com/docs/phoenix">Phoenix docs</a></li><li><a href="https://opentelemetry.io/docs/collector/">OTel Collector</a></li></ul>
 </section>
 
 <section class="slide" data-min="3" data-kind="lecture">
@@ -322,8 +322,8 @@ task password    # do not show it on screen</code></pre>
 </section>
 
 <section class="slide" data-min="12" data-kind="demo">
-  <header><h2>Demo 3: chat with the hello Agent, then find its trace in Langfuse</h2></header>
-  <div class="say uk"><p>Застосувати дев'ятирядковий Agent зі слайда 23 на <code>default-model-config</code> (він уже дивиться на gateway і на вашого провайдера), дочекатися Ready, один хід через CLI. <code>task chat</code> створює Session, друкує її id і стрімить відповідь. Скажіть «remember pelican» — знадобиться в Demo 4. Збережіть id Session.</p><p>Потім Langfuse: той самий запит як трейс — span агента, виклик моделі, токени. Кажіть, що трейс приходить через OTel Collector.</p></div>
+  <header><h2>Demo 3: chat with the hello Agent, then find its trace in Phoenix</h2></header>
+  <div class="say uk"><p>Застосувати дев'ятирядковий Agent зі слайда 23 на <code>default-model-config</code> (він уже дивиться на gateway і на вашого провайдера), дочекатися Ready, один хід через CLI. <code>task chat</code> створює Session, друкує її id і стрімить відповідь. Скажіть «remember pelican» — знадобиться в Demo 4. Збережіть id Session.</p><p>Потім Phoenix (project <code>kagent</code>, без логіну): той самий запит як трейс — span агента, виклик моделі, токени. Кажіть, що трейс приходить через OTel Collector.</p></div>
   
   <pre><code>kubectl --context kind-platform apply -f - &lt;&lt;'YAML'
 apiVersion: api.kagent.dev/v1alpha3
@@ -339,9 +339,9 @@ YAML
 kubectl --context kind-platform get agent hello -n kagent -w
 task chat AGENT=hello TASK="Remember the word pelican. Reply in one sentence."
 export SID=&lt;printed session id&gt;
-open http://langfuse.localhost:8080</code></pre>
+open http://phoenix.localhost:8080</code></pre>
   <div class="tip"><b>Timebox 12 min</b><span class="uk"><code>hello.yaml</code> з L1.4 має власний ModelConfig на gpt-4.1-mini — підходить лише з ключем OpenAI. Fallback: <code>labs/L1.4-hello-agent/chat.sh</code>; якщо модель не відповідає — <code>kubectl logs</code> gateway і скріншот трейсу.</span></div>
-  <ul class="links"><li><a href="labs/L1.4-hello-agent/README.md">L1.4</a> · <a href="labs/L1.4-hello-agent/README.uk.md">UK</a></li><li><a href="http://langfuse.localhost:8080">langfuse.localhost:8080</a></li><li><a href="https://langfuse.com/docs/observability/overview">Langfuse tracing</a></li><li><a href="https://a2a-protocol.org/">A2A protocol</a></li></ul>
+  <ul class="links"><li><a href="labs/L1.4-hello-agent/README.md">L1.4</a> · <a href="labs/L1.4-hello-agent/README.uk.md">UK</a></li><li><a href="http://phoenix.localhost:8080">phoenix.localhost:8080</a></li><li><a href="https://arize.com/docs/phoenix/tracing/llm-traces">Phoenix tracing</a></li><li><a href="https://a2a-protocol.org/">A2A protocol</a></li></ul>
 </section>
 
 <section class="break" data-at="20:10" data-title="Break 20:10"><span class="uk">20:10 — перерва 10 хв. Хід «pelican» відбувся до перерви — Actor уже спить.</span></section>
@@ -396,7 +396,7 @@ task actors</code></pre>
 
 <section class="slide" data-min="3" data-kind="lecture">
   <header><h2>The Simple install is the fallback, not the course path</h2></header>
-  <div class="say uk"><p>Три хвилини, не більше. <code>kagent install</code> — одна команда: CRDs, пули, Substrate, kagent і вбудований PostgreSQL. Без Keycloak і Langfuse. Корисна, коли sync падає наживо: замінює лише kagent, Substrate і їхню базу, решту ArgoCD синхронізує далі. Production install треба відновити до Дня 3.</p><p>Бракує часу — цей слайд і ADK Go скорочуємо першими.</p></div>
+  <div class="say uk"><p>Три хвилини, не більше. <code>kagent install</code> — одна команда: CRDs, пули, Substrate, kagent і вбудований PostgreSQL. Без Keycloak і Phoenix. Корисна, коли sync падає наживо: замінює лише kagent, Substrate і їхню базу, решту ArgoCD синхронізує далі. Production install треба відновити до Дня 3.</p><p>Бракує часу — цей слайд і ADK Go скорочуємо першими.</p></div>
   
   <ul class="links"><li><a href="labs/L1.2-kagent-install/README.md">L1.2</a> · <a href="labs/L1.2-kagent-install/README.uk.md">UK</a></li><li><a href="https://github.com/kagent-dev/kagent/blob/v1.0.1/docs/architecture/installation.md">installation.md (v1.0.1)</a></li></ul>
 </section>
@@ -421,7 +421,7 @@ task actors</code></pre>
   <header><h2>Labs L1.0 to L1.6: one Platform, kept for four Days</h2></header>
   <div class="say uk"><p>L1.1 — головна: після неї Platform живе всі чотири дні; не видаляйте кластер (<code>task down</code> — лише якщо треба почати спочатку). L1.2 — лише fallback. L1.3 пояснює gateway, L1.4–L1.5 — hello Agent, трейс і suspend. L1.6 — необов'язкова.</p><p><b>ДЗ 1</b> (обов'язкове для сертифіката): встановити Platform за L1.1, увійти в три UI одним логіном, поставити агентові питання за L1.4. У <code>homework/hw1/</code>: вивід перевірки встановлення, скріншот ArgoCD, відповідь агента. Не вийшло — опишіть крок і що було на екрані; це теж зараховується. Дедлайн: 25 грудня.</p></div>
   
-  <ul class="links"><li><a href="labs/README.md">labs/README</a> · <a href="labs/README.uk.md">UK</a></li><li><a href="https://github.com/dimetron/agent-platform-course#homework">Homework format (learner repo README)</a></li></ul>
+  <ul class="links"><li><a href="labs/README.md">labs/README</a> · <a href="labs/README.uk.md">UK</a></li><li><a href="../HOMEWORK.md">Homework: the full text</a> · <a href="../HOMEWORK.uk.md">UK</a></li></ul>
 </section>
 
 <section class="slide" data-min="1" data-kind="lecture">
@@ -458,7 +458,7 @@ task actors</code></pre>
 
   <h3><span class="uk">UI Platform (після <code>task up</code>)</span></h3>
   <ul>
-    <li><a href="http://argocd.localhost:8080">argocd.localhost:8080</a> · <a href="http://kagent.localhost:8080">kagent.localhost:8080</a> · <a href="http://agentgateway.localhost:8080">agentgateway.localhost:8080</a> · <a href="http://keycloak.localhost:8080">keycloak.localhost:8080</a> · <a href="http://gitea.localhost:8080">gitea.localhost:8080</a> · <a href="http://langfuse.localhost:8080">langfuse.localhost:8080</a></li>
+    <li><a href="http://argocd.localhost:8080">argocd.localhost:8080</a> · <a href="http://kagent.localhost:8080">kagent.localhost:8080</a> · <a href="http://agentgateway.localhost:8080">agentgateway.localhost:8080</a> · <a href="http://keycloak.localhost:8080">keycloak.localhost:8080</a> · <a href="http://gitea.localhost:8080">gitea.localhost:8080</a> · <a href="http://phoenix.localhost:8080">phoenix.localhost:8080</a></li>
   </ul>
 
   <h3><span class="uk">Документація компонентів</span></h3>
@@ -467,7 +467,7 @@ task actors</code></pre>
     <li><a href="https://github.com/kagent-dev/substrate/tree/v1.0.1">kagent-dev/substrate v1.0.1</a> · <a href="https://github.com/agent-substrate/substrate">agent-substrate/substrate</a></li>
     <li><a href="https://agentgateway.dev/docs/">agentgateway</a> · <a href="https://github.com/agentgateway/agentgateway/tree/v1.8.1">v1.8.1</a></li>
     <li><a href="https://gvisor.dev/docs/">gVisor</a> · <a href="https://kind.sigs.k8s.io/">kind</a> · <a href="https://argo-cd.readthedocs.io/en/stable/">Argo CD</a> · <a href="https://cloudnative-pg.io/documentation/current/">CloudNativePG</a></li>
-    <li><a href="https://www.keycloak.org/documentation">Keycloak</a> · <a href="https://langfuse.com/self-hosting">Langfuse self-hosting</a> · <a href="https://opentelemetry.io/docs/collector/">OTel Collector</a></li>
+    <li><a href="https://www.keycloak.org/documentation">Keycloak</a> · <a href="https://arize.com/docs/phoenix">Phoenix docs</a> · <a href="https://opentelemetry.io/docs/collector/">OTel Collector</a></li>
     <li><a href="https://github.com/google/adk-go">ADK Go</a> · <a href="https://google.github.io/adk-docs/">ADK docs</a> · <a href="https://a2a-protocol.org/">A2A</a> · <a href="https://taskfile.dev">Task</a></li>
   </ul>
 
