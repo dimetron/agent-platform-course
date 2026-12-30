@@ -1,5 +1,5 @@
 # pi-go v0.4.8 as a byo Harness on kagent v1.0.1, as a lab copy under its own names (day2-pi-go).
-# The image is the digest in course/platform/platform-lock.json (harnesses.piGo). A tag is refused by the CRD.
+# Kept at the digest this lab was run with; the Platform's pin is newer (harnesses.piGo). A tag is refused by the CRD.
 # REPLACE_MODEL is the model your Platform serves; the README renders it from the ModelConfig default-model-config.
 apiVersion: api.kagent.dev/v1alpha3
 kind: Harness
