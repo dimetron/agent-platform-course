@@ -114,15 +114,15 @@ if [[ -n "$KUBE_CONTEXT" ]]; then
   ISTIO_CNI_BIN_DIR="$(key_for ISTIO_CNI_BIN_DIR)"; ISTIO_CNI_CONF_DIR="$(key_for ISTIO_CNI_CONF_DIR)"
   if [[ -z "$ISTIO_CNI_BIN_DIR$ISTIO_CNI_CONF_DIR" ]]; then
     node="$(k get nodes -o jsonpath='{.items[0].metadata.name}')"
-    cni_script='for f in /h/etc/containerd/config.toml /h/var/lib/rancher/k3s/agent/etc/containerd/config.toml; do [ -r "$f" ] || continue; awk "/^[[:space:]]*\\[/ { s = (\$0 ~ /\\.cni\\]/) } s && /^[[:space:]]*(bin_dirs?|conf_dir)[[:space:]]*=/" "$f"; break; done'
+    cni_script='for f in /h/etc/containerd/*.toml /h/var/lib/rancher/k3s/agent/etc/containerd/config.toml; do [ -r "$f" ] || continue; awk "/^[[:space:]]*\\[/ { s = (\$0 ~ /\\.cni\\]/) } s && /^[[:space:]]*(bin_dirs?|conf_dir)[[:space:]]*=/" "$f"; done'
     overrides="$(jq -cn --arg node "$node" --arg image "$(lock .images.tools)" --arg script "$cni_script" '{spec: {
       nodeName: $node, hostNetwork: true, tolerations: [{operator: "Exists"}],
       containers: [{name: "c", image: $image, command: ["sh", "-c", $script], volumeMounts: [{name: "h", mountPath: "/h", readOnly: true}]}],
       volumes: [{name: "h", hostPath: {path: "/"}}]}}')"
     cni="$(k run "cni-dirs-$RANDOM" -n default --rm -i --quiet --restart=Never --image="$(lock .images.tools)" \
       --overrides="$overrides" 2>/dev/null | tr -d '\r' || true)"
-    bin="$(printf '%s\n' "$cni" | grep -E '^[[:space:]]*bin_dirs?' | head -n1 | sed -E "s/^[^'\"]*['\"]([^'\"]+)['\"].*/\1/")"
-    conf="$(printf '%s\n' "$cni" | grep -E '^[[:space:]]*conf_dir' | head -n1 | sed -E "s/^[^'\"]*['\"]([^'\"]+)['\"].*/\1/")"
+    bin="$(printf '%s\n' "$cni" | sed -nE "s/^[[:space:]]*bin_dirs?[^'\"]*['\"]([^'\"]+)['\"].*/\1/p" | sed -n 1p)"   # empty when no file names one
+    conf="$(printf '%s\n' "$cni" | sed -nE "s/^[[:space:]]*conf_dir[^'\"]*['\"]([^'\"]+)['\"].*/\1/p" | sed -n 1p)"
     if [[ "$bin" == /* && "$bin" != /var/lib/rancher/* ]]; then ISTIO_CNI_BIN_DIR="$bin"; ISTIO_CNI_CONF_DIR="${conf:-/etc/cni/net.d}"; fi
   fi
   [[ -n "$ISTIO_CNI_BIN_DIR" ]] && echo "    CNI of the node's containerd: plugins $ISTIO_CNI_BIN_DIR, config ${ISTIO_CNI_CONF_DIR:-/etc/cni/net.d}"
