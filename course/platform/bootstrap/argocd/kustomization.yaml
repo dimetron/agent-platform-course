@@ -15,3 +15,10 @@ patches:
   - path: argocd-rbac-cm.yaml
   - path: argocd-dex-server.yaml
   - path: restart-on-config.yaml
+  # Upstream asks the registry for Redis at every start of the pod (Always), also when the image is on the
+  # node. The tag is a fixed version, so the node's copy is enough.
+  - target: { kind: Deployment, name: argocd-redis }
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: IfNotPresent

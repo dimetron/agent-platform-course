@@ -182,26 +182,43 @@ fi
 step "2/4 ArgoCD $(lock .argocd.version)"
 for _ in $(seq 1 30); do k get --raw=/readyz >/dev/null 2>&1 && break; sleep 2; done
 k create namespace argocd --dry-run=client -o yaml | k apply -f - >/dev/null
-# On kind, pull ArgoCD's images into the node first, each up to four times. One failed pull from a public
-# registry (ErrImagePull on redis, seen in CI on 2026-12-28) otherwise waits out the kubelet's back-off and
-# the rollout below times out. A cluster of your own (KUBE_CONTEXT) pulls by itself.
+# On kind, pull ArgoCD's images into the node first. One failed pull from a public registry otherwise waits
+# out the kubelet's back-off and the rollout below times out. public.ecr.aws refuses some machines for
+# minutes at a time, so its copies of the Docker Official Images (Redis) have two other sources with the same
+# tag. A cluster of your own (KUBE_CONTEXT) pulls by itself.
+node_pull() { # node_pull IMAGE: pull it into the kind node; on failure print the last line of the error
+  local out
+  out="$(docker exec "$CLUSTER-control-plane" crictl pull "$1" 2>&1)" && return 0
+  echo "    $1: pull failed: $(printf '%s\n' "$out" | tail -n1)" >&2
+  return 1
+}
+preload_image() { # preload_image IMAGE: the image is in the kind node under this name afterwards
+  local image="$1" try source out
+  for try in 1 2 3; do
+    node_pull "$image" && return 0
+    [[ "$try" == 3 ]] || sleep $((try * 5))
+  done
+  if [[ "$image" == public.ecr.aws/docker/library/* ]]; then
+    for source in mirror.gcr.io/library docker.io/library; do
+      source="$source/${image#public.ecr.aws/docker/library/}"
+      if node_pull "$source" &&
+        docker exec "$CLUSTER-control-plane" ctr -n k8s.io images tag --force "$source" "$image" >/dev/null; then
+        echo "    $image: taken from $source"
+        return 0
+      fi
+    done
+  fi
+  # Last try: the host's Docker pulls it, kind loads it into the node.
+  if out="$(docker pull -q "$image" 2>&1 && kind load docker-image --name "$CLUSTER" "$image" 2>&1)"; then
+    echo "    $image: pulled by the host's Docker and loaded into the node"
+    return 0
+  fi
+  echo "warning: could not get $image into the node, the kubelet will try again: $(printf '%s\n' "$out" | tail -n1)" >&2
+}
 argocd_manifest="$(render_argocd)"
 if [[ -z "$KUBE_CONTEXT" ]]; then
   for image in $(printf '%s\n' "$argocd_manifest" | sed -n 's/^[[:space:]]*image:[[:space:]]*"\{0,1\}\([^"[:space:]]*\)"\{0,1\}.*/\1/p' | sort -u); do
-    for try in 1 2 3 4; do
-      docker exec "$CLUSTER-control-plane" crictl pull "$image" >/dev/null 2>&1 && break
-      if [[ "$try" == 4 ]]; then
-        # The node's own pulls keep failing (seen in CI: public.ecr.aws refused the node every time, while
-        # Docker on the same host had no trouble). Pull with the host's Docker and load it into the node.
-        if docker pull -q "$image" >/dev/null 2>&1 && kind load docker-image --name "$CLUSTER" "$image" >/dev/null 2>&1; then
-          echo "    $image: pulled by the host's Docker and loaded into the node"
-        else
-          echo "warning: could not pull $image into the node; the kubelet will try again" >&2
-        fi
-        break
-      fi
-      sleep $((try * 5))
-    done
+    preload_image "$image"
   done
 fi
 printf '%s\n' "$argocd_manifest" | k apply -n argocd --server-side --force-conflicts -f - >/dev/null
