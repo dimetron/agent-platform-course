@@ -74,3 +74,20 @@
     - source_labels: [__name__]
       action: keep
       regex: cnpg_(collector_up|collector_last_available_backup_timestamp|backends_total|pg_database_size_bytes|pg_stat_database_(xact_commit|xact_rollback|blks_hit|blks_read|deadlocks)|pg_stat_archiver_(failed_count|seconds_since_last_archival))
+# Agent Substrate: the workers and the actors on them. ate-api-server knows what is booked, atelet (one per node)
+# what the actors use, ate-controller how many workers there should be, atenet-router which requests wait.
+# Both ate-api-server pods report every worker: a query takes max by (k8s_pod_name), never the plain sum.
+- job_name: substrate
+  scrape_interval: 30s
+  kubernetes_sd_configs: [{ role: pod, namespaces: { names: [ate-system] } }]
+  relabel_configs:
+    - { source_labels: [__meta_kubernetes_pod_label_app], action: keep, regex: ate-api-server|atelet|ate-controller|atenet-router }
+    - { source_labels: [__meta_kubernetes_pod_container_port_name], action: keep, regex: prometheus|metrics|gw-metrics }
+    - { source_labels: [__meta_kubernetes_pod_label_app], target_label: app }
+    - { source_labels: [__meta_kubernetes_pod_name], target_label: pod }
+    - { source_labels: [__meta_kubernetes_pod_node_name], target_label: node }
+  metric_relabel_configs:
+    - source_labels: [__name__]
+      action: keep
+      regex: ate_worker_.*|ate_workerpool_.*|ate_actor_stats_.*|ate_actor_lifecycle_operation_duration_seconds_(bucket|sum|count)|ate_imagecache_requests_total|ate_filecache_size_bytes|atelet_snapshot_(undurable_age_max_seconds|upload_overdue_actors)|agentgateway_substrate_request_parking_active
+    - { action: labeldrop, regex: otel_scope_.*|ate_worker_name }

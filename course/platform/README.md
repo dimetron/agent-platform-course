@@ -178,6 +178,8 @@ Not tested: an install from scratch.
 | Platform: workloads | CPU, memory, volumes and young containers of the namespaces you select |
 | Platform: models and tools | model calls, tokens, estimated cost, latency and MCP tool calls, from agentgateway |
 | Platform: PostgreSQL | connections, transactions, size and backups of every database cluster |
+| Platform: Substrate workers | the worker pods and their nodes: ready and missing workers, actors, CPU and memory used and booked, caches |
+| Platform: Substrate actors | how fast agents wake up, what each agent uses, snapshots that are not saved yet |
 | Platform: mesh traffic | requests, errors and latency of the namespaces with a waypoint; bytes and mutual TLS of the whole mesh |
 
 - A dashboard is a JSON file in `components/grafana/dashboards/`: add or change one and run `task push`. Nothing can be saved in the browser.
