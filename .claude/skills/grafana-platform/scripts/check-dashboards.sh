@@ -14,7 +14,7 @@ for uid in $uids; do
   while IFS= read -r target; do
     title="$(jq -r .title <<<"$target")"
     body="$(jq -c '{from:"now-15m",to:"now",queries:[{refId:"A",datasource:{type:"prometheus",uid:"prometheus"},instant:true,
-      expr:(.expr|gsub("\\$__rate_interval";"2m")|gsub("\\$(namespace|pg)\\b";".*"))}]}' <<<"$target")"
+      expr:(.expr|gsub("\\$__rate_interval";"2m")|gsub("\\$(namespace|pg|pool|node)\\b";".*"))}]}' <<<"$target")"
     answer="$(curl -s --max-time 15 -H 'content-type: application/json' -d "$body" "$url/api/ds/query")"
     state="$(jq -r '.results.A as $r | if ($r.error != null) or ($r.status != 200) then "FAIL  \($r.error // .message // "no answer")"
       elif ([$r.frames[]?.data.values[1:][]?[]?] | length) == 0 then "empty" else "ok" end' <<<"$answer" 2>/dev/null || echo "FAIL  no JSON")"
