@@ -128,6 +128,7 @@ tasks:
         kubectl --context {{.CTX}} get application phoenix -n argocd >/dev/null 2>&1 && echo "Phoenix       http://phoenix.localhost:{{.PORT}}       (no sign-in)" || true
         kubectl --context {{.CTX}} get application tempo -n argocd >/dev/null 2>&1 && echo "Tempo         http://tempo.localhost:{{.PORT}}/api/search   (query API, no UI)" || true
         kubectl --context {{.CTX}} get application kiali -n argocd >/dev/null 2>&1 && echo "Kiali         http://kiali.localhost:{{.PORT}}         (Istio Add-on; no sign-in, read-only)" || true
+        kubectl --context {{.CTX}} get application grafana -n argocd >/dev/null 2>&1 && echo "Grafana       http://grafana.localhost:{{.PORT}}       (no sign-in, read-only)" || true
         echo "user: learner   password: task password"
 
   tailnet:

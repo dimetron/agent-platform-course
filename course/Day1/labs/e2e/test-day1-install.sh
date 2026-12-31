@@ -514,6 +514,13 @@ if k get application istiod -n argocd >/dev/null 2>&1; then
       record FAIL 5d-kiali-route "http://kiali.localhost:$PORT/api/status: $(printf '%s' "${kiali_status:-no answer}" | cut -c1-200)"
     fi
   fi
+  if k get application grafana -n argocd >/dev/null 2>&1; then
+    check 5d-grafana "Grafana is available" k rollout status deployment/grafana -n istio-system --timeout=180s
+    n="$(curl -s --max-time 10 "http://grafana.localhost:$PORT/api/search?type=dash-db" 2>/dev/null | jq length 2>/dev/null)"
+    up="$(curl -s --max-time 10 "http://grafana.localhost:$PORT/api/datasources/proxy/uid/prometheus/api/v1/query?query=up" 2>/dev/null | jq '.data.result | length' 2>/dev/null)"
+    [[ "${n:-0}" -gt 0 && "${up:-0}" -gt 0 ]] && record PASS 5d-grafana-route "grafana.localhost answers: $n dashboards, $up Prometheus targets" ||
+      record FAIL 5d-grafana-route "http://grafana.localhost:$PORT: dashboards ${n:-no answer}, Prometheus targets ${up:-no answer}"
+  fi
   # The sign-in checks of step 5b already went from platform-ingress to Keycloak: with both in the mesh,
   # ztunnel logs that connection with a workload identity on each side.
   if grep -qw keycloak <<<"$mesh_ns" && grep -qw agentgateway-system <<<"$mesh_ns"; then

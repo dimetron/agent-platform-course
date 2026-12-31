@@ -214,6 +214,7 @@ spec:
         phoenix: {{ eq .Values.observability.provider "phoenix" }}
         tempo: {{ eq .Values.observability.provider "tempo" }}
         kiali: {{ and .Values.istio.enabled .Values.istio.kiali.enabled }}
+        grafana: {{ and .Values.grafana.enabled .Values.istio.enabled .Values.istio.kiali.enabled }}
         tls:
           enabled: {{ .Values.ingressTls.enabled }}
           port: {{ .Values.ingressTls.port }}

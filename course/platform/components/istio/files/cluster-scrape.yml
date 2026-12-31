@@ -1,0 +1,76 @@
+# The state of the cluster, for Grafana's home dashboard: scrape jobs of the Prometheus in templates/prometheus.yaml.
+# Not a Helm template. The kubelet's serving certificate is not signed by the cluster CA (kind and k3s), as for
+# metrics-server.
+# CPU and memory of the node, the pods and the containers.
+- job_name: kubelet-resource
+  scrape_interval: 30s
+  scheme: https
+  metrics_path: /metrics/resource
+  authorization: { credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token }
+  tls_config: { insecure_skip_verify: true }
+  kubernetes_sd_configs: [{ role: node }]
+  relabel_configs:
+    - { source_labels: [__meta_kubernetes_node_name], target_label: node }
+  metric_relabel_configs:
+    - { source_labels: [__name__], action: drop, regex: .*_swap_.* }
+# How many pods run, and how full the volumes are. The rest of the page is not kept.
+- job_name: kubelet
+  scrape_interval: 30s
+  scheme: https
+  authorization: { credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token }
+  tls_config: { insecure_skip_verify: true }
+  kubernetes_sd_configs: [{ role: node }]
+  relabel_configs:
+    - { source_labels: [__meta_kubernetes_node_name], target_label: node }
+  metric_relabel_configs:
+    - { source_labels: [__name__], action: keep, regex: kubelet_running_pods|kubelet_volume_stats_(used|capacity)_bytes }
+# Only the size of the node. The page is large (about 12,000 samples), so it is read rarely; not above 2m, or the
+# value goes stale between two scrapes.
+- job_name: kubelet-machine
+  scrape_interval: 2m
+  scrape_timeout: 30s
+  scheme: https
+  metrics_path: /metrics/cadvisor
+  authorization: { credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token }
+  tls_config: { insecure_skip_verify: true }
+  kubernetes_sd_configs: [{ role: node }]
+  relabel_configs:
+    - { source_labels: [__meta_kubernetes_node_name], target_label: node }
+  metric_relabel_configs:
+    - { source_labels: [__name__], action: keep, regex: machine_cpu_cores|machine_memory_bytes }
+# Sync and health of every ArgoCD Application.
+- job_name: argocd
+  scrape_interval: 30s
+  static_configs: [{ targets: ["argocd-metrics.argocd.svc:8082"] }]
+  metric_relabel_configs:
+    - { source_labels: [__name__], action: keep, regex: argocd_app_info }
+    # The Application's namespace and name, not those of the target.
+    - { action: labeldrop, regex: repo|dest_server|hydrator_status|autosync_enabled }
+# The model and tool traffic of agentgateway: requests, tokens, latency. templates/scrape-access.yaml lets
+# Prometheus find and reach these pods and the databases below.
+- job_name: agentgateway
+  scrape_interval: 30s
+  kubernetes_sd_configs: [{ role: pod, namespaces: { names: [agentgateway-system] } }]
+  relabel_configs:
+    - { source_labels: [__meta_kubernetes_pod_label_gateway_networking_k8s_io_gateway_name], action: keep, regex: agentgateway-proxy }
+    # One target per pod, whatever ports it declares.
+    - { source_labels: [__meta_kubernetes_pod_container_port_name], action: keep, regex: metrics }
+    - { source_labels: [__meta_kubernetes_pod_name], target_label: pod }
+  metric_relabel_configs:
+    - source_labels: [__name__]
+      action: keep
+      regex: agentgateway_(requests_total|mcp_requests_total|gen_ai_client_cost_usd_total|gen_ai_client_token_usage_(sum|count)|gen_ai_server_(request_duration|time_to_first_token)_(bucket|sum|count))
+    - { action: labeldrop, regex: bind|route_rule|gen_ai_response_model }
+# The PostgreSQL clusters of CloudNativePG.
+- job_name: postgres
+  scrape_interval: 30s
+  kubernetes_sd_configs: [{ role: pod, namespaces: { names: [agentgateway-system, ate-system, kagent, keycloak, langfuse] } }]
+  relabel_configs:
+    - { source_labels: [__meta_kubernetes_pod_label_cnpg_io_podRole], action: keep, regex: instance }
+    - { source_labels: [__meta_kubernetes_pod_container_port_name], action: keep, regex: metrics }
+    - { source_labels: [__meta_kubernetes_pod_label_cnpg_io_cluster], target_label: pg }
+    - { source_labels: [__meta_kubernetes_pod_name], target_label: pod }
+  metric_relabel_configs:
+    - source_labels: [__name__]
+      action: keep
+      regex: cnpg_(collector_up|collector_last_available_backup_timestamp|backends_total|pg_database_size_bytes|pg_stat_database_(xact_commit|xact_rollback|blks_hit|blks_read|deadlocks)|pg_stat_archiver_(failed_count|seconds_since_last_archival))

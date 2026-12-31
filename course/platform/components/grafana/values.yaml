@@ -1,0 +1,6 @@
+# Set by the app-of-apps from platform-lock.json (images.grafana).
+image: ""
+# Set by the app-of-apps (access.hostPort): the port in the links that Grafana makes.
+port: 8080
+# The Prometheus of components/istio, in the same namespace.
+prometheusUrl: http://prometheus.istio-system.svc:9090

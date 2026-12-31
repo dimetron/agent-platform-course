@@ -6,6 +6,7 @@
 {{- if .Values.phoenix }}{{ $hosts = append $hosts "phoenix.localhost" }}{{ end }}
 {{- if .Values.tempo }}{{ $hosts = append $hosts "tempo.localhost" }}{{ end }}
 {{- if .Values.kiali }}{{ $hosts = append $hosts "kiali.localhost" }}{{ end }}
+{{- if .Values.grafana }}{{ $hosts = append $hosts "grafana.localhost" }}{{ end }}
 # TLS for the listener "https" of platform-ingress (gateway.yaml), all from cert-manager:
 #   a self-signed Issuer -> the CA certificate of this Platform (Secret platform-ca)
 #   -> an Issuer that signs with that CA -> the certificate the gateway serves (Secret platform-ingress-tls).
