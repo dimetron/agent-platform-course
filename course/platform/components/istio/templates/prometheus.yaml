@@ -1,9 +1,10 @@
 {{- if .Values.prometheus.enabled }}
-# A small Prometheus for the Istio Add-on. Kiali draws its traffic graph from the metrics that ztunnel
-# (TCP), the waypoints (HTTP) and istiod expose; without a Prometheus the graph is empty. It scrapes the
-# pods of istio-system that ask for it (annotation prometheus.io/scrape) and the waypoint pods, keeps
-# {{ .Values.retention }} in the pod and has no route: it is a data source for Kiali and Grafana, not a metrics store for the Platform.
-# It also reads the state of the cluster (files/cluster-scrape.yml): the kubelet and ArgoCD.
+# A small Prometheus for the Istio Add-on, with two uses. Kiali draws its traffic graph from the metrics that
+# ztunnel (TCP), the waypoints (HTTP) and istiod expose; without a Prometheus the graph is empty. And it keeps
+# the state of the cluster for Grafana and for looking back: CPU and memory of the node, the namespaces and the
+# containers, ArgoCD, agentgateway, PostgreSQL and Substrate (files/cluster-scrape.yml). The data is kept
+# {{ .Values.retention }} on a volume, so it survives a restart. No route: kubectl -n istio-system port-forward svc/prometheus 9090.
+# Config and rules: prometheus-config.yaml, files/prometheus-rules.yml.
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -73,61 +74,13 @@ subjects:
 {{- end }}
 ---
 apiVersion: v1
-kind: ConfigMap
+kind: PersistentVolumeClaim
 metadata:
-  name: prometheus
+  name: prometheus-data
   namespace: istio-system
-data:
-  prometheus.yml: |
-    global:
-      scrape_interval: 15s
-    scrape_configs:
-      - job_name: istio-system-pods
-        kubernetes_sd_configs:
-          - role: pod
-            namespaces: { names: [istio-system] }
-        relabel_configs:
-          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
-            action: keep
-            regex: "true"
-          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
-            action: replace
-            target_label: __metrics_path__
-            regex: (.+)
-          - source_labels: [__meta_kubernetes_pod_ip, __meta_kubernetes_pod_annotation_prometheus_io_port]
-            action: replace
-            regex: (.+);(\d+)
-            replacement: $1:$2
-            target_label: __address__
-          - source_labels: [__meta_kubernetes_pod_name]
-            target_label: pod
-          - source_labels: [__meta_kubernetes_pod_label_app]
-            target_label: app
-      {{- if .Values.waypointNamespaces }}
-      - job_name: waypoints
-        metrics_path: /stats/prometheus
-        kubernetes_sd_configs:
-          - role: pod
-            namespaces: { names: {{ toJson .Values.waypointNamespaces }} }
-        relabel_configs:
-          - source_labels: [__meta_kubernetes_pod_label_gateway_networking_k8s_io_gateway_name]
-            action: keep
-            regex: waypoint
-          - source_labels: [__meta_kubernetes_pod_ip]
-            action: replace
-            replacement: $1:15020
-            target_label: __address__
-          - source_labels: [__meta_kubernetes_pod_name]
-            target_label: pod
-          - source_labels: [__meta_kubernetes_namespace]
-            target_label: namespace
-        # Envoy exposes thousands of its own series; Kiali reads only Istio's.
-        metric_relabel_configs:
-          - source_labels: [__name__]
-            action: keep
-            regex: istio_.*
-      {{- end }}
-{{ .Files.Get "files/cluster-scrape.yml" | indent 6 }}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: {{ .Values.storageSize }} } }
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -136,14 +89,17 @@ metadata:
   namespace: istio-system
 spec:
   replicas: 1
+  # The old pod goes first: two cannot share the data folder. Not "Recreate": on a Deployment that already
+  # exists the API server refuses that change in a server-side apply (seen 2026-12-30).
+  strategy: { type: RollingUpdate, rollingUpdate: { maxSurge: 0, maxUnavailable: 1 } }
   selector:
     matchLabels: { app: prometheus }
   template:
     metadata:
       labels: { app: prometheus }
       annotations:
-        # A changed retention, list of waypoints or cluster-scrape.yml restarts the pod, which then reads the new config.
-        checksum/config: {{ printf "%s %v %s" .Values.retention .Values.waypointNamespaces (.Files.Get "files/cluster-scrape.yml") | sha256sum | trunc 16 }}
+        # A changed config or rule restarts the pod, which then reads it.
+        checksum/config: {{ include (print $.Template.BasePath "/prometheus-config.yaml") . | sha256sum | trunc 16 }}
     spec:
       serviceAccountName: prometheus
       securityContext: { runAsNonRoot: true, runAsUser: 65534, fsGroup: 65534 }
@@ -154,6 +110,7 @@ spec:
             - --config.file=/etc/prometheus/prometheus.yml
             - --storage.tsdb.path=/prometheus
             - --storage.tsdb.retention.time={{ .Values.retention }}
+            - --storage.tsdb.retention.size={{ .Values.retentionSize }}
           ports:
             - { name: http, containerPort: 9090 }
           readinessProbe:
@@ -168,7 +125,7 @@ spec:
         - name: config
           configMap: { name: prometheus }
         - name: data
-          emptyDir: {}
+          persistentVolumeClaim: { claimName: prometheus-data }
 ---
 apiVersion: v1
 kind: Service

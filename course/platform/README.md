@@ -154,7 +154,8 @@ It also ran once from scratch (install test PASS 83; Keycloak takes a few minute
 |---|---|---|
 | `ambientNamespaces` | `agentgateway-system`, `keycloak`, `observability`, `kagent` | the namespaces whose pods join the mesh |
 | `waypointNamespaces` | `keycloak`, `observability` | one waypoint proxy each: it reads HTTP, so Kiali shows requests, response codes and latency there; elsewhere Kiali shows bytes per second |
-| `kiali.enabled` | `true` | Kiali at `http://kiali.localhost:8080` (no sign-in, read-only) with a small Prometheus that keeps the mesh metrics for 6 hours |
+| `kiali.enabled` | `true` | Kiali at `http://kiali.localhost:8080` (no sign-in, read-only) |
+| `prometheus.enabled` | `true` | a small Prometheus that keeps the mesh metrics and the CPU and memory of the node, namespaces and containers for 24 hours on a volume. No route: `kubectl -n istio-system port-forward svc/prometheus 9090`. Kiali needs it, so it stays while `kiali.enabled` is `true`; turning both off deletes the history |
 
 What to know:
 

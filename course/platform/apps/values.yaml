@@ -88,9 +88,13 @@ istio:
   # HTTP proxies themselves, and they report their own traffic to the gateway's request log.
   waypointNamespaces: [keycloak, observability]
   # Kiali, the console of the mesh, at http://kiali.localhost:<port>: which workloads are in the mesh, who
-  # talks to whom, and whether a connection is mutual TLS. It comes with the Add-on, together with a small
-  # Prometheus in istio-system that only keeps the mesh metrics for a few hours. No sign-in and read-only.
+  # talks to whom, and whether a connection is mutual TLS. It comes with the Add-on. No sign-in and read-only.
   kiali:
+    enabled: true
+  # A small Prometheus in istio-system: the mesh metrics that Kiali reads, and the CPU and memory of the node,
+  # the namespaces and the containers, for 24 hours on a volume. Kiali needs it, so it is also installed when
+  # this is false and kiali.enabled is true. Turning both off deletes the volume and the history.
+  prometheus:
     enabled: true
 # HTTPS on the browser entry point (optional, off by default). With it the Gateway platform-ingress gets a
 # second listener on this port that serves the same routes over TLS; cert-manager makes a CA for this

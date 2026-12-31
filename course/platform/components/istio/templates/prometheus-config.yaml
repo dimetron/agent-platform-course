@@ -1,0 +1,62 @@
+{{- if .Values.prometheus.enabled }}
+# The config of the Prometheus in prometheus.yaml. Its pod restarts when anything in this file changes.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus
+  namespace: istio-system
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 15s
+    rule_files: [/etc/prometheus/rules.yml]
+    scrape_configs:
+      - job_name: istio-system-pods
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces: { names: [istio-system] }
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+            action: keep
+            regex: "true"
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+            action: replace
+            target_label: __metrics_path__
+            regex: (.+)
+          - source_labels: [__meta_kubernetes_pod_ip, __meta_kubernetes_pod_annotation_prometheus_io_port]
+            action: replace
+            regex: (.+);(\d+)
+            replacement: $1:$2
+            target_label: __address__
+          - source_labels: [__meta_kubernetes_pod_name]
+            target_label: pod
+          - source_labels: [__meta_kubernetes_pod_label_app]
+            target_label: app
+      {{- if .Values.waypointNamespaces }}
+      - job_name: waypoints
+        metrics_path: /stats/prometheus
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces: { names: {{ toJson .Values.waypointNamespaces }} }
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_label_gateway_networking_k8s_io_gateway_name]
+            action: keep
+            regex: waypoint
+          - source_labels: [__meta_kubernetes_pod_ip]
+            action: replace
+            replacement: $1:15020
+            target_label: __address__
+          - source_labels: [__meta_kubernetes_pod_name]
+            target_label: pod
+          - source_labels: [__meta_kubernetes_namespace]
+            target_label: namespace
+        # Envoy exposes thousands of its own series; Kiali reads only Istio's.
+        metric_relabel_configs:
+          - source_labels: [__name__]
+            action: keep
+            regex: istio_.*
+      {{- end }}
+{{ .Files.Get "files/cluster-scrape.yml" | indent 6 }}
+  rules.yml: |
+{{ .Files.Get "files/prometheus-rules.yml" | indent 4 }}
+{{- end }}

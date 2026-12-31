@@ -5,12 +5,13 @@
 # Why: after the node (or Docker) restarts, pods that come up before the istio-cni agent is ready start
 # without redirection, while the mesh still sends traffic for them to port 15008. Nothing in Istio repairs
 # that; its agent logs "try restarting the pod" (observed 2026-12-13).
-# A pod is deleted only when it was missing from ztunnel's list in three checks in a row (90 s with the
-# default interval), only when every ztunnel answered, and never in the first two minutes of a ztunnel's
+# A pod is deleted only when it was missing from ztunnel's list in three checks in a row (6 min with the
+# default 120 s interval; it was 30 s until 2026-12-30, which cost ~100-200 m CPU on one node), only when
+# every ztunnel answered, and never in the first two minutes of a ztunnel's
 # life: a ztunnel that is starting, or a pod that is just joining, is left alone. (With two checks and no
 # waiting it deleted four pods 94 s after a restart of the node, perhaps too early: 2026-12-13.)
 set -u
-interval="${INTERVAL_SECONDS:-30}"
+interval="${INTERVAL_SECONDS:-120}"
 prev=""; prev2=""
 while true; do
   sleep "$interval"

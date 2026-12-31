@@ -33,6 +33,12 @@ spec:
         autoscaleEnabled: false
         resources:
           requests: { cpu: 100m, memory: 256Mi }
+        # Wait 500 ms instead of the default 100 ms before pushing a config change to the proxies. The node
+        # reboots here (2026-12-30: 11 in 6.5 h), and a reboot changes many objects at once; the longer
+        # debounce collapses that burst into fewer pushes. It is the one pilot env var worth setting on this
+        # cluster: the throttle, the analysis and the metrics knobs cost more than they save at 1 node.
+        env:
+          PILOT_DEBOUNCE_AFTER: "500ms"
   {{- include "platform.istioSync" . | nindent 2 }}
 ---
 apiVersion: argoproj.io/v1alpha1
@@ -83,7 +89,7 @@ spec:
   {{- include "platform.istioSync" . | nindent 2 }}
 ---
 # What belongs to the mesh beside the Istio charts (components/istio): one waypoint proxy per namespace of
-# istio.waypointNamespaces and, with Kiali, a small Prometheus that keeps the mesh metrics in the pod.
+# istio.waypointNamespaces and a small Prometheus for the mesh metrics and the CPU and memory history.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 {{ include "platform.meta" (dict "name" "istio-mesh" "wave" 3) }}
@@ -97,7 +103,7 @@ spec:
         prometheusImage: {{ .Values.images.prometheus }}
         toolsImage: {{ .Values.images.tools }}
         prometheus:
-          enabled: {{ .Values.istio.kiali.enabled }}
+          enabled: {{ or .Values.istio.prometheus.enabled .Values.istio.kiali.enabled }}
         waypointNamespaces: {{ toJson .Values.istio.waypointNamespaces }}
   {{- include "platform.sync" (dict "prune" true) | nindent 2 }}
 {{- if .Values.istio.kiali.enabled }}
