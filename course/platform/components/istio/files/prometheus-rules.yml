@@ -1,0 +1,43 @@
+# CPU and memory of the node, the namespaces and the containers, from the kubelet (job kubelet-resource).
+# Read by the Prometheus of components/istio; not a Helm template. There is no Alertmanager: a firing alert
+# shows only in Prometheus itself.
+groups:
+  - name: platform-resources
+    interval: 30s
+    rules:
+      - record: node:cpu_usage_cores:rate5m
+        expr: sum by (node) (rate(node_cpu_usage_seconds_total[5m]))
+      - record: node:memory_working_set_bytes:sum
+        expr: sum by (node) (node_memory_working_set_bytes)
+      - record: namespace:cpu_usage_cores:rate5m
+        expr: sum by (namespace) (rate(pod_cpu_usage_seconds_total[5m]))
+      - record: namespace:memory_working_set_bytes:sum
+        expr: sum by (namespace) (pod_memory_working_set_bytes)
+      - record: namespace_pod_container:cpu_usage_cores:rate5m
+        expr: sum by (namespace, pod, container) (rate(container_cpu_usage_seconds_total[5m]))
+      # What no pod accounts for: the Kubernetes server, containerd and its shims, Docker, your own programs.
+      - record: node:cpu_usage_cores_outside_pods:rate5m
+        expr: node:cpu_usage_cores:rate5m - sum by (node) (rate(pod_cpu_usage_seconds_total[5m]))
+      - record: node:memory_outside_pods_bytes:sum
+        expr: node:memory_working_set_bytes:sum - sum by (node) (pod_memory_working_set_bytes)
+  - name: platform-resource-alerts
+    rules:
+      - alert: KubeletMetricsMissing
+        expr: up{job="kubelet-resource"} == 0 or absent(up{job="kubelet-resource"})
+        for: 5m
+        annotations:
+          summary: No CPU and memory metrics from the kubelet for 5 minutes
+      - alert: NodeCPUHigh
+        expr: node:cpu_usage_cores:rate5m / on (node) machine_cpu_cores > 0.75
+        for: 15m
+        annotations:
+          summary: "Node {{ $labels.node }} has used more than 75% of its CPU for 15 minutes"
+      - alert: NodeMemoryHigh
+        expr: node:memory_working_set_bytes:sum / on (node) machine_memory_bytes > 0.80
+        for: 10m
+        annotations:
+          summary: "Node {{ $labels.node }} has used more than 80% of its memory for 10 minutes"
+      - alert: ContainerRestartingOften
+        expr: changes(container_start_time_seconds[1h]) > 3
+        annotations:
+          summary: "{{ $labels.namespace }}/{{ $labels.pod }} ({{ $labels.container }}) restarted more than 3 times in an hour"

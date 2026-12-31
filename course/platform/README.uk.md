@@ -156,7 +156,8 @@ curl --cacert platform-ca.crt https://keycloak.localhost:8443/realms/platform/.w
 |---|---|---|
 | `ambientNamespaces` | `agentgateway-system`, `keycloak`, `observability`, `kagent` | namespace, чиї pod-и входять у mesh |
 | `waypointNamespaces` | `keycloak`, `observability` | по одному waypoint proxy: він читає HTTP, тож Kiali показує там запити, коди відповідей і затримку; деінде Kiali показує байти за секунду |
-| `kiali.enabled` | `true` | Kiali на `http://kiali.localhost:8080` (без входу, лише читання) з малим Prometheus, що тримає метрики mesh 6 годин |
+| `kiali.enabled` | `true` | Kiali на `http://kiali.localhost:8080` (без входу, лише читання) |
+| `prometheus.enabled` | `true` | малий Prometheus, що тримає метрики mesh, а також CPU і пам'ять вузла, namespace і контейнерів 24 години на volume. Без route: `kubectl -n istio-system port-forward svc/prometheus 9090`. Він потрібен Kiali, тож лишається, доки `kiali.enabled` дорівнює `true`; якщо вимкнути обидва, історія видаляється |
 
 Що треба знати:
 
