@@ -23,6 +23,8 @@ Status: installed with `task up` on k3s, 2026-12-30: Application Healthy, route 
 | Platform: workloads (`workloads.json`) | the kubelet |
 | Platform: models and tools (`models.json`) | `agentgateway_*` |
 | Platform: PostgreSQL (`postgres.json`) | `cnpg_*` |
+| Platform: Substrate workers (`substrate-workers.json`) | `ate_worker_*`, `ate_workerpool_*` and the kubelet. Both `ate-api-server` pods report every worker: take `max by (k8s_pod_name)`, or every number doubles |
+| Platform: Substrate actors (`substrate-actors.json`) | `ate_actor_*`, `atelet_snapshot_*` |
 | Platform: mesh traffic (`mesh.json`) | `istio_*` from the waypoints and ztunnel |
 
 ## Add or change a dashboard

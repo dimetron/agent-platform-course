@@ -180,6 +180,8 @@ curl --cacert platform-ca.crt https://keycloak.localhost:8443/realms/platform/.w
 | Platform: workloads | CPU, пам'ять, томи й нещодавно запущені контейнери вибраних namespaces |
 | Platform: models and tools | виклики моделей, tokens, орієнтовна вартість, затримка й виклики MCP tools, з agentgateway |
 | Platform: PostgreSQL | з'єднання, транзакції, розмір і резервні копії кожного кластера баз даних |
+| Platform: Substrate workers | поди worker та їхні nodes: готові й відсутні workers, actors, використані й зарезервовані CPU та пам'ять, кеші |
+| Platform: Substrate actors | як швидко прокидаються агенти, що використовує кожен агент, ще не збережені snapshots |
 | Platform: mesh traffic | запити, помилки й затримку для namespaces із waypoint; байти та mutual TLS для всього mesh |
 
 - Dashboard є JSON-файлом у `components/grafana/dashboards/`: додайте або змініть файл і запустіть `task push`. У браузері нічого зберегти не можна.
