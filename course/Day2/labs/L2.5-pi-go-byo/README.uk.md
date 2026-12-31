@@ -1,8 +1,8 @@
-# L2.5 Bonus: pi-go v0.4.8 як `byo` harness
+# L2.5 Bonus: pi-go як `byo` harness
 
 > Переклад з `README.md` (англійська, джерело). Технічні терміни, код, команди, шляхи та імена CRD/полів лишаються англійською.
 > — Local deploy (macOS arm64, kind), kagent v1.0.1, fork v1.0.1, agentgateway v1.8.1. English: [README.md](README.md). Індекс: [../README.uk.md](../README.uk.md).
-> Не запускали: чи отримує `byo` runtime MCP tools з template. pi-go `v0.4.8`, pin у `course/platform/platform-lock.json` з 2026-12-15; прогін 2026-12-11 був на `v0.4.6`, а `v0.4.8` не запускали (відрізняється лише image: його варіант `linux/amd64` тепер містить amd64 binaries). Це додаткова вправа, а не лаба з оцінкою.
+> Не запускали: чи отримує `byo` runtime MCP tools з template. Лаб-копія нижче називає образ pi-go `v0.4.8` і з того часу не перезапускалась; pin у `course/platform/platform-lock.json` — `v0.6.2` від 2026-12-30 (`v0.4.8` — 2026-12-15, `v0.5.0` — 2026-12-26). Прогін 2026-12-11 був на `v0.4.6`. Це додаткова вправа, а не лаба з оцінкою.
 
 ## Goal
 

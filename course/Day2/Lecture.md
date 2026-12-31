@@ -27,7 +27,7 @@ ADR-0008 (accepted 2026-11-27) fixes the GA stack. It was amended on 2026-12-07 
 | S3 store | bucket `ate-snapshots`, RustFS | ADR-0010. One store for Substrate snapshots, and for Langfuse's event and media files when Langfuse is the trace store. |
 | ADK Go | the course's own ADK code (L2.3, L2.4, Day 1 L1.6) uses `v2.9.1`; kagent v1.0.1's managed harness links `v2.6.0` | the lock-file pin is `v2.6.0`. A `byo` image built with `v2.9.x` lifts `a2a-go` to `v2.8.0` and talked to the v1.0.1 controller (L2.3 on 2026-12-11). Go `>= 1.26.10` |
 | Go toolchain | `1.27.5` | declared by the course `go.mod` files (Go security release of 2026-12-08); kagent v1.0.1 `go/go.mod` declares `1.27.3` |
-| pi-go | `v0.4.8` | the lock-file pin (`harnesses.piGo`); an optional Harness of the Platform and the subject of L2.5. L2.5 ran on 2026-12-11 on `v0.4.6`: it answered chat turns; its MCP tools were not tested |
+| pi-go | `v0.6.2` | the lock-file pin (`harnesses.piGo`, since 2026-12-30); an optional Harness of the Platform and the subject of L2.5. L2.5 ran on 2026-12-11 on `v0.4.6`: it answered chat turns; its MCP tools were not tested |
 | Workflows module (M-W) | **preview** | accepted inside the fixed Day 2; PROPOSAL-2026-11-04 is the background; ADK workflow API and `adk.declarative/v0.2` may still change |
 
 ## Outcomes

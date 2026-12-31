@@ -176,10 +176,10 @@ learners:
   # which the root Application reads after this file. Substrate needs each name to let that namespace use the
   # learners' model key. With your own Platform repo (PLATFORM_REPO_URL), keep learners/names.yaml yourself.
   names: []
-# Extra Harnesses (optional, off by default). The image and version are harnesses.piGo in platform-lock.json.
-# The pin is v0.4.8 since 2026-12-15 (amd64 image fixed); it answered a turn that day on arm64, from scratch.
-# pi-go v0.4.6 answered chat turns on kagent v1.0.1 on 2026-12-11 (existing cluster, default model through
-# agentgateway). The kagent MCP tools were not used by the model in that run, so it stays optional.
+# Extra Harnesses (optional, off by default). The image and version are harnesses.piGo in platform-lock.json;
+# the pin is v0.6.2 since 2026-12-30. pi-go answered chat turns on kagent v1.0.1 since v0.4.6, first of all on
+# 2026-12-11 (existing cluster, default model through agentgateway). The kagent MCP tools were not used by the
+# model in that run, so it stays optional.
 harnesses:
   piGo:
     enabled: false

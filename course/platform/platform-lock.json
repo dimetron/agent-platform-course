@@ -63,7 +63,7 @@
       "source": "course/harness/workflow-agent (built by the learner repo workflow byo-images)",
       "image": "ghcr.io/dimetron/agent-platform-course/workflow-agent@sha256:4a985bbf3c87af1a7689bd84990ed56a86a8216726ed865906a9526091567dfc"
     },
-    "piGo": { "version": "v0.5.0", "source": "https://github.com/dimetron/pi-go/releases/download/v0.5.0/kagent-manifests.yaml", "sourceSha256": "79fce4e1adf439cc5c7058146b5530e2bd815d22b3a6c26cbe2da63aae4f7c13", "image": "ghcr.io/dimetron/pi-go-kagent@sha256:00e355345b7a108dfd5f73b3173a06f9b6926a8a45e56c1ab5c195a2db1090b4" }
+    "piGo": { "version": "v0.6.2", "source": "https://github.com/dimetron/pi-go/releases/download/v0.6.2/kagent-manifests.yaml", "sourceSha256": "045b2be8cf294ceb5dcd09001b8b5d5c538afb0349b5cf7f1c0a2d2a629203bb", "image": "ghcr.io/dimetron/pi-go-kagent@sha256:b3124d9c7b62d267c5b1e4c42a7586467b5722ff93e66dd0ff2586362c86e94c" }
   },
   "gatewayApi": { "version": "v1.7.1" },
   "metricsServer": { "version": "v0.9.2", "image": "registry.k8s.io/metrics-server/metrics-server:v0.9.2" },
