@@ -33,10 +33,10 @@
     "cnpg":            { "repo": "https://cloudnative-pg.github.io/charts", "chart": "cloudnative-pg", "version": "0.30.0", "appVersion": "1.31.0" },
     "certManager":     { "repo": "quay.io/jetstack/charts",           "chart": "cert-manager",      "version": "v1.22.0" },
     "clickhouseOperator": { "repo": "ghcr.io/clickhouse",             "chart": "clickhouse-operator-helm", "version": "0.0.9" },
-    "langfuse":        { "repo": "https://langfuse.github.io/langfuse-k8s", "chart": "langfuse",    "version": "2.4.1",  "appVersion": "4.98.0" },
+    "langfuse":        { "repo": "https://langfuse.github.io/langfuse-k8s", "chart": "langfuse",    "version": "2.4.3",  "appVersion": "4.106.0" },
     "otelCollector":   { "repo": "https://open-telemetry.github.io/opentelemetry-helm-charts", "chart": "opentelemetry-collector", "version": "0.185.0", "appVersion": "0.167.0" },
     "tailscaleOperator": { "repo": "https://pkgs.tailscale.com/helmcharts", "chart": "tailscale-operator", "version": "1.106.6", "appVersion": "v1.106.6" },
-    "phoenix":         { "repo": "registry-1.docker.io/arizephoenix", "chart": "phoenix-helm",      "version": "15.0.2", "appVersion": "23.2.0", "ociDigest": "sha256:6ade47ad392d9615ec48318bca2b52017653d2c214da940c6024203d38eb4dc5" },
+    "phoenix":         { "repo": "registry-1.docker.io/arizephoenix", "chart": "phoenix-helm",      "version": "15.0.4", "appVersion": "23.5.0", "ociDigest": "sha256:fbca60aa6f6a0946e49907b3f317660b2472a024289bed8b750097483ce34216" },
     "istioBase":       { "repo": "https://blob.istio.io/istio-release/charts", "chart": "base", "version": "1.32.2", "sha256": "0f03833c6bc321914a79f65a252f55c73b8e7ed8989d785bed863f9634a14a90" },
     "istiod":          { "repo": "https://blob.istio.io/istio-release/charts", "chart": "istiod", "version": "1.32.2", "sha256": "a9dac4cecc539a40783b896ddca99f91de4293215a18ecab29aa09c64381c3c5" },
     "istioCni":        { "repo": "https://blob.istio.io/istio-release/charts", "chart": "cni", "version": "1.32.2", "sha256": "9cee366a57150eaddd86c48f78382f54ace408aeb6a846bff531de7aaafd2932" },
@@ -56,7 +56,7 @@
     "keycloakConfigCli": "quay.io/adorsys/keycloak-config-cli:6.6.0-26.8.1",
     "giteaMcp": "ghcr.io/dimetron/agent-platform-course/gitea-mcp@sha256:cd1df8fe571fd853afae84018370d22caa6c956749117b4a5dd0a809ea6df51f",
     "argocdMcp": "ghcr.io/dimetron/agent-platform-course/argocd-mcp@sha256:0215a5b8fd3377a7a0bd70c80c94d5ca7964c2147ebebe187dc6fab2042cdeae",
-    "agentMemory": "ghcr.io/dimetron/kbnook:0.0.6@sha256:ec07866d645d99b4b48a59fad4cc25234d1c71a555b5ff18c12de673af78148e"
+    "agentMemory": "ghcr.io/dimetron/kbnook:0.0.7@sha256:f7ffa0613d25f6f641cf3821144df29d9db42ddfeb339a1265536dbbf25b1ba1"
   },
   "harnesses": {
     "workflowAgent": {
